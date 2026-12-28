@@ -1,13 +1,15 @@
 import { appById } from "@open-workspace/client-core/apps";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { displayDate, isContainer, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { displayDate, isContainer } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { ConfirmAction, errorText } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { FormattedText } from "@open-workspace/client-core/ui/FormattedText";
 import { Check, CircleCheck, History, Lock, ShieldCheck, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { approvalReferences } from "@open-workspace/core/drive-approvals";
 import type {
@@ -181,9 +183,13 @@ export function FileApprovalsPanel({
     }
   }, [file.id, file.kind, t]);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh, refreshToken]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void refresh();
+      }),
+    [refresh, refreshToken],
+  );
 
   const NextApproval = appById("approvals")?.approvalNext;
   const [decidedId, setDecidedId] = useState("");
@@ -453,8 +459,8 @@ export function FileApprovalsPanel({
             </p>
           ) : (
             status && (
-              <p ref={feedback} className="dr-labels-status" role="status">
-                {status}
+              <p ref={feedback} className="dr-labels-status">
+                <output>{status}</output>
               </p>
             )
           )}
@@ -467,6 +473,7 @@ export function FileApprovalsPanel({
           {loading && <LoadingBar label={t("drive.approvals.loading")} />}
 
           {lock?.locked && (
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The lock banner combines owner details and approval actions. Output only permits phrasing content.
             <div className="dr-approval-lock-banner" role="status">
               <div className="dr-approval-lock-info">
                 <Lock size={16} />

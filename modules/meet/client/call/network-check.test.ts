@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  evaluateNetworkCheck,
-  gatherBrowserIce,
-  hasTurnRelayServer,
-  parseIceCandidateLine,
-  type NetworkCheckServerResponse,
-} from "./network-check.ts";
+import { evaluateNetworkCheck, gatherBrowserIce, hasTurnRelayServer, parseIceCandidateLine } from "./network-check.ts";
+import type { NetworkCheckServerResponse } from "./network-check.ts";
 
 test("parseIceCandidateLine extracts candidate type, protocol, and relayProtocol", () => {
   assert.deepEqual(parseIceCandidateLine("candidate:1 1 udp 2122260223 192.168.1.10 54321 typ host"), {

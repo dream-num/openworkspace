@@ -2,6 +2,7 @@ import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
@@ -11,17 +12,20 @@ import {
   bridgeActions,
   FRAME_WATCH,
   siteResourceAddress,
-  type BindingAccess,
-  type BindingView,
-  type BindingWatch,
-  type BoundExport,
-  type BridgeAnswer,
-  type BridgeNotice,
-  type BridgeRequest,
-  type SiteNavigationItem,
 } from "@open-workspace/sites-contracts";
-import { useEffect, useId, useRef, useState } from "react";
-import { frameData, frameInfo, openFrame, type Frame } from "./api";
+import type {
+  BindingAccess,
+  BindingView,
+  BindingWatch,
+  BoundExport,
+  BridgeAnswer,
+  BridgeNotice,
+  BridgeRequest,
+  SiteNavigationItem,
+} from "@open-workspace/sites-contracts";
+import { useLayoutEffect, useEffect, useId, useRef, useState } from "react";
+import { frameData, frameInfo, openFrame } from "./api";
+import type { Frame } from "./api";
 
 /*
  * A Site's page in a frame from the Site's own origin, and the workspace's half of the bridge (docs/design/sites.md,
@@ -154,9 +158,13 @@ export function SiteFrame({
   // The language the visitor chose among the Site's, for this frame only (G8): nothing of theirs or the Site's changes.
   const [chosen, setChosen] = useState<string>();
   const opened = useRef(onOpened);
-  opened.current = onOpened;
+  useLayoutEffect(() => {
+    opened.current = onOpened;
+  }, [onOpened]);
   const texts = useRef(t);
-  texts.current = t;
+  useLayoutEffect(() => {
+    texts.current = t;
+  }, [t]);
   // The live channel is listened to while a page in the frame asked for live values, and not otherwise.
   const [live, setLive] = useState(false);
   const listening = useRef<Listening | undefined>(undefined);
@@ -168,35 +176,38 @@ export function SiteFrame({
     () => listening.current?.reset(),
   );
 
-  useEffect(() => {
-    let live = true;
-    setFailure("");
-    setFrame(undefined);
-    setStarter(undefined);
-    setNavigation([]);
-    openFrame({ ...target, ...(chosen ? { language: chosen } : {}) }).then(
-      (answer) => {
-        if (!live) return;
-        if ("starter" in answer) {
-          setStarter(answer.starter);
-          return;
-        }
-        setFrame(answer);
-        opened.current?.(answer);
-      },
-      (error: unknown) => {
-        if (!live) return;
-        setFailure(
-          error instanceof CapabilityRefusal && error.code === "not_configured"
-            ? texts.current("sites.originRequired")
-            : errorText(error),
-        );
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [target.site, target.version, target.page, reload, renewal, chosen]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setFailure("");
+        setFrame(undefined);
+        setStarter(undefined);
+        setNavigation([]);
+        openFrame({ ...target, ...(chosen ? { language: chosen } : {}) })
+          .then((answer) => {
+            if (!live) return;
+            if ("starter" in answer) {
+              setStarter(answer.starter);
+              return;
+            }
+            setFrame(answer);
+            opened.current?.(answer);
+          })
+          .catch((error: unknown) => {
+            if (!live) return;
+            setFailure(
+              error instanceof CapabilityRefusal && error.code === "not_configured"
+                ? texts.current("sites.originRequired")
+                : errorText(error),
+            );
+          });
+        return () => {
+          live = false;
+        };
+      }),
+    [target.site, target.version, target.page, reload, renewal, chosen],
+  );
 
   // A frame's address opens the Site for a while; a new one is asked for before it runs out.
   useEffect(() => {
@@ -421,9 +432,8 @@ export function SiteFrame({
   return (
     <div className={`ss-frame-shell ${className ?? ""}`}>
       {showBanner && banner && (
-        <div
+        <section
           className="ss-announcement-banner"
-          role="region"
           aria-label={t("sites.banner.region")}
           style={banner.color ? { backgroundColor: banner.color } : undefined}
         >
@@ -437,7 +447,7 @@ export function SiteFrame({
               {banner.linkLabel || banner.linkUrl}
             </a>
           )}
-        </div>
+        </section>
       )}
       {language && language.supported.length > 1 && (
         <div className="ss-frame-language">

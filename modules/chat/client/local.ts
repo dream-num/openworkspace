@@ -1,4 +1,5 @@
-import { chatRoute, type Mention } from "@open-workspace/chat-contracts";
+import { chatRoute } from "@open-workspace/chat-contracts";
+import type { Mention } from "@open-workspace/chat-contracts";
 import { MESSAGE_LIMIT } from "@open-workspace/chat-contracts/text";
 import type { Draft } from "./api";
 import type { ComposerDraft } from "./mentions";

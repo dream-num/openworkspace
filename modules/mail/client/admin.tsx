@@ -53,8 +53,8 @@ export const mailPages: AdminPage[] = [
       ],
       setting: (key) => {
         if (/^mail\.(google|microsoft|imap|connect|externalAccounts)\./.test(key)) return "external";
-        if (/^mail\.import\./.test(key)) return "migration";
-        if (/^mail\.delivery\./.test(key)) return "delivery";
+        if (key.startsWith("mail.import.")) return "migration";
+        if (key.startsWith("mail.delivery.")) return "delivery";
         if (/^mail\.(native\.|selfHosted$)/.test(key)) return "external";
         return "rules";
       },

@@ -1,12 +1,8 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import {
-  COPILOT_SPEECH_USE,
-  spokenText,
-  type ReadAloudChoice,
-  type RunView,
-  type SpokenAnswer,
-} from "@open-workspace/copilot-contracts";
-import { SPEECH_STATE, speechExcerpt, type SpeechState, type VoiceEngine } from "@open-workspace/core/voice";
+import { COPILOT_SPEECH_USE, spokenText } from "@open-workspace/copilot-contracts";
+import type { ReadAloudChoice, RunView, SpokenAnswer } from "@open-workspace/copilot-contracts";
+import { SPEECH_STATE, speechExcerpt } from "@open-workspace/core/voice";
+import type { SpeechState, VoiceEngine } from "@open-workspace/core/voice";
 import { useSyncExternalStore } from "react";
 
 /*

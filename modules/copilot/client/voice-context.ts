@@ -1,4 +1,5 @@
-import { providerId, type SurfaceDescription } from "@open-workspace/client-core/surface";
+import { providerId } from "@open-workspace/client-core/surface";
+import type { SurfaceDescription } from "@open-workspace/client-core/surface";
 
 const DRIVE_DOCUMENTS_PROVIDER = providerId("drive", "documents");
 

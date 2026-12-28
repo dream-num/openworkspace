@@ -551,7 +551,7 @@
   background: var(--ow-color-primary);
   color: var(--ow-color-on-primary);
 }
-.cs-columns > div {
+.cs-columns > :is(div, fieldset) {
   position: relative;
 }
 .cs-columns > div:first-child span {

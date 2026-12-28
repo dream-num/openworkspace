@@ -1,8 +1,10 @@
 import { hasWorkspaceAccounts, sessionScope, useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
-import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
+import { appById, turnedOff } from "@open-workspace/client-core/apps";
+import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { attentionFacts } from "@open-workspace/client-core/attention";
 import { callCapability, capabilityLabel } from "@open-workspace/client-core/capabilities";
+import { useMinute } from "@open-workspace/client-core/desk";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
@@ -22,26 +24,20 @@ import {
   ShieldCheck,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import {
-  agentProfileChanged,
-  type AgentItemView,
-  type AgentList,
-  type AgentRuleView,
-  type AgentView,
-} from "@open-workspace/core/agent-activity";
+import { agentProfileChanged } from "@open-workspace/core/agent-activity";
+import type { AgentItemView, AgentList, AgentRuleView, AgentView } from "@open-workspace/core/agent-activity";
 import type { AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import type { OAuthClientPolicyRules } from "@open-workspace/core/api";
-import {
-  DRIVE_FILE_TARGET_KIND,
-  pendingChangeCapabilities as pcIds,
-  type PendingChangeView,
-} from "@open-workspace/core/pending-changes";
+import { DRIVE_FILE_TARGET_KIND, pendingChangeCapabilities as pcIds } from "@open-workspace/core/pending-changes";
+import type { PendingChangeView } from "@open-workspace/core/pending-changes";
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { ActivityList, type ReadTasks } from "./AgentActivity";
+import { ActivityList } from "./AgentActivity";
+import type { ReadTasks } from "./AgentActivity";
 import { Appointments } from "./Appointments";
 import { LinkedChatAccounts } from "./LinkedChatAccounts";
 import "./connect.css";
@@ -98,11 +94,13 @@ const dayOf = (time: number) => {
 
 /** Narrowing one permission: fewer acts, an earlier end, or asking before each use. It can only be made smaller. */
 function Narrow({
+  clock,
   item,
   phrase,
   onClose,
   onDone,
 }: {
+  clock: number;
   item: AgentItemView;
   phrase: string;
   onClose(): void;
@@ -173,7 +171,7 @@ function Narrow({
         <input
           type="date"
           value={end}
-          min={dayOf(Date.now())}
+          min={dayOf(clock)}
           max={item.expiresAt === undefined ? undefined : dayOf(item.expiresAt)}
           disabled={busy}
           onChange={(event) => setEnd(event.target.value)}
@@ -206,6 +204,7 @@ function Narrow({
 }
 
 function Item({
+  clock,
   item,
   agent,
   here,
@@ -213,6 +212,7 @@ function Item({
   onChange,
   attempt,
 }: {
+  clock: number;
   item: AgentItemView;
   agent: AgentView;
   here: boolean;
@@ -225,7 +225,7 @@ function Item({
   const [narrowing, setNarrowing] = useState(false);
   const date = (value: number) => displayDate(value, locale, { dateStyle: "medium" });
   const phrase = itemPhrase(t, locale, item, Boolean(agent.scopes?.includes("write")));
-  const live = standing(item, Date.now());
+  const live = standing(item, clock);
   const granter =
     item.source === "consent"
       ? item.grantedByName && t("identity.agents.grantedBy", { name: embedded(item.grantedByName) })
@@ -235,7 +235,7 @@ function Item({
       ? t("identity.agents.takenBack", { date: date(item.revokedAt) })
       : item.expiresAt === undefined
         ? t("identity.agents.untilRevoked")
-        : item.expiresAt <= Date.now()
+        : item.expiresAt <= clock
           ? t("identity.agents.expired", { date: date(item.expiresAt) })
           : t("identity.agents.ends", { date: date(item.expiresAt) });
   return (
@@ -287,6 +287,7 @@ function Item({
       )}
       {narrowing && (
         <Narrow
+          clock={clock}
           item={item}
           phrase={phrase}
           onClose={() => setNarrowing(false)}
@@ -308,12 +309,14 @@ interface ConnectedAppDetail {
 }
 
 function AgentCard({
+  clock,
   agent,
   detail,
   here,
   onChange,
   attempt,
 }: {
+  clock: number;
   agent: AgentView;
   detail?: ConnectedAppDetail;
   here: boolean;
@@ -325,7 +328,7 @@ function AgentCard({
   const session = useSession();
   const date = (value: number) => displayDate(value, locale, { dateStyle: "medium" });
   const title = `ma-${agent.kind}-${agent.grant ?? agent.id}`;
-  const now = Date.now();
+  const now = clock;
   const live = agent.items.filter((item) => standing(item, now));
   const ended = agent.items.filter((item) => !standing(item, now));
   const name = embedded(agent.name);
@@ -537,6 +540,7 @@ function AgentCard({
             <ul className="ma-items" aria-label={t("identity.agents.itemsOf", { agent: name })}>
               {live.map((item) => (
                 <Item
+                  clock={clock}
                   key={item.id}
                   item={item}
                   agent={agent}
@@ -554,6 +558,7 @@ function AgentCard({
               <ul className="ma-items">
                 {ended.map((item) => (
                   <Item
+                    clock={clock}
                     key={item.id}
                     item={item}
                     agent={agent}
@@ -626,8 +631,8 @@ function Rules({ rules, organization }: { rules: AgentRuleView[]; organization: 
         />
       </header>
       {query && !rows.length && (
-        <p className="ca-row ma-empty" role="status">
-          {t("identity.agents.noRules")}
+        <p className="ca-row ma-empty">
+          <output>{t("identity.agents.noRules")}</output>
         </p>
       )}
       <ul className="ma-rules" aria-label={t("identity.agents.rules")}>
@@ -679,10 +684,14 @@ function PendingChangesTab({ scope }: { scope?: string }) {
     }
   }, [scope]);
 
-  useEffect(() => {
-    if (!scope) return;
-    void load();
-  }, [load, scope]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!scope) return;
+        void load();
+      }),
+    [load, scope],
+  );
 
   const runAction = (key: string, work: () => Promise<void>, successMessage?: string) =>
     actions.run(key, async () => {
@@ -762,8 +771,8 @@ function PendingChangesTab({ scope }: { scope?: string }) {
         </p>
       )}
       {statusMsg && (
-        <p className="ca-row" role="status">
-          {statusMsg}
+        <p className="ca-row">
+          <output>{statusMsg}</output>
         </p>
       )}
       {!items && !failure && <LoadingBar label={t("identity.agents.loading")} />}
@@ -891,6 +900,7 @@ function PendingChangesTab({ scope }: { scope?: string }) {
 }
 
 export default function AgentsPage({ app, route }: AppPageProps) {
+  const clock = useMinute();
   const assistantAvailable = useAssistantAvailable();
   const t = useT();
   const who = useSession();
@@ -925,20 +935,19 @@ export default function AgentsPage({ app, route }: AppPageProps) {
     Promise.all([
       callCapability<AgentList>("identity.agent.list"),
       callCapability<ConnectedAppDetail[]>("identity.app.list").catch(() => []),
-    ]).then(
-      ([found, details]) => {
+    ])
+      .then(([found, details]) => {
         if (active) {
           setAnswer({ scope, list: found, appDetails: new Map(details.map((item) => [item.grant, item])) });
           setFailure("");
         }
-      },
-      (error: unknown) => {
+      })
+      .catch((error: unknown) => {
         if (active) {
           setAnswer(undefined);
           setFailure(errorText(error));
         }
-      },
-    );
+      });
     window.addEventListener("focus", load);
     return () => {
       active = false;
@@ -1013,6 +1022,7 @@ export default function AgentsPage({ app, route }: AppPageProps) {
             )}
             {agents.map((entry) => (
               <AgentCard
+                clock={clock}
                 key={`${entry.kind}:${entry.grant ?? entry.id}:${entry.workspace}`}
                 agent={entry}
                 detail={entry.grant ? appDetails?.get(entry.grant) : undefined}

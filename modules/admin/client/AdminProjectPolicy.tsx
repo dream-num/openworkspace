@@ -3,11 +3,15 @@ import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
-import { departmentCapabilities, type Department } from "@open-workspace/core/departments";
-import { administers, type Group, type Member } from "@open-workspace/core/organization";
-import { PROJECT_CAPABILITIES, type ProjectInitiationPolicy } from "@open-workspace/core/projects";
+import { departmentCapabilities } from "@open-workspace/core/departments";
+import type { Department } from "@open-workspace/core/departments";
+import { administers } from "@open-workspace/core/organization";
+import type { Group, Member } from "@open-workspace/core/organization";
+import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import type { ProjectInitiationPolicy } from "@open-workspace/core/projects";
 import { useEffect, useState } from "react";
 import "./decision-rights.css";
 
@@ -45,48 +49,52 @@ function ProjectPolicy() {
   const [saved, setSaved] = useState(false);
   const [reload, setReload] = useState(0);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    setError("");
-    setPolicy(undefined);
-    setSaved(false);
-    void Promise.all([
-      callCapability<PolicyResponse>(PROJECT_CAPABILITIES.policyGet, {}, { signal }),
-      callCapability<Group[]>("organization.group.list", {}, { signal }),
-      callCapability<{ departments: Department[] }>(
-        departmentCapabilities.list.id,
-        { includeArchived: false },
-        { signal },
-      ),
-      callCapability<Member[]>("organization.member.list", {}, { signal }),
-    ])
-      .then(([result, groups, { departments }, members]) => {
-        if (signal.aborted) return;
-        setAudiences([
-          { field: "groupIds", kind: "group", label: "admin.goalPolicy.groupsLabel", choices: groups },
-          {
-            field: "departmentIds",
-            kind: "dept",
-            label: "admin.goalPolicy.departmentsLabel",
-            choices: departments.map((d) => ({ id: d.id, name: d.displayPath || d.name })),
-          },
-          {
-            field: "userIds",
-            kind: "user",
-            label: "admin.goalPolicy.usersLabel",
-            choices: members
-              .filter((m) => m.state === "active" && m.role !== "guest")
-              .map((m) => ({ id: m.userId, name: m.email ? `${m.name} (${m.email})` : m.name })),
-          },
-        ]);
-        setPolicy(result.policy);
-      })
-      .catch((failure) => {
-        if (!signal.aborted) setError(errorText(failure));
-      });
-    return () => controller.abort();
-  }, [reload]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        setError("");
+        setPolicy(undefined);
+        setSaved(false);
+        void Promise.all([
+          callCapability<PolicyResponse>(PROJECT_CAPABILITIES.policyGet, {}, { signal }),
+          callCapability<Group[]>("organization.group.list", {}, { signal }),
+          callCapability<{ departments: Department[] }>(
+            departmentCapabilities.list.id,
+            { includeArchived: false },
+            { signal },
+          ),
+          callCapability<Member[]>("organization.member.list", {}, { signal }),
+        ])
+          .then(([result, groups, { departments }, members]) => {
+            if (signal.aborted) return;
+            setAudiences([
+              { field: "groupIds", kind: "group", label: "admin.goalPolicy.groupsLabel", choices: groups },
+              {
+                field: "departmentIds",
+                kind: "dept",
+                label: "admin.goalPolicy.departmentsLabel",
+                choices: departments.map((d) => ({ id: d.id, name: d.displayPath || d.name })),
+              },
+              {
+                field: "userIds",
+                kind: "user",
+                label: "admin.goalPolicy.usersLabel",
+                choices: members
+                  .filter((m) => m.state === "active" && m.role !== "guest")
+                  .map((m) => ({ id: m.userId, name: m.email ? `${m.name} (${m.email})` : m.name })),
+              },
+            ]);
+            setPolicy(result.policy);
+          })
+          .catch((failure) => {
+            if (!signal.aborted) setError(errorText(failure));
+          });
+        return () => controller.abort();
+      }),
+    [reload],
+  );
 
   function change(next: ProjectInitiationPolicy) {
     setPolicy(next);
@@ -194,7 +202,7 @@ function ProjectPolicy() {
             >
               {saving ? t("admin.goalPolicy.saving") : t("admin.goalPolicy.save")}
             </button>
-            {saved && <span role="status">{t("admin.goalPolicy.saved")}</span>}
+            {saved && <output>{t("admin.goalPolicy.saved")}</output>}
           </div>
         </>
       )}

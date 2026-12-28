@@ -1,8 +1,10 @@
-import { appById, type ApprovalMaterialsProps } from "@open-workspace/client-core/apps";
+import { appById } from "@open-workspace/client-core/apps";
+import type { ApprovalMaterialsProps } from "@open-workspace/client-core/apps";
 import { formatSize, typeLabel } from "@open-workspace/client-core/FileDetails";
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { can, displayDate, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { can, displayDate } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { listFiles } from "@open-workspace/client-core/storage";
 import { UserText } from "@open-workspace/client-core/text";

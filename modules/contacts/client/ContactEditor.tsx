@@ -2,6 +2,7 @@ import { AVATAR_ACCEPT, cropAndEncodeAvatar } from "@open-workspace/client-core/
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { Modal } from "@open-workspace/client-core/shell";
 import { ChevronLeft, Plus, Star } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type {
   Contact,
@@ -10,7 +11,8 @@ import type {
   PhoneNumber,
   PostalAddress,
 } from "@open-workspace/contacts-contracts";
-import { useMemo, useEffect, useRef, useState, type FormEvent } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { callingCodes } from "./calling-codes";
 import { ContactAvatar } from "./ContactList";
 
@@ -67,8 +69,8 @@ export function ContactEditor({ contact, labels = [], busy, error, onClose, onSa
     photo,
     extraFields,
   ]);
-  const initial = useRef(state);
-  const dirty = state !== initial.current;
+  const [initial] = useState(state);
+  const dirty = state !== initial;
   function back() {
     if (dirty) setDiscard(true);
     else onClose();
@@ -176,7 +178,7 @@ export function ContactEditor({ contact, labels = [], busy, error, onClose, onSa
             <label>
               {t("contacts.full")}
               <input
-                autoFocus
+                ref={focusOnMount}
                 required
                 maxLength={256}
                 value={name.full}
@@ -346,7 +348,7 @@ export function ContactEditor({ contact, labels = [], busy, error, onClose, onSa
             >
               {t("contacts.addAddress")}
             </button>
-            <div className="ct-birthday" role="group" aria-label={t("contacts.birthday")}>
+            <fieldset className="ct-birthday ow-group" aria-label={t("contacts.birthday")}>
               <span>{t("contacts.birthday")}</span>
               <div className="ct-columns">
                 <label>
@@ -376,9 +378,9 @@ export function ContactEditor({ contact, labels = [], busy, error, onClose, onSa
                   <input type="number" min={1} max={9999} value={year} onChange={(e) => setYear(e.target.value)} />
                 </label>
               </div>
-            </div>
+            </fieldset>
             {labels.length > 0 && (
-              <div className="ct-label-picker" role="group" aria-label={t("contacts.labels.assign")}>
+              <fieldset className="ct-label-picker ow-group" aria-label={t("contacts.labels.assign")}>
                 <span>{t("contacts.labels.assign")}</span>
                 <div className="ct-label-checks">
                   {labels.map((label) => (
@@ -392,7 +394,7 @@ export function ContactEditor({ contact, labels = [], busy, error, onClose, onSa
                     </label>
                   ))}
                 </div>
-              </div>
+              </fieldset>
             )}
             <label>
               {t("contacts.notes")}

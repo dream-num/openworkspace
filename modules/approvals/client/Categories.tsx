@@ -20,8 +20,10 @@ import {
   Users,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { approvalCategoryIcons, type ApprovalCatalog, type ApprovalCategoryEdit } from "@open-workspace/core/approvals";
+import { approvalCategoryIcons } from "@open-workspace/core/approvals";
+import type { ApprovalCatalog, ApprovalCategoryEdit } from "@open-workspace/core/approvals";
 import { useId, useState } from "react";
 import { approvalsApi } from "./api";
 import "./management.css";
@@ -105,17 +107,13 @@ export function Categories({
           {error}
         </p>
       )}
-      {notice && (
-        <span className="sr-only" role="status">
-          {notice}
-        </span>
-      )}
+      {notice && <output className="sr-only">{notice}</output>}
       <div className="ap-category-list">
         {categories.map((c, index) => {
           const Icon = icons[c.icon];
           const target = categories.find((item) => item.id === c.mergedInto);
           return (
-            <div className="ap-category" key={c.id} data-enabled={c.enabled} role="group" aria-label={c.name}>
+            <fieldset className="ow-group ap-category" key={c.id} data-enabled={c.enabled} aria-label={c.name}>
               <span className="ap-category-icon">
                 <Icon size={20} />
               </span>
@@ -151,7 +149,7 @@ export function Categories({
                   />
                 </>
               )}
-            </div>
+            </fieldset>
           );
         })}
       </div>
@@ -168,7 +166,7 @@ export function Categories({
                 <label className="ap-field">
                   <span>{t("approvals.catalog.name")}</span>
                   <input
-                    autoFocus
+                    ref={focusOnMount}
                     maxLength={80}
                     value={editor.name}
                     onChange={(event) => setEditor({ ...editor, name: event.target.value })}

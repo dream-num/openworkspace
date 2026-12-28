@@ -12,18 +12,24 @@ import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { EllipsisVertical, Plus, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import {
-  ATTENTION_FILTER_KINDS,
-  type AttentionKindDeclaration,
-  type AttentionPreferencesView,
-} from "@open-workspace/core/attention";
-import {
-  DEFAULT_RESOURCE_SUBSCRIPTION,
-  type DeviceView,
-  type NotificationPreferences,
-  type ResourceNotificationSubscription,
+import { ATTENTION_FILTER_KINDS } from "@open-workspace/core/attention";
+import type { AttentionKindDeclaration, AttentionPreferencesView } from "@open-workspace/core/attention";
+import { DEFAULT_RESOURCE_SUBSCRIPTION } from "@open-workspace/core/notification";
+import type {
+  DeviceView,
+  NotificationPreferences,
+  ResourceNotificationSubscription,
 } from "@open-workspace/core/notification";
-import { startTransition, useActionState, useEffect, useLayoutEffect, useOptimistic, useRef, useState } from "react";
+import {
+  useId,
+  startTransition,
+  useActionState,
+  useEffect,
+  useLayoutEffect,
+  useOptimistic,
+  useRef,
+  useState,
+} from "react";
 import {
   buildAttentionDigest,
   desktopState,
@@ -44,8 +50,8 @@ import {
   updateAttentionPreferences,
   useUnread,
   useVersion,
-  type DesktopState,
 } from "./data";
+import type { DesktopState } from "./data";
 import { ago, NotificationFilters, NotificationList } from "./List";
 import "./notifications.css";
 
@@ -168,8 +174,8 @@ function ListView({ route }: { route: string }) {
         )}
       </div>
       {digestNote && (
-        <p className="nt-note" role="status">
-          {digestNote}
+        <p className="nt-note">
+          <output>{digestNote}</output>
         </p>
       )}
       <NotificationList status={status} kind={kind || undefined} app={app || undefined} limit={20} variant="page" />
@@ -180,6 +186,7 @@ function ListView({ route }: { route: string }) {
 type AttentionPatch = Parameters<typeof updateAttentionPreferences>[0];
 
 function SettingsView() {
+  const controlId = useId();
   const t = useT();
   const locale = useLocale();
   const who = useSession();
@@ -351,15 +358,17 @@ function SettingsView() {
       )}
       <section className="nt-card" aria-labelledby="nt-desktop">
         <h2 id="nt-desktop">{t("notifications.desktop.title")}</h2>
-        <label className="nt-row">
-          <span>
+        <label aria-labelledby={controlId + "-desktop"} className="nt-row">
+          <span id={controlId + "-desktop"}>
             <strong>{t("notifications.desktop.label")}</strong>
             <small>{desktopNote}</small>
           </span>
           <input
+            aria-labelledby={controlId + "-desktop"}
             type="checkbox"
             role="switch"
             checked={desktop === "on"}
+            aria-checked={desktop === "on"}
             disabled={desktop === "unsupported" || desktop === "blocked"}
             title={desktop === "unsupported" || desktop === "blocked" ? desktopNote : undefined}
             onChange={(event) => void setDesktop(event.target.checked).then(setDesktopState)}
@@ -370,24 +379,27 @@ function SettingsView() {
       {attentionPrefs && (
         <section className="nt-card" aria-labelledby="nt-attention-prefs">
           <h2 id="nt-attention-prefs">{t("notifications.attention.prefsTitle")}</h2>
-          <label className="nt-row">
-            <span>
+          <label aria-labelledby={controlId + "-allowP0OutsideHours"} className="nt-row">
+            <span id={controlId + "-allowP0OutsideHours"}>
               <strong>{t("notifications.attention.allowP0OutsideHours")}</strong>
               <small>{t("notifications.attention.allowP0OutsideHoursHint")}</small>
             </span>
             <input
+              aria-labelledby={controlId + "-allowP0OutsideHours"}
               type="checkbox"
               role="switch"
               checked={attentionPrefs.allowP0OutsideHours}
+              aria-checked={attentionPrefs.allowP0OutsideHours}
               onChange={(event) => void saveAttentionPref({ allowP0OutsideHours: event.target.checked })}
             />
           </label>
-          <label className="nt-row">
+          <label htmlFor={controlId + "-cardCollapseSeconds"} className="nt-row">
             <span>
               <strong>{t("notifications.attention.cardCollapseSeconds")}</strong>
               <small>{t("notifications.attention.cardCollapseSecondsHint")}</small>
             </span>
             <TextField
+              id={controlId + "-cardCollapseSeconds"}
               className="nt-num-input"
               type="number"
               min={5}
@@ -408,15 +420,17 @@ function SettingsView() {
               }}
             />
           </label>
-          <label className="nt-row">
-            <span>
+          <label aria-labelledby={controlId + "-digestMail"} className="nt-row">
+            <span id={controlId + "-digestMail"}>
               <strong>{t("notifications.attention.digestMail")}</strong>
               <small>{t("notifications.attention.digestMailHint")}</small>
             </span>
             <input
+              aria-labelledby={controlId + "-digestMail"}
               type="checkbox"
               role="switch"
               checked={attentionPrefs.digestMail}
+              aria-checked={attentionPrefs.digestMail}
               onChange={(event) => void saveAttentionPref({ digestMail: event.target.checked })}
             />
           </label>
@@ -476,8 +490,8 @@ function SettingsView() {
               />
             </div>
             {query && !visibleKinds.length && (
-              <p className="nt-note" role="status">
-                {t("notifications.attention.noKinds")}
+              <p className="nt-note">
+                <output>{t("notifications.attention.noKinds")}</output>
               </p>
             )}
             <div className="nt-muted-chips">

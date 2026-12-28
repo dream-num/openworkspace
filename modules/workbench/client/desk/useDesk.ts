@@ -1,7 +1,8 @@
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLiveEvents } from "@open-workspace/client-core/live";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import type { Desk } from "@open-workspace/core/desk";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /** What a person decides about their desk, saved together. */
 export type DeskLook = Pick<Desk, "widgets" | "backdrop" | "picture" | "pictureVersion" | "glass">;
@@ -32,7 +33,9 @@ export function useDesk(report: (news: DeskNews) => void) {
     gone: boolean;
   }>({ saving: false, held: false, seen: 0, gone: false });
   const tell = useRef(report);
-  tell.current = report;
+  useLayoutEffect(() => {
+    tell.current = report;
+  }, [report]);
 
   const read = useCallback(async () => {
     const at = now.current;
@@ -85,14 +88,18 @@ export function useDesk(report: (news: DeskNews) => void) {
     else if (at.saved && !at.held) setDesk(at.saved);
   }, [read]);
 
-  useEffect(() => {
-    const at = now.current;
-    at.gone = false;
-    void read();
-    return () => {
-      at.gone = true;
-    };
-  }, [read]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const at = now.current;
+        at.gone = false;
+        void read();
+        return () => {
+          at.gone = true;
+        };
+      }),
+    [read],
+  );
   useLiveEvents(
     ["workbench.desk.changed"],
     (event) => {

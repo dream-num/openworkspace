@@ -118,14 +118,14 @@ function ChoicePanel({ choices, groups, selected, search, showIds, onChange, clo
       </div>
       <div className="ad-choices">
         {!items.length && !sections.some((section) => section.ids.length) && (
-          <span role="status">{t(search?.empty ?? "workspace.admin.noMatches")}</span>
+          <output>{t(search?.empty ?? "workspace.admin.noMatches")}</output>
         )}
         {items.map(option)}
         {sections.map(({ label, ids }) => {
           if (!ids.length) return null;
           const count = ids.filter((id) => checked.has(id)).length;
           return (
-            <div key={label} role="group" aria-label={label} className="ad-choice-group">
+            <fieldset key={label} aria-label={label} className="ow-group ad-choice-group">
               <label className="ad-choice-heading">
                 <Checkbox
                   checked={count === ids.length}
@@ -138,7 +138,7 @@ function ChoicePanel({ choices, groups, selected, search, showIds, onChange, clo
                 </span>
               </label>
               <div className="ad-choice-grid">{ids.map(option)}</div>
-            </div>
+            </fieldset>
           );
         })}
       </div>

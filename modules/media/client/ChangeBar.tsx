@@ -1,9 +1,11 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { Crop, Send, X } from "@open-workspace/client-core/ui/icons";
 import { MAX_PROMPT } from "@open-workspace/media-contracts/asks";
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useState } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 import { middle } from "./AreaFrame";
-import { change, type Change } from "./changes";
+import { change } from "./changes";
+import type { Change } from "./changes";
 import type { ImageStore } from "./store";
 import { NO_WORDS, TextForm } from "./TextForm";
 
@@ -52,7 +54,7 @@ export function ChangeBar({ store }: { store: ImageStore }) {
       )}
       {working ? (
         <div className="mi-working">
-          <span role="status">{t(working.cancelling ? "images.change.cancelling" : WORKING[working.change])}</span>
+          <output>{t(working.cancelling ? "images.change.cancelling" : WORKING[working.change])}</output>
           <button type="button" className="mi-chip" disabled={working.cancelling} onClick={() => working.cancel()}>
             {t("images.change.cancel")}
           </button>
@@ -61,7 +63,7 @@ export function ChangeBar({ store }: { store: ImageStore }) {
         offers.size > 0 &&
         !store.readOnly && (
           <>
-            <div className="mi-ratios" role="group" aria-label={t("images.change.title")}>
+            <fieldset className="mi-ratios ow-group" aria-label={t("images.change.title")}>
               {offers.has("prompt") && (
                 <button
                   type="button"
@@ -95,7 +97,7 @@ export function ChangeBar({ store }: { store: ImageStore }) {
                   {t("images.change.background")}
                 </button>
               )}
-            </div>
+            </fieldset>
             {writing && offers.has("text") ? (
               <TextForm
                 store={store}

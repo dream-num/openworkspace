@@ -6,7 +6,8 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { OntologyGraphEdge, OntologyGraphNode, OntologyGraphView } from "@open-workspace/core/knowledge";
 import { text } from "@open-workspace/intl/text";
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { termDescription, termSource } from "./ontology-labels";
 
 /*
@@ -274,7 +275,7 @@ export default function OntologyGraph({
   }
 
   return (
-    <div className="ad-onto-graph" role="region" aria-label={t("admin.ontology.graph.title")}>
+    <section className="ad-onto-graph" aria-label={t("admin.ontology.graph.title")}>
       <div className="ad-onto-toolbar">
         <label className="ad-onto-filter">
           <span>{t("admin.ontology.graph.filterSource")}</span>
@@ -316,7 +317,7 @@ export default function OntologyGraph({
           </SelectControl>
         </label>
 
-        <div className="ad-onto-zoom" role="group" aria-label={t("admin.ontology.graph.zoomControls")}>
+        <fieldset className="ow-group ad-onto-zoom" aria-label={t("admin.ontology.graph.zoomControls")}>
           <button
             type="button"
             className="ad-button"
@@ -344,7 +345,7 @@ export default function OntologyGraph({
           >
             {t("admin.ontology.graph.resetView")}
           </button>
-        </div>
+        </fieldset>
       </div>
 
       <div className="ad-onto-legend" aria-label={t("admin.ontology.graph.legend")}>
@@ -439,6 +440,7 @@ export default function OntologyGraph({
                       className={`ad-onto-edge ad-onto-edge-${edge.sourceKind}${isDraft ? " is-draft" : ""}${isSelected ? " is-selected" : ""}`}
                       data-graph-interactive="true"
                       data-edge-id={edge.id}
+                      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- An SVG edge is focusable and handles Enter and Space within the graph coordinate system.
                       role="button"
                       tabIndex={0}
                       aria-label={`${edge.label}: ${edge.from} -> ${edge.to}`}
@@ -480,6 +482,7 @@ export default function OntologyGraph({
                     data-node-id={node.id}
                     data-node-source={node.sourceGroup}
                     data-node-status={node.status}
+                    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The graph node is an SVG group with explicit Enter and Space handling.
                     role="button"
                     tabIndex={0}
                     aria-label={`${node.id} (${badgeText})`}
@@ -513,6 +516,7 @@ export default function OntologyGraph({
 
       {/* Selection quick-action bar linking graph selection to the existing draft/preview/publish/rollback editor */}
       {(selectedNode || selectedEdge) && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The selected graph item has block details and mapping controls. Output only permits phrasing content.
         <div className="ad-onto-selection" role="status">
           <div>
             <strong>
@@ -571,13 +575,13 @@ export default function OntologyGraph({
             )}
           </div>
           {connections.length > 0 && (
-            <div className="ad-onto-connections" role="group" aria-label={t("admin.ontology.relations")}>
+            <fieldset className="ow-group ad-onto-connections" aria-label={t("admin.ontology.relations")}>
               {connections.map((edge) => (
                 <button type="button" key={edge.edgeKey} onClick={() => clickEdge(edge)}>
                   {edge.from === selectedId ? `${edge.label} → ${edge.to}` : `${edge.from} → ${edge.label}`}
                 </button>
               ))}
-            </div>
+            </fieldset>
           )}
           {selectedEdge && (
             <div className="ad-onto-connections">
@@ -595,6 +599,6 @@ export default function OntologyGraph({
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

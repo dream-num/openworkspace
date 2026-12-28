@@ -1,20 +1,19 @@
 import { useSession } from "@open-workspace/client-core/account";
-import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
+import { appById, turnedOff } from "@open-workspace/client-core/apps";
+import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { ChevronRight, Keyboard, Mic, ShieldCheck, Volume2 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { COPILOT_VOICE_USE } from "@open-workspace/copilot-contracts";
-import { adminPrivilegeIds, type AdminMeResult } from "@open-workspace/core/admin-roles";
-import {
-  DEFAULT_VOICE_SHORTCUT,
-  VOICE_SHORTCUT_OFF,
-  type VoiceEnding,
-  type VoiceState,
-} from "@open-workspace/core/voice";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
+import type { AdminMeResult } from "@open-workspace/core/admin-roles";
+import { DEFAULT_VOICE_SHORTCUT, VOICE_SHORTCUT_OFF } from "@open-workspace/core/voice";
+import type { VoiceEnding, VoiceState } from "@open-workspace/core/voice";
+import { useId, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AgentPolicy, AgentProfile } from "./Agent";
 import { ModelSettings } from "./ModelSettings";
 import { Profile } from "./Profile";
@@ -31,6 +30,7 @@ import { isVoiceSoundEnabled, playVoiceCue, setVoiceSoundEnabled, subscribeVoice
 import { WorkspaceAppsCard } from "./WorkspaceAppsCard";
 
 function VoiceSpeechSettings() {
+  const controlId = useId();
   const t = useT();
   const reading = useReading();
   const soundCue = useSyncExternalStore(subscribeVoiceSound, isVoiceSoundEnabled, () => true);
@@ -58,10 +58,14 @@ function VoiceSpeechSettings() {
     }
   }, []);
 
-  useEffect(() => {
-    void loadVoice();
-    void refreshReading();
-  }, [loadVoice]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadVoice();
+        void refreshReading();
+      }),
+    [loadVoice],
+  );
 
   const updateVoice = useCallback(
     async (values: {
@@ -216,8 +220,8 @@ function VoiceSpeechSettings() {
           </div>
         )}
         {status && (
-          <p className="cp-outcome" role="status">
-            {status}
+          <p className="cp-outcome">
+            <output>{status}</output>
           </p>
         )}
         {error && (
@@ -294,8 +298,13 @@ function VoiceSpeechSettings() {
               )}
             </div>
 
-            <label className="cp-settings-toggle-row">
+            <label
+              aria-labelledby={`${controlId}-sound-label`}
+              htmlFor={`${controlId}-sound`}
+              className="cp-settings-toggle-row"
+            >
               <input
+                id={`${controlId}-sound`}
                 type="checkbox"
                 checked={soundCue}
                 onChange={(event) => {
@@ -304,7 +313,7 @@ function VoiceSpeechSettings() {
                   if (next) playVoiceCue("start");
                 }}
               />
-              <span className="cp-settings-toggle-text">
+              <span id={`${controlId}-sound-label`} className="cp-settings-toggle-text">
                 <span>{t("copilot.settings.voice.soundCue")}</span>
                 <small>{t("copilot.settings.voice.soundCueHint")}</small>
               </span>

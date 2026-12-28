@@ -2,6 +2,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
@@ -66,11 +67,9 @@ export function DeliverabilityAdmin({
     ...new Set([...overview.domains.map((entry) => entry.toLowerCase()), ...(orgDomains ?? [])]),
   ].sort();
 
-  useEffect(() => {
-    if (!domain && domainOptions.length) {
-      setDomain(domainOptions[0]);
-    }
-  }, [domain, domainOptions]);
+  if (!domain && domainOptions.length) {
+    setDomain(domainOptions[0]);
+  }
 
   const loadRecords = useCallback(async (targetDomain: string, host?: string, ip?: string) => {
     const clean = targetDomain.trim();
@@ -92,19 +91,23 @@ export function DeliverabilityAdmin({
     }
   }, []);
 
-  useEffect(() => {
-    const clean = domain.trim().toLowerCase();
-    recordRequest.current++;
-    setRecords([]);
-    setLoadingRecords(false);
-    setReport(undefined);
-    setError("");
-    if (relay || !clean || !domainOptions.includes(clean)) return;
-    const timer = setTimeout(() => {
-      void loadRecords(clean, mailHost, outboundIp);
-    }, 150);
-    return () => clearTimeout(timer);
-  }, [domain, mailHost, outboundIp, relay, domainOptions.join(","), loadRecords]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const clean = domain.trim().toLowerCase();
+        recordRequest.current++;
+        setRecords([]);
+        setLoadingRecords(false);
+        setReport(undefined);
+        setError("");
+        if (relay || !clean || !domainOptions.includes(clean)) return;
+        const timer = setTimeout(() => {
+          void loadRecords(clean, mailHost, outboundIp);
+        }, 150);
+        return () => clearTimeout(timer);
+      }),
+    [domain, mailHost, outboundIp, relay, domainOptions.join(","), loadRecords],
+  ); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function runCheck() {
     const clean = domain.trim();
@@ -239,7 +242,7 @@ export function DeliverabilityAdmin({
     <>
       {report && (
         <>
-          <div className="ml-dlv-summary" role="status">
+          <output className="ml-dlv-summary">
             <span className={statusClass(report.status)}>{t(`mail.admin.deliverability.status.${report.status}`)}</span>
             <span className="ml-dlv-score">{t("mail.admin.deliverability.score", { score: report.score })}</span>
             <span className="ad-hint">
@@ -249,17 +252,17 @@ export function DeliverabilityAdmin({
             <span className={`ad-status${report.domainVerified ? "" : " not_loaded"}`}>
               {t(report.domainVerified ? "mail.admin.domainVerified" : "mail.admin.domainUnverified")}
             </span>
-          </div>
+          </output>
 
           {report.warnings.length > 0 && (
-            <div className="ml-dlv-warnings" role="region" aria-label={t("mail.admin.deliverability.warningsTitle")}>
+            <section className="ml-dlv-warnings" aria-label={t("mail.admin.deliverability.warningsTitle")}>
               <h4>{t("mail.admin.deliverability.warningsTitle")}</h4>
               <ul>
                 {report.warnings.map((warning, idx) => (
                   <li key={idx}>{warning}</li>
                 ))}
               </ul>
-            </div>
+            </section>
           )}
 
           <div className="ml-dlv-table-wrap">
@@ -318,7 +321,7 @@ export function DeliverabilityAdmin({
                   <th>{t("mail.admin.deliverability.col.type")}</th>
                   <th>{t("mail.admin.deliverability.col.host")}</th>
                   <th>{t("mail.admin.deliverability.col.value")}</th>
-                  <th />
+                  <th aria-label={t("mail.admin.deliverability.copy")} />
                 </tr>
               </thead>
               <tbody>
@@ -376,19 +379,19 @@ export function DeliverabilityAdmin({
         </p>
       )}
       {relay && report && (
-        <div className="ml-dlv-relay" role="status">
+        <output className="ml-dlv-relay">
           {report.checks
             .filter((check) => check.required)
             .map((check) => (
-              <div key={check.id}>
+              <span key={check.id}>
                 <strong>{check.label}</strong>
                 <span className={statusClass(check.status)}>
                   {t(`mail.admin.deliverability.status.${check.status}`)}
                 </span>
                 {check.id === "mx" && check.observed?.length ? <bdi>{check.observed.join(" · ")}</bdi> : null}
-              </div>
+              </span>
             ))}
-        </div>
+        </output>
       )}
       {relay
         ? (report || records.length > 0) && (
@@ -501,6 +504,7 @@ export function DeliveryTest({
         </p>
       )}
       {testOutcome && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Preflight warnings add a paragraph to this delivery result.
         <div role="status">
           <span className={`ad-status${testOutcome.ok ? "" : " refused"}`}>
             {t(testOutcome.ok ? "mail.admin.passed" : "mail.admin.failed")}

@@ -1,9 +1,11 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useEffect, useState } from "react";
-import { comparisonInput, type Revision, type RevisionPair } from "../compare-revisions";
+import { comparisonInput } from "../compare-revisions";
+import type { Revision, RevisionPair } from "../compare-revisions";
 import { fileRevisions } from "../file-revisions";
 import type { HistoricalSnapshotPayload } from "../historical-snapshot";
 import type { OfficeKind } from "../kinds";
@@ -70,26 +72,34 @@ function ReadPair({ fileId, kind, left, right, leftSnapshot, fixedLabels, label 
   const t = useT();
   const [attempt, retry] = useState(0);
   const [input, setInput] = useState<ComparisonInput | null>();
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    setInput(undefined);
-    const read = (nativeRevision: number) =>
-      callCapability<HistoricalSnapshotPayload>("office.version.snapshot", { id: fileId, nativeRevision }, { signal });
-    void Promise.all([leftSnapshot ?? read(left), read(right)])
-      .then(async ([before, after]) => {
-        if (signal.aborted) return;
-        const pair = comparisonInput({ fileId, kind, left, right }, before, after);
-        if (!pair) return setInput(null);
-        const source = { ...pair, name: after.name };
-        const history = await historyFor(source, signal);
-        if (!signal.aborted) setInput({ ...source, history });
-      })
-      .catch(() => {
-        if (!signal.aborted) setInput(null);
-      });
-    return () => controller.abort();
-  }, [fileId, kind, left, right, leftSnapshot, attempt]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        setInput(undefined);
+        const read = (nativeRevision: number) =>
+          callCapability<HistoricalSnapshotPayload>(
+            "office.version.snapshot",
+            { id: fileId, nativeRevision },
+            { signal },
+          );
+        void Promise.all([leftSnapshot ?? read(left), read(right)])
+          .then(async ([before, after]) => {
+            if (signal.aborted) return;
+            const pair = comparisonInput({ fileId, kind, left, right }, before, after);
+            if (!pair) return setInput(null);
+            const source = { ...pair, name: after.name };
+            const history = await historyFor(source, signal);
+            if (!signal.aborted) setInput({ ...source, history });
+          })
+          .catch(() => {
+            if (!signal.aborted) setInput(null);
+          });
+        return () => controller.abort();
+      }),
+    [fileId, kind, left, right, leftSnapshot, attempt],
+  );
 
   if (input === undefined) return <LoadingBar label={t("office.comparison.loading")} />;
   if (!input)

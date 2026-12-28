@@ -4,6 +4,7 @@ import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/c
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   ATTENTION_CARDS_SETTING,
@@ -14,9 +15,11 @@ import {
   KIND_OVERRIDES_SETTING,
   P0_DAILY_CAP_SETTING,
   P0_ESCALATION_MINUTES_SETTING,
-  type AttentionKindDeclaration,
-  type AttentionMetricsResponse,
-  type AttentionP0CapAlertView,
+} from "@open-workspace/core/attention";
+import type {
+  AttentionKindDeclaration,
+  AttentionMetricsResponse,
+  AttentionP0CapAlertView,
 } from "@open-workspace/core/attention";
 import {
   DEFAULT_MENTION_DELAY_SECONDS,
@@ -85,9 +88,13 @@ export default function AdminNotifications({ panel }: { panel?: string }) {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
@@ -244,8 +251,8 @@ export default function AdminNotifications({ panel }: { panel?: string }) {
         </p>
       )}
       {status && (
-        <p className="ad-message" role="status">
-          {status}
+        <p className="ad-message">
+          <output>{status}</output>
         </p>
       )}
 
@@ -298,6 +305,7 @@ export default function AdminNotifications({ panel }: { panel?: string }) {
                   type="checkbox"
                   role="switch"
                   checked={cardsOn}
+                  aria-checked={cardsOn}
                   disabled={!loaded || busy !== ""}
                   onChange={(e) => {
                     setCardsOn(e.target.checked);

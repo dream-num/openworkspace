@@ -2,15 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { AgentNotice } from "@open-workspace/copilot-contracts";
 import type { ProjectRecord } from "@open-workspace/core/projects";
-import {
-  contactFor,
-  currentSource,
-  dashboard,
-  focusOf,
-  linkedFiles,
-  suggestions,
-  type ProjectReview,
-} from "./next-steps.ts";
+import { contactFor, currentSource, dashboard, focusOf, linkedFiles, suggestions } from "./next-steps.ts";
+import type { ProjectReview } from "./next-steps.ts";
 import { receiptKey, reminderItems } from "./reminder-items.ts";
 
 const notice: AgentNotice = { id: "review", title: "Follow-up", at: 1, kind: "work" };

@@ -11,7 +11,8 @@ import { useState } from "react";
 import { AttachmentIcon } from "./AttachmentCards";
 import { capability, useOffered } from "./availability";
 import { OutputFile } from "./OutputFile";
-import { reviewMaterials, type ReviewDraft } from "./review-materials";
+import { reviewMaterials } from "./review-materials";
+import type { ReviewDraft } from "./review-materials";
 
 type Projects = NonNullable<AgentNotice["projects"]>;
 type Minutes = NonNullable<AgentNotice["minutes"]>;
@@ -81,7 +82,9 @@ function Material({
   if (discarded)
     return (
       <div>
-        <span role="status">{t("copilot.next.discarded")}</span>
+        <span>
+          <output>{t("copilot.next.discarded")}</output>
+        </span>
         <Button onClick={() => discard(false)}>
           {t("copilot.next.restore")} · {draft.name}
         </Button>
@@ -137,6 +140,7 @@ export function Preview({ draft }: { draft: ReviewDraft }) {
   if (draft.kind === "sheet")
     return (
       <div className="cp-text">
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The overflow area must be reachable for keyboard scrolling. */}
         <div className="cp-answer-table" tabIndex={0}>
           <table>
             <thead>

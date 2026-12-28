@@ -161,8 +161,10 @@ export function SheetAiCell({ sheet, onClose }: { sheet: OpenSheet; onClose(): v
             </tbody>
           </table>
           {answer.applied && (
-            <p role="status" className="cp-plan-note">
-              {t("copilot.sheetAi.cell.applied", { count: answer.results.length, range: answer.range })}
+            <p className="cp-plan-note">
+              <output>
+                {t("copilot.sheetAi.cell.applied", { count: answer.results.length, range: answer.range })}
+              </output>
             </p>
           )}
           {answer.notices?.map((notice) => (
@@ -177,7 +179,11 @@ export function SheetAiCell({ sheet, onClose }: { sheet: OpenSheet; onClose(): v
           {error}
         </p>
       )}
-      {busy && <p role="status">{t(busy !== "evaluating" ? "copilot.sheetAi.applying" : "copilot.sheetAi.working")}</p>}
+      {busy && (
+        <p>
+          <output>{t(busy !== "evaluating" ? "copilot.sheetAi.applying" : "copilot.sheetAi.working")}</output>
+        </p>
+      )}
       <div className="cp-plan-actions">
         <button
           type="button"
@@ -293,7 +299,9 @@ export function SheetGenerate({ sheet, onClose }: { sheet: OpenSheet; onClose():
     return (
       <section className="cp-plan" aria-label={t("copilot.sheetAi.generate.title")}>
         <h2 className="cp-plan-title">{t("copilot.sheetAi.generate.title")}</h2>
-        <p role="status">{t("copilot.sheetAi.generate.applied")}</p>
+        <p>
+          <output>{t("copilot.sheetAi.generate.applied")}</output>
+        </p>
         <button type="button" className="cp-chip" onClick={onClose}>
           {t("copilot.deck.close")}
         </button>
@@ -375,7 +383,11 @@ export function SheetGenerate({ sheet, onClose }: { sheet: OpenSheet; onClose():
           {error}
         </p>
       )}
-      {busy && <p role="status">{t(busy === "applying" ? "copilot.sheetAi.applying" : "copilot.sheetAi.working")}</p>}
+      {busy && (
+        <p>
+          <output>{t(busy === "applying" ? "copilot.sheetAi.applying" : "copilot.sheetAi.working")}</output>
+        </p>
+      )}
       <div className="cp-plan-actions">
         <button
           type="button"
@@ -489,7 +501,9 @@ export function SheetRevise({ sheet, onClose }: { sheet: OpenSheet; onClose(): v
     return (
       <section className="cp-plan" aria-label={t("copilot.sheetAi.revise.title")}>
         <h2 className="cp-plan-title">{t("copilot.sheetAi.revise.title")}</h2>
-        <p role="status">{t("copilot.sheetAi.revise.applied")}</p>
+        <p>
+          <output>{t("copilot.sheetAi.revise.applied")}</output>
+        </p>
         <button type="button" className="cp-chip" onClick={onClose}>
           {t("copilot.deck.close")}
         </button>
@@ -554,7 +568,11 @@ export function SheetRevise({ sheet, onClose }: { sheet: OpenSheet; onClose(): v
           {error}
         </p>
       )}
-      {busy && <p role="status">{t(busy === "applying" ? "copilot.sheetAi.applying" : "copilot.sheetAi.working")}</p>}
+      {busy && (
+        <p>
+          <output>{t(busy === "applying" ? "copilot.sheetAi.applying" : "copilot.sheetAi.working")}</output>
+        </p>
+      )}
       <div className="cp-plan-actions">
         <button
           type="button"
@@ -692,7 +710,9 @@ export function SheetCanvas({ sheet, onClose }: { sheet: OpenSheet; onClose(): v
     return (
       <section className="cp-plan" aria-label={t("copilot.sheetAi.canvas.title")}>
         <h2 className="cp-plan-title">{t("copilot.sheetAi.canvas.title")}</h2>
-        <p role="status">{t("copilot.sheetAi.canvas.applied", { sheet: canvas?.sheetName ?? "" })}</p>
+        <p>
+          <output>{t("copilot.sheetAi.canvas.applied", { sheet: canvas?.sheetName ?? "" })}</output>
+        </p>
         <button type="button" className="cp-chip" onClick={onClose}>
           {t("copilot.deck.close")}
         </button>
@@ -825,7 +845,11 @@ export function SheetCanvas({ sheet, onClose }: { sheet: OpenSheet; onClose(): v
           {error}
         </p>
       )}
-      {busy && <p role="status">{t(busy === "applying" ? "copilot.sheetAi.applying" : "copilot.sheetAi.working")}</p>}
+      {busy && (
+        <p>
+          <output>{t(busy === "applying" ? "copilot.sheetAi.applying" : "copilot.sheetAi.working")}</output>
+        </p>
+      )}
       <div className="cp-plan-actions">
         {!canvas ? (
           <button

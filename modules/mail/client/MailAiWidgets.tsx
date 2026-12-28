@@ -142,7 +142,7 @@ export function ThreadAiTools({
 
   return (
     <div className="ml-ai-zone">
-      <div className="ml-ai-bar" role="group" aria-label={t("mail.ai.threadActions")}>
+      <fieldset className="ml-ai-bar ow-group" aria-label={t("mail.ai.threadActions")}>
         <button
           type="button"
           className="ml-ai-pill"
@@ -182,7 +182,7 @@ export function ThreadAiTools({
           <AgentEntryMark size={16} />
           <span>{t("mail.ai.ask.title")}</span>
         </button>
-      </div>
+      </fieldset>
       {reason && <p className="ml-why ml-ai-reason">{reason}</p>}
 
       {(summary || summaryProblem) && (

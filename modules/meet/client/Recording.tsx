@@ -3,14 +3,10 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDateTime } from "@open-workspace/client-core/model";
 import { serverStatus } from "@open-workspace/client-core/server";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  recordingNotesCommand,
-  recordingQualities,
-  type CallRecordingStatus,
-  type RecordingQuality,
-  type RecordingView,
-} from "@open-workspace/core/call-artifacts";
+import { recordingNotesCommand, recordingQualities } from "@open-workspace/core/call-artifacts";
+import type { CallRecordingStatus, RecordingQuality, RecordingView } from "@open-workspace/core/call-artifacts";
 import { useCallback, useEffect, useState } from "react";
 import { IncludeVideo } from "./LobbyDetails";
 import { RecordingPlayback } from "./RecordingPlayback";
@@ -43,11 +39,15 @@ export function useCallRecording(call: string | undefined) {
       /* Read again on the next beat. */
     }
   }, [call, installed]);
-  useEffect(() => {
-    void read();
-    const timer = setInterval(() => void read(), POLL_MS);
-    return () => clearInterval(timer);
-  }, [read]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void read();
+        const timer = setInterval(() => void read(), POLL_MS);
+        return () => clearInterval(timer);
+      }),
+    [read],
+  );
   return { status: installed ? status : undefined, refresh: read, modules };
 }
 
@@ -62,10 +62,10 @@ export function RecordingPill({ recording }: { recording?: RecordingNotice }) {
       : "meet.recording.notesPill"
     : "meet.recording.pill";
   return (
-    <div className="mr-pill" role="status" aria-live="polite">
+    <output className="mr-pill">
       <span className="mr-dot" aria-hidden="true" />
       {t(label)}
-    </div>
+    </output>
   );
 }
 
@@ -96,9 +96,11 @@ export function RecordingPanel({
   const minutes = modules && "minutes" in modules && "transcription" in modules;
   const [includeVideo, setIncludeVideo] = useState(false);
   const [quality, setQuality] = useState<RecordingQuality>(defaultQuality);
-  useEffect(() => {
+  const [requestedQuality, setRequestedQuality] = useState(defaultQuality);
+  if (requestedQuality !== defaultQuality) {
+    setRequestedQuality(defaultQuality);
     setQuality(defaultQuality);
-  }, [defaultQuality]);
+  }
   const [asking, setAsking] = useState<"start" | "upgrade" | "stop">();
   const [upgradeId, setUpgradeId] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -140,10 +142,10 @@ export function RecordingPanel({
     }
   };
   const running = status.recording?.state === "recording" ? status.recording.id : undefined;
-  useEffect(() => {
-    if (asking === "upgrade" && upgradeId !== running) setAsking(undefined);
-    if (asking === "start" && on) setAsking(undefined);
-  }, [asking, upgradeId, running, on]);
+
+  if (asking === "upgrade" && upgradeId !== running) setAsking(undefined);
+  if (asking === "start" && on) setAsking(undefined);
+
   const withNotes = status.recording?.notes || (running && requested === running);
   const video = status.recording?.mode === "tracks";
   const canStart = status.start.allowed && (!meeting || minutes);
@@ -186,9 +188,15 @@ export function RecordingPanel({
         </>
       )}
       {organizer && withNotes && requested === running && running && (
-        <p role="status">{t("meet.recording.notesRequested")}</p>
+        <p>
+          <output>{t("meet.recording.notesRequested")}</output>
+        </p>
       )}
-      {status.recording?.state === "finalizing" && <p role="status">{t("meet.recording.saving")}</p>}
+      {status.recording?.state === "finalizing" && (
+        <p>
+          <output>{t("meet.recording.saving")}</output>
+        </p>
+      )}
       {!asking && problem && (
         <p role="alert" className="mr-problem">
           {problem}
@@ -225,6 +233,7 @@ export function RecordingPanel({
       {asking && (
         <div
           className="mr-dialog"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The confirmation panel is embedded in the recording controls and shares their focus scope.
           role="dialog"
           aria-modal="true"
           aria-label={asking === "stop" ? stopTitle : t("meet.recording.confirmTitle")}

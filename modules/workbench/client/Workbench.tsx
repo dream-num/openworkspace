@@ -6,11 +6,13 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { NameSearch, UnifiedSearch } from "@open-workspace/client-core/knowledge";
 import { nameFilter } from "@open-workspace/client-core/names";
 import { filePath } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { isContainer, trashedIds } from "@open-workspace/core/files";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Management } from "./Management";
-import { useNames, type NamedApp } from "./names";
+import { useNames } from "./names";
+import type { NamedApp } from "./names";
 import { areaOffered } from "./offered";
 import { managementSources } from "./responsibilities";
 import "./workbench.css";
@@ -42,22 +44,26 @@ function WorkbenchPage({
   /** Whether content can be searched. Unknown at first, and the other search is not shown in the meantime. */
   const [searchable, setSearchable] = useState<boolean>();
   const checkSearch = !manage && !!session?.principal && !session.servicesOff?.includes("knowledge");
-  useEffect(() => {
-    setSearchable(session === undefined || checkSearch ? undefined : false);
-    if (!checkSearch) return;
-    let live = true;
-    void capabilityAvailability("knowledge.search").then(
-      (availability) => {
-        if (live) setSearchable(availability?.state === "ready");
-      },
-      () => {
-        if (live) setSearchable(false);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [checkSearch, session === undefined]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setSearchable(session === undefined || checkSearch ? undefined : false);
+        if (!checkSearch) return;
+        let live = true;
+        void capabilityAvailability("knowledge.search").then(
+          (availability) => {
+            if (live) setSearchable(availability?.state === "ready");
+          },
+          () => {
+            if (live) setSearchable(false);
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [checkSearch, session === undefined],
+  );
   // A program that signed in as a service has no desk and no responsibilities of a person.
   const person = session?.principal?.kind === "person";
   const duties = useMemo(

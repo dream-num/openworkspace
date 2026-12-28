@@ -10,5 +10,6 @@ const marks = new Map(
 );
 export function PlatformMark({ platform, size = 32 }: { platform: string; size?: number }) {
   const Mark = marks.get(platform === "lark" ? "feishu" : platform) ?? MessagesSquare;
+  // oxlint-disable-next-line react/static-components -- The module-level platform map already contains the artwork components.
   return <Mark className="id-platform-mark" size={size} />;
 }

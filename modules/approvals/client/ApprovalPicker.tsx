@@ -6,14 +6,15 @@ import { UserText } from "@open-workspace/client-core/text";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { ExternalLink, Eye, ListFilter, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  approvalRequestStatuses,
-  type ApprovalHubItem,
-  type ApprovalRequestDetail,
-  type ApprovalRequestStatus,
-  type ApprovalTemplateView,
+import { approvalRequestStatuses } from "@open-workspace/core/approvals";
+import type {
+  ApprovalHubItem,
+  ApprovalRequestDetail,
+  ApprovalRequestStatus,
+  ApprovalTemplateView,
 } from "@open-workspace/core/approvals";
 import { useEffect, useId, useState } from "react";
 import { approvalsApi } from "./api";
@@ -69,7 +70,9 @@ export function LinkedRequest({ id, onClose }: { id: string; onClose: () => void
           </footer>
         </>
       ) : (
-        <p role="status">{t(detail === null ? "approvals.materials.hiddenRequest" : "approvals.loading")}</p>
+        <p>
+          <output>{t(detail === null ? "approvals.materials.hiddenRequest" : "approvals.loading")}</output>
+        </p>
       )}
     </Modal>
   );
@@ -118,46 +121,50 @@ export function ApprovalPicker({
       live = false;
     };
   }, []);
-  useEffect(() => {
-    let live = true;
-    setLoading(true);
-    setError("");
-    if (!after) setItems([]);
-    const days = activityCalendar();
-    const end = days.bounds(to);
-    const timer = window.setTimeout(
-      () => {
-        void approvalsApi
-          .listHub({
-            kind: "template",
-            picker: { query, after },
-            limit: 25,
-            state: state || undefined,
-            templateId: templateId || undefined,
-            dateFrom: days.bounds(from)?.start,
-            dateTo: end ? end.end - 1 : undefined,
-          })
-          .then(
-            (result) => {
-              if (!live) return;
-              setItems((previous) => (after ? [...previous, ...result.items] : result.items));
-              setHasMore(!!result.hasMore);
-            },
-            (cause) => {
-              if (live) setError(errorText(cause));
-            },
-          )
-          .finally(() => {
-            if (live) setLoading(false);
-          });
-      },
-      query && !after ? 200 : 0,
-    );
-    return () => {
-      live = false;
-      window.clearTimeout(timer);
-    };
-  }, [query, after, templateId, state, from, to]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setLoading(true);
+        setError("");
+        if (!after) setItems([]);
+        const days = activityCalendar();
+        const end = days.bounds(to);
+        const timer = window.setTimeout(
+          () => {
+            void approvalsApi
+              .listHub({
+                kind: "template",
+                picker: { query, after },
+                limit: 25,
+                state: state || undefined,
+                templateId: templateId || undefined,
+                dateFrom: days.bounds(from)?.start,
+                dateTo: end ? end.end - 1 : undefined,
+              })
+              .then(
+                (result) => {
+                  if (!live) return;
+                  setItems((previous) => (after ? [...previous, ...result.items] : result.items));
+                  setHasMore(!!result.hasMore);
+                },
+                (cause) => {
+                  if (live) setError(errorText(cause));
+                },
+              )
+              .finally(() => {
+                if (live) setLoading(false);
+              });
+          },
+          query && !after ? 200 : 0,
+        );
+        return () => {
+          live = false;
+          window.clearTimeout(timer);
+        };
+      }),
+    [query, after, templateId, state, from, to],
+  );
   const visible = items.filter((item) => item.id !== exclude && !selected.includes(item.id));
   const last = items.at(-1);
   return (
@@ -287,7 +294,11 @@ export function ApprovalPicker({
             {t("approvals.materials.loadMore")}
           </button>
         ) : (
-          !visible.length && <p role="status">{t("approvals.materials.empty")}</p>
+          !visible.length && (
+            <p>
+              <output>{t("approvals.materials.empty")}</output>
+            </p>
+          )
         )}
       </div>
       <footer className="dialog-actions">

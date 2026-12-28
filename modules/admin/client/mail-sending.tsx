@@ -6,7 +6,8 @@ import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { MailSenderView, SenderRecord } from "@open-workspace/core/notification";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import "./regions.css";
 import "./mail.css";
 
@@ -65,7 +66,8 @@ export default function WorkspaceMail() {
   const who = useSession();
   const [view, setView] = useState<MailSenderView>();
   const [failure, setFailure] = useState("");
-  const [to, setTo] = useState("");
+  const [recipient, setTo] = useState("");
+  const to = recipient || who?.principal?.user.email || "";
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState("");
   const when = (at: number) => displayDate(at, locale, { dateStyle: "medium", timeStyle: "short" });
@@ -82,9 +84,6 @@ export default function WorkspaceMail() {
     [],
   );
   useEffect(() => void load(), [load]);
-  useEffect(() => {
-    if (!to && who?.principal?.user.email) setTo(who.principal.user.email);
-  }, [who, to]);
 
   async function test(event: FormEvent) {
     event.preventDefault();
@@ -203,8 +202,8 @@ export default function WorkspaceMail() {
             </form>
             {view.state === "not_configured" && <p className="ad-hint">{t("admin.mail.test.needsRoute")}</p>}
             {said && (
-              <p className="ad-message" role="status">
-                {said}
+              <p className="ad-message">
+                <output>{said}</output>
               </p>
             )}
           </section>

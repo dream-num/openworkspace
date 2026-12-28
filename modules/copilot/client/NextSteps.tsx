@@ -1,5 +1,6 @@
 import { currentSession, sessionScope, useSession } from "@open-workspace/client-core/account";
-import { appById, type ApprovalFormProps, type ScheduleSurfaceProps } from "@open-workspace/client-core/apps";
+import { appById } from "@open-workspace/client-core/apps";
+import type { ApprovalFormProps, ScheduleSurfaceProps } from "@open-workspace/client-core/apps";
 import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import { translateParts, useT } from "@open-workspace/client-core/i18n";
 import { displayFormats, displayTimeZone } from "@open-workspace/client-core/localization";
@@ -26,15 +27,18 @@ import {
   ShieldCheck,
   Workflow,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
+import { Menu } from "@open-workspace/client-core/ui/Menu";
+import type { MenuEntry } from "@open-workspace/client-core/ui/Menu";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import { TextArea } from "@open-workspace/client-core/ui/TextArea";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { AgentConversation, ScheduledActionList } from "@open-workspace/copilot-contracts";
 import type { Principal } from "@open-workspace/core/api";
-import { PROJECT_CAPABILITIES, type ProjectRecord } from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import type { ProjectRecord } from "@open-workspace/core/projects";
 import { createTimeService } from "@open-workspace/intl/time";
 import { Suspense, useEffect, useState } from "react";
 import {
@@ -47,10 +51,8 @@ import {
   stepOperations,
   steps,
   suggestions,
-  type Person,
-  type Step,
-  type StepSource,
 } from "./next-steps";
+import type { Person, Step, StepSource } from "./next-steps";
 import { OutputFile } from "./OutputFile";
 import { reviewMaterials } from "./review-materials";
 import { Preview, suggestedTime } from "./ReviewMaterials";
@@ -130,6 +132,7 @@ export function NextSteps({
   const [current, choose] = useState<Step | undefined>(direct?.step);
   const [guided, setGuided] = useState(!!direct);
   const [available, setAvailable] = useState<Step[]>();
+  const [failed, setFailed] = useState(false);
   const chat = useOfferedApp("chat");
   const mail = useOfferedApp("mail");
   useEffect(() => {
@@ -149,24 +152,28 @@ export function NextSteps({
     };
   }, [scope]);
   const [context, setContext] = useState<Context>();
-  const [failed, setFailed] = useState(false);
+
   const [results, setResults] = useState<Partial<Record<Step, Result>>>({});
   const open = !!current;
   const projectId = source.project?.id;
-  useEffect(() => {
-    if (!open) return;
-    const controller = new AbortController();
-    setFailed(false);
-    void readContext(source, controller.signal).then(
-      (result) => {
-        if (!controller.signal.aborted) setContext(result);
-      },
-      () => {
-        if (!controller.signal.aborted) setFailed(true);
-      },
-    );
-    return () => controller.abort();
-  }, [open, projectId, source.id, scope]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!open) return;
+        const controller = new AbortController();
+        setFailed(false);
+        void readContext(source, controller.signal).then(
+          (result) => {
+            if (!controller.signal.aborted) setContext(result);
+          },
+          () => {
+            if (!controller.signal.aborted) setFailed(true);
+          },
+        );
+        return () => controller.abort();
+      }),
+    [open, projectId, source.id, scope],
+  );
   const start = (key: Step, follow = false) => {
     capture(live);
     setGuided(follow);
@@ -296,7 +303,9 @@ export function NextSteps({
               </Button>
             )
           ) : (
-            <p role="status">{t("copilot.next.unavailable", { action: label(current) })}</p>
+            <p>
+              <output>{t("copilot.next.unavailable", { action: label(current) })}</output>
+            </p>
           )}
         </Dialog>
       )}
@@ -861,8 +870,10 @@ function ReviewStep({
         </p>
         {waiting && !error && loading}
         {unavailable && (
-          <p role="status">
-            {step === "mail" ? t("copilot.next.needsMailbox") : t("copilot.next.unavailable", { action: label })}
+          <p>
+            <output>
+              {step === "mail" ? t("copilot.next.needsMailbox") : t("copilot.next.unavailable", { action: label })}
+            </output>
           </p>
         )}
         {error && <p role="alert">{error}</p>}

@@ -5,13 +5,10 @@ import { localeNames, useT } from "@open-workspace/client-core/i18n";
 import { can } from "@open-workspace/client-core/model";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  officeLocaleCapabilities as ids,
-  type DocumentLocaleSettings,
-  type DocumentLocaleUpdate,
-  type EngineLimit,
-} from "@open-workspace/core/office-locale";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { officeLocaleCapabilities as ids } from "@open-workspace/core/office-locale";
+import type { DocumentLocaleSettings, DocumentLocaleUpdate, EngineLimit } from "@open-workspace/core/office-locale";
+import { useEffect, useId, useState } from "react";
+import type { FormEvent } from "react";
 import "./settings.css";
 
 /*
@@ -194,8 +191,8 @@ export function DocumentSettingsDialog({ file, onClose }: EditorDialogProps) {
             </p>
           )}
           {!editable && (
-            <p className="office-review-status" role="status">
-              {t("workspace.askForAccess")}
+            <p className="office-review-status">
+              <output>{t("workspace.askForAccess")}</output>
             </p>
           )}
           {error && (

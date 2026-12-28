@@ -1,11 +1,13 @@
-import { digestDeliveries, type ConversationView, type DigestView } from "@open-workspace/chat-contracts";
+import { digestDeliveries } from "@open-workspace/chat-contracts";
+import type { ConversationView, DigestView } from "@open-workspace/chat-contracts";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Lock, MessageCircleReply } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import type { Availability } from "@open-workspace/core/capability";
-import { useEffect, useState } from "react";
+import { useId, useEffect, useState } from "react";
 import { chatApi } from "./api";
 import { conversationHref, useHomePane } from "./home-pane";
 
@@ -25,6 +27,7 @@ export function DigestSection({
   manages: boolean;
   onClose(): void;
 }) {
+  const controlId = useId();
   const t = useT();
   const inHome = useHomePane();
   const locale = useLocale();
@@ -46,22 +49,26 @@ export function DigestSection({
       live = false;
     };
   }, [conversation.id, manages, conversation.agent?.mode]);
-  useEffect(() => {
-    let live = true;
-    setUsable(undefined);
-    if (manages)
-      void chatApi.digestAvailability().then(
-        (found) => {
-          if (live) setUsable(found ?? null);
-        },
-        () => {
-          if (live) setUsable(null);
-        },
-      );
-    return () => {
-      live = false;
-    };
-  }, [conversation.id, manages, locale]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setUsable(undefined);
+        if (manages)
+          void chatApi.digestAvailability().then(
+            (found) => {
+              if (live) setUsable(found ?? null);
+            },
+            () => {
+              if (live) setUsable(null);
+            },
+          );
+        return () => {
+          live = false;
+        };
+      }),
+    [conversation.id, manages, locale],
+  );
 
   async function act(change: () => Promise<DigestView>, optimistic?: Partial<DigestView>) {
     const previous = view;
@@ -148,8 +155,9 @@ export function DigestSection({
         </p>
       )}
       {view?.frequency && (
-        <label className="ch-check">
+        <label aria-labelledby={`${controlId}-subscribe-label`} htmlFor={`${controlId}-subscribe`} className="ch-check">
           <input
+            id={`${controlId}-subscribe`}
             type="checkbox"
             checked={view.subscribed}
             disabled={busy}
@@ -158,14 +166,14 @@ export function DigestSection({
               void act(() => chatApi.subscribeDigest(conversation.id, subscribed), { subscribed });
             }}
           />
-          <span>
+          <span id={`${controlId}-subscribe-label`}>
             <strong>{t("chat.digest.subscribe")}</strong>
             <small>{t("chat.digest.subscribeMeans")}</small>
           </span>
         </label>
       )}
       {latest && (
-        <div className="ch-catchup-card" role="group" aria-label={t("chat.digest.mine", { period: latest.period })}>
+        <fieldset className="ow-group ch-catchup-card" aria-label={t("chat.digest.mine", { period: latest.period })}>
           <header>
             <h3>{t("chat.digest.mine", { period: latest.period })}</h3>
             <span className="ch-catchup-private">
@@ -191,7 +199,7 @@ export function DigestSection({
           <footer>
             <small>{displayDate(latest.at, locale, { dateStyle: "medium", timeStyle: "short" })}</small>
           </footer>
-        </div>
+        </fieldset>
       )}
       {error && (
         <p className="ch-error" role="alert">

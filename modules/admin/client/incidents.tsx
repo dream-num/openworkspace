@@ -9,23 +9,24 @@ import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { errorText } from "@open-workspace/client-core/shell";
 import { askSecretary } from "@open-workspace/client-core/surface";
 import { TriangleAlert } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { adminPrivilegeIds, adminRoleCapabilities, type AdminMeResult } from "@open-workspace/core/admin-roles";
-import {
-  aiopsCapabilities,
-  incidentSeverities,
-  incidentStates,
-  type EmergencyStopState,
-  type Incident,
-  type IncidentDiagnosisResult,
-  type IncidentRemediationResult,
-  type IncidentSeverity,
-  type IncidentState,
-  type PatrolRun,
-  type RunbookEffectivenessStat,
+import { adminPrivilegeIds, adminRoleCapabilities } from "@open-workspace/core/admin-roles";
+import type { AdminMeResult } from "@open-workspace/core/admin-roles";
+import { aiopsCapabilities, incidentSeverities, incidentStates } from "@open-workspace/core/aiops";
+import type {
+  EmergencyStopState,
+  Incident,
+  IncidentDiagnosisResult,
+  IncidentRemediationResult,
+  IncidentSeverity,
+  IncidentState,
+  PatrolRun,
+  RunbookEffectivenessStat,
 } from "@open-workspace/core/aiops";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import "./incidents.css";
 
 interface IncidentDetailResult {
@@ -223,9 +224,13 @@ export function IncidentsSection({ onOpenIncident }: { onOpenIncident?: (inciden
     }
   }, [stateFilter, severityFilter]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   useEffect(() => {
     onOpenIncident?.(detail?.incident.id);
@@ -445,8 +450,8 @@ export function IncidentsSection({ onOpenIncident }: { onOpenIncident?: (inciden
       <h2>{t("admin.aiops.sectionTitle")}</h2>
       <p className="ad-lead">{t("admin.aiops.sectionLead")}</p>
       {!modelsConfigured && (
-        <p className="ad-message" role="status" data-testid="aiops-no-model-notice">
-          {t("admin.aiops.noModelNotice")}
+        <p className="ad-message" data-testid="aiops-no-model-notice">
+          <output>{t("admin.aiops.noModelNotice")}</output>
         </p>
       )}
 
@@ -505,8 +510,8 @@ export function IncidentsSection({ onOpenIncident }: { onOpenIncident?: (inciden
         </p>
       )}
       {notice && (
-        <p className="ad-message" role="status">
-          {notice}
+        <p className="ad-message">
+          <output>{notice}</output>
         </p>
       )}
       {loading && !incidents && <LoadingBar label={t("admin.loading")} />}
@@ -660,7 +665,7 @@ export function IncidentsSection({ onOpenIncident }: { onOpenIncident?: (inciden
               <textarea
                 className="ad-input"
                 required
-                autoFocus
+                ref={focusOnMount}
                 aria-label={t("admin.aiops.emergencyStop.reasonLabel")}
                 placeholder={t("admin.aiops.emergencyStop.reasonPlaceholder")}
                 value={stopReason}
@@ -755,8 +760,8 @@ export function IncidentsSection({ onOpenIncident }: { onOpenIncident?: (inciden
               {(!modelsConfigured ||
                 diagnosis.modelConfigured === false ||
                 diagnosis.secretaryDiagnosisAvailable === false) && (
-                <p className="ad-message" role="status" data-testid="aiops-diagnosis-no-model-notice">
-                  {t("admin.aiops.noModelNotice")}
+                <p className="ad-message" data-testid="aiops-diagnosis-no-model-notice">
+                  <output>{t("admin.aiops.noModelNotice")}</output>
                 </p>
               )}
               <ul className="aiops-checks">

@@ -3,6 +3,7 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { Info } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { OAuthClientPolicyRules } from "@open-workspace/core/api";
@@ -42,25 +43,29 @@ export default function Apps() {
   const [attempt, setAttempt] = useState(0);
 
   // Personal installations may have neither list. A failed catalog lookup is not proof of that.
-  useEffect(() => {
-    let live = true;
-    setAvailable(undefined);
-    const capability = (id: string) =>
-      capabilityAvailability(id, { refresh: attempt > 0 }).then((value) =>
-        Boolean(value && value.state !== "not_enabled" && value.state !== "unsupported"),
-      );
-    void Promise.all([capability("identity.client.list"), capability(serviceAccountCapabilities.list.id)]).then(
-      ([clients, accounts]) => {
-        if (live) setAvailable({ clients, accounts });
-      },
-      () => {
-        if (live) setAvailable(null);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [attempt]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setAvailable(undefined);
+        const capability = (id: string) =>
+          capabilityAvailability(id, { refresh: attempt > 0 }).then((value) =>
+            Boolean(value && value.state !== "not_enabled" && value.state !== "unsupported"),
+          );
+        void Promise.all([capability("identity.client.list"), capability(serviceAccountCapabilities.list.id)]).then(
+          ([clients, accounts]) => {
+            if (live) setAvailable({ clients, accounts });
+          },
+          () => {
+            if (live) setAvailable(null);
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [attempt],
+  );
 
   return (
     <>
@@ -116,11 +121,11 @@ function AppClients() {
 
   const load = useCallback(() => {
     setFailure("");
-    callCapability<Client[]>("identity.client.list").then(setClients, (error: unknown) =>
-      setFailure(t(errorText(error))),
-    );
+    callCapability<Client[]>("identity.client.list")
+      .then(setClients)
+      .catch((error: unknown) => setFailure(t(errorText(error))));
   }, [t]);
-  useEffect(load, [load]);
+  useEffect(() => scheduleLoad(load), [load]);
   const date = (value: number) => displayDate(value, locale, { dateStyle: "medium" });
 
   async function choose(client: Client, policy: string) {
@@ -298,6 +303,7 @@ function AppClients() {
                 type="checkbox"
                 role="switch"
                 checked={readOnly}
+                aria-checked={readOnly}
                 onChange={(event) => setReadOnly(event.target.checked)}
               />
               <span>

@@ -4,22 +4,25 @@ import { DepartmentSelect } from "@open-workspace/client-core/people/DepartmentP
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Contact, Download, File, Globe, Search, ShieldCheck, Users } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Tabs } from "@open-workspace/client-core/ui/Tabs";
-import {
-  accessReviewSubjectKinds,
-  type AccessReviewByPersonResult,
-  type AccessReviewBySubjectResult,
-  type AccessReviewExportResult,
-  type AccessReviewResource,
-  type AccessReviewGrant,
-  type AccessReviewSubjectKind,
+import { accessReviewSubjectKinds } from "@open-workspace/core/access-review";
+import type {
+  AccessReviewByPersonResult,
+  AccessReviewBySubjectResult,
+  AccessReviewExportResult,
+  AccessReviewResource,
+  AccessReviewGrant,
+  AccessReviewSubjectKind,
 } from "@open-workspace/core/access-review";
-import { adminPrivilegeIds, type AdminMeResult, type AdminRole } from "@open-workspace/core/admin-roles";
+import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
+import type { AdminMeResult, AdminRole } from "@open-workspace/core/admin-roles";
 import type { Department } from "@open-workspace/core/departments";
 import type { OrganizationRole } from "@open-workspace/core/org-roles";
-import { workspaceRoles, type Group, type Member } from "@open-workspace/core/organization";
+import { workspaceRoles } from "@open-workspace/core/organization";
+import type { Group, Member } from "@open-workspace/core/organization";
 import { useEffect, useId, useMemo, useState } from "react";
 import { AccessSource, EffectiveRow, Publications, ResourceLabel } from "./AccessDetails";
 import { MemberPolicies } from "./MemberPolicies";
@@ -195,10 +198,14 @@ function Review({ group, person }: { group: string; person: string }) {
     }
   };
 
-  useEffect(() => {
-    if (person) void runPersonReview();
-    else if (group) void runSubjectReview();
-  }, [person, group]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (person) void runPersonReview();
+        else if (group) void runSubjectReview();
+      }),
+    [person, group],
+  );
 
   const runExport = async (format: "csv" | "json") => {
     setExporting(true);

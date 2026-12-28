@@ -34,6 +34,7 @@ import {
   Volume2,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { routes } from "@open-workspace/core/api";
@@ -41,12 +42,14 @@ import {
   applyPresentationOperation,
   orderedPresentationOperations,
   PRESENTATION_DEFAULTS,
-  type CallPresentation,
-  type PresentableKind,
-  type PresentationEffectiveRights,
-  type PresentationViewState,
 } from "@open-workspace/core/call-presentation";
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import type {
+  CallPresentation,
+  PresentableKind,
+  PresentationEffectiveRights,
+  PresentationViewState,
+} from "@open-workspace/core/call-presentation";
+import { useLayoutEffect, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { HostingAgent } from "./AgentTile";
 import { MEET_EVENTS } from "./common";
 import {
@@ -276,7 +279,11 @@ export function PresentFileDialog({
                 </>
               )
             )}
-            {starting && lecture && <small role="status">{t("meet.present.preparingLecture")}</small>}
+            {starting && lecture && (
+              <small>
+                <output>{t("meet.present.preparingLecture")}</output>
+              </small>
+            )}
           </div>
         )}
         <label className="mc-present-viewonly" data-testid="present-view-only-option">
@@ -331,21 +338,25 @@ export function usePresentedFile(call: string | undefined, local: CallPresentati
     refresh,
   );
   const hasLocal = !!local;
-  useEffect(() => {
-    setRemote(undefined);
-    if (!call || hasLocal) return;
-    let active = true;
-    void callCapability<{ presentation?: CallPresentation }>("meet.present.get", { call })
-      .then(({ presentation }) => {
-        if (active && presentation) setRemote({ call, value: presentation });
-      })
-      .catch(() => {
-        /* The next live change or reconnect retries the read. */
-      });
-    return () => {
-      active = false;
-    };
-  }, [call, hasLocal, revision]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setRemote(undefined);
+        if (!call || hasLocal) return;
+        let active = true;
+        void callCapability<{ presentation?: CallPresentation }>("meet.present.get", { call })
+          .then(({ presentation }) => {
+            if (active && presentation) setRemote({ call, value: presentation });
+          })
+          .catch(() => {
+            /* The next live change or reconnect retries the read. */
+          });
+        return () => {
+          active = false;
+        };
+      }),
+    [call, hasLocal, revision],
+  );
   return local ?? (call && remote?.call === call ? remote.value : undefined);
 }
 
@@ -420,8 +431,11 @@ export function PresentationStage({
   const [loadError, setLoadError] = useState<string>();
   const [following, setFollowing] = useState(true);
   const followingRef = useRef(true);
-  followingRef.current = following;
+  useLayoutEffect(() => {
+    followingRef.current = following;
+  });
   const [deck, setDeck] = useState<PresentationDeckState>();
+  const [Preview, setPreview] = useState<NonNullable<PresentationBridge["deck"]>["Preview"]>();
   const [showSlides, setShowSlides] = useState(false);
   const [showNotes, setShowNotes] = useState(false);
   const [consoleOpen, setConsoleOpen] = useState(false);
@@ -443,6 +457,7 @@ export function PresentationStage({
   const autoPlay = !!lecture && isPresenter;
   useEffect(() => {
     if (!playing) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Synchronize the presenter console and fullscreen listeners with the external playback session.
       setConsoleOpen(false);
       return;
     }
@@ -473,9 +488,12 @@ export function PresentationStage({
       setFull(false);
     };
   }, [playing, isPresenter]);
-  useEffect(() => {
-    if (autoPlay && playing && !phone) setConsoleOpen(true);
-  }, [autoPlay, playing, phone]);
+  const shouldOpen = autoPlay && playing && !phone;
+  const [wasAutoPlaying, setWasAutoPlaying] = useState(false);
+  if (wasAutoPlaying !== shouldOpen) {
+    setWasAutoPlaying(shouldOpen);
+    if (shouldOpen) setConsoleOpen(true);
+  }
   const toggleFull = async () => {
     try {
       if (full) await document.exitFullscreen();
@@ -507,7 +525,9 @@ export function PresentationStage({
   const userName = account?.principal?.user.name ?? "";
   const userPicture = account?.principal?.user.picture;
   const latestViewRef = useRef<PresentationViewState | undefined>(presenting.view);
-  latestViewRef.current = presenting.view;
+  useLayoutEffect(() => {
+    latestViewRef.current = presenting.view;
+  });
 
   useEffect(() => {
     const container = containerRef.current;
@@ -592,6 +612,7 @@ export function PresentationStage({
         session = mounted;
         const bridge = mounted.presentation;
         bridgeRef.current = bridge;
+        setPreview(() => bridge?.deck?.Preview);
 
         if (bridge?.deck) {
           setDeck(bridge.deck.state());
@@ -682,6 +703,7 @@ export function PresentationStage({
     return () => {
       disposed = true;
       bridgeRef.current = undefined;
+      setPreview(undefined);
       for (const stop of cleanups) stop();
       session?.dispose();
     };
@@ -702,6 +724,7 @@ export function PresentationStage({
     if (!isPresenter && !following) {
       if (!playback) return;
       followingRef.current = true;
+      // oxlint-disable-next-line react/set-state-in-effect -- Follow a new server-issued lecture playback revision as the deck applies it.
       setFollowing(true);
     }
     void bridge.apply(orderedPresentationOperations(presenting.view)).then(() => {
@@ -786,7 +809,6 @@ export function PresentationStage({
     }
   }, [call, onError]);
 
-  const Preview = bridgeRef.current?.deck?.Preview;
   const nextSlide = deck && deck.slides[deck.activeIndex + 1];
   const activeSlide = deck && deck.activeIndex >= 0 ? deck.slides[deck.activeIndex] : undefined;
   const narrateDisabledReason = hostingAgent?.held ? t("meet.present.narrateHeld") : narrateWhy;
@@ -864,6 +886,7 @@ export function PresentationStage({
       data-active-slide-index={deck ? String(deck.activeIndex) : ""}
     >
       {showBar && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The shared file bar contains separate block groups of presentation controls.
         <div className="mc-file-bar" data-testid="presentation-bar" role="status">
           <div className="mc-file-bar-title">
             {iconForKind(fileKind)}
@@ -1008,15 +1031,14 @@ export function PresentationStage({
         </div>
       )}
       {!playing && rightsBannerText && (
-        <div
+        <output
           className="mc-file-rights-banner"
-          role="status"
           data-testid="presentation-rights-banner"
           data-reason={rightsBannerReason}
         >
           <Lock size={14} />
           <span>{rightsBannerText}</span>
-        </div>
+        </output>
       )}
 
       <div className="mc-file-workspace">

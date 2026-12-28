@@ -1,7 +1,8 @@
 import { appById } from "@open-workspace/client-core/apps";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
-import { firstDaySampleCapabilities as samples, type FirstDaySamples } from "@open-workspace/core/setup";
+import { firstDaySampleCapabilities as samples } from "@open-workspace/core/setup";
+import type { FirstDaySamples } from "@open-workspace/core/setup";
 import { useEffect, useState } from "react";
 
 export default function SampleFiles({ servicesOff }: { servicesOff?: readonly string[] }) {
@@ -52,7 +53,12 @@ function PersonalSamples() {
       setBusy(false);
     }
   }
-  if (view?.state === "withdrawn") return removed ? <p role="status">{t("drive.setup.samplesRemoved")}</p> : null;
+  if (view?.state === "withdrawn")
+    return removed ? (
+      <p>
+        <output>{t("drive.setup.samplesRemoved")}</output>
+      </p>
+    ) : null;
   if (!view && !error) return null;
   return (
     <section aria-label={t("drive.setup.samples")}>

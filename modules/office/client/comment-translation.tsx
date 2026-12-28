@@ -92,6 +92,7 @@ export function CommentTranslationMenu(comment: Comment) {
     if (focus) menu.querySelector("button")?.focus();
   }
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Pointer movement and focus track the lifetime of the nested translation submenu.
     <li
       className="office-comment-translate"
       onPointerEnter={(event) => {
@@ -148,8 +149,18 @@ export function CommentTranslationResult({ unitId, subUnitId, threadId, commentI
     current.current = undefined;
     setResult(undefined);
   };
+  const [translated, setTranslated] = useState({ unitId, subUnitId, threadId, commentId, text });
+  if (
+    translated.unitId !== unitId ||
+    translated.subUnitId !== subUnitId ||
+    translated.threadId !== threadId ||
+    translated.commentId !== commentId ||
+    translated.text !== text
+  ) {
+    setTranslated({ unitId, subUnitId, threadId, commentId, text });
+    setResult(undefined);
+  }
   useEffect(() => {
-    clear();
     const listen: Listener = (comment, to, request) => {
       if (
         comment.unitId !== unitId ||
@@ -187,6 +198,7 @@ export function CommentTranslationResult({ unitId, subUnitId, threadId, commentI
       language: languageName(to, new Intl.DisplayNames([locale], { type: "language" })),
     });
   return (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The translation groups its language, dismiss control and translated block.
     <div className="office-comment-translation" role="status">
       <div>
         {label}

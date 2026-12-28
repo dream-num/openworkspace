@@ -18,21 +18,12 @@ import { Figure, QuickField, Widget } from "@open-workspace/client-core/widget-k
 import type { PlainDate, WeekDay } from "@open-workspace/core/localization";
 import { MEETING_CODE } from "@open-workspace/core/meeting-code";
 import { addDays, addMonths, calendarDays, daysBetween } from "@open-workspace/intl/time";
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointer } from "react";
-import {
-  agendaDays,
-  daysAhead,
-  gaps,
-  lanes,
-  named,
-  nextOf,
-  ribbon,
-  WORKDAY,
-  type AgendaDay,
-  type AgendaEvent,
-  type Gap,
-} from "./agenda";
-import { clock, useAgenda, useAgendaActions, useSampleAgenda, type AgendaActions } from "./agenda-desk";
+import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, PointerEvent as ReactPointer } from "react";
+import { agendaDays, daysAhead, gaps, lanes, named, nextOf, ribbon, WORKDAY } from "./agenda";
+import type { AgendaDay, AgendaEvent, Gap } from "./agenda";
+import { clock, useAgenda, useAgendaActions, useSampleAgenda } from "./agenda-desk";
+import type { AgendaActions } from "./agenda-desk";
 import { calendarApi } from "./api";
 import { dateText, dayNumber, hourText } from "./format";
 import { monthDays } from "./layout";
@@ -121,7 +112,7 @@ const Join = ({ room }: { room: NonNullable<Room> }) => {
 function Answer({ event, actions, joining }: { event: AgendaEvent; actions: AgendaActions; joining?: boolean }) {
   const t = useT();
   return (
-    <span className="ag-answer" role="group" aria-label={t("calendar.going")}>
+    <fieldset className="ag-answer ow-group" aria-label={t("calendar.going")}>
       <Button
         size="sm"
         variant={joining ? "tonal" : "filled"}
@@ -138,7 +129,7 @@ function Answer({ event, actions, joining }: { event: AgendaEvent; actions: Agen
       >
         {t("calendar.desk.skip")}
       </Button>
-    </span>
+    </fieldset>
   );
 }
 
@@ -518,7 +509,11 @@ function Plan({
   const [adding, setAdding] = useState<number>();
   const next = nextOf(day.events, now);
   const room = useRoom(today ? next : undefined, now);
-  useEffect(() => setAdding(undefined), [day.date]);
+  const [addingDay, setAddingDay] = useState(day.date);
+  if (addingDay !== day.date) {
+    setAddingDay(day.date);
+    setAdding(undefined);
+  }
   const left = day.events.filter((event) => event.allDay || event.end > now || !today);
   let free = day.end > now ? gaps(day, now) : [];
   const EVENT = 46,
@@ -620,7 +615,7 @@ function Week({ days, now, compact, actions }: Shared & { days: AgendaDay[] }) {
   const format = useFormatLocale();
   const board = useRef<HTMLDivElement>(null);
   const dragged = useRef(false);
-  const [drag, setDrag] = useState<{ id: string; minutes: number; column: number }>();
+  const [drag, setDrag] = useState<{ id: string; minutes: number; column: number; height: number }>();
   const [adding, setAdding] = useState<{ date: PlainDate; start: number }>();
   const spans = days.map((day) => ribbon(day, now));
   const first = Math.min(...spans.map(({ from }, index) => (from - days[index].start) / HOUR)),
@@ -634,7 +629,7 @@ function Week({ days, now, compact, actions }: Shared & { days: AgendaDay[] }) {
     if (!event.editable || down.button || down.pointerType !== "mouse" || !board.current || actions.busy) return;
     const box = board.current.getBoundingClientRect();
     const across = getComputedStyle(board.current).direction === "rtl" ? -1 : 1;
-    let to: { id: string; minutes: number; column: number } | undefined;
+    let to: { id: string; minutes: number; column: number; height: number } | undefined;
     const move = (at: PointerEvent) => {
       const x = (at.clientX - down.clientX) * across,
         y = at.clientY - down.clientY;
@@ -642,6 +637,7 @@ function Week({ days, now, compact, actions }: Shared & { days: AgendaDay[] }) {
       dragged.current = true;
       to = {
         id: event.id,
+        height: box.height,
         minutes: Math.round((y / box.height) * hours * 4) * 15,
         column: Math.max(0, Math.min(days.length - 1, column + Math.round(x / (box.width / days.length)))),
       };
@@ -721,6 +717,7 @@ function Week({ days, now, compact, actions }: Shared & { days: AgendaDay[] }) {
             />
           ))}
           {days.map((day, column) => (
+            // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- A click uses pointer coordinates to choose a time. Each day also has a keyboard-accessible Add button.
             <div
               key={day.date}
               data-today={!column || undefined}
@@ -761,7 +758,7 @@ function Week({ days, now, compact, actions }: Shared & { days: AgendaDay[] }) {
                       insetInlineStart: (lane / of) * 100 + "%",
                       width: `calc(${100 / of}% - 3px)`,
                       ...(shift && {
-                        translate: `${(shift.column - column) * 100 * of}% ${(shift.minutes / 60 / hours) * (board.current?.clientHeight ?? 0)}px`,
+                        translate: `${(shift.column - column) * 100 * of}% ${(shift.minutes / 60 / hours) * shift.height}px`,
                       }),
                     }}
                   >

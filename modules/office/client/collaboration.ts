@@ -6,8 +6,10 @@ import "@univerjs/thread-comment/facade";
 import "@univerjs/ui/facade";
 import type { FileCapabilities } from "@open-workspace/core/access";
 import { routes } from "@open-workspace/core/api";
-import { isPresentableKind, type PresentableKind } from "@open-workspace/core/call-presentation";
-import { officeReviewCapabilities, type DocumentWorktree } from "@open-workspace/core/office-review";
+import { isPresentableKind } from "@open-workspace/core/call-presentation";
+import type { PresentableKind } from "@open-workspace/core/call-presentation";
+import { officeReviewCapabilities } from "@open-workspace/core/office-review";
+import type { DocumentWorktree } from "@open-workspace/core/office-review";
 import { UniverCollaborationPlugin } from "@univerjs-pro/collaboration";
 import {
   CollaborationController,
@@ -32,10 +34,8 @@ import {
   ObjectPermissionService,
   UniverInstanceType,
   UserManagerService,
-  type Plugin,
-  type PluginCtor,
-  type Univer,
 } from "@univerjs/core";
+import type { Plugin, PluginCtor, Univer } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 import { UnitObject } from "@univerjs/protocol";
 import { UniverThreadCommentPlugin } from "@univerjs/thread-comment";
@@ -43,7 +43,8 @@ import { ISidebarService } from "@univerjs/ui";
 import { catchError, distinctUntilChanged, EMPTY, from, map, of, startWith, switchMap } from "rxjs";
 import { agentApp, onAgentPage, setAgentApp, takeHeldToken } from "./agent-page";
 import { flushCollaborationCache, waitForCollaborationFlush } from "./collaboration-cache";
-import { type PackLanguage, packLanguage, univerLocale } from "./commands";
+import { packLanguage, univerLocale } from "./commands";
+import type { PackLanguage } from "./commands";
 import type { OfficeKind } from "./kinds";
 import { WorkspaceMentionIOService } from "./mention-io";
 import type { OfficeMountOptions } from "./session";

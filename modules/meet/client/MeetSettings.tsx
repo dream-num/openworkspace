@@ -1,7 +1,8 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { Modal } from "@open-workspace/client-core/shell";
 import { ClipboardList, Globe, Mic, Settings, Video, X } from "@open-workspace/client-core/ui/icons";
-import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import { FLOATING_CHOICES, floatingChoice } from "./call/floating-choice";
 
 /*

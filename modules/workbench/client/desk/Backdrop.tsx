@@ -1,5 +1,6 @@
 import type { DeskBackdrop } from "@open-workspace/core/desk";
-import { useLayoutEffect, type CSSProperties, type RefObject } from "react";
+import { useLayoutEffect } from "react";
+import type { CSSProperties, RefObject } from "react";
 
 const images = import.meta.glob<string>("./backdrops/*.webp", {
   eager: true,

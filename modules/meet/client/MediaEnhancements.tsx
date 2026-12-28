@@ -1,6 +1,7 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { appearanceTouchUpLevels, type AppearanceTouchUp } from "@open-workspace/core/call-management";
+import { appearanceTouchUpLevels } from "@open-workspace/core/call-management";
+import type { AppearanceTouchUp } from "@open-workspace/core/call-management";
 import type { MediaPreferencesState } from "./call/enhancement";
 
 /*

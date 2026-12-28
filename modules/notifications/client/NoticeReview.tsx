@@ -1,9 +1,11 @@
 import { currentSession, sessionScope, useSession } from "@open-workspace/client-core/account";
-import { appById, type NotificationReviewProps } from "@open-workspace/client-core/apps";
+import { appById } from "@open-workspace/client-core/apps";
+import type { NotificationReviewProps } from "@open-workspace/client-core/apps";
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { AttentionItemView } from "@open-workspace/core/attention";
-import { Suspense, useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { Suspense, useEffect, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import { collapseAttention, mark, refresh } from "./data";
 
 type Review = { scope: string; id: string; render: Parameters<NotificationReviewProps["open"]>[0] };
@@ -49,6 +51,7 @@ export function NoticeReview({
   if (!Content || !entry.resource) return null;
   return (
     <Suspense fallback={<LoadingBar label={t("notifications.loading")} />}>
+      {/* oxlint-disable-next-line react/static-components -- The review component is supplied by the app that registered the resource type. */}
       <Content
         reference={entry.resource.id}
         placement={placement}

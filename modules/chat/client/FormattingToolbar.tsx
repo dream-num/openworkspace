@@ -1,4 +1,5 @@
-import { namedLinks, textColors, type InlineMark } from "@open-workspace/chat-contracts/text";
+import { namedLinks, textColors } from "@open-workspace/chat-contracts/text";
+import type { InlineMark } from "@open-workspace/chat-contracts/text";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Popover } from "@open-workspace/client-core/shell";
 import {
@@ -14,6 +15,7 @@ import {
   Strikethrough,
   Underline,
 } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { shortcutText } from "@open-workspace/client-core/ui/menu";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { useState } from "react";
@@ -61,6 +63,7 @@ export function Formatting({
   }
   return (
     <div
+      tabIndex={-1}
       id={id}
       className="ch-format"
       onMouseDown={(event) => event.preventDefault()}
@@ -86,13 +89,13 @@ export function Formatting({
         ))}
       </Popover>
       {tool(t("chat.strikethrough"), Strikethrough, () => wrap("~"), style.includes("~"), "Shift+X")}
-      <span role="separator" />
+      <hr />
       {tool(t("chat.bulletedList"), List, () => format("bullet"), line === "bullet", "Shift+8")}
       {tool(t("chat.numberedList"), ListOrdered, () => format("number"), line === "number")}
-      <span role="separator" />
+      <hr />
       {tool(t("chat.blockQuote"), FormatQuote, () => format("quote"), line === "quote")}
       {tool(t("chat.insertLink"), Link, link, undefined, "K")}
-      <span role="separator" />
+      <hr />
       {tool(t("chat.code"), Code, () => wrap("`"), style.includes("`"))}
       {tool(t("chat.codeBlock"), FileCode, () => format("pre"), literal, undefined, false)}
     </div>
@@ -115,7 +118,7 @@ export function InsertLink({
   const [label, setLabel] = useState(match?.[1] ?? (address ? "" : initial));
   const [value, setValue] = useState(match?.[2] ?? address);
   const url = value.trim();
-  const valid = /^https?:\/\/[^\s<>"`]+$/i.test(url) && URL.canParse(url) && !/[\[\]\n]/.test(label);
+  const valid = /^https?:\/\/[^\s<>"`]+$/i.test(url) && URL.canParse(url) && !/[[\]\n]/.test(label);
   return (
     <Dialog title={t("chat.insertLink")} onClose={onClose}>
       <form
@@ -131,7 +134,12 @@ export function InsertLink({
         </label>
         <label className="ch-label">
           {t("chat.webAddress")}
-          <TextField autoFocus type="url" value={value} onChange={(event) => setValue(event.target.value)} />
+          <TextField
+            inputRef={focusOnMount}
+            type="url"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+          />
         </label>
         <div className="dialog-actions">
           <button type="button" className="text-button" onClick={onClose}>

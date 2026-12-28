@@ -2,7 +2,8 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
 import { Clock3 } from "@open-workspace/client-core/ui/icons";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import { pendingTime, type RunView, type TimeValue } from "@open-workspace/copilot-contracts";
+import { pendingTime } from "@open-workspace/copilot-contracts";
+import type { RunView, TimeValue } from "@open-workspace/copilot-contracts";
 import { addDays } from "@open-workspace/intl/time";
 
 /*
@@ -89,7 +90,7 @@ export function TimeNote({ run, onChoose }: { run: RunView; onChoose(text: strin
     </>
   );
   return (
-    <div className="cp-time" role="group" aria-label={t("copilot.time.title")}>
+    <fieldset className="ow-group cp-time" aria-label={t("copilot.time.title")}>
       {run.state === "done" && time.mentions.length > 2 ? (
         <details>
           <summary>
@@ -100,6 +101,6 @@ export function TimeNote({ run, onChoose }: { run: RunView; onChoose(text: strin
       ) : (
         readings
       )}
-    </div>
+    </fieldset>
   );
 }

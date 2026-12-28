@@ -1,4 +1,5 @@
-import { appById, type ApprovalFormProps } from "@open-workspace/client-core/apps";
+import { appById } from "@open-workspace/client-core/apps";
+import type { ApprovalFormProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
@@ -13,13 +14,16 @@ import {
   APPROVAL_REQUEST_RESOURCE,
   approvalFormFieldsOf,
   toSharedFormDefinition,
-  type ApprovalAttachment,
-  type ApprovalHubItem,
-  type ApprovalRequestDetail,
-  type ApprovalTemplateView,
+} from "@open-workspace/core/approvals";
+import type {
+  ApprovalAttachment,
+  ApprovalHubItem,
+  ApprovalRequestDetail,
+  ApprovalTemplateView,
 } from "@open-workspace/core/approvals";
 import type { FileVersionEntry, FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
-import { evaluateFormPath, type FormAnswers } from "@open-workspace/core/forms";
+import { evaluateFormPath } from "@open-workspace/core/forms";
+import type { FormAnswers } from "@open-workspace/core/forms";
 import type { GoalBinding, ProjectRecord } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { Suspense, useEffect, useId, useRef, useState } from "react";
@@ -643,14 +647,14 @@ function ApprovalList({ goal, canEdit, reload }: Props) {
   return (
     <section className="psect prq" aria-label={t("projects.approval.title")} aria-busy={busy}>
       <div className="psect-header">
-        <div className="prq-filters" role="group" aria-label={t("projects.approval.title")}>
+        <fieldset className="ow-group prq-filters" aria-label={t("projects.approval.title")}>
           {filters.map((value) => (
             <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>
               {t(`projects.approval.filter.${value}`)}
               {rows && <span>{displayNumber(counts[value])}</span>}
             </button>
           ))}
-        </div>
+        </fieldset>
         <div className="psect-tools">
           <a
             href="#/approvals"
@@ -695,7 +699,9 @@ function ApprovalList({ goal, canEdit, reload }: Props) {
       {!visible ? (
         <LoadingBar label={t("projects.panel.loading")} />
       ) : !visible.length ? (
-        <p role="status">{t(rows?.length ? "projects.approval.none" : "projects.approval.empty")}</p>
+        <p>
+          <output>{t(rows?.length ? "projects.approval.none" : "projects.approval.empty")}</output>
+        </p>
       ) : (
         <>
           <div className="prq-columns">

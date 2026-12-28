@@ -2,13 +2,8 @@ import { currentSession } from "@open-workspace/client-core/account";
 import { appById, turnedOff } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { translate } from "@open-workspace/client-core/i18n";
-import {
-  normalizeGroupSlug,
-  type GroupDetail,
-  type GroupSpacePlan,
-  type GroupSpacePreview,
-  type GroupSubscription,
-} from "@open-workspace/core/groups";
+import { normalizeGroupSlug } from "@open-workspace/core/groups";
+import type { GroupDetail, GroupSpacePlan, GroupSpacePreview, GroupSubscription } from "@open-workspace/core/groups";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import { projectApi } from "./project-api";
 

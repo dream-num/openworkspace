@@ -7,8 +7,8 @@ import {
   parsePlainDate,
   plainDate,
   weekDayOf,
-  type WeekDay,
 } from "@open-workspace/intl/time";
+import type { WeekDay } from "@open-workspace/intl/time";
 
 // Use whole local weeks, including the days of adjacent months shown in the grid.
 // Local midnights need not be 24 hours apart.

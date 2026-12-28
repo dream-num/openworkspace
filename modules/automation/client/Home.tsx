@@ -1,4 +1,4 @@
-import { type FlowDocument, type FlowRunSummary, type FlowView } from "@open-workspace/automation-contracts";
+import type { FlowDocument, FlowRunSummary, FlowView } from "@open-workspace/automation-contracts";
 import { flowDslVersion } from "@open-workspace/automation-contracts";
 import type { FlowDiscover, FlowTemplate } from "@open-workspace/automation-contracts/ai";
 import { startsOnIncomingWebhook } from "@open-workspace/automation-contracts/incoming-webhooks";
@@ -36,7 +36,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { api, finished, useAutomationAdminPrivileges, useLoaded, usePolling } from "./api";
 import { Filter, SearchField, useShortcuts } from "./CapabilityPicker";
 import { scheduleLine } from "./Chart";
-import { describeFlow, starterKind, starterKinds, types, type StepType } from "./discovery";
+import { describeFlow, starterKind, starterKinds, types } from "./discovery";
+import type { StepType } from "./discovery";
 import { FlowMarks } from "./FlowMarks";
 import { eventName, failureMessage } from "./labels";
 import { ShareReport } from "./ShareReport";
@@ -183,8 +184,8 @@ function DescribeFlow({
   // A late availability response must never discard a description that someone has started.
   if (unavailable && !words)
     return (
-      <p className="fl-field-hint" role="status">
-        {t(note)}
+      <p className="fl-field-hint">
+        <output>{t(note)}</output>
       </p>
     );
   return (
@@ -491,7 +492,7 @@ export function Discover({ compact, approvals }: { compact?: boolean; approvals?
         </div>
       )}
       {!compact && (
-        <div className="fl-category-filter" role="group" aria-label={t("flows.studio.categories")}>
+        <fieldset className="ow-group fl-category-filter" aria-label={t("flows.studio.categories")}>
           {[undefined, ...new Set(approvals ? [...categories, "approvals"] : categories)].map((key) => (
             <button type="button" key={key ?? "all"} aria-pressed={category === key} onClick={() => setCategory(key)}>
               {key ? categoryName(key) : t("flows.studio.all")}
@@ -509,11 +510,11 @@ export function Discover({ compact, approvals }: { compact?: boolean; approvals?
               {t("flows.activity.clearFilters")}
             </button>
           )}
-        </div>
+        </fieldset>
       )}
       {!compact && offered.value && !displayed.length && !approvalCards.length && (
-        <p className="fl-empty" role="status">
-          {t("flows.catalog.empty")}
+        <p className="fl-empty">
+          <output>{t("flows.catalog.empty")}</output>
         </p>
       )}
       {!compact &&
@@ -799,8 +800,8 @@ export function MyFlows({ compact, me, onRan }: { compact?: boolean; me?: string
       ) : needEffects && !effects.value ? (
         <LoadingBar placement="list" label={t("flows.loading")} />
       ) : !visible.length ? (
-        <p className="fl-empty" role="status">
-          {t(filtered ? "flows.catalog.empty" : "flows.mine.noMatches")}
+        <p className="fl-empty">
+          <output>{t(filtered ? "flows.catalog.empty" : "flows.mine.noMatches")}</output>
         </p>
       ) : (
         <table className="fl-table">

@@ -1,9 +1,11 @@
 import { currentSession, sessionScope } from "@open-workspace/client-core/account";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { routes } from "@open-workspace/core/api";
 import { useEffect, useState } from "react";
 import type { Scene } from "./Backdrop";
 import { soften, tones } from "./own";
-import { dropPicture, keepPicture, keptPicture, type Kept } from "./own-store";
+import { dropPicture, keepPicture, keptPicture } from "./own-store";
+import type { Kept } from "./own-store";
 
 /** Wide enough for a large screen; a photograph has several times as many pixels. */
 const WIDEST = 2560;
@@ -92,28 +94,31 @@ function load(file: string, version: number): Promise<Loaded> {
  */
 export function useOwn(file: string | undefined, version: number | undefined, keep?: boolean): Own {
   const [own, setOwn] = useState<Own>(nothing);
-  useEffect(() => {
-    if (file === undefined || version === undefined) {
-      setOwn(nothing);
-      return;
-    }
-    let here = true;
-    setOwn(loading);
-    load(file, version).then(
-      ({ kept, scene }) => {
-        if (here) setOwn({ state: "ready", scene });
-        const scope = sessionScope(currentSession());
-        if (keep && here && scope)
-          void keptPicture(scope, file, version).then((before) => (before ? undefined : keepPicture(scope, kept)));
-      },
-      () => {
-        if (here) setOwn(failed);
-        if (keep) void dropPicture();
-      },
-    );
-    return () => {
-      here = false;
-    };
-  }, [file, version, keep]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (file === undefined || version === undefined) {
+          setOwn(nothing);
+          return;
+        }
+        let here = true;
+        setOwn(loading);
+        load(file, version)
+          .then(({ kept, scene }) => {
+            if (here) setOwn({ state: "ready", scene });
+            const scope = sessionScope(currentSession());
+            if (keep && here && scope)
+              void keptPicture(scope, file, version).then((before) => (before ? undefined : keepPicture(scope, kept)));
+          })
+          .catch(() => {
+            if (here) setOwn(failed);
+            if (keep) void dropPicture();
+          });
+        return () => {
+          here = false;
+        };
+      }),
+    [file, version, keep],
+  );
   return own;
 }

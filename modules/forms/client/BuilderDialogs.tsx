@@ -5,16 +5,11 @@ import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { FALLBACK_CURRENCY } from "@open-workspace/core/localization";
-import {
-  isSafeHttpUrl,
-  questionInCurrency,
-  validImageData,
-  type FormLayoutBlock,
-  type FormQuestion,
-  type FormQuestionType,
-} from "@open-workspace/forms-contracts";
+import { isSafeHttpUrl, questionInCurrency, validImageData } from "@open-workspace/forms-contracts";
+import type { FormLayoutBlock, FormQuestion, FormQuestionType } from "@open-workspace/forms-contracts";
 import { useEffect, useRef, useState } from "react";
-import { formsApi, type FormListItem } from "./api";
+import { formsApi } from "./api";
+import type { FormListItem } from "./api";
 import { FormMedia } from "./FormMedia";
 
 export function useQuestionTypeLabel() {

@@ -9,10 +9,12 @@ import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import type { EventStorageDays } from "@open-workspace/core/event";
 import { calendarDays } from "@open-workspace/intl/time";
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useMemo } from "react";
+import type { ReactNode } from "react";
 import type { Fact, Recorded } from "../activity";
 import { areaOffered } from "../offered";
-import { depth, firstShown, rhythm, WEEKS, type Rhythm } from "./rhythm";
+import { depth, firstShown, rhythm, WEEKS } from "./rhythm";
+import type { Rhythm } from "./rhythm";
 import "./rhythm.css";
 
 const recorded: readonly Recorded[] = ["tasks", "drive", "approvals", "chat"];
@@ -76,9 +78,9 @@ export default function RhythmWidget({ size, compact, preview }: WidgetProps) {
   );
   const example = useMemo(() => {
     if (!preview) return undefined;
-    const { days, weeks } = rhythm([], zone, Date.now(), firstDay, 90);
+    const { days, weeks } = rhythm([], zone, now, firstDay, 90);
     return sample(days, weeks);
-  }, [preview, zone, firstDay]);
+  }, [preview, zone, now, firstDay]);
   const { data, failed, retry } = useWidgetData(load, { sample: example });
   if (!data) return <WidgetWaiting failed={failed} retry={retry} />;
   const most = Math.max(...data.days.map(({ count }) => count));
@@ -86,6 +88,7 @@ export default function RhythmWidget({ size, compact, preview }: WidgetProps) {
   const map = (
     <div
       className="wr-map"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The activity heatmap is a grid of colored days with a shared textual summary.
       role="img"
       aria-label={total}
       style={{ aspectRatio: size === "medium" || compact ? `${data.weeks} / 7` : undefined }}

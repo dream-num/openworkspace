@@ -30,20 +30,21 @@ import {
   Settings,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged, scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { savedStarterText } from "@open-workspace/core/approval-starters";
-import type { ApprovalCatalog, ApprovalReportFilter } from "@open-workspace/core/approvals";
-import {
-  approvalRequestStatuses,
-  approvalSubjectKinds,
-  type ApprovalHubItem,
-  type ApprovalHubView,
-  type ApprovalRequestStatus,
-  type ApprovalStarterTemplate,
-  type ApprovalSubjectKind,
-  type ApprovalTemplateView,
+import type {
+  ApprovalCatalog,
+  ApprovalReportFilter,
+  ApprovalHubItem,
+  ApprovalHubView,
+  ApprovalRequestStatus,
+  ApprovalStarterTemplate,
+  ApprovalSubjectKind,
+  ApprovalTemplateView,
 } from "@open-workspace/core/approvals";
+import { approvalRequestStatuses, approvalSubjectKinds } from "@open-workspace/core/approvals";
 import { requestPage } from "@open-workspace/core/request";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Analytics } from "./Analytics";
@@ -225,9 +226,8 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   }, [baseCanManage, embedded, refreshTick]);
 
   // Keep the filtered list while navigating between requests in the reading pane.
-  useEffect(
-    () => setPage(0),
-    [
+  if (
+    useInputsChanged(
       records,
       category,
       department,
@@ -239,69 +239,75 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
       personFilter,
       dateFrom,
       dateTo,
+    )
+  ) {
+    setPage(0);
+  }
+  const loadList = (!managing || records) && !isTemplatesRoute && !(embedded && detailId);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        select(null);
+        if (!loadList) return;
+        let live = true;
+        setLoading(true);
+        setError("");
+        const days = activityCalendar();
+        const from = days.bounds(dateFrom);
+        const to = days.bounds(dateTo);
+        approvalsApi
+          .listHub({
+            view: records ? "all" : view,
+            records,
+            offset: page * perPage,
+            limit: perPage,
+            categoryId: category,
+            departmentId: department,
+            original,
+            ...(kindFilter ? { kind: kindFilter } : {}),
+            ...(stateFilter ? { state: stateFilter } : {}),
+            ...(templateFilter ? { templateId: templateFilter } : {}),
+            ...(personFilter ? { personId: personFilter.id } : {}),
+            ...(from ? { dateFrom: from.start } : {}),
+            ...(to ? { dateTo: to.end - 1 } : {}),
+          })
+          .then((res) => {
+            if (live) {
+              setItems(res.items);
+              setMore(!!res.hasMore);
+              if (view === "awaiting_me" && !filterCount) setAwaitingCount(res.items.length);
+              setLoading(false);
+            }
+          })
+          .catch((cause) => {
+            if (live) {
+              setItems([]);
+              setError(errorText(cause));
+              setLoading(false);
+            }
+          });
+        return () => {
+          live = false;
+        };
+      }),
+    [
+      loadList,
+      page,
+      records,
+      category,
+      department,
+      original,
+      detailId,
+      view,
+      kindFilter,
+      stateFilter,
+      templateFilter,
+      personFilter,
+      dateFrom,
+      dateTo,
+      refreshTick,
     ],
   );
-  const loadList = (!managing || records) && !isTemplatesRoute && !(embedded && detailId);
-  useEffect(() => {
-    select(null);
-    if (!loadList) return;
-    let live = true;
-    setLoading(true);
-    setError("");
-    const days = activityCalendar();
-    const from = days.bounds(dateFrom);
-    const to = days.bounds(dateTo);
-    approvalsApi
-      .listHub({
-        view: records ? "all" : view,
-        records,
-        offset: page * perPage,
-        limit: perPage,
-        categoryId: category,
-        departmentId: department,
-        original,
-        ...(kindFilter ? { kind: kindFilter } : {}),
-        ...(stateFilter ? { state: stateFilter } : {}),
-        ...(templateFilter ? { templateId: templateFilter } : {}),
-        ...(personFilter ? { personId: personFilter.id } : {}),
-        ...(from ? { dateFrom: from.start } : {}),
-        ...(to ? { dateTo: to.end - 1 } : {}),
-      })
-      .then((res) => {
-        if (live) {
-          setItems(res.items);
-          setMore(!!res.hasMore);
-          if (view === "awaiting_me" && !filterCount) setAwaitingCount(res.items.length);
-          setLoading(false);
-        }
-      })
-      .catch((cause) => {
-        if (live) {
-          setItems([]);
-          setError(errorText(cause));
-          setLoading(false);
-        }
-      });
-    return () => {
-      live = false;
-    };
-  }, [
-    loadList,
-    page,
-    records,
-    category,
-    department,
-    original,
-    detailId,
-    view,
-    kindFilter,
-    stateFilter,
-    templateFilter,
-    personFilter,
-    dateFrom,
-    dateTo,
-    refreshTick,
-  ]);
 
   useEffect(() => {
     const nav = navigation.current?.parentElement;
@@ -844,8 +850,8 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
               </p>
             )}
             {notice && (
-              <p className="ap-notice" role="status">
-                {notice}
+              <p className="ap-notice">
+                <output>{notice}</output>
               </p>
             )}
 

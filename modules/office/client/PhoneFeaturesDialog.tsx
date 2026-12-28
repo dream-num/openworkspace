@@ -21,9 +21,7 @@ export function PhoneFeaturesDialog({ file, onClose }: EditorDialogProps) {
       <p id="phone-features-reason">{t("office.phoneFeatures.reason")}</p>
       <ul className="office-phone-list" aria-describedby="phone-features-reason">
         {unavailable[file.kind]?.map((feature) => (
-          <li key={feature} aria-disabled="true">
-            {t(`office.phoneFeatures.${feature}`)}
-          </li>
+          <li key={feature}>{t(`office.phoneFeatures.${feature}`)}</li>
         ))}
       </ul>
       <div className="dialog-actions">

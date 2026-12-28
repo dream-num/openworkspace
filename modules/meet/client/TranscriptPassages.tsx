@@ -4,9 +4,11 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Search, Volume2 } from "@open-workspace/client-core/ui/icons";
-import { searchTranscript, type Transcript, type TranscriptMatches } from "@open-workspace/core/call-artifacts";
+import { searchTranscript } from "@open-workspace/core/call-artifacts";
+import type { Transcript, TranscriptMatches } from "@open-workspace/core/call-artifacts";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { currentPassages, microphoneNumbers, passageTarget, type ReplayClocks } from "./recording-timeline";
+import { currentPassages, microphoneNumbers, passageTarget } from "./recording-timeline";
+import type { ReplayClocks } from "./recording-timeline";
 import { RecordingTime } from "./RecordingMinutes";
 import { TranscriptPassage } from "./TranscriptPassage";
 
@@ -52,6 +54,7 @@ export function TranscriptPassages({
     if (typeof row.scrollIntoView === "function") row.scrollIntoView({ block: "nearest" });
   }, [highlightedSegmentId, transcript.id, transcript.revision]);
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- Refresh the highlighted passages when attaching a different playback element or clock.
     setCurrent(undefined);
     if (!media || !selected) return;
     const clock = clocks.get(selected);
@@ -121,44 +124,48 @@ export function TranscriptPassages({
   return (
     <>
       {transcript.state === "ready" && (
-        <form
-          role="search"
-          aria-label={t("meet.transcript.find")}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void find(query);
-          }}
-        >
-          <label>
-            {t("meet.transcript.find")}{" "}
-            <input
-              type="search"
-              maxLength={500}
-              value={query}
-              disabled={pending}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
-          <Button type="submit" icon={Search} variant="outlined" disabled={pending || !query.trim()}>
-            {t("meet.transcript.search")}
-          </Button>
-          {page && (
-            <Button
-              disabled={pending}
-              onClick={() => {
-                setPage(undefined);
-                setProblem(undefined);
-                setQuery("");
-                refresh();
-              }}
-            >
-              {t("meet.transcript.clearSearch")}
+        <search aria-label={t("meet.transcript.find")}>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void find(query);
+            }}
+          >
+            <label>
+              {t("meet.transcript.find")}{" "}
+              <input
+                type="search"
+                maxLength={500}
+                value={query}
+                disabled={pending}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            <Button type="submit" icon={Search} variant="outlined" disabled={pending || !query.trim()}>
+              {t("meet.transcript.search")}
             </Button>
-          )}
-        </form>
+            {page && (
+              <Button
+                disabled={pending}
+                onClick={() => {
+                  setPage(undefined);
+                  setProblem(undefined);
+                  setQuery("");
+                  refresh();
+                }}
+              >
+                {t("meet.transcript.clearSearch")}
+              </Button>
+            )}
+          </form>
+        </search>
       )}
       {problem && <p role="alert">{problem}</p>}
-      {page && !pending && !problem && !segments.length && <p role="status">{t("meet.transcript.noMatches")}</p>}
+      {page && !pending && !problem && !segments.length && (
+        <p>
+          <output>{t("meet.transcript.noMatches")}</output>
+        </p>
+      )}
       {rows.length > 0 && (
         <>
           <div className="mr-follow">
@@ -178,6 +185,7 @@ export function TranscriptPassages({
                   : ""}
             </span>
           </div>
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Navigation keys suspend automatic transcript scrolling while a passage control has focus. */}
           <ol
             ref={list}
             className="mr-passages"

@@ -3,8 +3,8 @@ import {
   holdsPrivilegeSomewhere,
   useAdminGrants,
   useOrganizationAdminLink,
-  type AdminPageProps,
 } from "@open-workspace/client-core/admin";
+import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";

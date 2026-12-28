@@ -3,10 +3,12 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { createTimeService, dateOf, epochMilliseconds, instant } from "@open-workspace/intl/time";
 import type { VacationReply } from "@open-workspace/mail-contracts/vacation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { mailApi } from "./api";
 import "./vacation.css";
 
@@ -35,27 +37,31 @@ export default function VacationDialog({ mailbox, zone, onClose }: { mailbox: st
     element?.showModal();
     return () => element?.close();
   }, []);
-  useEffect(() => {
-    let active = true;
-    setLoaded(undefined);
-    setForm(undefined);
-    setError("");
-    setStale(false);
-    void mailApi
-      .vacation(mailbox)
-      .then((reply) => {
-        if (active) {
-          setLoaded(reply);
-          setForm(formOf(reply, zone));
-        }
-      })
-      .catch((failure) => {
-        if (active) setError(errorText(failure));
-      });
-    return () => {
-      active = false;
-    };
-  }, [mailbox, zone, reload]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setLoaded(undefined);
+        setForm(undefined);
+        setError("");
+        setStale(false);
+        void mailApi
+          .vacation(mailbox)
+          .then((reply) => {
+            if (active) {
+              setLoaded(reply);
+              setForm(formOf(reply, zone));
+            }
+          })
+          .catch((failure) => {
+            if (active) setError(errorText(failure));
+          });
+        return () => {
+          active = false;
+        };
+      }),
+    [mailbox, zone, reload],
+  );
 
   async function save(event: FormEvent) {
     event.preventDefault();
@@ -117,8 +123,10 @@ export default function VacationDialog({ mailbox, zone, onClose }: { mailbox: st
             <>
               <p>{t("mail.vacation.recipient", { mailbox })}</p>
               {loaded.restriction && (
-                <p role="status">
-                  {t(loaded.restriction === "active_filter" ? "mail.vacation.filter" : "mail.vacation.rich")}
+                <p>
+                  <output>
+                    {t(loaded.restriction === "active_filter" ? "mail.vacation.filter" : "mail.vacation.rich")}
+                  </output>
                 </p>
               )}
               <fieldset className="ml-vacation-mode" disabled={saving || stale || blocked}>

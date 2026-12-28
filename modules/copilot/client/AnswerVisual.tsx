@@ -39,14 +39,15 @@ function ChartView({ chart }: { chart: Chart }) {
   const tone = (i: number) => "var(--cp-slice-" + i + ")";
   const point = (index: number) =>
     labels[index] + " · " + series.map((row) => row.name + " " + value(row.values[index])).join(", ");
-  let angle = 0;
-  const slices =
-    kind === "pie" &&
-    values.map((n, i) => {
+  const slices: string[] = [];
+  if (kind === "pie") {
+    let angle = 0;
+    for (const [i, n] of values.entries()) {
       const start = angle;
       angle += (n * 360) / total;
-      return tone(i) + " " + start + "deg " + angle + "deg";
-    });
+      slices.push(tone(i) + " " + start + "deg " + angle + "deg");
+    }
+  }
 
   return (
     <>
@@ -194,6 +195,7 @@ function ChartView({ chart }: { chart: Chart }) {
       )}
       <details className="cp-data">
         <summary>{t("copilot.visual.data")}</summary>
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The overflow area must be reachable for keyboard scrolling. */}
         <div className="cp-answer-table" tabIndex={0}>
           <table>
             <thead>
@@ -247,7 +249,7 @@ function CollectionView({ view }: { view: Collection }) {
       {(view.kind !== "details" || view.items[0].label !== view.title) && <strong dir="auto">{view.title}</strong>}
       {view.kind === "tabs" ? (
         <>
-          <div role="group" className="cp-switches" aria-label={view.title}>
+          <fieldset className="ow-group cp-switches" aria-label={view.title}>
             {view.items.map((item, i) => (
               <Button
                 size="sm"
@@ -259,7 +261,7 @@ function CollectionView({ view }: { view: Collection }) {
                 {item.label}
               </Button>
             ))}
-          </div>
+          </fieldset>
           <div className="cp-item" aria-live="polite">
             <ItemContent item={view.items[selected]} />
           </div>

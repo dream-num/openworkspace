@@ -3,9 +3,11 @@ import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackContro
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
-import { isTrashed, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { isTrashed } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { listFiles } from "@open-workspace/client-core/storage";
 import { describeSurface } from "@open-workspace/client-core/surface";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { documentBlocked, openDocument } from "@open-workspace/copilot-contracts";
@@ -63,29 +65,33 @@ function SamplePicker({
   const [files, setFiles] = useState<WorkspaceFile[]>();
   const [error, setError] = useState(false);
   const [query, setQuery] = useState("");
-  useEffect(() => {
-    if (!open) return;
-    let live = true;
-    setError(false);
-    setFiles(undefined);
-    void listFiles().then(
-      (all) => {
-        if (live)
-          setFiles(
-            all.filter(
-              (file) =>
-                file.id !== current && (file.kind === "doc" || file.kind === "smartdoc") && !isTrashed(all, file),
-            ),
-          );
-      },
-      () => {
-        if (live) setError(true);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [open, current]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!open) return;
+        let live = true;
+        setError(false);
+        setFiles(undefined);
+        void listFiles().then(
+          (all) => {
+            if (live)
+              setFiles(
+                all.filter(
+                  (file) =>
+                    file.id !== current && (file.kind === "doc" || file.kind === "smartdoc") && !isTrashed(all, file),
+                ),
+              );
+          },
+          () => {
+            if (live) setError(true);
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [open, current],
+  );
   const shown = files?.filter((file) => file.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   return (
     <details className="cp-doc-sources" onToggle={(event) => setOpen(event.currentTarget.open)}>
@@ -117,7 +123,11 @@ function SamplePicker({
           ) : !shown ? (
             <LoadingBar label={t("copilot.loading")} />
           ) : (
-            !shown.length && <p role="status">{t("copilot.sources.empty")}</p>
+            !shown.length && (
+              <p>
+                <output>{t("copilot.sources.empty")}</output>
+              </p>
+            )
           )}
           {shown?.map((file) => (
             <label key={file.id}>
@@ -219,7 +229,9 @@ export function DocDraft({ doc, onClose }: { doc: OpenDoc; onClose(): void }) {
     return (
       <section className="cp-plan" aria-label={t("copilot.docDraft.title")}>
         <h2 className="cp-plan-title">{t("copilot.docDraft.title")}</h2>
-        <p role="status">{t(placed === "replace" ? "copilot.docDraft.replaced" : "copilot.docDraft.inserted")}</p>
+        <p>
+          <output>{t(placed === "replace" ? "copilot.docDraft.replaced" : "copilot.docDraft.inserted")}</output>
+        </p>
         <AiFeedbackControls outputId={doc.id} outputKind="generated_doc" />
         <AiFeedbackRequestBar outputId={doc.id} outputKind="generated_doc" featureId="office" />
         <button type="button" className="cp-chip" onClick={onClose}>
@@ -277,7 +289,11 @@ export function DocDraft({ doc, onClose }: { doc: OpenDoc; onClose(): void }) {
           {error}
         </p>
       )}
-      {busy && <p role="status">{t(busy === "drafting" ? "copilot.docDraft.drafting" : "copilot.docDraft.placing")}</p>}
+      {busy && (
+        <p>
+          <output>{t(busy === "drafting" ? "copilot.docDraft.drafting" : "copilot.docDraft.placing")}</output>
+        </p>
+      )}
       <div className="cp-plan-actions">
         <button
           type="button"

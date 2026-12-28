@@ -2,6 +2,7 @@ import type { useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import type { ApprovalHubItem } from "@open-workspace/core/approvals";
 import type { GroupDetail } from "@open-workspace/core/groups";
 import { conversationRoute } from "@open-workspace/core/navigation";
@@ -96,23 +97,27 @@ export function useNames(session: ReturnType<typeof useSession>, searching: bool
   const locale = useLocale();
   const [names, setNames] = useState<Names>({});
   const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    if (!searching) return;
-    const controller = new AbortController();
-    const read = readers(session?.principal?.user.id, t("workbench.untitled"), controller.signal);
-    const queue = (Object.keys(read) as NamedApp[]).filter((id) => areaOffered(session, id));
-    setLoading(true);
-    async function next() {
-      for (let id = queue.shift(); id && !controller.signal.aborted; id = queue.shift()) {
-        const app = id;
-        const rows = await read[app]().catch(() => []);
-        if (!controller.signal.aborted) setNames((current) => ({ ...current, [app]: rows }));
-      }
-    }
-    void Promise.all([next(), next(), next()]).then(() => {
-      if (!controller.signal.aborted) setLoading(false);
-    });
-    return () => controller.abort();
-  }, [session, searching, t, locale]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!searching) return;
+        const controller = new AbortController();
+        const read = readers(session?.principal?.user.id, t("workbench.untitled"), controller.signal);
+        const queue = (Object.keys(read) as NamedApp[]).filter((id) => areaOffered(session, id));
+        setLoading(true);
+        async function next() {
+          for (let id = queue.shift(); id && !controller.signal.aborted; id = queue.shift()) {
+            const app = id;
+            const rows = await read[app]().catch(() => []);
+            if (!controller.signal.aborted) setNames((current) => ({ ...current, [app]: rows }));
+          }
+        }
+        void Promise.all([next(), next(), next()]).then(() => {
+          if (!controller.signal.aborted) setLoading(false);
+        });
+        return () => controller.abort();
+      }),
+    [session, searching, t, locale],
+  );
   return { names, loading };
 }

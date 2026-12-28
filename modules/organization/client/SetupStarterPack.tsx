@@ -8,6 +8,7 @@ import { ConfirmAction } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Building, Folder, ListChecks, Sparkles } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Select, SelectControl } from "@open-workspace/client-core/ui/Select";
 import { interfaceLanguages } from "@open-workspace/core/localization";
@@ -23,13 +24,15 @@ import {
   starterPackCapabilities,
   starterPackComponents,
   starterTeamSize,
-  type AppliedStarterPack,
-  type DemoShareStatus,
-  type StarterPackComponent,
-  type StarterPackId,
-  type StarterPackLanguage,
-  type StarterPackLocalizedText,
-  type StarterPackPreview,
+} from "@open-workspace/core/starter-packs";
+import type {
+  AppliedStarterPack,
+  DemoShareStatus,
+  StarterPackComponent,
+  StarterPackId,
+  StarterPackLanguage,
+  StarterPackLocalizedText,
+  StarterPackPreview,
 } from "@open-workspace/core/starter-packs";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import DemoShare from "./DemoShare";
@@ -76,16 +79,15 @@ function usePackLanguage(tag: string, preview = false) {
   useEffect(() => {
     if (tag === DEFAULT_STARTER_PACK_LOCALE) return;
     let active = true;
-    Promise.all([loadStarterPackLanguage(tag), preview && loadLocale(tag)]).then(
-      ([language]) => {
+    Promise.all([loadStarterPackLanguage(tag), preview && loadLocale(tag)])
+      .then(([language]) => {
         if (!active) return;
         setLoaded(language);
         setFailure(undefined);
-      },
-      (error) => {
+      })
+      .catch((error) => {
         if (active) setFailure({ tag, error });
-      },
-    );
+      });
     return () => {
       active = false;
     };
@@ -204,6 +206,7 @@ function totalTrackedCount(applied: AppliedStarterPack): number {
  * Used both inside the Setup wizard (`SetupStarterPack`) and in Admin › Account › Starter packs.
  */
 export function StarterPackManager({ onApplied, later, inSetup = false, fromCalls }: StarterPackManagerProps) {
+  const controlId = useId();
   const t = useT();
   const [defaultLocale, setDefaultLocale] = useState<string>(DEFAULT_STARTER_PACK_LOCALE);
   const [languageOverride, setLanguageOverride] = useState<string>();
@@ -277,9 +280,13 @@ export function StarterPackManager({ onApplied, later, inSetup = false, fromCall
     }
   }, []);
 
-  useEffect(() => {
-    void loadPacks();
-  }, [loadPacks]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadPacks();
+      }),
+    [loadPacks],
+  );
 
   const catalogPacks = useMemo<StarterPackSummaryRow[]>(() => {
     // Wire objects have no catalog identity. Resolve shipped labels by pack id while retaining
@@ -745,8 +752,8 @@ export function StarterPackManager({ onApplied, later, inSetup = false, fromCall
       <Failure text={failure} />
       {changingLanguage && pending(selectedLanguage)}
       {statusMessage && !failure && (
-        <p className="ad-message" role="status">
-          {statusMessage}
+        <p className="ad-message">
+          <output>{statusMessage}</output>
         </p>
       )}
 
@@ -927,7 +934,7 @@ export function StarterPackManager({ onApplied, later, inSetup = false, fromCall
             </span>
           </div>
 
-          <div className="og-sp-categories" role="group" aria-label={t("organization.starterPack.filterLabel")}>
+          <fieldset className="ow-group og-sp-categories" aria-label={t("organization.starterPack.filterLabel")}>
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
@@ -939,12 +946,12 @@ export function StarterPackManager({ onApplied, later, inSetup = false, fromCall
                 {t(`organization.starterPack.category.${cat}`)}
               </button>
             ))}
-          </div>
+          </fieldset>
 
           {loading && packs.length === 0 ? (
             <LoadingBar label={t("organization.loading")} />
           ) : visiblePacks.length === 0 ? (
-            <div className="og-sp-empty" role="status">
+            <output className="og-sp-empty">
               <span>{t("organization.starterPack.noMatches")}</span>
               <button
                 type="button"
@@ -956,41 +963,41 @@ export function StarterPackManager({ onApplied, later, inSetup = false, fromCall
               >
                 {t("organization.starterPack.clearFilters")}
               </button>
-            </div>
+            </output>
           ) : (
-            <div className="og-sp-grid" role="list" aria-label={t("organization.starterPack.catalogLabel")}>
+            <ul className="og-sp-grid" aria-label={t("organization.starterPack.catalogLabel")}>
               {visiblePacks.map((pack) => {
                 const isSelected = selectedPack?.id === pack.id;
                 const isApplied = pack.id !== "blank" && pack.applied?.status === "applied";
                 return (
-                  <button
-                    key={pack.id}
-                    type="button"
-                    role="listitem"
-                    className={`og-sp-card${isSelected ? " selected" : ""}`}
-                    disabled={busy}
-                    aria-pressed={isSelected}
-                    onClick={() => selectPack(pack)}
-                  >
-                    <div className="og-sp-card-head">
-                      <strong>{localizeStarterPackText(pack.name, language)}</strong>
-                      <div className="og-sp-card-badges">
-                        {isApplied && (
-                          <span className="og-dept-badge primary">{t("organization.starterPack.statusApplied")}</span>
-                        )}
-                        {pack.simulatedCompanyId && (
-                          <span className="og-dept-badge">{t("organization.starterPack.demoBadge")}</span>
-                        )}
+                  <li key={pack.id}>
+                    <button
+                      type="button"
+                      className={`og-sp-card${isSelected ? " selected" : ""}`}
+                      disabled={busy}
+                      aria-pressed={isSelected}
+                      onClick={() => selectPack(pack)}
+                    >
+                      <div className="og-sp-card-head">
+                        <strong>{localizeStarterPackText(pack.name, language)}</strong>
+                        <div className="og-sp-card-badges">
+                          {isApplied && (
+                            <span className="og-dept-badge primary">{t("organization.starterPack.statusApplied")}</span>
+                          )}
+                          {pack.simulatedCompanyId && (
+                            <span className="og-dept-badge">{t("organization.starterPack.demoBadge")}</span>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                    <p className="og-sp-tagline">
-                      {localizeStarterPackText(starterPackById(pack.id)?.review?.question ?? pack.tagline, language)}
-                    </p>
-                    <small className="og-sp-audience">{localizeStarterPackText(pack.audience, language)}</small>
-                  </button>
+                      <p className="og-sp-tagline">
+                        {localizeStarterPackText(starterPackById(pack.id)?.review?.question ?? pack.tagline, language)}
+                      </p>
+                      <small className="og-sp-audience">{localizeStarterPackText(pack.audience, language)}</small>
+                    </button>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
 
           {selectedPack && (
@@ -1038,14 +1045,15 @@ export function StarterPackManager({ onApplied, later, inSetup = false, fromCall
                     {options.map(({ component, checked, count, items }) => {
                       return (
                         <li key={component} className={`og-sp-component${checked ? " checked" : ""}`}>
-                          <label className="og-sp-component-toggle">
+                          <label aria-labelledby={controlId + "-" + component} className="og-sp-component-toggle">
                             <input
+                              aria-labelledby={controlId + "-" + component}
                               type="checkbox"
                               checked={checked}
                               disabled={busy || !reader.administrator}
                               onChange={() => toggleComponent(component)}
                             />
-                            <span className="og-sp-component-title">
+                            <span id={controlId + "-" + component} className="og-sp-component-title">
                               <strong>{t(`organization.starterPack.component.${component}`)}</strong>
                               <span className="og-dept-badge">
                                 {t("organization.starterPack.itemCount", { count })}

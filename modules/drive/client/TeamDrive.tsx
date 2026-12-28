@@ -26,17 +26,19 @@ import {
   teamDriveOperations,
   teamDriveRoles,
   teamDriveSettingKeys,
-  type DriveApproverSource,
-  type TeamDrive,
-  type TeamDriveAudienceKind,
-  type TeamDriveDefaultAudienceRole,
-  type TeamDriveGovernance,
-  type TeamDriveMember,
-  type TeamDriveRole,
-  type TeamDriveServiceAccount,
-  type TeamDriveSetting,
 } from "@open-workspace/core/team-drives";
-import { useEffect, useState } from "react";
+import type {
+  DriveApproverSource,
+  TeamDrive,
+  TeamDriveAudienceKind,
+  TeamDriveDefaultAudienceRole,
+  TeamDriveGovernance,
+  TeamDriveMember,
+  TeamDriveRole,
+  TeamDriveServiceAccount,
+  TeamDriveSetting,
+} from "@open-workspace/core/team-drives";
+import { useId, useEffect, useState } from "react";
 import "./team-drive.css";
 
 export type TeamDriveView = Omit<TeamDrive, "members"> & {
@@ -100,6 +102,7 @@ type PanelProps = {
 
 /** The same Drive policy and roster in the manager's dialog and in Admin. */
 export function TeamDrivePanel({ id, administration = false, showSettings = false, onChanged, onClose }: PanelProps) {
+  const controlId = useId();
   const t = useT();
   const me = useSession()?.principal?.user.id;
   const [drive, setDrive] = useState<TeamDriveView>();
@@ -134,24 +137,22 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
 
   useEffect(() => {
     let live = true;
-    readDrive(id, administration).then(
-      (answer) => {
+    readDrive(id, administration)
+      .then((answer) => {
         if (!live) return;
         setDrive(answer);
         if (answer.governance) setGovernance(normalizeTeamDriveGovernance(answer.governance));
-      },
-      (error: unknown) => {
+      })
+      .catch((error: unknown) => {
         if (live) report(error);
-      },
-    );
-    callCapability<SharedDriveStorageStatus>("drive.drive.storage.get", { id }).then(
-      (status) => {
+      });
+    callCapability<SharedDriveStorageStatus>("drive.drive.storage.get", { id })
+      .then((status) => {
         if (live) setStorageStatus(status);
-      },
-      () => {
+      })
+      .catch(() => {
         if (live) setStorageStatus(undefined);
-      },
-    );
+      });
     return () => {
       live = false;
     };
@@ -160,14 +161,13 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
   useEffect(() => {
     if (!edit) return;
     let live = true;
-    callCapability<Member[]>("organization.member.list").then(
-      (answer) => {
+    callCapability<Member[]>("organization.member.list")
+      .then((answer) => {
         if (live) setPeople(answer);
-      },
-      (error: unknown) => {
+      })
+      .catch((error: unknown) => {
         if (live) setDirectoryFailure(errorText(error));
-      },
-    );
+      });
     return () => {
       live = false;
     };
@@ -179,8 +179,8 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
     callCapability<{ id: string; governance: TeamDriveGovernance; settingsVersion: number }>(
       teamDriveGovernanceOperations.get.id,
       { id },
-    ).then(
-      (answer) => {
+    )
+      .then((answer) => {
         if (!live) return;
         setGovernance(normalizeTeamDriveGovernance(answer.governance));
         setDrive((current) =>
@@ -192,29 +192,26 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
               }
             : current,
         );
-      },
-      () => {
+      })
+      .catch(() => {
         /* Fall back to governance carried on the drive summary or defaults. */
-      },
-    );
-    callCapability<{ departments?: OrgDepartment[] } | OrgDepartment[]>("organization.department.list", {}).then(
-      (res) => {
+      });
+    callCapability<{ departments?: OrgDepartment[] } | OrgDepartment[]>("organization.department.list", {})
+      .then((res) => {
         if (!live) return;
         setDepartments(Array.isArray(res) ? res : (res?.departments ?? []));
-      },
-      () => {
+      })
+      .catch(() => {
         if (live) setDepartments([]);
-      },
-    );
-    callCapability<LabelDefinition[]>("drive.label.definition.list", {}).then(
-      (defs) => {
+      });
+    callCapability<LabelDefinition[]>("drive.label.definition.list", {})
+      .then((defs) => {
         if (!live) return;
         setLabels((defs ?? []).filter((entry) => entry.state === "active"));
-      },
-      () => {
+      })
+      .catch(() => {
         if (live) setLabels([]);
-      },
-    );
+      });
     return () => {
       live = false;
     };
@@ -235,14 +232,13 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
       : callCapability<{ accounts: TeamDriveServiceAccount[] }>(teamDriveOperations.serviceAccounts.id, { id }).then(
           (answer) => answer.accounts,
         );
-    load.then(
-      (answer) => {
+    load
+      .then((answer) => {
         if (live) setServiceAccounts(answer);
-      },
-      () => {
+      })
+      .catch(() => {
         if (live) setServiceAccounts([]);
-      },
-    );
+      });
     return () => {
       live = false;
     };
@@ -459,8 +455,8 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
   return (
     <>
       {!administration && feedback && (
-        <p className="td-feedback" role="status">
-          {t(feedback)}
+        <p className="td-feedback">
+          <output>{t(feedback)}</output>
         </p>
       )}
       {failure && (
@@ -715,8 +711,8 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
                 </div>
               </dl>
               {storageStatus.remediation && (
-                <p className="td-error" role="status">
-                  {storageStatus.remediation}
+                <p className="td-error">
+                  <output>{storageStatus.remediation}</output>
                 </p>
               )}
               {administration && (
@@ -769,7 +765,7 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
             <section className="td-section">
               {administration && <Heading>{t("drive.settings")}</Heading>}
               <div className="td-table-wrap">
-                <table className="ad-table td-table td-settings" role="table" aria-label={t("drive.settings")}>
+                <table className="ad-table td-table td-settings" aria-label={t("drive.settings")}>
                   <thead>
                     <tr>
                       <th scope="col">{t("drive.adminFiles.setting")}</th>
@@ -790,6 +786,7 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
                               role="switch"
                               aria-label={name}
                               checked={drive.settings[key]}
+                              aria-checked={drive.settings[key]}
                               disabled={busy || !edit || Boolean(lock && !administration)}
                               onChange={(event) => void changeSetting(key, event.target.checked)}
                             />
@@ -902,14 +899,15 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
                     ) : (
                       <div className="td-gov-dept-list">
                         {departments.map((dept) => (
-                          <label key={dept.id} className="td-gov-check">
+                          <label aria-labelledby={controlId + "-" + dept.id} key={dept.id} className="td-gov-check">
                             <input
+                              aria-labelledby={controlId + "-" + dept.id}
                               type="checkbox"
                               checked={governance.defaultDepartmentIds.includes(dept.id)}
                               disabled={busy}
                               onChange={(event) => toggleAudienceDepartment(dept.id, event.target.checked)}
                             />
-                            <span>
+                            <span id={controlId + "-" + dept.id}>
                               <UserText>{dept.displayPath || dept.name}</UserText>
                             </span>
                           </label>
@@ -1054,6 +1052,7 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
                       type="checkbox"
                       role="switch"
                       checked={governance.accessApproval.allowCrossDepartmentRequests}
+                      aria-checked={governance.accessApproval.allowCrossDepartmentRequests}
                       disabled={busy}
                       onChange={(event) =>
                         setGovernance((current) => ({
@@ -1073,6 +1072,7 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
                       type="checkbox"
                       role="switch"
                       checked={governance.accessApproval.allowCrossOrganizationRequests}
+                      aria-checked={governance.accessApproval.allowCrossOrganizationRequests}
                       disabled={busy}
                       onChange={(event) =>
                         setGovernance((current) => ({
@@ -1096,6 +1096,7 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
                       type="checkbox"
                       role="switch"
                       checked={governance.publishApproval.enabled}
+                      aria-checked={governance.publishApproval.enabled}
                       disabled={busy}
                       onChange={(event) =>
                         setGovernance((current) => ({
@@ -1253,6 +1254,7 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
                           type="checkbox"
                           role="switch"
                           checked={governance.publishApproval.lockOnPublish}
+                          aria-checked={governance.publishApproval.lockOnPublish}
                           disabled={busy}
                           onChange={(event) =>
                             setGovernance((current) => ({
@@ -1275,8 +1277,8 @@ export function TeamDrivePanel({ id, administration = false, showSettings = fals
                     {t("drive.teamDrives.governance.save")}
                   </button>
                   {govFeedback && (
-                    <p className="td-feedback" role="status">
-                      {t(govFeedback)}
+                    <p className="td-feedback">
+                      <output>{t(govFeedback)}</output>
                     </p>
                   )}
                 </div>

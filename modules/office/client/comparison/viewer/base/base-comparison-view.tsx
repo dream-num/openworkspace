@@ -1,24 +1,12 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactElement,
-  type ReactNode,
-  type UIEvent,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactElement, ReactNode, UIEvent } from "react";
 import { useUnitComparisonViewerMessages } from "../i18n/messages.js";
 import { DiffSidebarCollapseButton, DiffSidebarRail } from "../shared/diff-sidebar-rail.js";
 import { ComparisonPageTabs } from "../shared/scope-tabs.js";
 import { shouldClearDiffSidebarSelection } from "../shared/sidebar-selection.js";
 import { structuralDiffItemLabel } from "../shared/structural-diff-item-label.js";
-import {
-  baseTableIdOfDiffItem,
-  filterBaseTableDiffItems,
-  type UnitStructuralDiffItem,
-  type UnitStructuralDiffKind,
-} from "../shared/structural-diff.js";
+import { baseTableIdOfDiffItem, filterBaseTableDiffItems } from "../shared/structural-diff.js";
+import type { UnitStructuralDiffItem, UnitStructuralDiffKind } from "../shared/structural-diff.js";
 import { useEnsureSelectedDiffVisible } from "../shared/use-ensure-selected-diff-visible.js";
 import { Badge } from "../ui/badge.js";
 import { cn } from "../ui/cn.js";
@@ -28,11 +16,8 @@ import {
   buildBaseTableDiff,
   formatBaseCellValue,
   getBaseDiffCell,
-  type BaseDiffCell,
-  type BaseDiffField,
-  type BaseDiffRecord,
-  type BaseTableDiff,
 } from "./base-table-diff.js";
+import type { BaseDiffCell, BaseDiffField, BaseDiffRecord, BaseTableDiff } from "./base-table-diff.js";
 
 export function BaseTableDiffViewer(input: {
   readonly items: readonly UnitStructuralDiffItem[];
@@ -61,14 +46,9 @@ export function BaseTableDiffViewer(input: {
   );
   const selectedItem = scopedItems.find((item) => item.id === selectedItemId);
 
-  useEffect(() => {
-    if (activeTable === null) setActiveTableId(null);
-    else if (activeTable.id !== activeTableId) setActiveTableId(activeTable.id);
-  }, [activeTable, activeTableId]);
+  if ((activeTable?.id ?? null) !== activeTableId) setActiveTableId(activeTable?.id ?? null);
 
-  useEffect(() => {
-    if (selectedItemId !== undefined && selectedItem === undefined) setSelectedItemId(undefined);
-  }, [selectedItem, selectedItemId]);
+  if (selectedItemId !== undefined && selectedItem === undefined) setSelectedItemId(undefined);
 
   const selectItem = (item: UnitStructuralDiffItem): void => {
     setSelectedItemId(item.id);
@@ -487,6 +467,7 @@ function BaseDiffSidebar(input: {
   const messages = useUnitComparisonViewerMessages();
   const sidebarRef = useEnsureSelectedDiffVisible<HTMLElement>(input.selectedItemId);
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- Only clicks on sidebar whitespace clear the selection. Nested diff controls handle activation.
     <aside
       className="min-h-0 overflow-auto overscroll-contain border-r bg-card p-3"
       ref={sidebarRef}

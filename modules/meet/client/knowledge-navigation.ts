@@ -1,12 +1,11 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import type { RecordingView, Transcript, TranscriptSegment } from "@open-workspace/core/call-artifacts";
-import {
-  knowledgeCapabilities,
-  normalizeAnchorQuote,
-  type KnowledgePassage,
-  type KnowledgeSearchPage,
-  type PassageAnchor,
-  type PassageAnchorQuote,
+import { knowledgeCapabilities, normalizeAnchorQuote } from "@open-workspace/core/knowledge";
+import type {
+  KnowledgePassage,
+  KnowledgeSearchPage,
+  PassageAnchor,
+  PassageAnchorQuote,
 } from "@open-workspace/core/knowledge";
 
 export type TranscriptSegmentAnchor = Extract<PassageAnchor, { kind: "transcriptSegment" }>;

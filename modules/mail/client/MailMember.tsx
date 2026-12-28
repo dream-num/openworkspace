@@ -3,6 +3,7 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { DepartmentSelect } from "@open-workspace/client-core/people/DepartmentPicker";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useEffect, useState } from "react";
@@ -53,44 +54,48 @@ export function MailMember({
     );
     return () => controller.abort();
   }, [open]);
-  useEffect(() => {
-    if (!open) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    setLoading(true);
-    setFailure("");
-    const timer = setTimeout(
-      () => {
-        void callCapability<Member[]>(
-          "organization.member.list",
-          {
-            query: query.trim(),
-            department,
-            activeOnly: true,
-            offset,
-            limit: pageSize + 1,
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!open) return;
+        const controller = new AbortController();
+        const { signal } = controller;
+        setLoading(true);
+        setFailure("");
+        const timer = setTimeout(
+          () => {
+            void callCapability<Member[]>(
+              "organization.member.list",
+              {
+                query: query.trim(),
+                department,
+                activeOnly: true,
+                offset,
+                limit: pageSize + 1,
+              },
+              { signal },
+            )
+              .then(
+                (rows) => {
+                  if (!signal.aborted) setMembers(rows);
+                },
+                (error) => {
+                  if (!signal.aborted) setFailure(errorText(error));
+                },
+              )
+              .finally(() => {
+                if (!signal.aborted) setLoading(false);
+              });
           },
-          { signal },
-        )
-          .then(
-            (rows) => {
-              if (!signal.aborted) setMembers(rows);
-            },
-            (error) => {
-              if (!signal.aborted) setFailure(errorText(error));
-            },
-          )
-          .finally(() => {
-            if (!signal.aborted) setLoading(false);
-          });
-      },
-      query ? 250 : 0,
-    );
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [open, query, department, offset]);
+          query ? 250 : 0,
+        );
+        return () => {
+          clearTimeout(timer);
+          controller.abort();
+        };
+      }),
+    [open, query, department, offset],
+  );
   const reset = (start = 0) => {
     onChange("");
     setOffset(start);

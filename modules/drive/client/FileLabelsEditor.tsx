@@ -118,8 +118,8 @@ export function FileLabelsEditor({
         </p>
       )}
       {status && (
-        <p className="dr-labels-status" role="status">
-          {status}
+        <p className="dr-labels-status">
+          <output>{status}</output>
         </p>
       )}
       {attached.length === 0 ? (

@@ -3,9 +3,11 @@ import { AI_STEP_PREFIX, isAiStep } from "@open-workspace/automation-contracts/a
 import { decisionSteps, waitUntilStep } from "@open-workspace/automation-contracts/durable";
 import { startsOnIncomingWebhook } from "@open-workspace/automation-contracts/incoming-webhooks";
 import { AGENT_STEP, agentStarterOf } from "@open-workspace/automation-contracts/judgment";
-import { listFilterOf, readFlow, walk, type FlowNode } from "@open-workspace/automation-contracts/tree";
+import { listFilterOf, readFlow, walk } from "@open-workspace/automation-contracts/tree";
+import type { FlowNode } from "@open-workspace/automation-contracts/tree";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { appById, appName, apps, type AppManifest } from "@open-workspace/client-core/apps";
+import { appById, appName, apps } from "@open-workspace/client-core/apps";
+import type { AppManifest } from "@open-workspace/client-core/apps";
 import { capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { translate, useT } from "@open-workspace/client-core/i18n";
 import { ProductIcon } from "@open-workspace/client-core/shell";
@@ -120,6 +122,7 @@ export function FlowMarks({ definition, strip = false }: { definition: FlowDocum
   if (count > 4) names.push(t("flows.chart.moreSteps", { count: count - 4 }));
   const label = names.join(" · ");
   return (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Several provider symbols compose a single labeled workflow mark.
     <span role="img" aria-label={label} title={label} className={strip ? "fl-mark-strip" : "fl-mark-tile"}>
       {marks.map((mark, index) => (
         <span aria-hidden="true" className="fl-mark-item" key={index}>

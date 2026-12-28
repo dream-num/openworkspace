@@ -382,7 +382,7 @@
   margin: -6px 0 0;
   font-size: var(--ow-font-size-12);
 }
-.ad-map-terms button[aria-invalid="true"] {
+.ad-map-terms button[data-invalid="true"] {
   color: var(--ow-color-error);
 }
 .ad-map-sample {

@@ -214,7 +214,9 @@ export default function Page({ app, route, files }: AppPageProps) {
         {taskPage ? (
           <div key={section} className="ag-main">
             {!member ? (
-              <p role="status">{t("copilot.work.proactiveOff")}</p>
+              <p>
+                <output>{t("copilot.work.proactiveOff")}</output>
+              </p>
             ) : (
               <Suspense fallback={<LoadingBar label={t("copilot.loading")} />}>
                 {section === "tasks" && <TaskOverview work={work} files={files} />}

@@ -4,15 +4,16 @@ import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { Check, Copy, Info, Link, Lock, UserPlus, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  evaluateSignInRequirement,
-  type EffectiveFormsPolicy,
-  type FormAudience,
-  type FormAudienceKind,
-  type FormDefinition,
+import { evaluateSignInRequirement } from "@open-workspace/forms-contracts";
+import type {
+  EffectiveFormsPolicy,
+  FormAudience,
+  FormAudienceKind,
+  FormDefinition,
 } from "@open-workspace/forms-contracts";
 import { useEffect, useState } from "react";
-import { formsApi, type FormDepartmentOption } from "./api";
+import { formsApi } from "./api";
+import type { FormDepartmentOption } from "./api";
 
 interface PublishDialogProps {
   form: FormDefinition;
@@ -323,6 +324,7 @@ export function PublishDialog({
                 type="checkbox"
                 role="switch"
                 checked={includeDescendants}
+                aria-checked={includeDescendants}
                 onChange={(e) => setIncludeDescendants(e.target.checked)}
               />
               <span>{t("forms.publish.includeDescendants")}</span>
@@ -350,6 +352,7 @@ export function PublishDialog({
                 aria-label={t("forms.responses.acceptingLabel")}
                 disabled={busy}
                 checked={form.publishing.acceptingResponses}
+                aria-checked={form.publishing.acceptingResponses}
                 onChange={(e) => void handleToggleAccepting(e.target.checked)}
               />
             </label>
@@ -423,11 +426,7 @@ export function PublishDialog({
         </div>
       </details>
 
-      {message && (
-        <div className="fm-banner fm-banner-success" role="status">
-          {message}
-        </div>
-      )}
+      {message && <output className="fm-banner fm-banner-success">{message}</output>}
       {error && (
         <div className="fm-banner fm-banner-error" role="alert">
           {error}

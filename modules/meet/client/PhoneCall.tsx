@@ -19,7 +19,8 @@ import {
 } from "@open-workspace/client-core/ui/icons";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import { useEffect, useRef, useState } from "react";
-import { listDevices, type Devices } from "./call/devices";
+import { listDevices } from "./call/devices";
+import type { Devices } from "./call/devices";
 import {
   changePhone,
   connectPhone,
@@ -31,9 +32,8 @@ import {
   toggleMute,
   tone,
   usePhone,
-  type DirectoryExtension,
-  type PhoneCall,
 } from "./call/phone";
+import type { DirectoryExtension, PhoneCall } from "./call/phone";
 import { Avatar } from "./common";
 import { Keypad } from "./PhoneKeypad";
 import "./mini-call.css";
@@ -290,6 +290,7 @@ export function ActiveCall({ call, member, members }: PartyProps & { members: Me
     return () => clearInterval(timer);
   }, []);
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The active call handles keypad shortcuts from any nested control.
     <section
       className={`mp-active${keys ? " with-keys" : ""}`}
       aria-label={t("meet.phone.current")}
@@ -315,7 +316,7 @@ export function ActiveCall({ call, member, members }: PartyProps & { members: Me
       />
       {keys ? (
         <>
-          <Keypad press={tone} autoFocus />
+          <Keypad press={tone} focusFirst />
           <div className="mp-call-actions">
             <EndButton large />
             <button type="button" className="mp-hide" onClick={hideKeys}>

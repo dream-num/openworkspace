@@ -8,8 +8,8 @@ import {
   agentPalette,
   agentShapes,
   randomFace,
-  type AgentFace,
 } from "@open-workspace/copilot-contracts";
+import type { AgentFace } from "@open-workspace/copilot-contracts";
 import { useId } from "react";
 
 /** Curated 7-swatch primary row shown directly on the identity card (never wraps on desktop). */
@@ -96,16 +96,18 @@ export function FaceControls({
         </SelectControl>
         <div className="cp-swatches" role="radiogroup" aria-label={t("copilot.agent.color")}>
           {agentColors.map(({ value: color, name }) => (
-            <button
+            <input
+              type="radio"
+              name={shapeId + "-color"}
               key={color}
-              type="button"
-              role="radio"
+              value={color}
+              checked={face.color.toLowerCase() === color.toLowerCase()}
               className="cp-swatch"
               style={{ background: color }}
               aria-checked={face.color.toLowerCase() === color.toLowerCase()}
               aria-label={t(`copilot.color.${name}`)}
               title={t(`copilot.color.${name}`)}
-              onClick={() => onChange({ ...face, color })}
+              onChange={() => onChange({ ...face, color })}
             />
           ))}
           <CustomColor
@@ -117,15 +119,17 @@ export function FaceControls({
         </div>
         <div className="cp-swatches" role="radiogroup" aria-label={t("copilot.agent.eyes")}>
           {agentEyes.map((color) => (
-            <button
+            <input
+              type="radio"
+              name={shapeId + "-eyes"}
               key={color}
-              type="button"
-              role="radio"
+              value={color}
+              checked={face.eyes.toLowerCase() === color.toLowerCase()}
               className="cp-swatch"
               style={{ background: color }}
               aria-checked={face.eyes.toLowerCase() === color.toLowerCase()}
               aria-label={t(color === agentEyes[0] ? "copilot.agent.eyesDark" : "copilot.agent.eyesLight")}
-              onClick={() => onChange({ ...face, eyes: color })}
+              onChange={() => onChange({ ...face, eyes: color })}
             />
           ))}
           <CustomColor
@@ -149,9 +153,8 @@ export function FaceControls({
   }
 
   return (
-    <div
-      className="cp-face-controls"
-      role="group"
+    <fieldset
+      className="ow-group cp-face-controls"
       aria-label={t("copilot.agent.face")}
       aria-disabled={disabled || undefined}
     >
@@ -160,17 +163,19 @@ export function FaceControls({
         <div className="cp-face-primary-row">
           <div className="cp-swatches cp-swatches-row" role="radiogroup" aria-label={t("copilot.agent.color")}>
             {primaryColors.map(({ value: color, name }) => (
-              <button
+              <input
+                type="radio"
+                name={shapeId + "-color"}
                 key={color}
-                type="button"
-                role="radio"
+                value={color}
+                checked={face.color.toLowerCase() === color.toLowerCase()}
                 className="cp-swatch"
                 style={{ background: color }}
                 disabled={disabled}
                 aria-checked={face.color.toLowerCase() === color.toLowerCase()}
                 aria-label={t(`copilot.color.${name}`)}
                 title={t(`copilot.color.${name}`)}
-                onClick={() => onChange({ ...face, color })}
+                onChange={() => onChange({ ...face, color })}
               />
             ))}
           </div>
@@ -202,19 +207,21 @@ export function FaceControls({
 
           <div className="cp-face-subrow">
             <span className="cp-face-sublabel">{t("copilot.agent.moreColors")}</span>
-            <div className="cp-swatches" role="group" aria-label={t("copilot.agent.moreColors")}>
+            <fieldset className="ow-group cp-swatches" aria-label={t("copilot.agent.moreColors")}>
               {extraColors.map(({ value: color, name }) => (
-                <button
+                <input
+                  type="radio"
+                  name={shapeId + "-color"}
                   key={color}
-                  type="button"
-                  role="radio"
+                  value={color}
+                  checked={face.color.toLowerCase() === color.toLowerCase()}
                   className="cp-swatch"
                   style={{ background: color }}
                   disabled={disabled}
                   aria-checked={face.color.toLowerCase() === color.toLowerCase()}
                   aria-label={t(`copilot.color.${name}`)}
                   title={t(`copilot.color.${name}`)}
-                  onClick={() => onChange({ ...face, color })}
+                  onChange={() => onChange({ ...face, color })}
                 />
               ))}
               <CustomColor
@@ -223,24 +230,26 @@ export function FaceControls({
                 disabled={disabled}
                 onChange={(color) => onChange({ ...face, color })}
               />
-            </div>
+            </fieldset>
           </div>
 
           <div className="cp-face-subrow">
             <span className="cp-face-sublabel">{t("copilot.agent.eyes")}</span>
             <div className="cp-swatches" role="radiogroup" aria-label={t("copilot.agent.eyes")}>
               {agentEyes.map((color) => (
-                <button
+                <input
+                  type="radio"
+                  name={shapeId + "-eyes"}
                   key={color}
-                  type="button"
-                  role="radio"
+                  value={color}
+                  checked={face.eyes.toLowerCase() === color.toLowerCase()}
                   className="cp-swatch"
                   style={{ background: color }}
                   disabled={disabled}
                   aria-checked={face.eyes.toLowerCase() === color.toLowerCase()}
                   aria-label={t(color === agentEyes[0] ? "copilot.agent.eyesDark" : "copilot.agent.eyesLight")}
                   title={t(color === agentEyes[0] ? "copilot.agent.eyesDark" : "copilot.agent.eyesLight")}
-                  onClick={() => onChange({ ...face, eyes: color })}
+                  onChange={() => onChange({ ...face, eyes: color })}
                 />
               ))}
               <CustomColor
@@ -261,6 +270,6 @@ export function FaceControls({
           </div>
         </div>
       </details>
-    </div>
+    </fieldset>
   );
 }

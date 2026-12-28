@@ -4,7 +4,8 @@ import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { ChevronLeft, ChevronRight } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { addDays } from "@open-workspace/intl/time";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { appointmentTime, dateText, dayNumber, timeText } from "./format";
 import { step, weekStart } from "./layout";
 
@@ -36,7 +37,7 @@ function Slots({
     seen.add(label);
   }
   return (
-    <div className="cb-slots" role="group" aria-label={dateText(date, locale, { dateStyle: "full" })}>
+    <fieldset className="cb-slots ow-group" aria-label={dateText(date, locale, { dateStyle: "full" })}>
       {!slots.length && <span aria-hidden>—</span>}
       {slots.map((slot, index) => {
         const label = labels[index];
@@ -49,7 +50,7 @@ function Slots({
           </button>
         );
       })}
-    </div>
+    </fieldset>
   );
 }
 
@@ -204,7 +205,9 @@ export function BookingGrid({
         ) : (
           !days.some((day) => day.slots.length) && (
             <div className="cb-empty">
-              <p role="status">{t(exhausted ? "calendar.booking.yearEmpty" : "calendar.booking.rangeEmpty")}</p>
+              <p>
+                <output>{t(exhausted ? "calendar.booking.yearEmpty" : "calendar.booking.rangeEmpty")}</output>
+              </p>
               {!exhausted && (
                 <button onClick={() => search(addDays(date, columns))}>{t("calendar.booking.jump")}</button>
               )}

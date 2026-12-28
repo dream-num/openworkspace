@@ -8,9 +8,8 @@ import {
   UPLOAD_DEFER,
   UPLOAD_OFFSET,
   uploadRoutes,
-  type UploadSession,
-  type UploadStart,
 } from "@open-workspace/drive-contracts/uploads";
+import type { UploadSession, UploadStart } from "@open-workspace/drive-contracts/uploads";
 
 /*
  * The page's side of a resumable upload (K4): a large file is sent in parts of 8 MiB, each acknowledged with the

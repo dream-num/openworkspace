@@ -5,7 +5,8 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { focusAdminReview } from "@open-workspace/client-core/surface";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { WorkspaceAddress } from "./WorkspaceAddress";
 import "./public-https.css";
 
@@ -149,14 +150,16 @@ function DeviceTrust({ lan }: { lan?: { ip: string; fingerprint: string } }) {
             ))}
           </div>
           {downloaded && (
-            <p role="status">
-              {translateParts("admin.https.downloaded", {
-                filename: (
-                  <bdi dir="ltr" key="filename">
-                    {downloaded.filename}
-                  </bdi>
-                ),
-              })}
+            <p>
+              <output>
+                {translateParts("admin.https.downloaded", {
+                  filename: (
+                    <bdi dir="ltr" key="filename">
+                      {downloaded.filename}
+                    </bdi>
+                  ),
+                })}
+              </output>
             </p>
           )}
         </div>
@@ -457,11 +460,17 @@ export default function PublicHttps() {
                   </button>
                 </div>
               )}
-              {state.busy && <p role="status">{t("admin.https.working")}</p>}
+              {state.busy && (
+                <p>
+                  <output>{t("admin.https.working")}</output>
+                </p>
+              )}
               {state.report && (
-                <p role="status">
-                  {t(state.report.operation === "staging" ? "admin.https.staging" : "admin.https.production")} ·{" "}
-                  {displayDateTime(state.report.at)} · {t(`admin.https.result.${state.report.result}`)}
+                <p>
+                  <output>
+                    {t(state.report.operation === "staging" ? "admin.https.staging" : "admin.https.production")} ·{" "}
+                    {displayDateTime(state.report.at)} · {t(`admin.https.result.${state.report.result}`)}
+                  </output>
                 </p>
               )}
             </section>
@@ -483,7 +492,11 @@ export default function PublicHttps() {
               <p>
                 SHA-256 <code dir="ltr">{state.serving.fingerprint}</code>
               </p>
-              {state.serving.restartNeeded && <p role="status">{t("admin.https.restart")}</p>}
+              {state.serving.restartNeeded && (
+                <p>
+                  <output>{t("admin.https.restart")}</output>
+                </p>
+              )}
             </section>
           )}
           <DeviceTrust lan={state.lan} />

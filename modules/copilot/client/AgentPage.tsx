@@ -18,17 +18,21 @@ import {
   X,
 } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { usePendingAction, type PendingAction } from "@open-workspace/client-core/ui/usePendingAction";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
+import type { PendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { FailureView } from "@open-workspace/copilot-contracts";
 import { pendingChangeCapabilities } from "@open-workspace/core/pending-changes";
-import { requestOperations, requestPage, type WorkspaceRequest } from "@open-workspace/core/request";
+import { requestOperations, requestPage } from "@open-workspace/core/request";
+import type { WorkspaceRequest } from "@open-workspace/core/request";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { lazy, useState } from "react";
 import { useAgent } from "./agent-store";
-import { AgentFaceView, type FaceState } from "./face";
+import { AgentFaceView } from "./face";
+import type { FaceState } from "./face";
 import { FlowReview } from "./FlowReview";
 import { PendingChangesPanel, usePendingChanges } from "./PendingChangesPanel";
-import { hrefOf, useAsked, useWorkStatus } from "./work-store";
+import type { useWorkStatus } from "./work-store";
+import { hrefOf, useAsked } from "./work-store";
 import "./copilot.css";
 
 /** Current work and decisions live in Ask. The account rail owns policies and activity. */

@@ -1,45 +1,29 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { translate, type Locale } from "@open-workspace/client-core/i18n";
-import {
-  anchorQuoteOf,
-  findQuoteInText,
-  resolvePinnedAnchor,
-  type AnchorResolutionResult,
-  type AnchorUnavailableReason,
-  type PinnedAnchor,
-} from "@open-workspace/core/anchors";
+import { translate } from "@open-workspace/client-core/i18n";
+import type { Locale } from "@open-workspace/client-core/i18n";
+import { anchorQuoteOf, findQuoteInText, resolvePinnedAnchor } from "@open-workspace/core/anchors";
+import type { AnchorResolutionResult, AnchorUnavailableReason, PinnedAnchor } from "@open-workspace/core/anchors";
 import type { FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
-import {
-  knowledgeCapabilities,
-  normalizeAnchorQuote,
-  type KnowledgePassage,
-  type KnowledgeSearchPage,
-  type PassageAnchor,
-  type PassageAnchorQuote,
+import { knowledgeCapabilities, normalizeAnchorQuote } from "@open-workspace/core/knowledge";
+import type {
+  KnowledgePassage,
+  KnowledgeSearchPage,
+  PassageAnchor,
+  PassageAnchorQuote,
 } from "@open-workspace/core/knowledge";
 import { documentRoute } from "@open-workspace/core/navigation";
 import {
   isOfficeMentionId,
   officeMentionAnchorOf,
   officeMentionCapabilities,
-  type OfficeMentions,
 } from "@open-workspace/core/office-mention";
-import {
-  CellValueType,
-  type ICellData,
-  type IDocumentBody,
-  type IDocumentData,
-  type IWorkbookData,
-} from "@univerjs/core";
+import type { OfficeMentions } from "@open-workspace/core/office-mention";
+import { CellValueType } from "@univerjs/core";
+import type { ICellData, IDocumentBody, IDocumentData, IWorkbookData } from "@univerjs/core";
 import { ErrorCode, UnitAction } from "@univerjs/protocol";
-import {
-  fetchHistoricalSnapshot,
-  mountHistoricalSnapshotOverlay,
-  type HistoricalSnapshotPayload,
-  type MountedHistoricalSnapshot,
-  type SnapshotFocusHint,
-} from "./historical-snapshot";
+import { fetchHistoricalSnapshot, mountHistoricalSnapshotOverlay } from "./historical-snapshot";
+import type { HistoricalSnapshotPayload, MountedHistoricalSnapshot, SnapshotFocusHint } from "./historical-snapshot";
 import { readCommentId, readCommentTarget } from "./link-target";
 import { mentionSpans } from "./mention-text";
 import type { EditorSession } from "./session";
@@ -92,7 +76,7 @@ type MovedTarget =
   | { kind: "passage"; passage: KnowledgePassage; ref?: string; score: number };
 
 function plainText(input: string): string {
-  return input.replace(/[\u0000-\u0008\u000b-\u001f]/gu, " ").trim();
+  return input.replace(/[^\t\n\x20-\u{10ffff}]/gu, " ").trim();
 }
 
 function parseCommentBody(content: string): string {

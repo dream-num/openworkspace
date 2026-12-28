@@ -19,13 +19,10 @@ import {
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Menu } from "@open-workspace/client-core/ui/Menu";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
-import {
-  groupTopicStatuses,
-  type ExpandedGroupMember,
-  type GroupTopic,
-  type GroupTopicStatus,
-} from "@open-workspace/core/groups";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { groupTopicStatuses } from "@open-workspace/core/groups";
+import type { ExpandedGroupMember, GroupTopic, GroupTopicStatus } from "@open-workspace/core/groups";
+import { useCallback, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { GroupError } from "./GroupActions";
 import { GroupPerson, useGroupPictures } from "./GroupRoster";
 import { useAnswer } from "./shared";
@@ -82,6 +79,10 @@ function AssigneePicker({ topic, assign }: { topic: GroupTopic; assign: (id: str
     (choices[next] ?? search.current)?.focus();
   }
 
+  const focusSearch = useCallback((element: HTMLInputElement | null) => {
+    search.current = element;
+    element?.focus();
+  }, []);
   return (
     <Popover
       align="start"
@@ -114,8 +115,7 @@ function AssigneePicker({ topic, assign }: { topic: GroupTopic; assign: (id: str
       }
     >
       <input
-        ref={search}
-        autoFocus
+        ref={focusSearch}
         type="search"
         onKeyDown={navigate}
         aria-label={t("organization.groups.searchMembers")}
@@ -123,6 +123,7 @@ function AssigneePicker({ topic, assign }: { topic: GroupTopic; assign: (id: str
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- The list handles arrow keys from its assignee buttons without taking focus. */}
       <div ref={options} className="grp-assignee-options" onKeyDown={navigate}>
         {!needle && (
           <button type="button" aria-pressed={!topic.assigneeId} onClick={() => select(null)}>
@@ -136,7 +137,9 @@ function AssigneePicker({ topic, assign }: { topic: GroupTopic; assign: (id: str
         ) : !results ? (
           <LoadingBar label={t("organization.loading")} />
         ) : !results.length ? (
-          <p role="status">{t("organization.groups.noMatchingMembers")}</p>
+          <p>
+            <output>{t("organization.groups.noMatchingMembers")}</output>
+          </p>
         ) : (
           results.map((member) => (
             <button

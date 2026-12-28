@@ -4,6 +4,7 @@ import { activityCalendar, displayDate } from "@open-workspace/client-core/model
 import { errorText } from "@open-workspace/client-core/shell";
 import { embedded, UserText } from "@open-workspace/client-core/text";
 import { ExternalLink, Undo2 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { pendingButton, usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { ActivityStep, ActivityTask } from "@open-workspace/core/agent-activity";
@@ -336,8 +337,8 @@ export function ActivityList({
   const [placeFilter, setPlaceFilter] = useState<"all" | "places">("all");
   const load = useCallback(
     (before?: string) => {
-      read(before ? { before } : {}).then(
-        (found) => {
+      read(before ? { before } : {})
+        .then((found) => {
           setTasks((shown) =>
             before
               ? [...(shown ?? []), ...found.tasks.filter((task) => !shown?.some((each) => each.id === task.id))]
@@ -345,16 +346,19 @@ export function ActivityList({
           );
           setNext(found.next);
           setFailure("");
-        },
-        (error: unknown) => setFailure(errorText(error)),
-      );
+        })
+        .catch((error: unknown) => setFailure(errorText(error)));
     },
     [read],
   );
-  useEffect(() => {
-    setTasks(undefined);
-    load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setTasks(undefined);
+        load();
+      }),
+    [load],
+  );
   const undoStep = (task: ActivityTask, step: ActivityStep) =>
     actions.run(step.operation, async () => {
       setFailure("");
@@ -380,7 +384,7 @@ export function ActivityList({
       )}
       {!tasks && !failure && <LoadingBar label={t("identity.agents.loading")} />}
       {hasPlaces && (
-        <div className="ca-row" role="group" aria-label={t("identity.agents.filterPlace")}>
+        <fieldset className="ow-group ca-row" aria-label={t("identity.agents.filterPlace")}>
           <button
             type="button"
             className={placeFilter === "all" ? "primary" : "secondary"}
@@ -395,7 +399,7 @@ export function ActivityList({
           >
             {t("identity.agents.filterPlaces")}
           </button>
-        </div>
+        </fieldset>
       )}
       {visible && !visible.length && <p className="ca-row ma-empty">{empty}</p>}
       {visible && visible.length > 0 && (

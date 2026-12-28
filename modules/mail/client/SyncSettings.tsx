@@ -94,6 +94,7 @@ export function SyncSettings() {
               type="checkbox"
               role="switch"
               checked={smart && alerts.effective.value === true}
+              aria-checked={smart && alerts.effective.value === true}
               disabled={busy || !smart}
               onChange={(event) => void refresh({ row: alerts, value: event.target.checked })}
             />
@@ -103,7 +104,11 @@ export function SyncSettings() {
       )}
       {mode && <p className="ad-hint">{t(smart ? "mail.sync.smartHint" : "mail.sync.onDemandHint")}</p>}
       {error && <p role="alert">{error}</p>}
-      {saved && <p role="status">{t("mail.admin.saved")}</p>}
+      {saved && (
+        <p>
+          <output>{t("mail.admin.saved")}</output>
+        </p>
+      )}
     </details>
   );
 }

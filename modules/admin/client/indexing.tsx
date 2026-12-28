@@ -4,9 +4,11 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { pickLocalized, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { PassageLinks } from "@open-workspace/client-core/knowledge";
 import { displayNumber } from "@open-workspace/client-core/localization";
-import { displayDate, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { displayDate } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { focusAdminReview } from "@open-workspace/client-core/surface";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
@@ -45,21 +47,24 @@ function ScopeSwitch({
   const [review, setReview] = useState(false);
   const [pending, setPending] = useState<boolean>();
   const [failure, setFailure] = useState("");
-  useEffect(() => {
-    let current = true;
-    setState(undefined);
-    callCapability<IndexingState>("admin.indexing.get", { module: source, place, includeProgress: true }).then(
-      (value) => {
-        if (current) setState(value);
-      },
-      (error) => {
-        if (current) setFailure(errorText(error));
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [source, place, revision, generation]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let current = true;
+        setState(undefined);
+        callCapability<IndexingState>("admin.indexing.get", { module: source, place, includeProgress: true })
+          .then((value) => {
+            if (current) setState(value);
+          })
+          .catch((error) => {
+            if (current) setFailure(errorText(error));
+          });
+        return () => {
+          current = false;
+        };
+      }),
+    [source, place, revision, generation],
+  );
   useEffect(() => {
     if (review || pending !== undefined || !progress?.pending) return;
     const timer = window.setTimeout(() => refresh((value) => value + 1), 4000);
@@ -98,6 +103,7 @@ function ScopeSwitch({
           type="checkbox"
           role="switch"
           checked={state?.enabled ?? false}
+          aria-checked={state?.enabled ?? false}
           disabled={!state || pending !== undefined}
           onChange={() => setReview(true)}
         />
@@ -141,7 +147,11 @@ function ScopeSwitch({
           )}
         </div>
       )}
-      {state?.enabled && !state.effective && <p role="status">{t("admin.indexing.inherited")}</p>}
+      {state?.enabled && !state.effective && (
+        <p>
+          <output>{t("admin.indexing.inherited")}</output>
+        </p>
+      )}
       {failure && (
         <p role="alert" className="ad-error">
           {t(failure)}
@@ -251,7 +261,11 @@ function Places({
         </p>
       )}
       {busy && <LoadingBar label={t("admin.loading")} />}
-      {rows && rows.length === 0 && !after && <p role="status">{t(none)}</p>}
+      {rows && rows.length === 0 && !after && (
+        <p>
+          <output>{t(none)}</output>
+        </p>
+      )}
       {rows && rows.length > 0 && (
         <ul>
           {rows.map((row) => {
@@ -286,17 +300,16 @@ function BackendStatus() {
     let current = true;
     let timer: number | undefined;
     function load() {
-      callCapability<KnowledgeSearchBackend>("knowledge.searchbackend.status").then(
-        (value) => {
+      callCapability<KnowledgeSearchBackend>("knowledge.searchbackend.status")
+        .then((value) => {
           if (!current) return;
           setState(value);
           setFailure("");
           if (value.local?.state === "catching_up") timer = window.setTimeout(load, 3000);
-        },
-        (error) => {
+        })
+        .catch((error) => {
           if (current) setFailure(errorText(error));
-        },
-      );
+        });
     }
     load();
     return () => {
@@ -436,25 +449,28 @@ export default function Indexing({
   const [generation, setGeneration] = useState(0);
   const [folder, setFolder] = useState<{ name: string; place: NonNullable<IndexingTarget["place"]> }>();
   const [failure, setFailure] = useState("");
-  useEffect(() => {
-    let current = true;
-    setFailure("");
-    callCapability<IndexingModule[]>("admin.indexing.modules", {}).then(
-      (items) => {
-        // Drive is in every installation and opens first; the other sources follow in the list.
-        if (current) {
-          setModules(items);
-          setSource((items.find((item) => item.module === "drive") ?? items[0])?.module ?? "");
-        }
-      },
-      (error) => {
-        if (current) setFailure(errorText(error));
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [attempt]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let current = true;
+        setFailure("");
+        callCapability<IndexingModule[]>("admin.indexing.modules", {})
+          .then((items) => {
+            // Drive is in every installation and opens first; the other sources follow in the list.
+            if (current) {
+              setModules(items);
+              setSource((items.find((item) => item.module === "drive") ?? items[0])?.module ?? "");
+            }
+          })
+          .catch((error) => {
+            if (current) setFailure(errorText(error));
+          });
+        return () => {
+          current = false;
+        };
+      }),
+    [attempt],
+  );
   const name = (id: string) => {
     const display = modules?.find((item) => item.module === id)?.display;
     return pickLocalized(display?.name ?? id, display?.translations, locale, `admin.module.${id}`);

@@ -1,4 +1,5 @@
-import { applyCaption, type Caption } from "@open-workspace/core/call-agent";
+import { applyCaption } from "@open-workspace/core/call-agent";
+import type { Caption } from "@open-workspace/core/call-agent";
 
 /*
  * The captions a person reads in a call (MA2; AGH-113; docs/design/agent-host.md, section 7), as the page keeps them:
@@ -29,11 +30,11 @@ export function createCaptionStore(now: () => number = Date.now): CaptionStore {
   const touched = new Map<string, number>();
   const listeners = new Set<() => void>();
   const changed = () => {
-    for (const listener of [...listeners]) listener();
+    for (const listener of Array.from(listeners)) listener();
   };
   const keep = (list: readonly Caption[]) => {
     const kept = list.slice(-CAPTION_LINES);
-    for (const id of [...touched.keys()]) if (!kept.some((caption) => caption.id === id)) touched.delete(id);
+    for (const id of Array.from(touched.keys())) if (!kept.some((caption) => caption.id === id)) touched.delete(id);
     return kept;
   };
   return {

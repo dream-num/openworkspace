@@ -46,10 +46,10 @@ export function ListActions({
     [open, setOpen] = useState(false);
   if (!actions.length) return null;
   return (
-    <div
-      className={compact ? "ml-quick" : "ml-bulk-actions"}
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Restore focus to the trigger when Escape bubbles from any action button.
+    <fieldset
+      className={`${compact ? "ml-quick" : "ml-bulk-actions"} ow-group`}
       data-expanded={open}
-      role="group"
       aria-label={t("mail.files.actions")}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
@@ -94,6 +94,6 @@ export function ListActions({
           );
         })}
       </div>
-    </div>
+    </fieldset>
   );
 }

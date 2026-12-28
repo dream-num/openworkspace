@@ -290,8 +290,8 @@ export function Overview() {
         </div>
       )}
       {matches?.length === 0 && (
-        <p className="ad-message" role="status">
-          {t("admin.overview.empty")}
+        <p className="ad-message">
+          <output>{t("admin.overview.empty")}</output>
         </p>
       )}
       {matches && matches.length > 0 && (
@@ -338,6 +338,7 @@ export function Overview() {
                             role="switch"
                             aria-label={t("admin.overview.turn", { service: serviceName(module) })}
                             checked={module.on !== false}
+                            aria-checked={module.on !== false}
                             disabled={module.essential || busy !== undefined}
                             onChange={() => (module.on === false ? void turn(module, true) : setReview(module))}
                           />

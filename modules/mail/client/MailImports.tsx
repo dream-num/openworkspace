@@ -2,7 +2,8 @@ import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/c
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { importImapProviders, type ImportImapProvider, type MailImportView } from "@open-workspace/core/mail-import";
+import { importImapProviders } from "@open-workspace/core/mail-import";
+import type { ImportImapProvider, MailImportView } from "@open-workspace/core/mail-import";
 import type { MailOverview } from "@open-workspace/mail-contracts";
 import { useEffect, useRef, useState } from "react";
 import { MailMember } from "./MailMember";
@@ -123,7 +124,11 @@ export function MailImports({ overview, mailbox }: ImportProps) {
         </details>
       )}
       {personal && <p>{t("mail.import.toPersonal", { address: target })}</p>}
-      {personal && loaded && !canStart && <p role="status">{t("mail.import.personalUnavailable")}</p>}
+      {personal && loaded && !canStart && (
+        <p>
+          <output>{t("mail.import.personalUnavailable")}</output>
+        </p>
+      )}
       {(!personal || canStart) && (
         <form
           className="ad-form"
@@ -236,7 +241,9 @@ export function MailImports({ overview, mailbox }: ImportProps) {
               </label>
               <datalist id="mail-import-targets">
                 {targets.map((address) => (
-                  <option key={address} value={address} />
+                  <option key={address} value={address}>
+                    {address}
+                  </option>
                 ))}
               </datalist>
             </>
@@ -276,10 +283,12 @@ export function MailImports({ overview, mailbox }: ImportProps) {
           <h3>
             {item.source} → {item.target}
           </h3>
-          <p role="status">
-            {t(`mail.import.state.${item.state}`)}
-            {item.pending && " · " + t(`mail.import.pending.${item.pending}`)}
-            {item.reason && " · " + t(`mail.import.reason.${item.reason}`)}
+          <p>
+            <output>
+              {t(`mail.import.state.${item.state}`)}
+              {item.pending && " · " + t(`mail.import.pending.${item.pending}`)}
+              {item.reason && " · " + t(`mail.import.reason.${item.reason}`)}
+            </output>
           </p>
           {canStart && item.privateSource && (item.state === "awaiting_source" || item.reason === "reconnect") && (
             <PrivateImportLogin personal={personal} item={item} onReady={received} />

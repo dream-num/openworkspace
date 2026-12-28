@@ -1,10 +1,13 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import { useState, type ChangeEvent } from "react";
+import { useState } from "react";
+import type { ChangeEvent } from "react";
 import { capability } from "./availability";
-import { docRevisionNow, type OpenDoc } from "./DocDraft";
-import { revisionNow, type OpenDeck } from "./PresentationPlan";
+import { docRevisionNow } from "./DocDraft";
+import type { OpenDoc } from "./DocDraft";
+import { revisionNow } from "./PresentationPlan";
+import type { OpenDeck } from "./PresentationPlan";
 
 /*
  * Isolate an image subject in Docs and Slides (BP28; SAI-007): accepts a local PNG, JPEG or WebP upload, isolates
@@ -172,7 +175,9 @@ export function ImageIsolate({ target, onClose }: { target: IsolateTarget; onClo
     return (
       <section className="cp-plan" aria-label={t("copilot.imageIsolate.title")}>
         <h2 className="cp-plan-title">{t("copilot.imageIsolate.title")}</h2>
-        <p role="status">{t(isSlide ? "copilot.illustration.slide.inserted" : "copilot.illustration.doc.inserted")}</p>
+        <p>
+          <output>{t(isSlide ? "copilot.illustration.slide.inserted" : "copilot.illustration.doc.inserted")}</output>
+        </p>
         <button type="button" className="cp-chip" onClick={onClose}>
           {t("copilot.deck.close")}
         </button>
@@ -224,7 +229,9 @@ export function ImageIsolate({ target, onClose }: { target: IsolateTarget; onClo
         </p>
       )}
       {busy && (
-        <p role="status">{t(busy === "placing" ? "copilot.illustration.placing" : "copilot.imageIsolate.working")}</p>
+        <p>
+          <output>{t(busy === "placing" ? "copilot.illustration.placing" : "copilot.imageIsolate.working")}</output>
+        </p>
       )}
       <div className="cp-plan-actions">
         <button

@@ -12,6 +12,7 @@ import type {
 import type { GuestPermissions } from "@open-workspace/calendar-contracts/event";
 import { callCapability, capabilityAvailability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { routes } from "@open-workspace/core/api";
+import type { ScheduleChange } from "@open-workspace/core/projects";
 
 export type {
   CalendarExternalAccountView,
@@ -21,7 +22,7 @@ export type {
   ExternalCalendarProviderKind,
   ExternalWriteOutcome,
 };
-import { TARGET_AUDIENCE_SUBJECT } from "@open-workspace/core/groups";
+import type { TARGET_AUDIENCE_SUBJECT } from "@open-workspace/core/groups";
 import type { DstPolicy, Instant, TimeZoneId } from "@open-workspace/core/localization";
 import type { EventTime } from "@open-workspace/intl/recurrence";
 
@@ -179,7 +180,7 @@ export interface Occurrence {
   response?: Response;
 }
 export interface EventView {
-  scheduleChanges?: import("@open-workspace/core/projects").ScheduleChange[];
+  scheduleChanges?: ScheduleChange[];
   guestPermissions?: GuestPermissions;
   color?: string;
   descriptionLines?: DescriptionLine[];

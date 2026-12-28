@@ -11,14 +11,10 @@ import {
   StopCircle,
   Trash2,
 } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { useState, useSyncExternalStore } from "react";
-import {
-  clock,
-  COUNTDOWN_SECONDS,
-  recordingHref,
-  screenRecording,
-  type ScreenRecordingState,
-} from "./capture-recording";
+import { clock, COUNTDOWN_SECONDS, recordingHref, screenRecording } from "./capture-recording";
+import type { ScreenRecordingState } from "./capture-recording";
 
 /*
  * The composer's capture button and what a screen recording shows while it is made (CHAT-172, CHAT-168;
@@ -126,9 +122,8 @@ export function RecordingOptions({
   const [narrate, setNarrate] = useState(canNarrate);
   const [sound, setSound] = useState(true);
   return (
-    <div
-      className="ch-capture-panel"
-      role="group"
+    <fieldset
+      className="ow-group ch-capture-panel"
       aria-label={t("chat.capture.options")}
       data-testid="chat-recording-options"
     >
@@ -155,12 +150,12 @@ export function RecordingOptions({
       <button
         type="button"
         className="ch-capture-go"
-        autoFocus
+        ref={focusOnMount}
         onClick={() => onStart({ narrate: narrate && canNarrate, sound })}
       >
         {t("chat.capture.start")}
       </button>
-    </div>
+    </fieldset>
   );
 }
 
@@ -198,18 +193,18 @@ export function RecordingPanel({
     );
   if (state.phase === "starting")
     return (
-      <div className="ch-capture-panel" role="status" data-testid="chat-recording-starting">
+      <output className="ch-capture-panel" data-testid="chat-recording-starting">
         <ScreenRecord size={20} aria-hidden="true" />
         <span>{t("chat.capture.picking")}</span>
         <span className="ch-grow" />
         <button type="button" className="ch-capture-text" onClick={onDiscard}>
           {t("chat.capture.cancel")}
         </button>
-      </div>
+      </output>
     );
   if (state.phase === "countdown")
     return (
-      <div className="ch-capture-panel" role="status" data-testid="chat-recording-countdown">
+      <output className="ch-capture-panel" data-testid="chat-recording-countdown">
         <span className="ch-capture-count" aria-hidden="true">
           {Math.min(COUNTDOWN_SECONDS, state.left)}
         </span>
@@ -218,14 +213,13 @@ export function RecordingPanel({
         <button type="button" className="ch-capture-text" onClick={onDiscard}>
           {t("chat.capture.cancel")}
         </button>
-      </div>
+      </output>
     );
   if (state.phase === "recording") {
     const time = t("chat.capture.timer", { time: clock(state.seconds), limit: clock(state.maxSeconds) });
     return (
-      <div
-        className={`ch-capture-panel live${state.paused ? " paused" : ""}`}
-        role="group"
+      <fieldset
+        className={`ow-group ch-capture-panel live${state.paused ? " paused" : ""}`}
         aria-label={t("chat.capture.recording")}
         data-testid="chat-recording-bar"
       >
@@ -274,17 +268,17 @@ export function RecordingPanel({
           <StopCircle size={18} />
           {t("chat.capture.stop")}
         </button>
-      </div>
+      </fieldset>
     );
   }
   const { recording } = state;
   return (
-    <div
-      className="ch-capture-panel review"
-      role="group"
+    <fieldset
+      className="ow-group ch-capture-panel review"
       aria-label={t("chat.capture.review")}
       data-testid="chat-recording-review"
     >
+      {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- The local recording is being reviewed before upload and has no caption asset. */}
       <video src={state.url} controls playsInline preload="metadata" aria-label={t("chat.capture.review")} />
       <div className="ch-capture-review">
         <strong>{t("chat.capture.review")}</strong>
@@ -292,7 +286,11 @@ export function RecordingPanel({
           {clock(recording.seconds)}
           {recording.width && recording.height ? ` · ${recording.width} × ${recording.height}` : ""}
         </small>
-        {state.atLimit && <small role="status">{t("chat.capture.atLimit", { limit: clock(recording.seconds) })}</small>}
+        {state.atLimit && (
+          <small>
+            <output>{t("chat.capture.atLimit", { limit: clock(recording.seconds) })}</output>
+          </small>
+        )}
         <span className="ch-capture-actions">
           <button type="button" className="ch-capture-go" data-testid="chat-recording-add" onClick={onAdd}>
             {t("chat.capture.addToMessage")}
@@ -305,7 +303,7 @@ export function RecordingPanel({
           </button>
         </span>
       </div>
-    </div>
+    </fieldset>
   );
 }
 
@@ -397,7 +395,6 @@ function RecordingDock() {
   return (
     <section
       className={`ch-capture-panel ch-capture-dock${state.phase === "recording" && state.paused ? " paused" : ""}`}
-      role="region"
       aria-label={t("chat.capture.recording")}
       data-testid="chat-recording-dock"
     >

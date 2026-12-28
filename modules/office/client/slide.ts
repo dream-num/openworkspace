@@ -20,8 +20,8 @@ import {
   SlidePageLayoutTypeEnum,
   SlidePageSizePresetEnum,
   UniverSlidesPlugin,
-  type ISlideData,
 } from "@univerjs-pro/slides";
+import type { ISlideData } from "@univerjs-pro/slides";
 import { UniverSlidesChartPlugin } from "@univerjs-pro/slides-chart";
 import { OpenSlideChartPanelOperation, UniverSlidesChartUIPlugin } from "@univerjs-pro/slides-chart-ui";
 import { UniverSlidesExchangeClientPlugin } from "@univerjs-pro/slides-exchange-client";
@@ -61,9 +61,8 @@ import {
   Univer,
   UniverInstanceType,
   VerticalAlign,
-  type DocumentDataModel,
-  type Injector,
 } from "@univerjs/core";
+import type { DocumentDataModel, Injector } from "@univerjs/core";
 import { FUniver } from "@univerjs/core/facade";
 import { DocSelectionManagerService, UniverDocsPlugin } from "@univerjs/docs";
 import {
@@ -114,17 +113,13 @@ import { pickFormatParagraph } from "./doc-list-plan";
 import { resolveLicense } from "./license";
 import { editorLocale, markContentLanguage } from "./locale";
 import { shapeTexts } from "./mention-shapes";
-import { SlideSpellingPanel, type PanelToggleControls } from "./OfficeSpellingPanel";
+import { SlideSpellingPanel } from "./OfficeSpellingPanel";
+import type { PanelToggleControls } from "./OfficeSpellingPanel";
 import { watchPermissionAlerts } from "./permission-alerts";
 import { phoneFor, registerForPhone } from "./phone";
 import { registerExchangeClient } from "./pro";
-import {
-  paragraphAlignment,
-  selectionTextStyle,
-  selectionTools,
-  shapeFormatTabs,
-  type SelectionTools,
-} from "./SelectionMenu";
+import { paragraphAlignment, selectionTextStyle, selectionTools, shapeFormatTabs } from "./SelectionMenu";
+import type { SelectionTools } from "./SelectionMenu";
 import type { EditorSession, MountEditor, SelectionFormat } from "./session";
 import type { SelectedShape } from "./ShapeGallery";
 import { formatShapeText } from "./shapes";
@@ -553,7 +548,7 @@ class ReviewSlidesUIPlugin extends UniverSlidesUIPlugin {
 }
 
 export function registerSlideCanvas(
-  univer: import("@univerjs/core").Univer,
+  univer: Univer,
   container: HTMLElement,
   editorLicense: string,
   collaborating: boolean,
@@ -839,7 +834,7 @@ export const mount: MountEditor<SlideSession> = async (container, file, data, op
         const paragraphs = cloned.body?.paragraphs;
         if (!paragraphs?.length) continue;
         for (const paragraph of paragraphs) {
-          const style = { ...(paragraph.paragraphStyle ?? {}) } as Record<string, unknown>;
+          const style = { ...paragraph.paragraphStyle } as Record<string, unknown>;
           mutate(style);
           paragraph.paragraphStyle = style;
         }

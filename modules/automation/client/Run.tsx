@@ -7,7 +7,8 @@ import type {
   FlowView,
 } from "@open-workspace/automation-contracts";
 import type { DataSyncStepSummary } from "@open-workspace/automation-contracts/data-sync";
-import { readFlow, walk, type FlowNode } from "@open-workspace/automation-contracts/tree";
+import { readFlow, walk } from "@open-workspace/automation-contracts/tree";
+import type { FlowNode } from "@open-workspace/automation-contracts/tree";
 import { useSession } from "@open-workspace/client-core/account";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -182,6 +183,7 @@ export function StepDetail({
             </div>
           )}
           {step.waiting && step.state === "waiting" && (
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The waiting status includes separate paragraphs and response controls. Output only permits phrasing content.
             <div className="fl-waiting" role="status">
               <p className="fl-failure-message">{step.waiting.reason}</p>
               <p>
@@ -231,7 +233,7 @@ export function StepDetail({
             (() => {
               const summary = dataSyncSummaryOf(step.outputValue)!;
               return (
-                <div className="fl-ds-run-summary" role="region" aria-label={t("flows.datasync.runSummaryTitle")}>
+                <section className="fl-ds-run-summary" aria-label={t("flows.datasync.runSummaryTitle")}>
                   <p className="fl-ds-run-meta">
                     <strong>
                       {t("flows.datasync.runCounts", { total: summary.rowCount, sample: summary.sampleRows.length })}
@@ -270,7 +272,7 @@ export function StepDetail({
                       </table>
                     </div>
                   )}
-                </div>
+                </section>
               );
             })()}
           {mine && step.inputValue !== undefined && (
@@ -337,6 +339,7 @@ function Awaiting({
     (awaiting.approvers ?? []).some((entry) => entry.id === me) &&
     run.state === "waiting";
   return (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The waiting status includes separate paragraphs and response controls. Output only permits phrasing content.
     <div className="fl-waiting" role="status">
       <p className="fl-failure-message">{t(`flows.run.awaiting.${awaiting.for}`)}</p>
       <p>{line}</p>
@@ -395,7 +398,7 @@ export function RunSummary({
     }
   };
   return (
-    <div className="fl-run-summary" role="status">
+    <output className="fl-run-summary">
       <span className={`fl-badge ${run.state}`}>{t(`flows.state.${run.state}`)}</span>
       <span>{run.mode === "test" ? t("flows.run.test") : t("flows.run.live")}</span>
       <span>{formatWhen(run.at, locale)}</span>
@@ -420,7 +423,7 @@ export function RunSummary({
           {failure}
         </span>
       )}
-    </div>
+    </output>
   );
 }
 

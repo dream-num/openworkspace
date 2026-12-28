@@ -6,17 +6,10 @@ import {
   officeMentionPerson,
   officeMentionProperties,
   writableMentionName,
-  type OfficeMentionWriting,
 } from "@open-workspace/core/office-mention";
-import {
-  CustomRangeType,
-  DataStreamTreeTokenType,
-  TextX,
-  TextXActionType,
-  type ICustomRange,
-  type IDocumentBody,
-  type ITextStyle,
-} from "@univerjs/core";
+import type { OfficeMentionWriting } from "@open-workspace/core/office-mention";
+import { CustomRangeType, DataStreamTreeTokenType, TextX, TextXActionType } from "@univerjs/core";
+import type { ICustomRange, IDocumentBody, ITextStyle } from "@univerjs/core";
 
 /*
  * A mention in an editor's text, without the editor (MN2; decision 0094, point 4): where an @ asks for a person, the
@@ -44,7 +37,7 @@ export function mentionQuery(
   if (!stream || caret < 1 || caret > stream.length) return undefined;
   if (sheetCell && /^[=＝'＇]/.test(stream)) return undefined;
   const asked = mentionQueryAt(stream, caret);
-  if (!asked || /[\u0000-\u001f]/.test(asked.query)) return undefined;
+  if (!asked || /[^\x20-\uffff]/.test(asked.query)) return undefined;
   if (body.customRanges?.some((range) => range.startIndex < caret && range.endIndex >= asked.start)) return undefined;
   return { start: asked.start, caret, search: asked.query };
 }

@@ -45,12 +45,15 @@ export function DrivePdfPanel({
   const [audioUrl, setAudioUrl] = useState<string>();
   const [error, setError] = useState<string>();
 
-  useEffect(() => {
+  const [modeSource, setModeSource] = useState([initialMode, file.id] as const);
+  if (!Object.is(modeSource[0], initialMode) || !Object.is(modeSource[1], file.id)) {
+    setModeSource([initialMode, file.id] as const);
     setMode(initialMode);
-  }, [initialMode, file.id]);
+  }
 
   useEffect(() => {
     if (!spokenResult?.audio) {
+      // oxlint-disable-next-line react/set-state-in-effect -- The object URL belongs to this effect and must be revoked when its audio changes.
       setAudioUrl(undefined);
       return;
     }
@@ -181,7 +184,11 @@ export function DrivePdfPanel({
               </button>
             </div>
           </form>
-          {asking && <p role="status">{t("copilot.drivePdf.asking")}</p>}
+          {asking && (
+            <p>
+              <output>{t("copilot.drivePdf.asking")}</output>
+            </p>
+          )}
           {askResult && (
             <article className="cp-spoken-card" aria-label={t("copilot.drivePdf.answerCard")}>
               <div className="cp-answer">
@@ -205,8 +212,8 @@ export function DrivePdfPanel({
                 </div>
               )}
               {askResult.notices?.map((notice, index) => (
-                <p key={index} className="cp-plan-note" role="status">
-                  {notice}
+                <p key={index} className="cp-plan-note">
+                  <output>{notice}</output>
                 </p>
               ))}
             </article>
@@ -238,10 +245,15 @@ export function DrivePdfPanel({
               {t("copilot.deck.close")}
             </button>
           </div>
-          {speaking && <p role="status">{t("copilot.drivePdf.speaking")}</p>}
+          {speaking && (
+            <p>
+              <output>{t("copilot.drivePdf.speaking")}</output>
+            </p>
+          )}
           {spokenResult && (
             <article className="cp-spoken-card" aria-label={t("copilot.drivePdf.spokenCard")}>
               {audioUrl && (
+                // oxlint-disable-next-line jsx-a11y/media-has-caption -- PDF narration is returned as audio without time-aligned captions.
                 <audio className="cp-spoken-player" controls src={audioUrl} aria-label={t("copilot.drivePdf.player")} />
               )}
               <div className="cp-answer">

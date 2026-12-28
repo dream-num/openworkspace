@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  NAVIGATION_SEPARATOR,
-  placeNavigation,
-  type NavigationEntry,
-  type NavigationPlace,
-} from "@open-workspace/client-core/navigation";
+import { NAVIGATION_SEPARATOR, placeNavigation } from "@open-workspace/client-core/navigation";
+import type { NavigationEntry, NavigationPlace } from "@open-workspace/client-core/navigation";
 import { navigation } from "./navigation.ts";
 
 /*

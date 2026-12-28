@@ -17,21 +17,22 @@ import {
   Send,
   Smile,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { CallSnapshot } from "@open-workspace/core/call";
 import type { CallLiveMessage } from "@open-workspace/core/call-agent";
-import {
-  INTERACTION_LIMITS,
-  REACTION_EMOJIS,
-  type BreakoutSessionView,
-  type CallReaction,
-  type PollView,
-  type QuestionSort,
-  type QuestionView,
-  type ReactionEmoji,
-  type ReactionSummary,
+import { INTERACTION_LIMITS, REACTION_EMOJIS } from "@open-workspace/core/call-interaction";
+import type {
+  BreakoutSessionView,
+  CallReaction,
+  PollView,
+  QuestionSort,
+  QuestionView,
+  ReactionEmoji,
+  ReactionSummary,
 } from "@open-workspace/core/call-interaction";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 
 /*
  * In-call interaction UI (MA7; AGH-160 to AGH-165; docs/ui/meet.md):
@@ -88,17 +89,21 @@ export function useCallReactions(
     );
   }, [call, pushReaction]);
 
-  useEffect(() => {
-    seenIds.current.clear();
-    setRecent([]);
-    setPickerOpen(false);
-    if (!call) return;
-    sync();
-    const timer = window.setInterval(() => {
-      if (!document.hidden) sync();
-    }, 2500);
-    return () => window.clearInterval(timer);
-  }, [call, sync]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        seenIds.current.clear();
+        setRecent([]);
+        setPickerOpen(false);
+        if (!call) return;
+        sync();
+        const timer = window.setInterval(() => {
+          if (!document.hidden) sync();
+        }, 2500);
+        return () => window.clearInterval(timer);
+      }),
+    [call, sync],
+  );
 
   const live = useCallback(
     (messages: CallLiveMessage[]) => {
@@ -238,15 +243,19 @@ export function useCallBreakout(call: string | undefined) {
       () => undefined,
     );
   }, [call]);
-  useEffect(() => {
-    setBreakout(undefined);
-    if (!call) return;
-    refresh();
-    const timer = window.setInterval(() => {
-      if (!document.hidden) refresh();
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [call, refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setBreakout(undefined);
+        if (!call) return;
+        refresh();
+        const timer = window.setInterval(() => {
+          if (!document.hidden) refresh();
+        }, 3000);
+        return () => window.clearInterval(timer);
+      }),
+    [call, refresh],
+  );
   useLiveEvents(["meet.breakout.*"], refresh, refresh);
   return { breakout, refresh };
 }
@@ -286,8 +295,9 @@ export function BreakoutBanner({
   return (
     <div
       className={`mc-breakout-banner ${breakout.inCountdown ? "countdown" : ""}`}
-      role="status"
       data-testid="breakout-banner"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The breakout announcement includes separate block-level controls and updates.
+      role="status"
     >
       <div className="mc-breakout-banner-main">
         <Clock3 size={18} />

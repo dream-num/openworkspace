@@ -4,7 +4,8 @@ import { Check, ChevronRight, Phone, Plus, Users } from "@open-workspace/client-
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { Member } from "@open-workspace/core/organization";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState } from "react";
+import type { ReactNode } from "react";
 import type { Line } from "./BusinessPhone";
 
 export const providers = ["twilio", "telnyx", "sip"] as const;
@@ -187,8 +188,8 @@ function RouteChoice({
             <p className="bp-copy">{t("admin.phone.callerHint")}</p>
           ))}
         {empty && (
-          <p className="bp-copy" role="status">
-            {t("admin.phone.keepRoute")}
+          <p className="bp-copy">
+            <output>{t("admin.phone.keepRoute")}</output>
           </p>
         )}
       </div>
@@ -249,8 +250,8 @@ export function PhoneAccess({
       }}
     >
       {dirty && (
-        <p role="status" className="bp-note">
-          {t("admin.phone.saveFirst")}
+        <p className="bp-note">
+          <output>{t("admin.phone.saveFirst")}</output>
         </p>
       )}
       {!sip ? (

@@ -1,7 +1,8 @@
 import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import { translate } from "@open-workspace/client-core/i18n";
 import { filesChanged, partsHere, readContent } from "@open-workspace/client-core/storage";
-import { finished, type TaskView } from "@open-workspace/core/task";
+import { finished } from "@open-workspace/core/task";
+import type { TaskView } from "@open-workspace/core/task";
 import type { ImageStore } from "./store";
 
 /*

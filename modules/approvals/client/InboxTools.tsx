@@ -1,3 +1,4 @@
+import { useMinute } from "@open-workspace/client-core/desk";
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { ConfirmAction } from "@open-workspace/client-core/shell";
@@ -46,13 +47,14 @@ export function InboxTools({
   busy: boolean;
   approve: (rows: ApprovalHubItem[]) => void;
 }) {
+  const clock = useMinute();
   const t = useT();
   const [confirm, setConfirm] = useState(false);
   const resolved = items.filter((row) => row.completedAt && row.completedAt >= row.createdAt);
   const minutes =
     resolved.reduce((sum, row) => sum + (row.completedAt! - row.createdAt), 0) / (resolved.length || 1) / 60_000;
   const pending = items.filter((row) => row.status === "pending");
-  const overdue = pending.filter((row) => row.dueAt && row.dueAt < Date.now()).length;
+  const overdue = pending.filter((row) => row.dueAt && row.dueAt < clock).length;
   return (
     <div className="ap-bulk">
       {selected ? (

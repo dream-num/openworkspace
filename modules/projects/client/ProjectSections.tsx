@@ -2,7 +2,8 @@ import { useModelsConfigured } from "@open-workspace/client-core/account";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber, displayTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
-import { can, displayDate, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { can, displayDate } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText, Modal, ShareDialog } from "@open-workspace/client-core/shell";
@@ -20,13 +21,15 @@ import {
   Video,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { pendingButton, usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { APPROVAL_REQUEST_RESOURCE } from "@open-workspace/core/approvals";
 import type { ProjectRecord, GoalBinding, GoalReportArtifact } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
-import { useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { projectApi } from "./project-api";
 import { projectMonth } from "./project-month";
 import {
@@ -38,14 +41,14 @@ import {
   sourceBinding,
   sourceKind,
   sourceOptions,
-  type ProjectItem,
-  type ProjectRow,
-  type Source,
 } from "./project-sources";
+import type { ProjectItem, ProjectRow, Source } from "./project-sources";
 import { ProjectBrief } from "./ProjectBrief";
 import { ProjectCommunication } from "./ProjectCommunication";
-import { ProjectComposer, type Draft } from "./ProjectComposer";
-import { LinkConfirmation, LinkOptions, ProjectLinks, SourceLink, type LinkAction } from "./ProjectLinks";
+import { ProjectComposer } from "./ProjectComposer";
+import type { Draft } from "./ProjectComposer";
+import { LinkConfirmation, LinkOptions, ProjectLinks, SourceLink } from "./ProjectLinks";
+import type { LinkAction } from "./ProjectLinks";
 import { ProjectSchedule } from "./ProjectSchedule";
 import { ScheduleHistory } from "./ScheduleHistory";
 import "./project-sections.css";
@@ -135,27 +138,31 @@ function PickSource({
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<ProjectItem[]>();
   const [failure, setFailure] = useState("");
-  useEffect(() => {
-    let live = true;
-    setItems(undefined);
-    setFailure("");
-    void sourceOptions(kind, goal, offset).then(
-      (rows) => {
-        if (!live) return;
-        const type = sourceBinding(goal.workspaceId, kind, "").resource.type;
-        const linked = new Set(
-          goal.bindings.filter((entry) => entry.resource.type === type).map((entry) => entry.resource.id),
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setItems(undefined);
+        setFailure("");
+        void sourceOptions(kind, goal, offset).then(
+          (rows) => {
+            if (!live) return;
+            const type = sourceBinding(goal.workspaceId, kind, "").resource.type;
+            const linked = new Set(
+              goal.bindings.filter((entry) => entry.resource.type === type).map((entry) => entry.resource.id),
+            );
+            setItems(rows.filter((item) => !linked.has(item.id)));
+          },
+          (error) => {
+            if (live) setFailure(errorText(error));
+          },
         );
-        setItems(rows.filter((item) => !linked.has(item.id)));
-      },
-      (error) => {
-        if (live) setFailure(errorText(error));
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [goal, kind, offset]);
+        return () => {
+          live = false;
+        };
+      }),
+    [goal, kind, offset],
+  );
   const results = items?.filter((item) =>
     item.title.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)),
   );
@@ -286,23 +293,27 @@ export function ProjectReferencePlan({ referenceId }: { referenceId: string }) {
   const t = useT();
   const [snapshot, setSnapshot] = useState<ProjectRecord>();
   const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let live = true;
-    setFailed(false);
-    void projectApi.getGoal(referenceId).then(
-      (goal) => {
-        if (!live) return;
-        if (goal.state === "archived") setSnapshot(goal);
-        else setFailed(true);
-      },
-      () => {
-        if (live) setFailed(true);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [referenceId]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setFailed(false);
+        void projectApi.getGoal(referenceId).then(
+          (goal) => {
+            if (!live) return;
+            if (goal.state === "archived") setSnapshot(goal);
+            else setFailed(true);
+          },
+          () => {
+            if (live) setFailed(true);
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [referenceId],
+  );
   if (failed) return <p>{t("projects.panel.unavailable")}</p>;
   if (!snapshot || snapshot.id !== referenceId) return <LoadingBar label={t("projects.panel.loading")} />;
   return <Preparation snapshot={snapshot} />;
@@ -481,21 +492,25 @@ function Review({
   const [created, setCreated] = useState<Awaited<ReturnType<typeof projectApi.generateReport>>>();
   const [attempt, setAttempt] = useState(0);
   const counts = checklist(goal);
-  useEffect(() => {
-    let live = true;
-    setFailure("");
-    void projectApi.listReports(goal.id).then(
-      (result) => {
-        if (live) setReports(result.reports);
-      },
-      (error) => {
-        if (live) setFailure(errorText(error));
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [goal, attempt]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setFailure("");
+        void projectApi.listReports(goal.id).then(
+          (result) => {
+            if (live) setReports(result.reports);
+          },
+          (error) => {
+            if (live) setFailure(errorText(error));
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [goal, attempt],
+  );
   const archiveNote = goal.archiveSnapshot?.note;
   const retention = projectRetention(goal);
   function generate() {
@@ -559,7 +574,7 @@ function Review({
         </div>
       )}
       {created && (
-        <div className="pl-notice" role="status">
+        <output className="pl-notice">
           {t(
             created.modelFallback
               ? "projects.head.fallback"
@@ -570,7 +585,7 @@ function Review({
           <SourceLink href={created.href} title={created.title}>
             {t("projects.panel.openDraft")}
           </SourceLink>
-        </div>
+        </output>
       )}
       <h3>
         {t("projects.panel.reports")}
@@ -690,7 +705,7 @@ function Section(props: Props) {
   const links = section === "related" || section === "reference" || section === "automation";
   const [action, setAction] = useState<LinkAction>();
   const [copied, setCopied] = useState<ProjectItem>();
-  const locale = useLocale();
+  useLocale();
   const t = useT();
   const heading = useId();
   const [more, setMore] = useState(false);
@@ -714,25 +729,29 @@ function Section(props: Props) {
     [goal, section],
   );
   const schedulePicker = picker === "calendar" || picker === "event";
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    if (links) {
-      const ids = new Set(goal.bindings.map((binding) => binding.id));
-      setRows((current) => current?.filter((row) => ids.has(row.binding.id)));
-    } else if (section !== "progress") setRows(undefined);
-    void projectRows(goal, kinds, 0, signal, month?.range)
-      .then((result) => {
-        if (!signal.aborted) setRows(result);
-      })
-      .catch((error) => {
-        if (!signal.aborted) {
-          setRows([]);
-          setFailure(errorText(error));
-        }
-      });
-    return () => controller.abort();
-  }, [goal, kinds, month, attempt, links]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        if (links) {
+          const ids = new Set(goal.bindings.map((binding) => binding.id));
+          setRows((current) => current?.filter((row) => ids.has(row.binding.id)));
+        } else if (section !== "progress") setRows(undefined);
+        void projectRows(goal, kinds, 0, signal, month?.range)
+          .then((result) => {
+            if (!signal.aborted) setRows(result);
+          })
+          .catch((error) => {
+            if (!signal.aborted) {
+              setRows([]);
+              setFailure(errorText(error));
+            }
+          });
+        return () => controller.abort();
+      }),
+    [goal, kinds, month, attempt, links],
+  );
 
   function open(value?: Picker) {
     setDraft(undefined);
@@ -884,16 +903,16 @@ function Section(props: Props) {
         <LinkConfirmation action={action} busy={busy} close={() => ask()} error={problem} confirm={confirm} />
       )}
       {copied && (
-        <div className="pl-notice" role="status">
+        <output className="pl-notice">
           {t("projects.links.copySuccess")}{" "}
           <SourceLink href={copied.href} title={copied.title}>
             {copied.title}
           </SourceLink>
-        </div>
+        </output>
       )}
       {section !== "progress" && composer}
       {!busy && orphan && (
-        <div role="status" className="psect-tools">
+        <output className="psect-tools">
           {t("projects.panel.createdOnly")}
           <SourceLink href={orphan.href} title={orphan.title}>
             {orphan.title}
@@ -903,7 +922,7 @@ function Section(props: Props) {
               {t("projects.panel.retry")}
             </button>
           )}
-        </div>
+        </output>
       )}
       {section === "review" ? (
         <Review {...props} pending={actions.pending} perform={perform} />

@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { deviceVoices, voiceFixture } from "./support/device-voices";
 import { turnOnWithDefaults } from "./support/features";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run";
@@ -181,7 +182,7 @@ for (const database of ["sqlite", "postgres"])
           await minutes.click();
           await expect(minutes).toBeChecked();
           await expect(panel.locator(".cp-selected-source")).toHaveCount(2);
-          await expect(panel.locator(".cp-composer + .cp-notice [role=status]")).toHaveCount(0);
+          await expect(panel.locator(".cp-composer + .cp-notice").getByRole("status")).toHaveCount(0);
           expect((await picker.boundingBox())!.y).toBeLessThan(bounds.y);
           expect(await field.boundingBox()).toEqual(input);
           await expect(search).toBeFocused();

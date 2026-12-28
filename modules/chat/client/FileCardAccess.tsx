@@ -202,7 +202,7 @@ export function FileCardAccess({
                 <span>{removeLabel}</span>
               </button>
             )}
-            <div className="ch-access-sep" role="separator" />
+            <hr className="ch-access-sep" />
             <button
               type="button"
               role="menuitem"

@@ -9,9 +9,11 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { focusAdminReview } from "@open-workspace/client-core/surface";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { NoticeChannel, NoticeRequest, NoticeView } from "@open-workspace/core/notification";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { ImpactDialog } from "./ImpactDialog";
-import { useNoticeDraft, type Review } from "./NoticeDraft";
+import { useNoticeDraft } from "./NoticeDraft";
+import type { Review } from "./NoticeDraft";
 import "./mail.css";
 
 /*
@@ -369,8 +371,8 @@ export default function Notices() {
           </p>
         )}
         {said && (
-          <p className="ad-message" role="status">
-            {said}
+          <p className="ad-message">
+            <output>{said}</output>
           </p>
         )}
       </form>

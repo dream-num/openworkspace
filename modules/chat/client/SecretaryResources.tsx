@@ -1,4 +1,5 @@
-import { matchesPostText, type ChatPost, type ConversationView } from "@open-workspace/chat-contracts";
+import { matchesPostText } from "@open-workspace/chat-contracts";
+import type { ChatPost, ConversationView } from "@open-workspace/chat-contracts";
 import { useSession } from "@open-workspace/client-core/account";
 import { useT } from "@open-workspace/client-core/i18n";
 import { extractWorkspaceLinks, isDriveFileCardType } from "@open-workspace/client-core/resource-links";
@@ -6,7 +7,8 @@ import { ResourceCard } from "@open-workspace/client-core/ResourceCard";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Lock } from "@open-workspace/client-core/ui/icons";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { chatApi } from "./api";
 import { ConversationFileAccess } from "./Dialogs";
 import { RichPost } from "./RichPost";
@@ -62,7 +64,9 @@ export default function SecretaryResources({
     return (
       <>
         {children}
-        <span role="status">{t("workspace.resourceCard.error")}</span>
+        <span>
+          <output>{t("workspace.resourceCard.error")}</output>
+        </span>
       </>
     );
   const cards = resolved?.cards;

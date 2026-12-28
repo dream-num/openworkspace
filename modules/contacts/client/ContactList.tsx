@@ -128,7 +128,7 @@ export function ContactList({
         </label>
         {chosen.length > 0 ? (
           <>
-            <span role="status">{t("contacts.selection", { count: chosen.length })}</span>
+            <output>{t("contacts.selection", { count: chosen.length })}</output>
             <button
               disabled={busy || chosen.length < 2}
               title={t("contacts.merge")}

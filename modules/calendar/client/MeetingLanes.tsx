@@ -9,8 +9,10 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { CALL_DEFAULTS } from "@open-workspace/core/call";
 import type { TimeZoneId } from "@open-workspace/core/localization";
 import { addDays, createTimeService, daysBetween, isPlainDate } from "@open-workspace/intl/time";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { calendarApi, type BusyAnswer } from "./api";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, PointerEvent } from "react";
+import { calendarApi } from "./api";
+import type { BusyAnswer } from "./api";
 import {
   attendance,
   clock,
@@ -22,10 +24,8 @@ import {
   overlaps,
   personLanes,
   selection,
-  type Guest,
-  type Interval,
-  type Mode,
 } from "./availability";
+import type { Guest, Interval, Mode } from "./availability";
 import type { EventSlot } from "./EventAvailability";
 import { dateText, hourText, offsetLabel, wallClockText } from "./format";
 import { snapMinutes } from "./layout";
@@ -195,9 +195,11 @@ export function MeetingLanes({ data, select }: { data: Availability; select(slot
       el.scrollTop = Math.max(0, start - Math.min(2 * hour, el.clientHeight / 3));
     }
   }, [initial.start, date]);
-  useEffect(() => {
+  const [laneSelection, setLaneSelection] = useState([lanes, initial.start, initial.end] as const);
+  if (laneSelection[0] !== lanes || laneSelection[1] !== initial.start || laneSelection[2] !== initial.end) {
+    setLaneSelection([lanes, initial.start, initial.end] as const);
     setLocated(undefined);
-  }, [lanes, initial.start, initial.end]);
+  }
   function scrollPeople(direction: number) {
     const el = scroll.current!,
       columns = grid.current!;
@@ -287,7 +289,8 @@ export function MeetingLanes({ data, select }: { data: Availability; select(slot
         )}
       </div>
       <AvailabilitySummary data={data} range={range} jump={jump} />
-      <div className="ml-scroll" ref={scroll} role="region" tabIndex={0} aria-label={t("calendar.timeGrid")}>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The time grid must be focusable to scroll busy intervals by keyboard. */}
+      <section className="ml-scroll" ref={scroll} tabIndex={0} aria-label={t("calendar.timeGrid")}>
         <div className="ml-canvas" style={{ "--ml-count": lanes.length, "--ml-hour": hour + "px" } as CSSProperties}>
           <div className="ml-head">
             <div className="ml-zone">{offsetLabel(zone, new Date(time.dayBounds(date, zone).start))}</div>
@@ -329,6 +332,7 @@ export function MeetingLanes({ data, select }: { data: Availability; select(slot
             <div
               className="ml-grid"
               ref={grid}
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The keyboard-operated scheduling surface contains separate draggable time blocks.
               role="button"
               tabIndex={0}
               aria-label={t("calendar.lanes.move")}
@@ -399,7 +403,7 @@ export function MeetingLanes({ data, select }: { data: Availability; select(slot
             </div>
           </div>
         </div>
-      </div>
+      </section>
       {!!choices.length && (
         <div className="ml-suggestions">
           <Clock3 size={16} aria-hidden />

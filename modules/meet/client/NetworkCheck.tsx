@@ -3,12 +3,8 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { RefreshCw, ShieldCheck } from "@open-workspace/client-core/ui/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  evaluateNetworkCheck,
-  gatherBrowserIce,
-  type NetworkCheckReport,
-  type NetworkCheckServerResponse,
-} from "./call/network-check";
+import { evaluateNetworkCheck, gatherBrowserIce } from "./call/network-check";
+import type { NetworkCheckReport, NetworkCheckServerResponse } from "./call/network-check";
 
 export interface LobbyNetworkCheckProps {
   relayOnly: boolean;
@@ -77,7 +73,7 @@ export function LobbyNetworkCheck({ relayOnly, onRelayOnlyChange }: LobbyNetwork
   return (
     <section
       className="mg-net-panel"
-      role="region"
+
       aria-label={t("meet.network.title")}
       data-testid="meet-network-check-panel"
     >
@@ -99,8 +95,8 @@ export function LobbyNetworkCheck({ relayOnly, onRelayOnlyChange }: LobbyNetwork
       </div>
 
       {busy && !report && (
-        <p className="mg-net-status" role="status">
-          {t("meet.network.running")}
+        <p className="mg-net-status">
+          <output>{t("meet.network.running")}</output>
         </p>
       )}
       {error && (

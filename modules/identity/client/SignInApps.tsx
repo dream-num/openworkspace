@@ -3,18 +3,14 @@ import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  signInServiceRoutes,
-  ssoAppCapabilities as ops,
-  ssoClaims,
-  type SsoApp,
-  type SsoAppIssue,
-  type SsoClaim,
-} from "@open-workspace/core/sign-in-service";
+import { signInServiceRoutes, ssoAppCapabilities as ops, ssoClaims } from "@open-workspace/core/sign-in-service";
+import type { SsoApp, SsoAppIssue, SsoClaim } from "@open-workspace/core/sign-in-service";
 import { ssoAppTemplates } from "@open-workspace/core/sso";
-import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
+import type { FormEvent } from "react";
 import "./apps.css";
 
 /*
@@ -60,13 +56,12 @@ export function SignInAppsSection() {
   const [issued, setIssued] = useState<SsoAppIssue>();
 
   const load = useCallback(() => {
-    callCapability<{ apps: SsoApp[]; issuer: string }>(ops.list.id, {}).then(
-      (answer) => {
+    callCapability<{ apps: SsoApp[]; issuer: string }>(ops.list.id, {})
+      .then((answer) => {
         setApps(answer.apps);
         setIssuer(answer.issuer);
-      },
-      (error: unknown) => setFailure(errorText(error)),
-    );
+      })
+      .catch((error: unknown) => setFailure(errorText(error)));
   }, []);
   useEffect(load, [load]);
 
@@ -343,7 +338,7 @@ function Details({ app, onClose, onDone }: { app?: SsoApp; onClose(): void; onDo
           id={`${id}-name`}
           value={draft.name}
           maxLength={100}
-          autoFocus
+          ref={focusOnMount}
           required
           onChange={(event) => set({ name: event.target.value })}
         />

@@ -148,7 +148,7 @@ test("COP-03: summarize only the open mail conversation and review a reply in Dr
     await expect(side.locator(".cp-source-bar")).toHaveCount(0);
     await side.getByRole("button", { name: "Tools", exact: true }).click();
     await side.getByRole("menuitem", { name: "Pin context" }).click();
-    await expect(side.locator(".cp-source-bar [role=status]")).toHaveText("Pinned · Email conversation");
+    await expect(side.locator(".cp-source-bar").getByRole("status")).toHaveText("Pinned · Email conversation");
     const next = page.waitForResponse(
       (response) =>
         response.url().endsWith("/copilot.context.resolve") &&

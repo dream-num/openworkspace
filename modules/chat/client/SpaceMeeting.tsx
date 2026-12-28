@@ -7,7 +7,7 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { Check, Video } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { SpaceMeetingView } from "@open-workspace/core/space-meeting";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { chatApi } from "./api";
 import { Dialog } from "./Dialogs";
 
@@ -174,9 +174,11 @@ export function MeetingProposalCard({
   const [minutesShare, setMinutesShare] = useState<SharedRole>(initial.minutesShare ?? "viewer");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => {
+  const [originalProposal, setOriginalProposal] = useState(initial);
+  if (!Object.is(originalProposal, initial)) {
+    setOriginalProposal(initial);
     setProposal(initial);
-  }, [initial]);
+  }
 
   const isAsker = proposal.askedBy === me;
   const open = proposal.state === "proposed";
@@ -225,8 +227,8 @@ export function MeetingProposalCard({
           <strong>{proposal.title}</strong>
           <small>{t("chat.meeting.durationOption", { minutes: proposal.durationMinutes })}</small>
         </div>
-        <span className="ch-chip" role="status">
-          {stateLabel}
+        <span className="ch-chip">
+          <output>{stateLabel}</output>
         </span>
       </header>
       {proposal.agenda && <p className="ch-meeting-agenda">{proposal.agenda}</p>}

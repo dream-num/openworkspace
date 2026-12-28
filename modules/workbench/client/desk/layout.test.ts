@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { widgetSizes, type DeskWidget, type WidgetSize } from "@open-workspace/core/desk";
-import { moved, moveTargets, orderAt, place, reordered, resized, spanOf, type Columns } from "./layout.ts";
+import { widgetSizes } from "@open-workspace/core/desk";
+import type { DeskWidget, WidgetSize } from "@open-workspace/core/desk";
+import { moved, moveTargets, orderAt, place, reordered, resized, spanOf } from "./layout.ts";
+import type { Columns } from "./layout.ts";
 
 const desk = (...entries: [string, WidgetSize][]): DeskWidget[] =>
   entries.map(([widget, size]) => ({ widget: "app." + widget, size }));

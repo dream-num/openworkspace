@@ -24,6 +24,7 @@ export function usePrivateThread(session: string) {
   const scope = sessionScope(useSession());
   const target = useMemo(() => {
     if (!scope || !session) return thread(undefined, "");
+    // oxlint-disable-next-line react/globals -- Chat and call controls mounted together must resolve the same per-session conversation store.
     if (current?.scope !== scope || current.session !== session) current = thread(scope, session);
     return current;
   }, [scope, session]);

@@ -20,7 +20,8 @@ import {
   isPlainTime,
 } from "@open-workspace/intl/time";
 import { useEffect, useState } from "react";
-import { eventCapabilities, type CalendarView, type EventView, type Visibility } from "./api";
+import { eventCapabilities } from "./api";
+import type { CalendarView, EventView, Visibility } from "./api";
 import { eventSlot, minuteOf, selection } from "./availability";
 import type { EventSlot } from "./EventAvailability";
 

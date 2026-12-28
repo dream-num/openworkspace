@@ -7,6 +7,7 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { fileAsNow } from "@open-workspace/client-core/storage";
 import { EmojiPicker, useEmojiGlyph } from "@open-workspace/client-core/ui/EmojiPicker";
 import { Paperclip, Play, Smile, SmilePlus, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { uploadIcon, viewerFor } from "@open-workspace/client-core/uploads";
 import { routes } from "@open-workspace/core/api";
@@ -19,10 +20,12 @@ import {
   THREAD_COMMENT_ITEM_FOOTER_COMPONENT,
   THREAD_COMMENT_ITEM_MENU_COMPONENT,
   THREAD_COMMENT_REPLY_ATTACHMENT_COMPONENT,
-  type IThreadCommentEditorToolsProps,
-  type IThreadCommentItemFooterProps,
-  type IThreadCommentItemMenuProps,
-  type IThreadCommentReplyAttachmentProps,
+} from "@univerjs/thread-comment-ui";
+import type {
+  IThreadCommentEditorToolsProps,
+  IThreadCommentItemFooterProps,
+  IThreadCommentItemMenuProps,
+  IThreadCommentReplyAttachmentProps,
 } from "@univerjs/thread-comment-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -72,13 +75,17 @@ function useThread(read: ReadThread, unit: string, thread?: string, attachments?
     [read, thread],
   );
   const currentAttachments = JSON.stringify(attachments);
-  useEffect(() => {
-    setDetails(undefined);
-    refresh();
-    return () => {
-      sequence.current++;
-    };
-  }, [refresh, currentAttachments]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setDetails(undefined);
+        refresh();
+        return () => {
+          sequence.current++;
+        };
+      }),
+    [refresh, currentAttachments],
+  );
   useLiveEvents(
     thread ? [OFFICE_COMMENT_REACTION_CHANGED] : [],
     (event) => {
@@ -162,6 +169,7 @@ function MediaAttachment({ file, kind }: { file: AvailableAttachment; kind: "ima
         rel="noopener"
         aria-label={t("office.comments.openWithoutPreview", { name: file.name })}
       >
+        {/* oxlint-disable-next-line react/static-components -- The upload registry returns a predeclared file icon. */}
         <Icon size={24} aria-hidden />
       </a>
     );
@@ -189,6 +197,7 @@ function MediaAttachment({ file, kind }: { file: AvailableAttachment; kind: "ima
   return (
     <div className={playing ? "office-comment-media is-playing" : "office-comment-media"}>
       {!loaded && <LoadingBar placement="overlay" />}
+      {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- Uploaded comment videos have no accompanying caption resource. */}
       <video
         ref={video}
         controls={playing}
@@ -299,49 +308,53 @@ function ComposerTools({ tools, read }: { tools: IThreadCommentEditorToolsProps;
   const trigger = useRef<HTMLButtonElement>(null);
   const attachments = tools.attachments;
   const ids = JSON.stringify(attachments);
-  useEffect(() => {
-    if (!attachments.length) {
-      setFiles(new Map());
-      return;
-    }
-    let live = true;
-    let pending = false;
-    async function refresh() {
-      if (pending) return;
-      pending = true;
-      const entries = await Promise.all(
-        attachments.map(async (id): Promise<[string, Attachment]> => {
-          const file = await fileAsNow(id).catch(() => null);
-          return [
-            id,
-            file
-              ? {
-                  state: "available",
-                  id,
-                  name: file.name,
-                  kind: file.kind,
-                  mimeType: file.mediaType,
-                  preview: file.preview ?? "",
-                }
-              : { state: "restricted" },
-          ];
-        }),
-      );
-      if (live) setFiles(new Map(entries));
-      pending = false;
-    }
-    void refresh();
-    const visible = () => {
-      if (document.visibilityState === "visible") void refresh();
-    };
-    window.addEventListener("focus", visible);
-    const timer = window.setInterval(visible, 60_000);
-    return () => {
-      live = false;
-      window.removeEventListener("focus", visible);
-      window.clearInterval(timer);
-    };
-  }, [ids]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!attachments.length) {
+          setFiles(new Map());
+          return;
+        }
+        let live = true;
+        let pending = false;
+        async function refresh() {
+          if (pending) return;
+          pending = true;
+          const entries = await Promise.all(
+            attachments.map(async (id): Promise<[string, Attachment]> => {
+              const file = await fileAsNow(id).catch(() => null);
+              return [
+                id,
+                file
+                  ? {
+                      state: "available",
+                      id,
+                      name: file.name,
+                      kind: file.kind,
+                      mimeType: file.mediaType,
+                      preview: file.preview ?? "",
+                    }
+                  : { state: "restricted" },
+              ];
+            }),
+          );
+          if (live) setFiles(new Map(entries));
+          pending = false;
+        }
+        void refresh();
+        const visible = () => {
+          if (document.visibilityState === "visible") void refresh();
+        };
+        window.addEventListener("focus", visible);
+        const timer = window.setInterval(visible, 60_000);
+        return () => {
+          live = false;
+          window.removeEventListener("focus", visible);
+          window.clearInterval(timer);
+        };
+      }),
+    [ids],
+  );
   const closePicker = () => {
     setChoosing(false);
     tools.setPending(false);
@@ -362,6 +375,7 @@ function ComposerTools({ tools, read }: { tools: IThreadCommentEditorToolsProps;
     }
   }
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Stop clicks from comment controls reaching the parent editor.
     <div className="office-comment-tools" onClick={(event) => event.stopPropagation()}>
       {attachments.some((id) => !files.has(id)) && <LoadingBar />}
       {attachments.length > 0 && (
@@ -487,11 +501,7 @@ function CommentMenu({ renderMenu, ...comment }: IThreadCommentItemMenuProps) {
           {available && hasText && <CommentTranslationMenu {...comment} />}
         </>,
       )}
-      {notice && (
-        <span className="office-comment-copy-notice" role="status">
-          {notice}
-        </span>
-      )}
+      {notice && <output className="office-comment-copy-notice">{notice}</output>}
     </>
   );
 }
@@ -586,6 +596,7 @@ function CommentFooter({
     </button>
   );
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Stop footer actions from activating the underlying editor.
     <div className="office-comment-footer" onClick={(event) => event.stopPropagation()}>
       {row.text && (
         <CommentTranslationResult
@@ -598,11 +609,11 @@ function CommentFooter({
       )}
       {details === undefined && !!row.attachments?.length && <LoadingBar />}
       {attachments.length > 0 && (
-        <div className="office-comment-attachments" role="group" aria-label={t("office.comments.attachments")}>
+        <fieldset className="office-comment-attachments ow-group" aria-label={t("office.comments.attachments")}>
           {attachments.map((file, index) => (
             <AttachmentCard key={file.state === "available" ? file.id : index} file={file} />
           ))}
-        </div>
+        </fieldset>
       )}
       {row.actionsContainer && action && createPortal(action, row.actionsContainer)}
       {((enabled && !row.actionsContainer) || reactions.length > 0) && (

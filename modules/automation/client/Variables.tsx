@@ -1,6 +1,8 @@
 import type { FlowDocument, FlowFunction, FlowStarter } from "@open-workspace/automation-contracts";
-import { writePath, type Reference } from "@open-workspace/automation-contracts/expression";
-import { variablesAt, type Slot, type Variable } from "@open-workspace/automation-contracts/tree";
+import { writePath } from "@open-workspace/automation-contracts/expression";
+import type { Reference } from "@open-workspace/automation-contracts/expression";
+import { variablesAt } from "@open-workspace/automation-contracts/tree";
+import type { Slot, Variable } from "@open-workspace/automation-contracts/tree";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Popover } from "@open-workspace/client-core/shell";
 import { Plus, X } from "@open-workspace/client-core/ui/icons";
@@ -86,7 +88,11 @@ function VariableChoices({ variables, onPick }: { variables: Variable[]; onPick(
         onChange={(event) => setQuery(event.target.value)}
       />
       <p>{t("flows.panel.availableOutputs")}</p>
-      {groups.size === 0 && <p role="status">{t("flows.panel.noMatchingVariables")}</p>}
+      {groups.size === 0 && (
+        <p>
+          <output>{t("flows.panel.noMatchingVariables")}</output>
+        </p>
+      )}
       {[...groups].map(([source, { name, options }]) =>
         match ? (
           <div key={source}>{options.map(output)}</div>

@@ -6,12 +6,8 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { loadSkinPart } from "@open-workspace/client-core/interface";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { useFormatLocale } from "@open-workspace/client-core/localization";
-import {
-  Avatar,
-  PeoplePicker,
-  useDirectoryEntries,
-  type PickerEntry,
-} from "@open-workspace/client-core/people/PeoplePicker";
+import { Avatar, PeoplePicker, useDirectoryEntries } from "@open-workspace/client-core/people/PeoplePicker";
+import type { PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip, PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { errorText, Modal, useOfferedApp } from "@open-workspace/client-core/shell";
 import { composing } from "@open-workspace/client-core/text";
@@ -37,20 +33,20 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { TARGET_AUDIENCE_SUBJECT } from "@open-workspace/core/groups";
 import type { Instant, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
-import {
-  calendarApi,
-  shareAudiences,
-  type CalendarShareSubject,
-  type AccessLevel,
-  type AccessList,
-  type CalendarKind,
-  type CalendarView,
-  type EventView,
-  type Occurrence,
-  type Response,
-  type Scope,
-  type ShareAudience,
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
+import { calendarApi, shareAudiences } from "./api";
+import type {
+  CalendarShareSubject,
+  AccessLevel,
+  AccessList,
+  CalendarKind,
+  CalendarView,
+  EventView,
+  Occurrence,
+  Response,
+  Scope,
+  ShareAudience,
 } from "./api";
 import { BookingDescription } from "./BookingDescription";
 import { ScopeDialog } from "./EventDialog";
@@ -175,7 +171,7 @@ function PersonalBrief({ occurrence, offer }: { occurrence: Occurrence; offer: b
       <Paperclip size={20} aria-hidden />
       <div>
         {choice.enabled ? (
-          <span role="status">{t("calendar.prep.enabled")}</span>
+          <output>{t("calendar.prep.enabled")}</output>
         ) : (
           <Button variant="outlined" {...prep.button("enable")} onClick={() => void prep.run("enable", enable)}>
             {t("calendar.prep.enable")}
@@ -217,8 +213,8 @@ function OccurrenceConflictActions({
   }, [occurrence.event, occurrence.recurrenceId]);
   if (conflict?.pending)
     return (
-      <p role="status" className="cal-occurrence-conflict">
-        {t("calendar.coex.timePending")}
+      <p className="cal-occurrence-conflict">
+        <output>{t("calendar.coex.timePending")}</output>
       </p>
     );
   if (
@@ -339,6 +335,7 @@ export function EventDetails({
   const closeButton = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number }>();
   const [event, setEvent] = useState<EventView>();
+  const [openedAt] = useState(Date.now);
   const mail = useOfferedApp(event?.mailSource ? "mail" : undefined);
   const [guestChanges, setGuestChanges] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -599,7 +596,7 @@ export function EventDetails({
           occurrence={occurrence}
           offer={Boolean(
             event?.attachments.some((item) => item.type === appointmentMeetingType) &&
-            Date.parse(occurrence.start) > Date.now() &&
+            Date.parse(occurrence.start) > openedAt &&
             occurrence.response !== "declined" &&
             (occurrence.invited || calendars.some((cal) => cal.id === occurrence.calendar && cal.primary)),
           )}
@@ -764,7 +761,7 @@ export function EventDetails({
       </div>
       {occurrence.invited && (
         <div className="cal-rsvp-block">
-          <div className="cal-rsvp" role="group" aria-label={t("calendar.going")}>
+          <fieldset className="cal-rsvp ow-group" aria-label={t("calendar.going")}>
             <span>{t("calendar.going")}</span>
             <div className="cal-rsvp-choices">
               {(["accepted", "declined", "tentative"] as const).map((choice) => (
@@ -791,7 +788,7 @@ export function EventDetails({
                 {t("calendar.response.agent")}
               </button>
             </div>
-          </div>
+          </fieldset>
           {agentDisabledReason && (
             <p className="cal-agent-reason" data-testid="rsvp-agent-reason">
               {agentDisabledReason}
@@ -816,11 +813,7 @@ export function EventDetails({
               </label>
               <p className="cal-agent-hint">{t("calendar.agent.updateHint")}</p>
               <div className="cal-agent-update-actions">
-                {savedNotice && (
-                  <span className="cal-agent-saved" role="status">
-                    {t("calendar.agent.saved")}
-                  </span>
-                )}
+                {savedNotice && <output className="cal-agent-saved">{t("calendar.agent.saved")}</output>}
                 <Button type="submit" variant="filled" {...replies.button("save")}>
                   {t("calendar.agent.saveUpdate")}
                 </Button>
@@ -867,6 +860,7 @@ export function EventDetails({
     return (
       <div
         ref={popoverRef}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The calendar positions and moves this detail popover relative to its event.
         role="dialog"
         aria-labelledby={heading}
         className={`cal-floating-popover ${detailsClass}`}

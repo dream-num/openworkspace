@@ -1,5 +1,6 @@
 import { useT } from "@open-workspace/client-core/i18n";
-import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { animatedEmoji, EmojiGlyph } from "./AnimatedEmoji";
 import { emojiQuery } from "./emoji-draft";
 import { useOrganizationEmoji } from "./OrganizationEmoji";
@@ -11,9 +12,7 @@ export function useEmojiCompletion(insert: (token: string, start: number, end: n
   const [match, setMatch] = useState<{ start: number; query: string; index: number }>();
   const catalog = useEmojiCatalog(Boolean(match));
   const { list } = useOrganizationEmoji(Boolean(match?.query));
-  useEffect(() => {
-    if (catalog === null) setMatch(undefined);
-  }, [catalog]);
+  if (catalog === null && match) setMatch(undefined);
 
   const query = match?.query.toLowerCase();
   const options = useMemo(() => {
@@ -67,11 +66,15 @@ export function useEmojiCompletion(insert: (token: string, start: number, end: n
   }
 
   const menu = selected && (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The composer keeps its caret and handles keyboard selection of emoji suggestions.
     <div className="ch-mentions ch-emoji-suggestions" role="listbox" id={id} aria-label={t("chat.emoji")}>
       {options.map((token, index) => (
+        // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- The composer handles Enter for the active emoji while retaining the caret.
         <div
+          tabIndex={-1}
           key={token}
           id={`${id}-${index}`}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The composer keeps its caret and handles keyboard selection of emoji suggestions.
           role="option"
           aria-selected={index === active}
           onMouseDown={(event) => event.preventDefault()}

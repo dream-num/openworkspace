@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addressedTask, listenForWakeName, type WakeDependencies } from "./wake-name.ts";
+import { addressedTask, listenForWakeName } from "./wake-name.ts";
+import type { WakeDependencies } from "./wake-name.ts";
 
 test("addressing an exact name starts a private task in the final utterance", () => {
   assert.equal(addressedTask("Robin", "Hey Robin, add my follow-up."), "add my follow-up.");

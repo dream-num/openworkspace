@@ -290,7 +290,10 @@ function alignStableOrder(left: readonly string[], right: readonly string[]): st
       result.splice(result.indexOf(nextAnchor), 0, id);
       continue;
     }
-    const previousAnchor = [...left.slice(0, leftIndex)].reverse().find((candidate) => result.includes(candidate));
+    const previousAnchor = left
+      .slice(0, leftIndex)
+      .reverse()
+      .find((candidate) => result.includes(candidate));
     if (previousAnchor === undefined) result.push(id);
     else result.splice(result.indexOf(previousAnchor) + 1, 0, id);
   }

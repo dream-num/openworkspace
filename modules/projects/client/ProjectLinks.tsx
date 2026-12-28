@@ -5,7 +5,8 @@ import { Modal } from "@open-workspace/client-core/shell";
 import { Check, ChevronDown, ExternalLink } from "@open-workspace/client-core/ui/icons";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { ProjectRecord } from "@open-workspace/core/projects";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import type { ProjectItem, ProjectRow } from "./project-sources";
 
 type LinkSection = "related" | "reference" | "automation";

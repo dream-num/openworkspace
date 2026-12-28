@@ -9,18 +9,17 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { ArrowLeft, ChevronRight, Plus, RefreshCw } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import { firstFace, randomFace, agentPersonaIds, type AgentPersona } from "@open-workspace/core/agent-face";
-import {
-  sharedAgentCapabilities as ops,
-  type SharedAgent,
-  type SharedAgents,
-  type SharedAgentUpdate,
-} from "@open-workspace/core/service-account";
+import { firstFace, randomFace, agentPersonaIds } from "@open-workspace/core/agent-face";
+import type { AgentPersona } from "@open-workspace/core/agent-face";
+import { sharedAgentCapabilities as ops } from "@open-workspace/core/service-account";
+import type { SharedAgent, SharedAgents, SharedAgentUpdate } from "@open-workspace/core/service-account";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityList, type ReadTasks } from "./AgentActivity";
+import { ActivityList } from "./AgentActivity";
+import type { ReadTasks } from "./AgentActivity";
 import "./agents.css";
 import "./shared-agents.css";
 
@@ -50,7 +49,9 @@ export function SharedAgentPanel({ selected }: { selected?: string }) {
   const [dirty, setDirty] = useState(false);
   const [discard, setDiscard] = useState<"back" | "refresh">();
   const [revision, setRevision] = useState(0);
-  useEffect(() => setEditing(selected ?? ""), [selected]);
+  if (useInputsChanged(selected)) {
+    setEditing(selected ?? "");
+  }
   useEffect(() => {
     let active = true;
     void callCapability<SharedAgents>(ops.list.id, {}).then(
@@ -167,7 +168,11 @@ export function SharedAgentPanel({ selected }: { selected?: string }) {
           {failure}
         </p>
       )}
-      {!failure && saved && !busy && !dirty && <p role="status">{t("identity.shared.saved")}</p>}
+      {!failure && saved && !busy && !dirty && (
+        <p>
+          <output>{t("identity.shared.saved")}</output>
+        </p>
+      )}
       {!data && !failure && <LoadingBar label={t("identity.agents.loading")} />}
       {data && !editing && (
         <>
@@ -532,7 +537,11 @@ function Details({
           <aside className="id-shared-block">
             <h3>{t("identity.shared.people")}</h3>
             <p>{t("identity.shared.access")}</p>
-            {dirty && <p role="status">{t("identity.shared.saveFirst")}</p>}
+            {dirty && (
+              <p>
+                <output>{t("identity.shared.saveFirst")}</output>
+              </p>
+            )}
             <fieldset disabled={busy || dirty}>
               <div className="id-shared-row">
                 <PersonChip id={account.responsible.id} name={account.responsible.name} size={32} avatarOnly />

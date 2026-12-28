@@ -4,12 +4,13 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { displayDateTime } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { RefreshCw } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   PRODUCT_FEEDBACK_CAPABILITIES,
   validateFeedbackScreenshotDataUrl,
-  type ProductFeedbackIssue,
 } from "@open-workspace/core/product-feedback";
+import type { ProductFeedbackIssue } from "@open-workspace/core/product-feedback";
 import { useCallback, useEffect, useState } from "react";
 import "./feedback.css";
 
@@ -42,9 +43,13 @@ export default function AdminFeedback(_props: AdminPageProps) {
     }
   }, []);
 
-  useEffect(() => {
-    void loadList();
-  }, [loadList]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadList();
+      }),
+    [loadList],
+  );
 
   async function inspectIssue(id: string) {
     setLoadingDetail(true);
@@ -90,44 +95,45 @@ export default function AdminFeedback(_props: AdminPageProps) {
         </p>
       ) : (
         <div className="ad-fb-grid">
-          <div className="ad-fb-list" role="list">
+          <ul className="ad-fb-list">
             {issues.map((issue) => (
-              <button
-                key={issue.id}
-                type="button"
-                className={`ad-fb-item ${selected?.id === issue.id ? "selected" : ""}`}
-                onClick={() => void inspectIssue(issue.id)}
-                data-testid={`admin-feedback-item-${issue.id}`}
-              >
-                <div className="ad-fb-item-head">
-                  <strong>{issue.summary}</strong>
-                  <span className="ad-fb-meta">{displayDateTime(issue.createdAt)}</span>
-                </div>
-                <div className="ad-fb-badges">
-                  {issue.labels.map((label) => (
-                    <span key={label} className="ad-fb-badge">
-                      {label}
+              <li key={issue.id}>
+                <button
+                  type="button"
+                  className={`ad-fb-item ${selected?.id === issue.id ? "selected" : ""}`}
+                  onClick={() => void inspectIssue(issue.id)}
+                  data-testid={`admin-feedback-item-${issue.id}`}
+                >
+                  <div className="ad-fb-item-head">
+                    <strong>{issue.summary}</strong>
+                    <span className="ad-fb-meta">{displayDateTime(issue.createdAt)}</span>
+                  </div>
+                  <div className="ad-fb-badges">
+                    {issue.labels.map((label) => (
+                      <span key={label} className="ad-fb-badge">
+                        {label}
+                      </span>
+                    ))}
+                    {issue.hasScreenshot && (
+                      <span className="ad-fb-badge">
+                        {issue.screenshotEdited
+                          ? t("admin.feedback.screenshotEdited")
+                          : t("admin.feedback.screenshotAttached")}
+                      </span>
+                    )}
+                  </div>
+                  <div className="ad-fb-meta">
+                    <code>{issue.pagePath}</code>
+                    <span>
+                      {issue.reporterIncluded && issue.reporterName
+                        ? t("admin.feedback.reporterNamed", { name: issue.reporterName })
+                        : t("admin.feedback.reporterAnonymous")}
                     </span>
-                  ))}
-                  {issue.hasScreenshot && (
-                    <span className="ad-fb-badge">
-                      {issue.screenshotEdited
-                        ? t("admin.feedback.screenshotEdited")
-                        : t("admin.feedback.screenshotAttached")}
-                    </span>
-                  )}
-                </div>
-                <div className="ad-fb-meta">
-                  <code>{issue.pagePath}</code>
-                  <span>
-                    {issue.reporterIncluded && issue.reporterName
-                      ? t("admin.feedback.reporterNamed", { name: issue.reporterName })
-                      : t("admin.feedback.reporterAnonymous")}
-                  </span>
-                </div>
-              </button>
+                  </div>
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
 
           <section className="ad-fb-detail" aria-live="polite">
             {loadingDetail ? (

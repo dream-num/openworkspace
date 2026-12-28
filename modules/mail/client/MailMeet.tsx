@@ -18,12 +18,14 @@ import {
   VideoCall,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { meetingCodeOf } from "@open-workspace/core/meeting-code";
 import { createTimeService, dateOf, instant } from "@open-workspace/intl/time";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { meetingGuests, type EventDetails } from "./meeting-guests.ts";
+import { meetingGuests } from "./meeting-guests.ts";
+import type { EventDetails } from "./meeting-guests.ts";
 
 const time = createTimeService();
 interface Person {
@@ -114,22 +116,26 @@ function MeetActions({ act }: { act(action: MeetAction): void }) {
 
 export function useSchedule(enabled: boolean): Schedule {
   const [schedule, setSchedule] = useState<Schedule>({});
-  useEffect(() => {
-    if (!enabled) return;
-    let active = true;
-    setSchedule({});
-    void callCapability<{ meetings: Meeting[] }>("meet.meeting.list", {}).then(
-      (result) => {
-        if (active) setSchedule({ meetings: upcoming(result.meetings) });
-      },
-      (failure) => {
-        if (active) setSchedule({ error: errorText(failure) });
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [enabled]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!enabled) return;
+        let active = true;
+        setSchedule({});
+        void callCapability<{ meetings: Meeting[] }>("meet.meeting.list", {}).then(
+          (result) => {
+            if (active) setSchedule({ meetings: upcoming(result.meetings) });
+          },
+          (failure) => {
+            if (active) setSchedule({ error: errorText(failure) });
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [enabled],
+  );
   return schedule;
 }
 
@@ -340,7 +346,11 @@ export function MeetPanel({
         <div className="ml-meet-home">
           <Video size={48} />
           <h1>{t("mail.meet.home")}</h1>
-          {view !== "home" && <p role="status">{schedule.error ?? t("mail.meet.unavailable")}</p>}
+          {view !== "home" && (
+            <p>
+              <output>{schedule.error ?? t("mail.meet.unavailable")}</output>
+            </p>
+          )}
           <MeetActions act={act} />
         </div>
       )}

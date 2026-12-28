@@ -3,7 +3,8 @@ import type { ToolEntry } from "@open-workspace/client-core/ui/Toolbar";
 import type { Injector } from "@univerjs/core";
 import { ColorPicker, ConfigContext, ConfigProvider } from "@univerjs/design";
 import { ComponentManager, connectInjector, EmojiPicker, SymbolPicker } from "@univerjs/ui";
-import { useContext, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { EditorContext, EditorSession } from "./session";
 
 type NativeSession = EditorSession & { injector: Injector };
@@ -42,6 +43,8 @@ export function PickerPanel({ children, padded = false }: { children: ReactNode;
   return (
     <PanelHost>
       <div
+        role="toolbar"
+        tabIndex={-1}
         ref={panel}
         className={padded ? "office-native-panel" : "office-gallery-panel"}
         onMouseDown={(event) => event.stopPropagation()}

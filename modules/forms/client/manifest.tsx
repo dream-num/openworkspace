@@ -3,7 +3,8 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { artworkIcon } from "@open-workspace/client-core/ui/symbol";
-import { FORM_KIND, FORM_RESOURCE_TYPE, formStarterTitles, type FormDefinition } from "@open-workspace/forms-contracts";
+import { FORM_KIND, FORM_RESOURCE_TYPE, formStarterTitles } from "@open-workspace/forms-contracts";
+import type { FormDefinition } from "@open-workspace/forms-contracts";
 import { lazy, Suspense } from "react";
 import sprite from "./product-mark.svg?no-inline";
 

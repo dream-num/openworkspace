@@ -20,11 +20,13 @@ import {
   starterCompany,
   starterPackById,
   starterTeamScenario,
-  type AppliedStarterPack,
-  type StarterPackId,
-  type StarterPackLanguage,
-  type StarterPackSample,
-  type StarterPackTeam,
+} from "@open-workspace/core/starter-packs";
+import type {
+  AppliedStarterPack,
+  StarterPackId,
+  StarterPackLanguage,
+  StarterPackSample,
+  StarterPackTeam,
 } from "@open-workspace/core/starter-packs";
 import { useId, useMemo, useState } from "react";
 import "./starter-pack-demo.css";
@@ -252,7 +254,7 @@ export function ReviewFiles({
   const t = useT();
   const review = starterPackById(packId)?.review;
   return (
-    <div className="og-review-files" role="group" aria-label={t("organization.demo.ready")}>
+    <fieldset className="ow-group og-review-files" aria-label={t("organization.demo.ready")}>
       {files.map(({ kind, id }) => {
         const Icon = reviewIcons[kind];
         return (
@@ -272,7 +274,7 @@ export function ReviewFiles({
           </a>
         );
       })}
-    </div>
+    </fieldset>
   );
 }
 
@@ -565,7 +567,7 @@ export function StarterPackDemo({
       </div>
       {open && (
         <div className="og-demo-work">
-          <div className="og-demo-list" role="group" aria-label={t("organization.demo.inbox")}>
+          <fieldset className="ow-group og-demo-list" aria-label={t("organization.demo.inbox")}>
             <strong>{progress}</strong>
             {cases.map((item, i) => (
               <button key={item.id} type="button" aria-pressed={i === index} onClick={() => setIndex(i)}>
@@ -574,7 +576,7 @@ export function StarterPackDemo({
                 {answers[item.id] && <Check size={16} aria-label={t("organization.demo.reviewed")} />}
               </button>
             ))}
-          </div>
+          </fieldset>
           <div className="og-demo-case">
             <Select
               className="og-demo-picker"
@@ -597,7 +599,7 @@ export function StarterPackDemo({
                 <p>{source.summary}</p>
               </div>
             ))}
-            <div className="og-demo-actions" role="group" aria-label={t("organization.demo.choose")}>
+            <fieldset className="ow-group og-demo-actions" aria-label={t("organization.demo.choose")}>
               {current.choices.map((choice) => (
                 <Button
                   key={choice}
@@ -608,7 +610,7 @@ export function StarterPackDemo({
                   {routes[choice]}
                 </Button>
               ))}
-            </div>
+            </fieldset>
             <div aria-live="polite">
               {answer && (
                 <div className="og-demo-result">

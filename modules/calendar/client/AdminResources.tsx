@@ -1,9 +1,12 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { Building, Monitor, Plus, Trash2 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { calendarApi, type BuildingView, type ResourceKind, type ResourceView } from "./api";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { calendarApi } from "./api";
+import type { BuildingView, ResourceKind, ResourceView } from "./api";
 import "./calendar.css";
 
 /*
@@ -41,9 +44,13 @@ export default function AdminResources() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   const addBuilding = async (e: FormEvent) => {
     e.preventDefault();
@@ -142,8 +149,8 @@ export default function AdminResources() {
         </p>
       )}
       {notice && (
-        <p className="cal-admin-notice" role="status">
-          {notice}
+        <p className="cal-admin-notice">
+          <output>{notice}</output>
         </p>
       )}
 

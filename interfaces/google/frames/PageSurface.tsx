@@ -4,7 +4,8 @@ import { useBrand } from "@open-workspace/client-core/brand";
 import type { PageSurfaceProps } from "@open-workspace/client-core/frames/places";
 import { AppPanels } from "@open-workspace/client-core/panels";
 import { AppDisplayName, AppsLauncher, appPath, ProductIcon } from "@open-workspace/client-core/shell";
-import { useId, type ReactNode } from "react";
+import { useId } from "react";
+import type { ReactNode } from "react";
 import { PageBar, ShellBarFrame } from "./ShellBarFrame";
 
 /**

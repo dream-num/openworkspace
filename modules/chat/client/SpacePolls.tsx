@@ -3,8 +3,10 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Check, Clock3, ListChecks, Lock, Plus, X } from "@open-workspace/client-core/ui/icons";
-import { POLL_OPTION_MAX, POLL_OPTION_MIN, type ChatPollView } from "@open-workspace/core/space-async";
-import { useEffect, useState, type FormEvent } from "react";
+import { POLL_OPTION_MAX, POLL_OPTION_MIN } from "@open-workspace/core/space-async";
+import type { ChatPollView } from "@open-workspace/core/space-async";
+import { useId, useState } from "react";
+import type { FormEvent } from "react";
 import { chatApi } from "./api";
 import { CreationPanel } from "./Dialogs";
 
@@ -27,6 +29,7 @@ export function CreatePollDialog({
   onClose(): void;
   onCreated(poll: ChatPollView): void;
 }) {
+  const controlId = useId();
   const t = useT();
   const [question, setQuestion] = useState("");
   const [options, setOptions] = useState<string[]>(["", ""]);
@@ -115,14 +118,15 @@ export function CreatePollDialog({
           />
           <span>{t("chat.poll.multiple")}</span>
         </label>
-        <label className="ch-check">
+        <label aria-labelledby={`${controlId}-anonymous-label`} htmlFor={`${controlId}-anonymous`} className="ch-check">
           <input
+            id={`${controlId}-anonymous`}
             type="checkbox"
             checked={anonymous}
             disabled={busy}
             onChange={(event) => setAnonymous(event.target.checked)}
           />
-          <span>
+          <span id={`${controlId}-anonymous-label`}>
             <strong>{t("chat.poll.anonymous")}</strong>
             <small>{t("chat.poll.anonymousMeans")}</small>
           </span>
@@ -179,10 +183,12 @@ export function PollCard({
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
-  useEffect(() => {
+  const [originalPoll, setOriginalPoll] = useState(initial);
+  if (!Object.is(originalPoll, initial)) {
+    setOriginalPoll(initial);
     setPoll(initial);
     if (!initial.anonymous) setPicked(initial.myVotes ?? []);
-  }, [initial]);
+  }
 
   const open = poll.state === "open";
   const canManage = poll.createdBy === me || conversation.role === "manager";
@@ -279,8 +285,8 @@ export function PollCard({
             )}
           </small>
         </div>
-        <span className="ch-chip" role="status">
-          {t(`chat.poll.state.${poll.state}`)}
+        <span className="ch-chip">
+          <output>{t(`chat.poll.state.${poll.state}`)}</output>
         </span>
       </header>
       <ul className="ch-poll-options">
@@ -348,13 +354,13 @@ export function PollCard({
         </div>
       )}
       {lockedAnon && open && (
-        <p className="ch-note" role="status">
-          {t("chat.poll.anonVoted")}
+        <p className="ch-note">
+          <output>{t("chat.poll.anonVoted")}</output>
         </p>
       )}
       {status && (
-        <p className="ch-note" role="status">
-          {status}
+        <p className="ch-note">
+          <output>{status}</output>
         </p>
       )}
       {error && (

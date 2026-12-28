@@ -55,7 +55,9 @@ export default function AskForAccess({ id }: { id: string }) {
     const votes = asked.approvals ?? [];
     return (
       <section aria-label={t("drive.askAccess.title")}>
-        <p role="status">{t("drive.askAccess.asked")}</p>
+        <p>
+          <output>{t("drive.askAccess.asked")}</output>
+        </p>
         {required > 1 && (
           <div className="dr-ask-quorum">
             <p>{t("drive.askAccess.quorumProgress", { approved: votes.length, required })}</p>

@@ -1,5 +1,6 @@
 import { readCard } from "@open-workspace/client-core/people/directory";
-import { PersonCard, type RichPersonCard } from "@open-workspace/client-core/people/PersonCard";
+import { PersonCard } from "@open-workspace/client-core/people/PersonCard";
+import type { RichPersonCard } from "@open-workspace/client-core/people/PersonCard";
 import { officeMentionPerson } from "@open-workspace/core/office-mention";
 import {
   CommandType,
@@ -10,19 +11,13 @@ import {
   LifecycleStages,
   LocaleService,
   UniverInstanceType,
-  type Workbook,
-  type ICustomRange,
-  type IDisposable,
-  type Injector,
 } from "@univerjs/core";
+import type { Workbook, ICustomRange, IDisposable, Injector } from "@univerjs/core";
 import { DocCanvasPopManagerService, DocEventManagerService } from "@univerjs/docs-ui";
-import { IRenderManagerService, Vector2, type IRender } from "@univerjs/engine-render";
-import {
-  getCustomRangePosition,
-  HoverManagerService,
-  SheetCanvasPopManagerService,
-  type IHoverRichTextPosition,
-} from "@univerjs/sheets-ui";
+import { IRenderManagerService, Vector2 } from "@univerjs/engine-render";
+import type { IRender } from "@univerjs/engine-render";
+import { getCustomRangePosition, HoverManagerService, SheetCanvasPopManagerService } from "@univerjs/sheets-ui";
+import type { IHoverRichTextPosition } from "@univerjs/sheets-ui";
 import { ComponentManager, ICanvasPopupService } from "@univerjs/ui";
 import { useEffect, useState } from "react";
 import { of } from "rxjs";
@@ -99,7 +94,9 @@ export function watchMentionCards(
       };
     }, [person]);
     return card ? (
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Keep the SDK hover card open while the pointer or focus is inside it.
       <div
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The editor SDK owns the anchored person card popup and its lifetime.
         role="dialog"
         aria-label={card.name}
         className="office-mention-card"

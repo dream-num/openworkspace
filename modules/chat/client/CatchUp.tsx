@@ -3,6 +3,7 @@ import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Lock, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { Availability } from "@open-workspace/core/capability";
 import { useEffect, useState } from "react";
@@ -31,21 +32,25 @@ export function CatchUpOffer({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<CatchUp>();
   const [error, setError] = useState<string>();
-  useEffect(() => {
-    let live = true;
-    setAvailability(undefined);
-    void chatApi.catchUpAvailability().then(
-      (found) => {
-        if (live) setAvailability(found ?? null);
-      },
-      () => {
-        if (live) setAvailability(null);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [conversation.id, locale]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setAvailability(undefined);
+        void chatApi.catchUpAvailability().then(
+          (found) => {
+            if (live) setAvailability(found ?? null);
+          },
+          () => {
+            if (live) setAvailability(null);
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [conversation.id, locale],
+  );
   const ready = availability?.state === "ready";
   const reason =
     availability && availability.state !== "ready"

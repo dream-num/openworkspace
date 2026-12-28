@@ -7,17 +7,12 @@ import { displayFormats } from "@open-workspace/client-core/localization";
 import { ArrowLeft, ArrowRight, ChevronDown, CircleCheck, RefreshCw } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { PlatformSupport } from "@open-workspace/core/chat-platform";
-import {
-  chatPlatformCapabilities as ops,
-  chatPlatformEvents,
-  type ChatInstallation,
-} from "@open-workspace/core/chat-platform-installations";
-import {
-  chatTargetCapabilities as targetOps,
-  chatTargetEvents,
-  type AdministeredTarget,
-} from "@open-workspace/core/chat-platform-targets";
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { chatPlatformCapabilities as ops, chatPlatformEvents } from "@open-workspace/core/chat-platform-installations";
+import type { ChatInstallation } from "@open-workspace/core/chat-platform-installations";
+import { chatTargetCapabilities as targetOps, chatTargetEvents } from "@open-workspace/core/chat-platform-targets";
+import type { AdministeredTarget } from "@open-workspace/core/chat-platform-targets";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { platformName } from "./chat-platform-name";
 import {
   CopyValue,
@@ -29,7 +24,8 @@ import {
   TestGuide,
 } from "./ChatPlatformGuide";
 import { PlatformMark } from "./ChatPlatformMark";
-import { NewAppTarget, NewWebhook, TargetDetail, TargetsSection, type Webhook } from "./ChatTargets";
+import { NewAppTarget, NewWebhook, TargetDetail, TargetsSection } from "./ChatTargets";
+import type { Webhook } from "./ChatTargets";
 import "./apps.css";
 import "./chat-platforms.css";
 
@@ -120,17 +116,19 @@ function Connection({ row }: { row: ChatInstallation }) {
         : t("identity.platformSetup.connectionOff");
   return (
     <>
-      <p className="id-connection" role="status" aria-label={t("identity.platformSetup.connection")}>
-        {!row.socketMode && (
-          <>
-            <span
-              className={`ad-status ${connection.state === "connected" ? "" : connection.state === "off" ? "not_loaded" : "planned"}`}
-            >
-              {t("identity.platformSetup.connection")}
-            </span>{" "}
-          </>
-        )}
-        {text}
+      <p className="id-connection">
+        <output aria-label={t("identity.platformSetup.connection")}>
+          {!row.socketMode && (
+            <>
+              <span
+                className={`ad-status ${connection.state === "connected" ? "" : connection.state === "off" ? "not_loaded" : "planned"}`}
+              >
+                {t("identity.platformSetup.connection")}
+              </span>{" "}
+            </>
+          )}
+          {text}
+        </output>
       </p>
       {connection.notes?.map((note) => (
         <p className="id-connection" role="note" key={note}>
@@ -166,18 +164,17 @@ export default function ChatPlatforms({ route }: AdminPageProps) {
       callCapability<ChatInstallation[]>(ops.list.id),
       callCapability<AdministeredTarget[]>(targetOps.list.id),
       callCapability<Webhook[]>(targetOps.webhooks.id),
-    ]).then(
-      ([platforms, installations, targets, webhooks]) => {
+    ])
+      .then(([platforms, installations, targets, webhooks]) => {
         if (!current) return;
         setCatalog({ platforms, installations, targets, webhooks });
         setFailed(false);
         setChecking(false);
         setCheckedAt(Date.now());
-      },
-      () => {
+      })
+      .catch(() => {
         if (current) setFailed(true);
-      },
-    );
+      });
     return () => {
       current = false;
     };
@@ -237,7 +234,9 @@ export default function ChatPlatforms({ route }: AdminPageProps) {
             }}
           />
         ) : (
-          <p role="status">{t("identity.platformTarget.missing")}</p>
+          <p>
+            <output>{t("identity.platformTarget.missing")}</output>
+          </p>
         )}
       </section>
     );
@@ -291,7 +290,9 @@ export default function ChatPlatforms({ route }: AdminPageProps) {
             onCreate={add}
           />
         ) : (
-          <p role="status">{t("identity.platformSetup.missing")}</p>
+          <p>
+            <output>{t("identity.platformSetup.missing")}</output>
+          </p>
         )}
       </section>
     );
@@ -752,7 +753,7 @@ function Installation({
             <h2>{subtitle}</h2>
             <span>{method}</span>
           </div>
-          <div role="status" className="id-status-line">
+          <output className="id-status-line">
             <Status row={row} />
             {row.botUserId ? (
               <span>
@@ -762,15 +763,17 @@ function Installation({
             ) : (
               t("identity.platformSetup.unidentified")
             )}
-          </div>
+          </output>
           {(!guided || row.state === "active") && <Connection row={row} />}
           {guided && verifying && checkedAt && (
-            <small role="status">
-              {t("identity.platformSetup.checkedAt", {
-                time:
-                  displayFormats()?.dateTime(checkedAt, { timeStyle: "medium" }) ??
-                  new Intl.DateTimeFormat(locale, { timeStyle: "medium" }).format(checkedAt),
-              })}
+            <small>
+              <output>
+                {t("identity.platformSetup.checkedAt", {
+                  time:
+                    displayFormats()?.dateTime(checkedAt, { timeStyle: "medium" }) ??
+                    new Intl.DateTimeFormat(locale, { timeStyle: "medium" }).format(checkedAt),
+                })}
+              </output>
             </small>
           )}
         </div>
@@ -854,6 +857,7 @@ function Installation({
                 type="checkbox"
                 role="switch"
                 checked={Boolean(row.privateChannelMessages)}
+                aria-checked={Boolean(row.privateChannelMessages)}
                 disabled={busy}
                 onChange={(event) => void update({ privateChannelMessages: event.currentTarget.checked })}
               />{" "}

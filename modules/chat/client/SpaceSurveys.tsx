@@ -4,16 +4,12 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Check, ListChecks, Lock, Plus, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  POLL_OPTION_MAX,
-  POLL_OPTION_MIN,
-  SURVEY_QUESTION_MAX,
-  type ChatSurveyView,
-} from "@open-workspace/core/space-async";
-import { useEffect, useState, type FormEvent } from "react";
+import { POLL_OPTION_MAX, POLL_OPTION_MIN, SURVEY_QUESTION_MAX } from "@open-workspace/core/space-async";
+import type { ChatSurveyView } from "@open-workspace/core/space-async";
+import { useId, useState } from "react";
+import type { FormEvent } from "react";
 import { chatApi } from "./api";
-import { CreationPanel } from "./Dialogs";
-import { Dialog } from "./Dialogs";
+import { CreationPanel, Dialog } from "./Dialogs";
 
 /*
  * Short surveys with true anonymity in Chat (CA7; requirements-agent-host, AGH-261; HAT-97):
@@ -47,6 +43,7 @@ export function CreateSurveyDialog({
   onClose(): void;
   onCreated(survey: ChatSurveyView): void;
 }) {
+  const controlId = useId();
   const t = useT();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -121,14 +118,15 @@ export function CreateSurveyDialog({
             onChange={(event) => setDescription(event.target.value)}
           />
         </label>
-        <label className="ch-check">
+        <label aria-labelledby={`${controlId}-anonymous-label`} htmlFor={`${controlId}-anonymous`} className="ch-check">
           <input
+            id={`${controlId}-anonymous`}
             type="checkbox"
             checked={anonymous}
             disabled={busy}
             onChange={(event) => setAnonymous(event.target.checked)}
           />
-          <span>
+          <span id={`${controlId}-anonymous-label`}>
             <strong>{t("chat.survey.anonymous")}</strong>
             <small>{t("chat.survey.anonymousMeans")}</small>
           </span>
@@ -372,9 +370,11 @@ export function SurveyCard({
   const [answering, setAnswering] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => {
+  const [originalSurvey, setOriginalSurvey] = useState(initial);
+  if (!Object.is(originalSurvey, initial)) {
+    setOriginalSurvey(initial);
     setSurvey(initial);
-  }, [initial]);
+  }
 
   const open = survey.state === "open";
   const canManage = survey.createdBy === me || conversation.role === "manager";
@@ -413,8 +413,8 @@ export function SurveyCard({
             )}
           </small>
         </div>
-        <span className="ch-chip" role="status">
-          {t(`chat.poll.state.${survey.state}`)}
+        <span className="ch-chip">
+          <output>{t(`chat.poll.state.${survey.state}`)}</output>
         </span>
       </header>
       {survey.description && <p className="ch-note">{survey.description}</p>}

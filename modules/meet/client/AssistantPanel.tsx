@@ -6,8 +6,10 @@ import { Lock } from "@open-workspace/client-core/ui/icons";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { CallSourceCitation } from "@open-workspace/core/call-agent";
 import type { MeetAssistantMode, MeetAssistantReply } from "@open-workspace/core/call-management";
-import { useState, type FormEvent } from "react";
-import { AgentMark, type HostingAgent } from "./AgentTile";
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { AgentMark } from "./AgentTile";
+import type { HostingAgent } from "./AgentTile";
 
 /*
  * In-call AI assistance & "Ask about the meeting in progress" side panel (BP27; S9).
@@ -80,7 +82,7 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
     <div className="ma-panel" data-testid="assistant-panel">
       <p className="ms-intro">{t("meet.assistant.intro")}</p>
 
-      <div className="ma-quick" role="group" aria-label={t("meet.assistant.quickActions")}>
+      <fieldset className="ma-quick ow-group" aria-label={t("meet.assistant.quickActions")}>
         {QUICK_MODES.map((mode) => (
           <button
             key={mode}
@@ -93,12 +95,13 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
             {t(`meet.assistant.mode.${mode}`)}
           </button>
         ))}
-      </div>
+      </fieldset>
 
       <form className="ms-ask" onSubmit={submit} data-testid="assistant-ask-form">
         <div className="ms-scope" role="radiogroup" aria-label={t("meet.sources.scopeLabel")}>
           <button
             type="button"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The segmented control uses styled buttons to expose a mutually exclusive answer scope.
             role="radio"
             aria-checked={privateMode}
             className={privateMode ? "active" : ""}
@@ -109,6 +112,7 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
           </button>
           <button
             type="button"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The segmented control uses styled buttons to expose a mutually exclusive answer scope.
             role="radio"
             aria-checked={!privateMode}
             className={!privateMode ? "active" : ""}

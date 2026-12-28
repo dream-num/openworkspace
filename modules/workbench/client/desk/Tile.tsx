@@ -1,8 +1,10 @@
 import { WidgetBoundary, widgetSource } from "@open-workspace/client-core/desk";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { WidgetSize } from "@open-workspace/core/desk";
-import { memo, Suspense, type CSSProperties } from "react";
-import { spanOf, type Columns, type Place } from "./layout";
+import { memo, Suspense } from "react";
+import type { CSSProperties } from "react";
+import { spanOf } from "./layout";
+import type { Columns, Place } from "./layout";
 
 /** Drawn once for its size and place on the page: moving it, or the others, does not draw it again. */
 export const WidgetBody = memo(function WidgetBody({

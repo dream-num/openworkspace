@@ -7,8 +7,10 @@ import { Lock } from "@open-workspace/client-core/ui/icons";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { CallAnswerView, CallOpenQuestion, CallSourceCitation } from "@open-workspace/core/call-agent";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { AgentMark, type HostingAgent } from "./AgentTile";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { AgentMark } from "./AgentTile";
+import type { HostingAgent } from "./AgentTile";
 import { MEET_EVENTS } from "./common";
 
 /*
@@ -193,6 +195,7 @@ export function SourcesPanel({ call, agent, tick }: { call: string; agent?: Host
           <div className="ms-scope" role="radiogroup" aria-label={t("meet.sources.scopeLabel")}>
             <button
               type="button"
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The segmented control uses styled buttons to expose a mutually exclusive answer scope.
               role="radio"
               aria-checked={!privateMode}
               className={!privateMode ? "active" : ""}
@@ -202,6 +205,7 @@ export function SourcesPanel({ call, agent, tick }: { call: string; agent?: Host
             </button>
             <button
               type="button"
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The segmented control uses styled buttons to expose a mutually exclusive answer scope.
               role="radio"
               aria-checked={privateMode}
               className={privateMode ? "active" : ""}

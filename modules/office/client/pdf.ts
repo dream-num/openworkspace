@@ -50,13 +50,15 @@ import {
   pdfUpdateTextStyleAction,
   ptToEmu,
   UniverPdfsPlugin,
-  type IPdfEditorMutationBatch,
-  type IPdfEditorSession,
-  type IPdfParagraph,
-  type IPdfTableCellStyle,
-  type IPdfTextObject,
-  type PdfDocumentModel,
-  type PdfEditorMutation,
+} from "@univerjs-pro/pdfs";
+import type {
+  IPdfEditorMutationBatch,
+  IPdfEditorSession,
+  IPdfParagraph,
+  IPdfTableCellStyle,
+  IPdfTextObject,
+  PdfDocumentModel,
+  PdfEditorMutation,
 } from "@univerjs-pro/pdfs";
 import { UniverPdfEditorPlugin } from "@univerjs-pro/pdfs-editor";
 import { UniverPdfsExchangeClientPlugin } from "@univerjs-pro/pdfs-exchange-client";
@@ -82,9 +84,8 @@ import {
   IUndoRedoService,
   IUniverInstanceService,
   UniverInstanceType,
-  type DocumentDataModel,
-  type Injector,
 } from "@univerjs/core";
+import type { DocumentDataModel, Injector } from "@univerjs/core";
 import { ColorPicker } from "@univerjs/design";
 import { DocSelectionManagerService, UniverDocsPlugin } from "@univerjs/docs";
 import {
@@ -105,7 +106,8 @@ import { loadPdfTexts } from "./pdf-texts";
 import { watchPermissionAlerts } from "./permission-alerts";
 import { phoneFor } from "./phone";
 import { createProUniver } from "./pro";
-import { selectionMenu, selectionTools, type SelectionTools } from "./SelectionMenu";
+import { selectionMenu, selectionTools } from "./SelectionMenu";
+import type { SelectionTools } from "./SelectionMenu";
 import type { EditorContext, EditorSession, MountEditor } from "./session";
 import {
   accessibilityEntry,
@@ -122,8 +124,8 @@ import {
   undoRedo,
   zoomMenu,
   zoomTool,
-  type CommandRef,
 } from "./shared";
+import type { CommandRef } from "./shared";
 import { rebindSnapshotUnitId } from "./snapshot-unit";
 import { prepareStarter, starterLocale } from "./starter-locale";
 import { TableGridPicker } from "./TableGridPicker";

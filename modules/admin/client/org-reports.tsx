@@ -5,15 +5,16 @@ import { displayDate } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Lock } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  adminReportCapabilities,
-  type ActivityRoleFilter,
-  type AppAdoptionReport,
-  type MemberActivityReport,
-  type OrganizationTrendReport,
-  type ReportAppId,
+import { adminReportCapabilities } from "@open-workspace/core/admin-reports";
+import type {
+  ActivityRoleFilter,
+  AppAdoptionReport,
+  MemberActivityReport,
+  OrganizationTrendReport,
+  ReportAppId,
 } from "@open-workspace/core/admin-reports";
 import { useCallback, useEffect, useState } from "react";
 import { PersonFilter } from "./person-filter";
@@ -61,6 +62,7 @@ function auditHref(params: Record<string, string | undefined>): string {
 function PrivateReport({ minimum }: { minimum?: number }) {
   const t = useT();
   return (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The privacy notice combines an icon with a block of threshold details. Output only permits phrasing content.
     <div className="rp-private" role="status">
       <Lock size={24} />
       <div>
@@ -118,9 +120,13 @@ export default function OrganizationReports() {
     }
   }, [tab, days, role, actorFilter, kindFilter]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   async function exportActivityCsv() {
     setExporting(true);
@@ -263,8 +269,8 @@ export default function OrganizationReports() {
           <PrivateReport minimum={trends.minimumGroupSize} />
         ) : !trends.totals || !trends.series ? (
           trends.message ? (
-            <p className="ad-message" role="status">
-              {trends.message}
+            <p className="ad-message">
+              <output>{trends.message}</output>
             </p>
           ) : (
             <LoadingBar label={t("admin.loading")} />
@@ -342,7 +348,7 @@ export default function OrganizationReports() {
                           <td className="ad-record-title">
                             <code className="ad-code">{displayLocalField("date", bucket.date) ?? bucket.date}</code>
                           </td>
-                          <td className="rp-bar-cell">
+                          <td aria-label={displayNumber(bucket.totalEvents)} className="rp-bar-cell">
                             <div className="rp-bar-wrap">
                               <div className="rp-bar-track">
                                 <div className="rp-bar-fill" style={{ width: `${width}%` }} />
@@ -382,8 +388,8 @@ export default function OrganizationReports() {
             <PrivateReport minimum={apps.minimumGroupSize} />
           ) : !apps.apps ? (
             apps.message ? (
-              <p className="ad-message" role="status">
-                {apps.message}
+              <p className="ad-message">
+                <output>{apps.message}</output>
               </p>
             ) : (
               <LoadingBar label={t("admin.loading")} />
@@ -415,7 +421,10 @@ export default function OrganizationReports() {
                         <tr key={row.app}>
                           <td className="ad-record-title">{t(`admin.reports.app.${row.app}`)}</td>
                           <td data-label={t("admin.reports.metric.activeUsers")}>{displayNumber(row.activeUsers)}</td>
-                          <td className="rp-bar-cell">
+                          <td
+                            aria-label={displayNumber(row.adoptionRate, { style: "percent", maximumFractionDigits: 0 })}
+                            className="rp-bar-cell"
+                          >
                             <div className="rp-bar-wrap">
                               <div className="rp-bar-track">
                                 <div className="rp-bar-fill" style={{ width: `${pct}%` }} />

@@ -1,4 +1,5 @@
-import { translateText, type Locale } from "@open-workspace/client-core/i18n";
+import { translateText } from "@open-workspace/client-core/i18n";
+import type { Locale } from "@open-workspace/client-core/i18n";
 import type { OfficeKind } from "./kinds";
 
 /** Colors of a template style: `accent` for header rows and slide text, `tint` for slide backgrounds. */

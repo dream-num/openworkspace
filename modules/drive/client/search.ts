@@ -1,6 +1,8 @@
-import { emptyFileQuery, formatFileQuery, parseFileQuery, type FileQuery } from "@open-workspace/core/file-query";
+import { emptyFileQuery, formatFileQuery, parseFileQuery } from "@open-workspace/core/file-query";
+import type { FileQuery } from "@open-workspace/core/file-query";
 import { addDays } from "@open-workspace/intl/time";
-import { openDB, type DBSchema } from "idb";
+import { openDB } from "idb";
+import type { DBSchema } from "idb";
 
 /*
  * Drive's search on the page (DS1): the address of a search, the date presets of the Modified filter, the person's
@@ -173,7 +175,7 @@ export function highlighted(name: string, asked: string, locale?: string): [stri
     lower += folded;
     for (let offset = 0; offset < folded.length; offset++) charOf.push(index);
   }
-  const marks = new Array<boolean>(chars.length).fill(false);
+  const marks = Array.from({ length: chars.length }, () => false);
   for (const word of words) {
     for (let at = lower.indexOf(word); at >= 0; at = lower.indexOf(word, at + word.length)) {
       for (let pos = at; pos < at + word.length; pos++) marks[charOf[pos]] = true;

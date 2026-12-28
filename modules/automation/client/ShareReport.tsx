@@ -185,7 +185,9 @@ export function ShareReport({
       </header>
       {link ? (
         <>
-          <p role="status">{t("flows.report.shared", { name: service.name })}</p>
+          <p>
+            <output>{t("flows.report.shared", { name: service.name })}</output>
+          </p>
           <form
             id="fl-propose-report"
             onSubmit={(event) => {

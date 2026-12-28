@@ -2,6 +2,7 @@ import type { FlowFinding } from "@open-workspace/automation-contracts";
 import { useModelsConfigured } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import type { SkillView } from "@open-workspace/core/skills";
 import { useEffect, useId, useState } from "react";
 
@@ -26,17 +27,21 @@ export function SkillChoice({
   const modelsConfigured = useModelsConfigured();
   const [skills, setSkills] = useState<SkillView[]>();
   const [error, setError] = useState("");
-  useEffect(() => {
-    if (!modelsConfigured) {
-      setSkills([]);
-      setError(t("flows.skills.unavailable"));
-      return;
-    }
-    setError("");
-    void callCapability<SkillView[]>("copilot.skill.list").then(setSkills, () =>
-      setError(t("flows.skills.unavailable")),
-    );
-  }, [modelsConfigured, t]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!modelsConfigured) {
+          setSkills([]);
+          setError(t("flows.skills.unavailable"));
+          return;
+        }
+        setError("");
+        void callCapability<SkillView[]>("copilot.skill.list").then(setSkills, () =>
+          setError(t("flows.skills.unavailable")),
+        );
+      }),
+    [modelsConfigured, t],
+  );
   const chosen = Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
   const usable = (skills ?? []).filter((skill) => skill.active);
   const others = chosen.filter((entry) => !usable.some((skill) => skill.id === entry));

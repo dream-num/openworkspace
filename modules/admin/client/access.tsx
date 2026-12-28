@@ -7,7 +7,8 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { AccessReason, ExplainedAction, PersonAccessExplanation } from "@open-workspace/core/operations";
 import { workspaceRoles } from "@open-workspace/core/organization";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 /*
  * Security › Why can or cannot (EN3; ENT-045): for a person and a file of the organization, whether they may open,
@@ -158,7 +159,9 @@ export default function WhyCanOrCannot() {
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    capability<Member[]>("organization.member.list", {}).then(setMembers, () => setMembers([]));
+    capability<Member[]>("organization.member.list", {})
+      .then(setMembers)
+      .catch(() => setMembers([]));
   }, []);
 
   async function explain(event: FormEvent) {

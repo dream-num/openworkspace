@@ -1,20 +1,20 @@
-import {
-  DEFAULT_HISTORY_OFF_EXPIRY_HOURS,
-  defaultEphemeralPolicy,
-  type ChatPolicyView,
-  type EphemeralPolicy,
-  type ExternalPolicy,
-  type FileSharingPolicy,
-  type HistoryDefault,
-  type HistoryToggleRole,
-  type MessageTakeBackMode,
-  type RetentionSweepResult,
-  type ThirdPartyAppsPolicy,
+import { DEFAULT_HISTORY_OFF_EXPIRY_HOURS, defaultEphemeralPolicy } from "@open-workspace/chat-contracts";
+import type {
+  ChatPolicyView,
+  EphemeralPolicy,
+  ExternalPolicy,
+  FileSharingPolicy,
+  HistoryDefault,
+  HistoryToggleRole,
+  MessageTakeBackMode,
+  RetentionSweepResult,
+  ThirdPartyAppsPolicy,
 } from "@open-workspace/chat-contracts";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Select, SelectControl } from "@open-workspace/client-core/ui/Select";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useId, useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { chatApi } from "./api";
 
 /*
@@ -41,6 +41,7 @@ function clampRecallMinutes(amount: number, unit: RecallWindowUnit): number {
 }
 
 export function ChatPolicyPanel() {
+  const controlId = useId();
   const t = useT();
   const [policy, setPolicy] = useState<ChatPolicyView>();
   const [historyDefault, setHistoryDefault] = useState<HistoryDefault>("on");
@@ -238,8 +239,8 @@ export function ChatPolicyPanel() {
         </p>
       )}
       {saved && (
-        <p className="ad-message" role="status">
-          {saved}
+        <p className="ad-message">
+          <output>{saved}</output>
         </p>
       )}
       <form className="ch-policy-form" onSubmit={(event) => void save(event)}>
@@ -356,6 +357,7 @@ export function ChatPolicyPanel() {
             <input
               type="checkbox"
               role="switch"
+              aria-checked={historyDefaultLocked}
               checked={historyDefaultLocked}
               onChange={(event) => setHistoryDefaultLocked(event.target.checked)}
             />
@@ -365,6 +367,7 @@ export function ChatPolicyPanel() {
             <input
               type="checkbox"
               role="switch"
+              aria-checked={autoAcceptInvitations}
               checked={autoAcceptInvitations}
               onChange={(event) => setAutoAcceptInvitations(event.target.checked)}
             />
@@ -374,6 +377,7 @@ export function ChatPolicyPanel() {
             <input
               type="checkbox"
               role="switch"
+              aria-checked={emojiUploads}
               checked={emojiUploads}
               onChange={(event) => setEmojiUploads(event.target.checked)}
             />
@@ -383,6 +387,7 @@ export function ChatPolicyPanel() {
             <input
               type="checkbox"
               role="switch"
+              aria-checked={emojiReview}
               checked={emojiReview}
               onChange={(event) => setEmojiReview(event.target.checked)}
             />
@@ -392,6 +397,7 @@ export function ChatPolicyPanel() {
             <input
               type="checkbox"
               role="switch"
+              aria-checked={externalFileSharing}
               checked={externalFileSharing}
               onChange={(event) => setExternalFileSharing(event.target.checked)}
             />
@@ -401,28 +407,38 @@ export function ChatPolicyPanel() {
         <fieldset className="ch-takeback-group">
           <legend>{t("chat.policy.takeBack.title")}</legend>
           <div className="ch-takeback-options">
-            <label className="ch-takeback-option">
+            <label
+              aria-labelledby={`${controlId}-remove-label`}
+              htmlFor={`${controlId}-remove`}
+              className="ch-takeback-option"
+            >
               <input
+                id={`${controlId}-remove`}
                 type="radio"
                 name="chat-message-take-back"
                 value="remove"
                 checked={messageTakeBack === "remove"}
                 onChange={() => setMessageTakeBack("remove")}
               />
-              <span>
+              <span id={`${controlId}-remove-label`}>
                 <strong>{t("chat.policy.takeBack.removeLabel")}</strong>
                 <small>{t("chat.policy.takeBack.removeMeans")}</small>
               </span>
             </label>
-            <label className="ch-takeback-option">
+            <label
+              aria-labelledby={`${controlId}-recall-label`}
+              htmlFor={`${controlId}-recall`}
+              className="ch-takeback-option"
+            >
               <input
+                id={`${controlId}-recall`}
                 type="radio"
                 name="chat-message-take-back"
                 value="recall"
                 checked={messageTakeBack === "recall"}
                 onChange={() => setMessageTakeBack("recall")}
               />
-              <span>
+              <span id={`${controlId}-recall-label`}>
                 <strong>{t("chat.policy.takeBack.recallLabel")}</strong>
                 <small>{t("chat.policy.takeBack.recallMeans")}</small>
               </span>
@@ -459,6 +475,7 @@ export function ChatPolicyPanel() {
                   <input
                     type="checkbox"
                     role="switch"
+                    aria-checked={recallReedit}
                     checked={recallReedit}
                     onChange={(event) => setRecallReedit(event.target.checked)}
                   />
@@ -498,6 +515,7 @@ export function ChatPolicyPanel() {
                 <input
                   type="checkbox"
                   role="switch"
+                  aria-checked={messageEditEnabled}
                   checked={messageEditEnabled}
                   onChange={(event) => setMessageEditEnabled(event.target.checked)}
                 />
@@ -521,6 +539,7 @@ export function ChatPolicyPanel() {
                 <input
                   type="checkbox"
                   role="switch"
+                  aria-checked={messageDeleteEnabled}
                   checked={messageDeleteEnabled}
                   onChange={(event) => setMessageDeleteEnabled(event.target.checked)}
                 />
@@ -548,6 +567,7 @@ export function ChatPolicyPanel() {
             <input
               type="checkbox"
               role="switch"
+              aria-checked={ephemeral.enabled}
               checked={ephemeral.enabled}
               onChange={(event) => setEphemeral((current) => ({ ...current, enabled: event.target.checked }))}
             />
@@ -644,6 +664,7 @@ export function ChatPolicyPanel() {
               <input
                 type="checkbox"
                 role="switch"
+                aria-checked={linkCardsWorkspace}
                 checked={linkCardsWorkspace}
                 onChange={(event) => setLinkCardsWorkspace(event.target.checked)}
               />
@@ -653,6 +674,7 @@ export function ChatPolicyPanel() {
               <input
                 type="checkbox"
                 role="switch"
+                aria-checked={outsideLinkPreviews}
                 checked={outsideLinkPreviews}
                 onChange={(event) => setOutsideLinkPreviews(event.target.checked)}
               />
@@ -662,6 +684,7 @@ export function ChatPolicyPanel() {
               <input
                 type="checkbox"
                 role="switch"
+                aria-checked={outsideLinkPreviewsWithGuests}
                 checked={outsideLinkPreviewsWithGuests}
                 onChange={(event) => setOutsideLinkPreviewsWithGuests(event.target.checked)}
               />
@@ -735,13 +758,15 @@ export function ChatPolicyPanel() {
         </div>
       </form>
       {sweepResult && (
-        <p className="ad-message" role="status">
-          {t(sweepResult.dryRun ? "chat.policy.sweepPreviewResult" : "chat.policy.sweepResult", {
-            checked: sweepResult.checked,
-            removed: sweepResult.removed,
-            holds: sweepResult.preservedByHold,
-            rules: sweepResult.preservedByRule,
-          })}
+        <p className="ad-message">
+          <output>
+            {t(sweepResult.dryRun ? "chat.policy.sweepPreviewResult" : "chat.policy.sweepResult", {
+              checked: sweepResult.checked,
+              removed: sweepResult.removed,
+              holds: sweepResult.preservedByHold,
+              rules: sweepResult.preservedByRule,
+            })}
+          </output>
         </p>
       )}
     </section>

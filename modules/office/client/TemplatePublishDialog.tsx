@@ -5,14 +5,15 @@ import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { FileUp, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  ORG_TEMPLATE_KINDS,
-  type LibraryManagement,
-  type LibraryType,
-  type OrgTemplateKind,
-  type OrgTemplateSummary,
+import { ORG_TEMPLATE_KINDS } from "@open-workspace/core/document-management";
+import type {
+  LibraryManagement,
+  LibraryType,
+  OrgTemplateKind,
+  OrgTemplateSummary,
 } from "@open-workspace/core/document-management";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { acceptedFiles, importTemplate } from "./template-import";
 import { useDestinations } from "./TemplateTypes";
 

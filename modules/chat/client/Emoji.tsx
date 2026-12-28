@@ -5,7 +5,8 @@ import { composing } from "@open-workspace/client-core/text";
 import { Search, Star, X } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
 import { animatedEmoji, EmojiGlyph } from "./AnimatedEmoji";
 import type { EmojiGroup } from "./emoji-catalog";
 import { EmojiUpload, useOrganizationEmoji } from "./OrganizationEmoji";
@@ -93,9 +94,16 @@ export function EmojiPicker({ trigger, onPick, onClose, beside, unicodeOnly = fa
   } else if (pack === "org") results = org;
   else if (pack !== "unicode") results = catalog?.imagePage(pack, imageGroup) ?? [];
   else results = featured ? [...animatedEmoji, ...popular] : (catalog?.findEmoji(group, "") ?? []);
-  useLayoutEffect(() => {
+  const [limitQuery, setLimitQuery] = useState([pack, group, imageGroup, query] as const);
+  if (
+    !Object.is(limitQuery[0], pack) ||
+    !Object.is(limitQuery[1], group) ||
+    !Object.is(limitQuery[2], imageGroup) ||
+    !Object.is(limitQuery[3], query)
+  ) {
+    setLimitQuery([pack, group, imageGroup, query] as const);
     setLimit(pageSize);
-  }, [pack, group, imageGroup, query]);
+  }
 
   useLayoutEffect(() => {
     // The timeline scrolls and clips its children. Keep the picker in the top layer, still
@@ -203,11 +211,13 @@ export function EmojiPicker({ trigger, onPick, onClose, beside, unicodeOnly = fa
   }
   const source = pack === "org" && !needle ? list : catalog;
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Keyboard navigation is delegated from the buttons and search field in this popover.
     <div
       ref={panel}
       popover="manual"
       tabIndex={-1}
       className="ch-emoji"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The emoji picker is a manual popover whose anchor manages dismissal and focus.
       role="dialog"
       aria-label={t("chat.emoji")}
       onKeyDown={keyDown}
@@ -248,7 +258,7 @@ export function EmojiPicker({ trigger, onPick, onClose, beside, unicodeOnly = fa
         </button>
       </div>
       {!unicodeOnly && (
-        <div className="ch-emoji-packs" role="group" aria-label={t("chat.emoji.categories")}>
+        <fieldset className="ow-group ch-emoji-packs" aria-label={t("chat.emoji.categories")}>
           {packs.map(([id, label]) => (
             <button
               key={id}
@@ -263,10 +273,10 @@ export function EmojiPicker({ trigger, onPick, onClose, beside, unicodeOnly = fa
               {t(label)}
             </button>
           ))}
-        </div>
+        </fieldset>
       )}
       {large && (
-        <div className="ch-emoji-categories ch-emoji-topics" role="group" aria-label={t("chat.emoji.categories")}>
+        <fieldset className="ow-group ch-emoji-categories ch-emoji-topics" aria-label={t("chat.emoji.categories")}>
           {imageCategories.map(([id, label, icon]) => (
             <button
               type="button"
@@ -279,10 +289,10 @@ export function EmojiPicker({ trigger, onPick, onClose, beside, unicodeOnly = fa
               {icon || <Star size={20} />}
             </button>
           ))}
-        </div>
+        </fieldset>
       )}
       {pack === "unicode" && !needle && (
-        <div className="ch-emoji-categories" role="group" aria-label={t("chat.emoji.categories")}>
+        <fieldset className="ow-group ch-emoji-categories" aria-label={t("chat.emoji.categories")}>
           {categories.map(([id, label, icon]) => (
             <button
               type="button"
@@ -298,7 +308,7 @@ export function EmojiPicker({ trigger, onPick, onClose, beside, unicodeOnly = fa
               {icon || <Star size={20} />}
             </button>
           ))}
-        </div>
+        </fieldset>
       )}
       <div
         className="ch-emoji-scroll"
@@ -317,14 +327,16 @@ export function EmojiPicker({ trigger, onPick, onClose, beside, unicodeOnly = fa
           (source === undefined ? (
             <LoadingBar label={t("chat.loading")} />
           ) : (
-            <p role="status">
-              {t(
-                source
-                  ? "chat.emoji.empty"
-                  : pack === "org" && !needle
-                    ? "chat.emoji.unavailablePack"
-                    : "chat.emoji.unavailable",
-              )}
+            <p>
+              <output>
+                {t(
+                  source
+                    ? "chat.emoji.empty"
+                    : pack === "org" && !needle
+                      ? "chat.emoji.unavailablePack"
+                      : "chat.emoji.unavailable",
+                )}
+              </output>
             </p>
           ))}
       </div>

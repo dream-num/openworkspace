@@ -3,14 +3,11 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  BRIDGE,
-  type BridgeAnswer,
-  type BridgeRequest,
-  type SiteNavigationItem,
-} from "@open-workspace/sites-contracts";
-import { useEffect, useId, useRef, useState } from "react";
-import { openPublicFrame, publicFrameInfo, type Frame } from "./api";
+import { BRIDGE } from "@open-workspace/sites-contracts";
+import type { BridgeAnswer, BridgeRequest, SiteNavigationItem } from "@open-workspace/sites-contracts";
+import { useLayoutEffect, useEffect, useId, useRef, useState } from "react";
+import { openPublicFrame, publicFrameInfo } from "./api";
+import type { Frame } from "./api";
 import "./sites.css";
 
 /*
@@ -58,7 +55,9 @@ export default function PublicSite({ route }: { route: string }) {
   const [failure, setFailure] = useState("");
 
   const texts = useRef(t);
-  texts.current = t;
+  useLayoutEffect(() => {
+    texts.current = t;
+  }, [t]);
 
   useEffect(() => {
     if (!site) {
@@ -68,17 +67,16 @@ export default function PublicSite({ route }: { route: string }) {
     let live = true;
     setFailure("");
     setFrame(undefined);
-    openPublicFrame({ site, ...(page ? { page } : {}), ...(chosen ? { language: chosen } : {}) }).then(
-      (answer) => {
+    openPublicFrame({ site, ...(page ? { page } : {}), ...(chosen ? { language: chosen } : {}) })
+      .then((answer) => {
         if (!live) return;
         setFrame(answer);
         setNavigation(answer.info.navigation ?? []);
         document.title = answer.info.name;
-      },
-      (error: unknown) => {
+      })
+      .catch((error: unknown) => {
         if (live) setFailure(errorText(error));
-      },
-    );
+      });
     return () => {
       live = false;
     };
@@ -158,9 +156,8 @@ export default function PublicSite({ route }: { route: string }) {
     <div className="ss-published">
       <div className="ss-frame-shell ss-published-frame">
         {showBanner && banner && (
-          <div
+          <section
             className="ss-announcement-banner"
-            role="region"
             aria-label={t("sites.banner.region")}
             style={banner.color ? { backgroundColor: banner.color } : undefined}
           >
@@ -174,7 +171,7 @@ export default function PublicSite({ route }: { route: string }) {
                 {banner.linkLabel || banner.linkUrl}
               </a>
             )}
-          </div>
+          </section>
         )}
         {language && language.supported.length > 1 && (
           <div className="ss-frame-language">

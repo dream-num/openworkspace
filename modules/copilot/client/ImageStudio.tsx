@@ -85,8 +85,8 @@ export function ImageStudio() {
       </header>
 
       {typeof offered === "string" && (
-        <p className="cp-unavailable" role="status">
-          {offered || t("copilot.bp29.common.modelUnavailable")}
+        <p className="cp-unavailable">
+          <output>{offered || t("copilot.bp29.common.modelUnavailable")}</output>
         </p>
       )}
       {error && (

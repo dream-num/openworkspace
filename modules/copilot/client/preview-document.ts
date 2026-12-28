@@ -1,4 +1,5 @@
-import { parse, parseFragment, serialize, type DefaultTreeAdapterTypes } from "parse5";
+import { parse, parseFragment, serialize } from "parse5";
+import type { DefaultTreeAdapterTypes } from "parse5";
 
 const tags = new Set(
   (

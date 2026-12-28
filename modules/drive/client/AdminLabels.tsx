@@ -2,15 +2,11 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  LABEL_COLOR_TOKENS,
-  LABEL_FIELD_TYPES,
-  type LabelColorToken,
-  type LabelDefinition,
-  type LabelFieldType,
-} from "@open-workspace/core/document-management";
+import { LABEL_COLOR_TOKENS, LABEL_FIELD_TYPES } from "@open-workspace/core/document-management";
+import type { LabelColorToken, LabelDefinition, LabelFieldType } from "@open-workspace/core/document-management";
 import { useEffect, useState } from "react";
 import "./admin-labels.css";
 
@@ -49,9 +45,13 @@ export default function AdminLabels() {
     }
   }
 
-  useEffect(() => {
-    void load(showArchived);
-  }, [showArchived]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load(showArchived);
+      }),
+    [showArchived],
+  );
 
   function resetForm() {
     setEditing(undefined);
@@ -168,8 +168,8 @@ export default function AdminLabels() {
         </p>
       )}
       {notice && (
-        <p className="ad-message" role="status">
-          {notice}
+        <p className="ad-message">
+          <output>{notice}</output>
         </p>
       )}
 
@@ -226,6 +226,7 @@ export default function AdminLabels() {
                 type="checkbox"
                 role="switch"
                 checked={noExternalSharing}
+                aria-checked={noExternalSharing}
                 onChange={(e) => setNoExternalSharing(e.target.checked)}
               />
               <span>{t("drive.labels.admin.ruleNoExternalSharing")}</span>
@@ -235,6 +236,7 @@ export default function AdminLabels() {
                 type="checkbox"
                 role="switch"
                 checked={noDownload}
+                aria-checked={noDownload}
                 onChange={(e) => setNoDownload(e.target.checked)}
               />
               <span>{t("drive.labels.admin.ruleNoDownload")}</span>
@@ -277,6 +279,7 @@ export default function AdminLabels() {
                       type="checkbox"
                       role="switch"
                       checked={field.required}
+                      aria-checked={field.required}
                       onChange={(e) =>
                         setFields(fields.map((f, i) => (i === index ? { ...f, required: e.target.checked } : f)))
                       }

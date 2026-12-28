@@ -1,6 +1,8 @@
-import { bookingLink, type DescriptionLine, type DescriptionRun } from "@open-workspace/calendar-contracts/booking";
+import { bookingLink } from "@open-workspace/calendar-contracts/booking";
+import type { DescriptionLine, DescriptionRun } from "@open-workspace/calendar-contracts/booking";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { PeopleList, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
+import { PeopleList } from "@open-workspace/client-core/people/PeoplePicker";
+import type { PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { Modal } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
@@ -14,7 +16,8 @@ import {
   Underline,
 } from "@open-workspace/client-core/ui/icons";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 function runs(line: DescriptionLine) {
   return line.runs.map(({ text, bold, italic, underline, href, person }, i) => {
@@ -198,7 +201,12 @@ export function DescriptionEditor({
   }
   return (
     <div className="cs-description">
-      <div role="toolbar" aria-label={t("calendar.schedule.format")} onMouseDown={(event) => event.preventDefault()}>
+      <div
+        role="toolbar"
+        tabIndex={-1}
+        aria-label={t("calendar.schedule.format")}
+        onMouseDown={(event) => event.preventDefault()}
+      >
         {formats.map((name, i) => (
           <IconButton
             key={name}
@@ -232,7 +240,9 @@ export function DescriptionEditor({
       <div className="pp-field cs-description-body">
         <div
           ref={editor}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This editable surface preserves rich text ranges and inline formatting.
           role="textbox"
+          tabIndex={locked ? -1 : 0}
           aria-multiline="true"
           aria-label={t("calendar.addDescription")}
           data-placeholder={t("calendar.addDescription")}
@@ -292,16 +302,15 @@ export function DescriptionEditor({
       </div>
       {link && (
         <Modal className="cs-option cs-wide" labelledBy={heading} onClose={() => setLink(undefined)}>
-          <div
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
-                e.preventDefault();
-                applyLink();
-              }
-            }}
-          >
+          <div>
             <h2 id={heading}>{t("calendar.schedule.link")}</h2>
             <TextField
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  applyLink();
+                }
+              }}
               aria-label={t("calendar.schedule.linkText")}
               placeholder={t("calendar.schedule.linkText")}
               maxLength={8000}
@@ -309,6 +318,12 @@ export function DescriptionEditor({
               onChange={(e) => setLink({ ...link, label: e.target.value })}
             />
             <TextField
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  applyLink();
+                }
+              }}
               aria-label={t("calendar.schedule.address")}
               placeholder={t("calendar.schedule.address")}
               maxLength={2048}

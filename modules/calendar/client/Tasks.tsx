@@ -31,19 +31,24 @@ import {
   Trash2,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
-import { knowledgeCapabilities, type KnowledgePassage } from "@open-workspace/core/knowledge";
+import { knowledgeCapabilities } from "@open-workspace/core/knowledge";
+import type { KnowledgePassage } from "@open-workspace/core/knowledge";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import { isProjectContentChange, scheduleProjectId } from "@open-workspace/core/projects";
 import { spaceIdOfTodoList } from "@open-workspace/core/space-todos";
 import { addDays, createTimeService, dateOf } from "@open-workspace/intl/time";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { DragEvent, KeyboardEvent } from "react";
 import { dateText, timeRangeText, timeText } from "./format";
 import { PersonalTaskRules } from "./PersonalTaskRules";
 import { positionBetween } from "./tasks-layout";
-import { TodoPanel, type TodoDraft } from "./TodoPanel";
-import { dueInput, todosApi, type Todo, type TodoList, type TodoView } from "./todos";
+import { TodoPanel } from "./TodoPanel";
+import type { TodoDraft } from "./TodoPanel";
+import { dueInput, todosApi } from "./todos";
+import type { Todo, TodoList, TodoView } from "./todos";
 import { TodoSourceLink } from "./TodoSourceLink";
 
 /*
@@ -151,92 +156,100 @@ export function useTasksView({
     return () => window.clearTimeout(timer);
   }, [snack]);
   // A to-do named in the address or cited via a `task` anchor opens its list & panel under live rights.
-  useEffect(() => {
-    if (!item && !passage) {
-      setPanel(undefined);
-      setHighlightedTask(undefined);
-      setAnchorNotice(undefined);
-      setAnchorUnavailable((was) => {
-        if (was) setProblem(undefined);
-        return false;
-      });
-      return;
-    }
-    let current = true;
-    void (async () => {
-      let targetTaskId = item;
-      let requestedList = list;
-      if (passage) {
-        try {
-          const hit = await callCapability<KnowledgePassage>(knowledgeCapabilities.get.id, { id: passage });
-          if (!current) return;
-          if (hit.anchor.kind !== "task") {
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!item && !passage) {
+          setPanel(undefined);
+          setHighlightedTask(undefined);
+          setAnchorNotice(undefined);
+          setAnchorUnavailable((was) => {
+            if (was) setProblem(undefined);
+            return false;
+          });
+          return;
+        }
+        let current = true;
+        void (async () => {
+          let targetTaskId = item;
+          let requestedList = list;
+          if (passage) {
+            try {
+              const hit = await callCapability<KnowledgePassage>(knowledgeCapabilities.get.id, { id: passage });
+              if (!current) return;
+              if (hit.anchor.kind !== "task") {
+                setPanel(undefined);
+                setHighlightedTask(undefined);
+                setAnchorNotice(undefined);
+                setAnchorUnavailable(true);
+                setProblem(t("calendar.tasks.anchorUnavailable"));
+                return;
+              }
+              targetTaskId = hit.anchor.taskId;
+              requestedList = hit.anchor.listId;
+            } catch {
+              if (!current) return;
+              setPanel(undefined);
+              setHighlightedTask(undefined);
+              setAnchorNotice(undefined);
+              setAnchorUnavailable(true);
+              setProblem(t("calendar.tasks.anchorUnavailable"));
+              return;
+            }
+          }
+          if (!targetTaskId) return;
+          try {
+            // Recheck access even on a deep link, without fetching the edit trail until it is opened.
+            const [todo] = await todosApi.items({ ids: [targetTaskId], timeZone: zone });
+            if (!current) return;
+            if (!todo || todo.state === "dismissed") {
+              setPanel(undefined);
+              setHighlightedTask(undefined);
+              setAnchorNotice(undefined);
+              setAnchorUnavailable(Boolean(anchor));
+              setProblem(t("calendar.tasks.anchorUnavailable"));
+              return;
+            }
+            setAnchorUnavailable(false);
+            setProblem(undefined);
+            if (anchor) {
+              setView(todo.state === "pending" ? "pending" : "all");
+              setHidden((previous) => {
+                if (!previous.has(todo.list)) return previous;
+                const next = new Set(previous);
+                next.delete(todo.list);
+                localStorage.setItem(hiddenListsKey(me), JSON.stringify([...next]));
+                return next;
+              });
+              const moved = Boolean(requestedList && requestedList !== todo.list);
+              setHighlightedTask({ taskId: todo.id, listId: todo.list, moved });
+              setAnchorNotice(moved ? t("calendar.tasks.anchorMoved") : undefined);
+            } else {
+              setHighlightedTask(undefined);
+              setAnchorNotice(undefined);
+            }
+            setPanel({ todo, highlighted: Boolean(anchor) });
+          } catch (failure) {
+            if (!current) return;
             setPanel(undefined);
             setHighlightedTask(undefined);
             setAnchorNotice(undefined);
-            setAnchorUnavailable(true);
-            setProblem(t("calendar.tasks.anchorUnavailable"));
-            return;
+            setAnchorUnavailable(Boolean(anchor));
+            setProblem(
+              anchor
+                ? t("calendar.tasks.anchorUnavailable")
+                : failure instanceof Error
+                  ? failure.message
+                  : String(failure),
+            );
           }
-          targetTaskId = hit.anchor.taskId;
-          requestedList = hit.anchor.listId;
-        } catch {
-          if (!current) return;
-          setPanel(undefined);
-          setHighlightedTask(undefined);
-          setAnchorNotice(undefined);
-          setAnchorUnavailable(true);
-          setProblem(t("calendar.tasks.anchorUnavailable"));
-          return;
-        }
-      }
-      if (!targetTaskId) return;
-      try {
-        // Recheck access even on a deep link, without fetching the edit trail until it is opened.
-        const [todo] = await todosApi.items({ ids: [targetTaskId], timeZone: zone });
-        if (!current) return;
-        if (!todo || todo.state === "dismissed") {
-          setPanel(undefined);
-          setHighlightedTask(undefined);
-          setAnchorNotice(undefined);
-          setAnchorUnavailable(Boolean(anchor));
-          setProblem(t("calendar.tasks.anchorUnavailable"));
-          return;
-        }
-        setAnchorUnavailable(false);
-        setProblem(undefined);
-        if (anchor) {
-          setView(todo.state === "pending" ? "pending" : "all");
-          setHidden((previous) => {
-            if (!previous.has(todo.list)) return previous;
-            const next = new Set(previous);
-            next.delete(todo.list);
-            localStorage.setItem(hiddenListsKey(me), JSON.stringify([...next]));
-            return next;
-          });
-          const moved = Boolean(requestedList && requestedList !== todo.list);
-          setHighlightedTask({ taskId: todo.id, listId: todo.list, moved });
-          setAnchorNotice(moved ? t("calendar.tasks.anchorMoved") : undefined);
-        } else {
-          setHighlightedTask(undefined);
-          setAnchorNotice(undefined);
-        }
-        setPanel({ todo, highlighted: Boolean(anchor) });
-      } catch (failure) {
-        if (!current) return;
-        setPanel(undefined);
-        setHighlightedTask(undefined);
-        setAnchorNotice(undefined);
-        setAnchorUnavailable(Boolean(anchor));
-        setProblem(
-          anchor ? t("calendar.tasks.anchorUnavailable") : failure instanceof Error ? failure.message : String(failure),
-        );
-      }
-    })();
-    return () => {
-      current = false;
-    };
-  }, [active, item, list, anchor, passage, me, zone, t]);
+        })();
+        return () => {
+          current = false;
+        };
+      }),
+    [active, item, list, anchor, passage, me, zone, t],
+  );
   useEffect(() => {
     if (!highlightedTask) return;
     const row = boardRef.current?.querySelector<HTMLElement>('li[data-anchor-highlight="true"]');
@@ -366,7 +379,7 @@ export function useTasksView({
             </li>
           ))}
         </ul>
-        <div className="cal-side-divider" role="separator" />
+        <hr className="cal-side-divider" />
         <ul className="cal-tasks-filters cal-tasks-smart">
           {smartFilters.map((filter) => (
             <li key={filter}>
@@ -417,7 +430,7 @@ export function useTasksView({
                 className="cal-new-list-field"
                 aria-label={t("calendar.tasks.listName")}
                 placeholder={t("calendar.tasks.listName")}
-                autoFocus
+                ref={focusOnMount}
                 value={newList}
                 onChange={(change) => setNewList(change.target.value)}
                 onBlur={() => setNewList(undefined)}
@@ -459,8 +472,8 @@ export function useTasksView({
           </p>
         )}
         {anchorNotice && (
-          <p className="cal-anchor-notice" role="status" data-anchor-status="moved">
-            {anchorNotice}
+          <p className="cal-anchor-notice" data-anchor-status="moved">
+            <output>{anchorNotice}</output>
           </p>
         )}
         {!loadedLists && !problem && <LoadingBar label={t("calendar.tasksPanel.loading")} />}
@@ -575,7 +588,7 @@ export function useTasksView({
         />
       )}
       {snack && (
-        <div className="cal-snackbar" role="status">
+        <output className="cal-snackbar">
           <span>{snack.text}</span>
           <span className="cal-snackbar-actions">
             {snack.undo && (
@@ -600,7 +613,7 @@ export function useTasksView({
               <X size={16} />
             </button>
           </span>
-        </div>
+        </output>
       )}
     </>
   );
@@ -898,9 +911,7 @@ function ListCard({
   const done = todos.filter((todo) => todo.state === "done");
   // Clearing a personal list must not delete completed work from a shared space.
   const completedInList = list?.primary ? done.filter((todo) => todo.list === list.id) : done;
-  useEffect(() => {
-    if (highlightedTaskId && done.some((todo) => todo.id === highlightedTaskId)) setShowDone(true);
-  }, [highlightedTaskId, done]);
+  if (!showDone && highlightedTaskId && done.some((todo) => todo.id === highlightedTaskId)) setShowDone(true);
   const writable = !list || list.access !== "read";
   const canManageList = Boolean(list && !list.primary && !spaceIdOfTodoList(list.id) && list.access === "manage");
   const tomorrow = addDays(today, 1);
@@ -1024,6 +1035,7 @@ function ListCard({
     const dueDay = todo.due?.date;
     const preview = notesPreview(todo);
     return (
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- The row delegates pointer shortcuts around independent task buttons and drag handles.
       <li
         key={todo.id}
         data-task-id={todo.id}
@@ -1161,7 +1173,7 @@ function ListCard({
                   )}
                   {!step && todo.access !== "read" && writableLists.length > 1 && (
                     <>
-                      <div className="cal-menu-sep" role="separator" />
+                      <hr className="cal-menu-sep" />
                       <div className="cal-menu-heading">{t("calendar.tasks.moveToList")}</div>
                       {writableLists
                         .filter((entry) => entry.id !== todo.list)
@@ -1199,7 +1211,7 @@ function ListCard({
                   )}
                   {todo.access === "manage" && (
                     <>
-                      <div className="cal-menu-sep" role="separator" />
+                      <hr className="cal-menu-sep" />
                       <button
                         type="button"
                         role="menuitem"
@@ -1251,7 +1263,7 @@ function ListCard({
             className="cal-list-rename-input"
             aria-label={t("calendar.tasks.renameList")}
             value={renaming}
-            autoFocus
+            ref={focusOnMount}
             onChange={(event) => setRenaming(event.target.value)}
             onBlur={submitRename}
             onKeyDown={(event) => {
@@ -1261,6 +1273,7 @@ function ListCard({
             }}
           />
         ) : (
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Double-click is an extra shortcut for the rename command in the list menu.
           <h2
             onDoubleClick={() => {
               if (list && list.access === "manage") setRenaming(name);
@@ -1298,7 +1311,7 @@ function ListCard({
               ))}
               {list && (
                 <>
-                  <div className="cal-menu-sep" role="separator" />
+                  <hr className="cal-menu-sep" />
                   <button
                     type="button"
                     role="menuitem"
@@ -1328,7 +1341,7 @@ function ListCard({
                   </button>
                 </>
               )}
-              <div className="cal-menu-sep" role="separator" />
+              <hr className="cal-menu-sep" />
               <button
                 type="button"
                 role="menuitem"
@@ -1357,6 +1370,7 @@ function ListCard({
       )}
 
       {list && writable && adding && (
+        // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape cancels editing from any of the nested task fields.
         <div
           className="cal-inline-composer"
           onKeyDown={(event) => {
@@ -1377,7 +1391,7 @@ function ListCard({
               className="cal-inline-title"
               aria-label={t("calendar.tasks.addTitle")}
               placeholder={t("calendar.tasks.addTitle")}
-              autoFocus
+
               value={addTitle}
               onChange={(event) => setAddTitle(event.target.value)}
               onKeyDown={(event) => {
@@ -1491,6 +1505,7 @@ function ListCard({
           </div>
         </div>
       )}
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The list receives drops after the last item and keyboard reordering lives on each task. */}
       <ul
         className="cal-todos"
         onDragOver={(event) => {
@@ -1508,7 +1523,7 @@ function ListCard({
                 className="cal-inline-title"
                 aria-label={t("calendar.tasks.addStep")}
                 placeholder={t("calendar.tasks.addStep")}
-                autoFocus
+                ref={focusOnMount}
                 value={stepDraft}
                 onChange={(event) => setStepDraft(event.target.value)}
                 onBlur={() => submitSubtask(todo)}
@@ -1594,6 +1609,7 @@ function InlineTaskEditor({
   };
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape commits edits from any of the nested task fields.
     <div
       className="cal-inline-composer-body"
       onKeyDown={(event) => {
@@ -1607,7 +1623,7 @@ function InlineTaskEditor({
         className="cal-inline-title"
         aria-label={t("calendar.tasks.addTitle")}
         value={title}
-        autoFocus
+        ref={focusOnMount}
         onChange={(event) => setTitle(event.target.value)}
         onBlur={commitText}
         onKeyDown={(event) => {

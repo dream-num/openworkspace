@@ -2,8 +2,10 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { RecordingView } from "@open-workspace/core/call-artifacts";
 import { meetingMixes } from "@open-workspace/core/recorder-service";
-import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
-import { meetingTime, recordingTimeLabel, type ReplayClocks } from "./recording-timeline";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { SyntheticEvent } from "react";
+import { meetingTime, recordingTimeLabel } from "./recording-timeline";
+import type { ReplayClocks } from "./recording-timeline";
 
 const playback = (id: string, name: string, download = false) =>
   `/workspace-api/recording/recordings/${encodeURIComponent(id)}/objects/${encodeURIComponent(name)}${download ? "?download=1" : ""}`;
@@ -138,8 +140,10 @@ export function RecordingPlayer({
         </label>
       )}
       {object.mediaType.startsWith("video/") ? (
+        // oxlint-disable-next-line jsx-a11y/media-has-caption -- Recording playback exposes the synchronized transcript separately.
         <video key={object.name} {...player} />
       ) : (
+        // oxlint-disable-next-line jsx-a11y/media-has-caption -- The audio replay shares the synchronized transcript and has no embedded caption track.
         <audio key={object.name} {...player} />
       )}
       {at?.object === object.name && (

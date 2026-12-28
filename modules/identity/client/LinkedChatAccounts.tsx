@@ -18,18 +18,17 @@ export function LinkedChatAccounts({ revision, onChange }: { revision: number; o
   useLiveEvents([platformLinkEvents.created.type, platformLinkEvents.removed.type], onChange, onChange);
   useEffect(() => {
     let active = true;
-    callCapability<PlatformLink[]>(ops.list.id).then(
-      (rows) => {
+    callCapability<PlatformLink[]>(ops.list.id)
+      .then((rows) => {
         if (active) {
           setLinks(rows.filter((row) => !row.revokedAt));
           setConfirm(undefined);
           setError("");
         }
-      },
-      (cause) => {
+      })
+      .catch((cause) => {
         if (active) setError(errorText(cause));
-      },
-    );
+      });
     return () => {
       active = false;
     };

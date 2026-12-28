@@ -2,15 +2,15 @@ import { useSession } from "@open-workspace/client-core/account";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { focusAdminReview } from "@open-workspace/client-core/surface";
+import { scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import {
   normalizeTrustedDomain,
   trustedDomainCapabilities,
   trustedDomainSettingKeys,
-  type TrustedDomain,
-  type TrustedDomainsView,
 } from "@open-workspace/core/trusted-domains";
+import type { TrustedDomain, TrustedDomainsView } from "@open-workspace/core/trusted-domains";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { capability, Failure, FormDialog, Heading, useDate, useReader, useRefusal } from "./shared";
 
@@ -73,9 +73,13 @@ export default function TrustedDomains() {
     }
   }, [load, refusal]);
 
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void refresh();
+      }),
+    [refresh],
+  );
 
   const domain = normalizeTrustedDomain(sample);
   useEffect(() => {
@@ -176,8 +180,8 @@ export default function TrustedDomains() {
       )}
       {!view && !failure && <LoadingBar />}
       {saved && !failure && (
-        <p className="ad-message" role="status">
-          {saved}
+        <p className="ad-message">
+          <output>{saved}</output>
         </p>
       )}
       <section className="ad-section" aria-labelledby={`${id}-policy`}>
@@ -193,6 +197,7 @@ export default function TrustedDomains() {
               role="switch"
               disabled={checking || busy || !view?.revision || !setting || Boolean(lockedAbove)}
               checked={only}
+              aria-checked={only}
               onChange={() => {
                 setChecking(true);
                 setSaved("");
@@ -213,7 +218,7 @@ export default function TrustedDomains() {
                 {t("organization.trial.domain")}
                 <input
                   type="text"
-                  autoFocus
+                  ref={focusOnMount}
                   value={sample}
                   disabled={busy}
                   onChange={(event) => {

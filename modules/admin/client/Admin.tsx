@@ -10,15 +10,16 @@ import {
   mayOpenAdminPage,
   useAdminGrants,
   useDelegatedAdminScopes,
-  type AdminGrants,
-  type AdminPage,
 } from "@open-workspace/client-core/admin";
+import type { AdminGrants, AdminPage } from "@open-workspace/client-core/admin";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { appName, startPageApps, type AppPageProps } from "@open-workspace/client-core/apps";
+import { appName, startPageApps } from "@open-workspace/client-core/apps";
+import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { useFormFactor } from "@open-workspace/client-core/form-factor";
 import { PageSurface, SurfaceSearchBox } from "@open-workspace/client-core/frames/PageSurface";
 import { PhoneDrawer } from "@open-workspace/client-core/home/dialogs";
-import { localeNames, locales, pickLocalized, useLocale, useT, type Locale } from "@open-workspace/client-core/i18n";
+import { localeNames, locales, pickLocalized, useLocale, useT } from "@open-workspace/client-core/i18n";
+import type { Locale } from "@open-workspace/client-core/i18n";
 import {
   displayFormats,
   displayNumber,
@@ -31,12 +32,14 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { askSecretary, focusAdminReview, provideAdminSurface } from "@open-workspace/client-core/surface";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { ArrowLeft, ChevronRight, Layers, Lock, Menu, Pencil, Search } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Tabs } from "@open-workspace/client-core/ui/Tabs";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
-import { aiopsCapabilities, type SettingExplanation } from "@open-workspace/core/aiops";
+import { aiopsCapabilities } from "@open-workspace/core/aiops";
+import type { SettingExplanation } from "@open-workspace/core/aiops";
 import { routes } from "@open-workspace/core/api";
 import { KIND_OVERRIDES_SETTING } from "@open-workspace/core/attention";
 import type {
@@ -48,7 +51,8 @@ import type {
   SettingTranslation,
   StoredSettingState,
 } from "@open-workspace/core/configuration";
-import { departmentCapabilities, type Department } from "@open-workspace/core/departments";
+import { departmentCapabilities } from "@open-workspace/core/departments";
+import type { Department } from "@open-workspace/core/departments";
 import { appAccessSettingKey } from "@open-workspace/core/developer";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import {
@@ -58,27 +62,16 @@ import {
   searchBackendSettings,
 } from "@open-workspace/core/knowledge";
 import { localizationSettingKeys } from "@open-workspace/core/localization-settings";
-import { administers, type Group } from "@open-workspace/core/organization";
+import { administers } from "@open-workspace/core/organization";
+import type { Group } from "@open-workspace/core/organization";
 import { transportSettingKeys } from "@open-workspace/core/transport";
 import { trustedDomainSettingKeys } from "@open-workspace/core/trusted-domains";
 import { currencies } from "@open-workspace/intl/currency";
-import { frequencies, parseRepeatInterval, repeatIntervalLabel, type Frequency } from "@open-workspace/intl/recurrence";
+import { frequencies, parseRepeatInterval, repeatIntervalLabel } from "@open-workspace/intl/recurrence";
+import type { Frequency } from "@open-workspace/intl/recurrence";
 import { intlZoneRules } from "@open-workspace/intl/time";
-import {
-  Activity,
-  Suspense,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-  type FormEvent,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { Activity, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { Dispatch, SetStateAction, ComponentProps, FormEvent, KeyboardEvent, ReactNode } from "react";
 import { ChoicePicker } from "./ChoicePicker";
 import {
   entries,
@@ -97,7 +90,8 @@ import KnowledgeConflicts from "./knowledge-conflicts";
 import { Navigation, NavigationSection, OrganizationSwitcher, SectionCard } from "./navigation";
 import { NoticeDraftProvider } from "./NoticeDraft";
 import Ontology from "./ontology";
-import OntologyMappings, { type OntologyFocusRequest } from "./ontology-mappings";
+import OntologyMappings from "./ontology-mappings";
+import type { OntologyFocusRequest } from "./ontology-mappings";
 import SearchBackend from "./search-backend";
 import { StartPageOptions, useSettingChoices, workspaceSettingKey } from "./setting-choices";
 import { SetupList } from "./setup-list";
@@ -273,7 +267,7 @@ function RepeatIntervalField({
   return (
     <div className="ad-repeat">
       <input
-        autoFocus
+        ref={focusOnMount}
         className="ad-input"
         type="number"
         required
@@ -325,12 +319,13 @@ function Field({
     return (
       <label className="ad-switch">
         <input
-          autoFocus
+          ref={focusOnMount}
           type="checkbox"
           role="switch"
           aria-label={name}
           disabled={disabled}
           checked={checked}
+          aria-checked={checked}
           onChange={(event) => onChange(String(event.target.checked))}
         />
         <span>{checked ? t("admin.on") : t("admin.off")}</span>
@@ -340,7 +335,7 @@ function Field({
   if (setting.key === workspaceSettingKey("startPage")) {
     return (
       <SelectControl
-        autoFocus
+        ref={focusOnMount}
         className="ad-input"
         required
         disabled={disabled}
@@ -358,7 +353,7 @@ function Field({
   if (setting.key === localizationSettingKeys.uiLocale) {
     return (
       <SelectControl
-        autoFocus
+        ref={focusOnMount}
         className="ad-input"
         disabled={disabled}
         aria-label={name}
@@ -376,7 +371,7 @@ function Field({
   if (setting.key === localizationSettingKeys.defaultCurrency) {
     return (
       <SelectControl
-        autoFocus
+        ref={focusOnMount}
         className="ad-input"
         disabled={disabled}
         aria-label={name}
@@ -396,7 +391,7 @@ function Field({
     return (
       <>
         <input
-          autoFocus
+          ref={focusOnMount}
           className="ad-input"
           disabled={disabled}
           aria-label={name}
@@ -411,7 +406,11 @@ function Field({
                   {name}
                 </option>
               ))
-            : intlZoneRules.zones().map((zone) => <option key={zone} value={zone} />)}
+            : intlZoneRules.zones().map((zone) => (
+                <option key={zone} value={zone}>
+                  {zone}
+                </option>
+              ))}
         </datalist>
       </>
     );
@@ -419,7 +418,7 @@ function Field({
   if (setting.type === "enum") {
     return (
       <SelectControl
-        autoFocus
+        ref={focusOnMount}
         className="ad-input"
         disabled={disabled}
         aria-label={name}
@@ -444,7 +443,7 @@ function Field({
           : "text";
   return (
     <input
-      autoFocus
+      ref={focusOnMount}
       className="ad-input"
       disabled={disabled}
       aria-label={name}
@@ -564,7 +563,7 @@ function ExceptionOrderEditor({
   const remaining = groups.filter((group) => !groupIds.includes(group.id));
 
   return (
-    <div className="ad-order-box" role="region" aria-label={t("admin.exceptionOrder")}>
+    <section className="ad-order-box" aria-label={t("admin.exceptionOrder")}>
       <p className="ad-hint">{t("admin.exceptionOrderLead")}</p>
       {error && (
         <p className="ad-error" role="alert">
@@ -572,8 +571,8 @@ function ExceptionOrderEditor({
         </p>
       )}
       {status && (
-        <p className="ad-hint" role="status">
-          {status}
+        <p className="ad-hint">
+          <output>{status}</output>
         </p>
       )}
       {groupIds.length === 0 ? (
@@ -629,7 +628,7 @@ function ExceptionOrderEditor({
           {t("admin.save")}
         </button>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -656,8 +655,8 @@ function moduleLabel(id: string, display: ServiceDisplay | undefined, locale: Lo
 }
 
 function identityGroup(key: string) {
-  if (/^identity\.scim\./.test(key)) return "directory";
-  if (/^identity\.platform\./.test(key)) return "delivery";
+  if (key.startsWith("identity.scim.")) return "directory";
+  if (key.startsWith("identity.platform.")) return "delivery";
   if (/^identity\.(grant|app|terminalTrust|taskCredential|signingKey)/.test(key)) return "apps";
   if (/^identity\.(password|credential|recovery|administratorLink)/.test(key)) return "credentials";
   if (/^identity\.(memberCan|defaultAvatar)/.test(key)) return "profile";
@@ -668,32 +667,30 @@ interface IdentityDraft {
   value: string;
   version: number;
 }
-interface IdentityMemory {
-  query: string;
-  group: string;
-  drafts: Map<string, IdentityDraft>;
-}
 
 /** Mount editors on demand. A filtered-out draft keeps its original version until saved or discarded. */
 function IdentitySettings({
   settings,
-  memory,
+  drafts,
+  query,
+  setQuery,
+  active,
+  setActive,
   appAccess,
   ...row
 }: Omit<ComponentProps<typeof SettingRow>, "setting"> & {
   settings: Setting[];
-  memory: IdentityMemory;
+  drafts: Map<string, IdentityDraft>;
+  query: string;
+  setQuery: Dispatch<SetStateAction<string>>;
+  active: string;
+  setActive: Dispatch<SetStateAction<string>>;
   appAccess?: AdminPage;
 }) {
   const t = useT();
   const locale = useLocale();
-  const [query, setQuery] = useState(memory.query);
-  const [active, setActive] = useState(memory.group);
-  const [dirty, setDirty] = useState(() => new Set(memory.drafts.keys()));
-  useLayoutEffect(() => {
-    memory.query = query;
-    memory.group = active;
-  }, [memory, query, active]);
+  const [dirty, setDirty] = useState(() => new Set(drafts.keys()));
+
   const container = useRef<HTMLDivElement>(null);
   const words = query.trim().toLocaleLowerCase(locale);
   const groups = ["signIn", "credentials", "apps", "delivery", "directory", "profile"];
@@ -733,8 +730,8 @@ function IdentitySettings({
   }
   const track = useCallback(
     (key: string, changed: boolean, draft?: IdentityDraft) => {
-      if (draft) memory.drafts.set(key, draft);
-      else memory.drafts.delete(key);
+      if (draft) drafts.set(key, draft);
+      else drafts.delete(key);
       setDirty((previous) => {
         if (previous.has(key) === changed) return previous;
         const next = new Set(previous);
@@ -743,7 +740,7 @@ function IdentitySettings({
         return next;
       });
     },
-    [memory],
+    [drafts],
   );
   return (
     <div className="ad-settings-list" ref={container}>
@@ -767,7 +764,11 @@ function IdentitySettings({
         </div>
         <span aria-live="polite">{t("admin.identity.count", { count: matched.length, edited: dirty.size })}</span>
       </div>
-      {!matched.length && <p role="status">{t("admin.noSettings")}</p>}
+      {!matched.length && (
+        <p>
+          <output>{t("admin.noSettings")}</output>
+        </p>
+      )}
       {groups.map((group) => {
         const items = settings.filter((item) => identityGroup(item.key) === group);
         if (!items.length) return null;
@@ -805,7 +806,7 @@ function IdentitySettings({
                       context={title}
                       relatedPage={setting.key === appAccessSettingKey ? appAccess : undefined}
                       onDraft={track}
-                      restored={memory.drafts.get(setting.key)}
+                      restored={drafts.get(setting.key)}
                       onFailure={() => {
                         setQuery((current) => (current === query ? current : ""));
                         setActive(group);
@@ -840,7 +841,7 @@ function settingCategory(page: string | undefined, key: string) {
   }
   if (page === "office") {
     if (/^office\.(branding|template)\./.test(key)) return "admin.category.brand";
-    if (/^office\.generation\./.test(key)) return "admin.category.generation";
+    if (key.startsWith("office.generation.")) return "admin.category.generation";
     return "admin.category.review";
   }
   if (page === "copilot") {
@@ -933,8 +934,8 @@ function SettingsList({
       return !group || group === picked;
     }),
   );
+  if (useInputsChanged(panel, picked, provider)) setFilter("");
   useEffect(() => {
-    setFilter("");
     if (provider && provider === picked) {
       const frame = requestAnimationFrame(() => pickerBar.current?.scrollIntoView({ block: "start" }));
       return () => cancelAnimationFrame(frame);
@@ -1388,6 +1389,7 @@ function SettingEditor({
   }
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- Clicks capture the active setting for context. Its own buttons handle keyboard activation.
     <section
       className="ad-setting"
       aria-labelledby={headingId}
@@ -1555,9 +1557,8 @@ function SettingEditor({
               )}
             </div>
             {explanation && (
-              <div
+              <section
                 className="aiops-explain-box"
-                role="region"
                 aria-label={t("admin.aiops.explainHeading")}
                 data-testid={`explain-setting-${setting.key}`}
               >
@@ -1591,7 +1592,7 @@ function SettingEditor({
                     ))}
                   </ol>
                 )}
-              </div>
+              </section>
             )}
             {showOrder && groupId && !setting.floor && allGroups && groupsById && (
               <ExceptionOrderEditor
@@ -1636,6 +1637,7 @@ function SettingEditor({
           </ImpactDialog>
         )}
         {editing && (
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape bubbles from the edited control and cancels only after nested pickers have handled it.
           <form
             className="ad-edit"
             onSubmit={submit}
@@ -1712,6 +1714,7 @@ function SettingEditor({
             )}
             {setting.type === "secret" && <p className="ad-hint">{t("admin.secretHint")}</p>}
             {preview?.impact && (
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The policy impact summary includes a list of affected settings. Output only permits phrasing content.
               <div className="ad-hint" role="status">
                 <strong>
                   {t("admin.policyImpact", {
@@ -1727,8 +1730,16 @@ function SettingEditor({
                 ))}
               </div>
             )}
-            {latest && <p role="status">{t("admin.identity.latest", { value: inEffect(latest) })}</p>}
-            {!conflict && preview && <p role="status">{t("admin.previewValue", { value: inEffect(preview) })}</p>}
+            {latest && (
+              <p>
+                <output>{t("admin.identity.latest", { value: inEffect(latest) })}</output>
+              </p>
+            )}
+            {!conflict && preview && (
+              <p>
+                <output>{t("admin.previewValue", { value: inEffect(preview) })}</output>
+              </p>
+            )}
             <div className="ad-actions">
               {(departmentId || groupId || (workspace && canLock && setting.type !== "secret")) && (
                 <button
@@ -1828,14 +1839,13 @@ function ConsoleShell({
     main.current?.scrollTo(0, 0);
   }, [page, searching]);
   const button = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!phone) setOpen(false);
-  }, [phone]);
+  if (!phone && open) setOpen(false);
   const close = () => {
     setOpen(false);
     button.current?.focus();
   };
   const nav = navigation && (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- Navigation listens for activation of descendant links, including keyboard clicks.
     <nav
       className="ad-nav"
       aria-label={t("admin.navigation")}
@@ -2020,9 +2030,9 @@ function AssistantStatus({ offers, canSetUp }: { offers: (href: string) => boole
     );
   return (
     <div className="ad-actions">
-      <span className="ad-message" role="status">
+      <output className="ad-message">
         {t(ready ? "admin.assistant.ready" : setup ? "admin.assistant.check" : "admin.assistant.askAdmin")}
-      </span>
+      </output>
       {ready ? (
         <button type="button" className="ad-button primary" onClick={() => ensurePanelOpen("copilot")}>
           <AgentEntryMark size={16} />
@@ -2059,13 +2069,15 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
   const routePath = route.split("?")[0];
   const module = routePath.split("/")[2] ?? "";
   const deploymentLanguages = module === "localization" && routePath.split("/")[3] === "deployment";
-  useEffect(() => {
+  if (useInputsChanged(route)) {
     setFocusedSetting(undefined);
-  }, [route]);
+  }
 
   const assigned = Boolean(grants);
   const pageMemory = useMemo(() => new Map<symbol, unknown>(), []);
-  const identityMemory = useMemo<IdentityMemory>(() => ({ query: "", group: "", drafts: new Map() }), []);
+  const identityDrafts = useMemo(() => new Map<string, IdentityDraft>(), []);
+  const [identityQuery, setIdentityQuery] = useState("");
+  const [identityGroupId, setIdentityGroupId] = useState("");
   const settingsRequest = useRef(0);
   const load = useCallback(() => {
     const request = ++settingsRequest.current;
@@ -2098,9 +2110,9 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
   useEffect(load, [load]);
   const lastModule = useRef(module);
   useEffect(() => {
-    if (module === "identity" && lastModule.current !== module && identityMemory.drafts.size) load();
+    if (module === "identity" && lastModule.current !== module && identityDrafts.size) load();
     lastModule.current = module;
-  }, [module, load, identityMemory]);
+  }, [module, load, identityDrafts]);
 
   const delegatedIndexing = holdsPrivilege(grants, adminPrivilegeIds.adminIndexingManage);
   const displayByModule = useMemo(() => {
@@ -2423,8 +2435,8 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
                       messages: hiddenByNoModel.messages,
                     })}
                   </h1>
-                  <p className="ad-message" role="status">
-                    {t("admin.noModelPage.body")}
+                  <p className="ad-message">
+                    <output>{t("admin.noModelPage.body")}</output>
                   </p>
                   {offers("#/admin/p/models.ai") && (
                     <p>
@@ -2439,8 +2451,8 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
                   <h1>
                     {entryName({ id: hiddenBySuite.id, name: hiddenBySuite.name, messages: hiddenBySuite.messages })}
                   </h1>
-                  <p className="ad-message" role="status">
-                    {t("admin.disabledSuitePage.body", { suite: hiddenBySuite.requiresSuite ?? "" })}
+                  <p className="ad-message">
+                    <output>{t("admin.disabledSuitePage.body", { suite: hiddenBySuite.requiresSuite ?? "" })}</output>
                   </p>
                   {offers("#/admin/p/workspace.featureSuites") && (
                     <p>
@@ -2609,7 +2621,11 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
                 {module === "identity" ? (
                   <IdentitySettings
                     settings={listed}
-                    memory={identityMemory}
+                    drafts={identityDrafts}
+                    query={identityQuery}
+                    setQuery={setIdentityQuery}
+                    active={identityGroupId}
+                    setActive={setIdentityGroupId}
                     appAccess={contributedPages.find((entry) => entry.id === "security.apps")}
                     onSaved={load}
                     workspace={principal?.workspace?.id}
@@ -2667,8 +2683,8 @@ function OrganizationConsole({ app, route, files, grants }: AppPageProps & { gra
             />
           ))}
           {!results.length && !matches.length && (
-            <p className="ad-message" role="status">
-              {t("admin.noSettings")}
+            <p className="ad-message">
+              <output>{t("admin.noSettings")}</output>
             </p>
           )}
         </>
@@ -2681,8 +2697,7 @@ const groupPath = "/admin/p/organization.groups";
 const groupPageId = groupPath.slice("/admin/p/".length);
 const departmentPath = "/admin/p/organization.units";
 const departmentPageId = departmentPath.slice("/admin/p/".length);
-const orgChartPath = "/admin/p/organization.orgchart";
-const orgChartPageId = orgChartPath.slice("/admin/p/".length);
+
 const legacyChatOverviewPath = "/admin/p/chat.overview";
 const legacyChatOverviewPageId = legacyChatOverviewPath.slice("/admin/p/".length);
 const auditPageId = "console.audit";
@@ -2947,8 +2962,8 @@ function DelegatedConsole({
       ) : hiddenBySuite ? (
         <section className="ad-section" data-testid="admin-disabled-suite-page">
           <h1>{entryName(hiddenBySuite)}</h1>
-          <p className="ad-message" role="status">
-            {t("admin.disabledSuitePage.body", { suite: hiddenBySuite.requiresSuite ?? "" })}
+          <p className="ad-message">
+            <output>{t("admin.disabledSuitePage.body", { suite: hiddenBySuite.requiresSuite ?? "" })}</output>
           </p>
         </section>
       ) : !grants || !active ? (
@@ -2985,9 +3000,7 @@ function AssignedConsole({ identity, workspace, ...props }: AppPageProps & { ide
   const read = useDelegatedAdminScopes(identity, props.route);
   // The grants are read again at each address. The whole console stays as it is meanwhile, as it does for an administrator.
   const [known, setKnown] = useState<AdminGrants>();
-  useEffect(() => {
-    if (read) setKnown(read);
-  }, [read]);
+  if (read && known !== read) setKnown(read);
   const latest = read ?? known;
   const organization = latest && administersOrganization(latest) ? latest : undefined;
   // Drop the previous settings, search results and drafts before loading a different set of grants.

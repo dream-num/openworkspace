@@ -16,14 +16,16 @@ import {
   Table,
   Video,
 } from "@open-workspace/client-core/ui/icons";
-import { actions, type Role } from "@open-workspace/core/access";
+import { actions } from "@open-workspace/core/access";
+import type { Role } from "@open-workspace/core/access";
 import type {
   AccessReviewDecision,
   AccessReviewResource,
   AccessReviewSource,
   ReviewPublication,
 } from "@open-workspace/core/access-review";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState } from "react";
+import type { ReactNode } from "react";
 import { reviewResources } from "./reviewResources";
 
 const resourceIcons = {

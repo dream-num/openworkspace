@@ -2,8 +2,10 @@ import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { displayNumber } from "@open-workspace/client-core/localization";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { ArrowDown, ArrowUp, Copy, Pencil, Pin, Plus, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { fieldKinds, workColors, type WorkField, type WorkOption, type WorkView } from "@open-workspace/core/projects";
+import { fieldKinds, workColors } from "@open-workspace/core/projects";
+import type { WorkField, WorkOption, WorkView } from "@open-workspace/core/projects";
 import { useState } from "react";
 import type { Work } from "./use-work";
 import { withoutField } from "./work-model";
@@ -129,7 +131,12 @@ function FieldForm({ w, initial, close }: { w: Work; initial: WorkField; close()
         <>
           <label>
             {label("fieldName")}
-            <input value={field.name} maxLength={100} autoFocus onChange={(e) => change({ name: e.target.value })} />
+            <input
+              value={field.name}
+              maxLength={100}
+              ref={focusOnMount}
+              onChange={(e) => change({ name: e.target.value })}
+            />
           </label>
           <label>
             {label("kind")}

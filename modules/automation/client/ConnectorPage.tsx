@@ -1,15 +1,13 @@
-import {
-  mcpProviderFor,
-  type ConnectorAudience,
-  type ConnectorView,
-} from "@open-workspace/automation-contracts/connectors";
+import { mcpProviderFor } from "@open-workspace/automation-contracts/connectors";
+import type { ConnectorAudience, ConnectorView } from "@open-workspace/automation-contracts/connectors";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { ArrowLeft } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 // Review the agent-reported card and edit who can use it at the connector version the administrator has seen.
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import type { ReactNode } from "react";
 import { useLoaded } from "./api";
 import { audienceKind, AudienceLabel, catalogHref, connectorHref, ConnectorState } from "./ConnectorCatalog";
 import { ProviderMark } from "./McpProvider";
@@ -70,7 +68,9 @@ export function ConnectorPage({ id, audience, fromList }: { id: string; audience
         <a href={catalogHref}>{t("flows.connectors.adminTitle")}</a>
         {notice}
         {loaded.value || loaded.error ? (
-          <p role="status">{t("flows.connectors.missing")}</p>
+          <p>
+            <output>{t("flows.connectors.missing")}</output>
+          </p>
         ) : (
           <LoadingBar label={t("flows.loading")} />
         )}
@@ -144,8 +144,8 @@ export function ConnectorPage({ id, audience, fromList }: { id: string; audience
       </header>
       {notice}
       {card && c.review !== "allowed" && (
-        <p role="status" className="cn-review-note">
-          {t(c.review === "changed" ? "flows.connectors.heldReason" : "flows.connectors.unreviewed")}
+        <p className="cn-review-note">
+          <output>{t(c.review === "changed" ? "flows.connectors.heldReason" : "flows.connectors.unreviewed")}</output>
         </p>
       )}
       <section className="cn-fact-card">

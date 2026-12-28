@@ -3,14 +3,12 @@ import { notificationStream } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import {
-  conversationChanged,
-  type AgentCallInvitation,
-  type AgentConversation,
-} from "@open-workspace/copilot-contracts";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { conversationChanged } from "@open-workspace/copilot-contracts";
+import type { AgentCallInvitation, AgentConversation } from "@open-workspace/copilot-contracts";
+import { useLayoutEffect, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { PersonalAgentMark } from "./agent-mark";
 import { useAgent } from "./agent-store";
 import "./agent-call.css";
@@ -19,16 +17,36 @@ const ActiveCall = lazy(() => import("./AgentCall"));
 const changed = [conversationChanged];
 
 // Navigation can remount the header. Only the tab where the person accepted may reopen its microphone.
-export interface CallDevice {
-  muted: boolean;
-  greeted: boolean;
+export interface ICallDevice {
+  readonly muted: boolean;
+  setMuted(value: boolean): void;
+  beginGreeting(): boolean;
 }
-let consent: { scope: string; invitation: string; device: CallDevice } | undefined;
-const acceptedHere = (scope: string, invitation: string) => ({
-  scope,
-  invitation,
-  device: { muted: false, greeted: false },
-});
+let consent: { scope: string; invitation: string; device: ICallDevice } | undefined;
+function acceptHere(scope: string, invitation: string) {
+  let greeted = false,
+    muted = false;
+  consent = {
+    scope,
+    invitation,
+    device: {
+      get muted() {
+        return muted;
+      },
+      setMuted(value) {
+        muted = value;
+      },
+      beginGreeting() {
+        if (greeted) return false;
+        greeted = true;
+        return true;
+      },
+    },
+  };
+}
+function clearConsent() {
+  consent = undefined;
+}
 
 function incomingTone() {
   if (!window.AudioContext) return;
@@ -62,6 +80,7 @@ function ScopedHeader({ scope }: { scope: string }) {
   const session = useSession();
   const quiet = useSessionAccountItem(session)?.quiet;
   const canRing = !notificationStream(session?.servicesOff) || quiet === false;
+  const [now, setNow] = useState(Date.now);
   const [call, setCall] = useState<AgentCallInvitation>();
   const actions = usePendingAction();
   const [problem, setProblem] = useState("");
@@ -76,33 +95,45 @@ function ScopedHeader({ scope }: { scope: string }) {
           consent?.scope === scope &&
           (data.invitation?.id !== consent.invitation || data.invitation.state !== "accepted")
         )
-          consent = undefined;
+          clearConsent();
+        setNow(Date.now());
         setCall(data.invitation);
       }
     } catch {
       if (token === version.current) {
-        if (consent?.scope === scope) consent = undefined;
+        if (consent?.scope === scope) clearConsent();
         setCall(undefined);
       }
     }
   }, [scope]);
-  useEffect(() => {
-    void refresh();
-    window.addEventListener("focus", refresh);
-    return () => {
-      version.current++;
-      window.removeEventListener("focus", refresh);
-    };
-  }, [refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void refresh();
+        window.addEventListener("focus", refresh);
+        return () => {
+          version.current++;
+          window.removeEventListener("focus", refresh);
+        };
+      }),
+    [refresh],
+  );
   useLiveEvents(
     changed,
     () => void refresh(),
     () => void refresh(),
   );
-  const ringing = canRing && call?.state === "ringing" && call.expiresAt > Date.now();
+
+  const ringing = canRing && call?.state === "ringing" && call.expiresAt > now;
   useEffect(() => {
     if (!ringing || !call) return;
-    const expiry = setTimeout(() => void refresh(), Math.max(0, call.expiresAt - Date.now()) + 50);
+    const expiry = setTimeout(
+      () => {
+        setNow(Date.now());
+        return refresh();
+      },
+      Math.max(0, call.expiresAt - Date.now()) + 50,
+    );
     const stop = incomingTone();
     return () => {
       clearTimeout(expiry);
@@ -113,16 +144,17 @@ function ScopedHeader({ scope }: { scope: string }) {
   const respond = async (decision: "accept" | "decline" | "end") => {
     setProblem("");
     if (decision === "end") {
-      consent = undefined;
+      clearConsent();
       setPaused(true);
     }
     try {
       const answer = await callCapability<AgentCallInvitation>("copilot.agent.call.respond", { id: call.id, decision });
       version.current++;
       if (decision === "accept" && answer.state === "accepted") {
-        consent = acceptedHere(scope, answer.id);
+        acceptHere(scope, answer.id);
         setPaused(false);
       }
+      setNow(Date.now());
       setCall(answer);
     } catch (error) {
       setProblem(error instanceof Error ? error.message : String(error));
@@ -143,10 +175,18 @@ function ScopedHeader({ scope }: { scope: string }) {
       {ringing ? (
         <>
           <p>{t("copilot.call.consent")}</p>
-          <button type="button" {...actions.click("accept", () => respond("accept"))}>
+          <button
+            type="button"
+            {...actions.button("accept")}
+            onClick={() => actions.run("accept", () => respond("accept"))}
+          >
             {t("copilot.call.accept")}
           </button>
-          <button type="button" {...actions.click("decline", () => respond("decline"))}>
+          <button
+            type="button"
+            {...actions.button("decline")}
+            onClick={() => actions.run("decline", () => respond("decline"))}
+          >
             {t("copilot.call.decline")}
           </button>
         </>
@@ -163,7 +203,7 @@ function ScopedHeader({ scope }: { scope: string }) {
               type="button"
               disabled={!!actions.pending}
               onClick={() => {
-                consent = acceptedHere(scope, call.id);
+                acceptHere(scope, call.id);
                 setPaused(false);
                 setCall({ ...call });
               }}
@@ -172,7 +212,7 @@ function ScopedHeader({ scope }: { scope: string }) {
             </button>
           )}
           <a href="#/chat/agent">{t("copilot.call.chat")}</a>
-          <button type="button" {...actions.click("end", () => respond("end"))}>
+          <button type="button" {...actions.button("end")} onClick={() => actions.run("end", () => respond("end"))}>
             {t("copilot.call.end")}
           </button>
         </>
@@ -185,6 +225,8 @@ function ScopedHeader({ scope }: { scope: string }) {
 export default function AgentCallHeader() {
   const who = useSession(),
     scope = sessionScope(who);
-  if (who !== undefined && consent && consent.scope !== scope) consent = undefined;
+  useLayoutEffect(() => {
+    if (who !== undefined && consent && consent.scope !== scope) clearConsent();
+  }, [who, scope]);
   return scope ? <ScopedHeader key={scope} scope={scope} /> : null;
 }

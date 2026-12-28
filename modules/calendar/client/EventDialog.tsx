@@ -1,16 +1,13 @@
-import {
-  appointmentMeetingType,
-  guestAddress,
-  descriptionText,
-  type DescriptionLine,
-} from "@open-workspace/calendar-contracts/booking";
+import { appointmentMeetingType, guestAddress, descriptionText } from "@open-workspace/calendar-contracts/booking";
+import type { DescriptionLine } from "@open-workspace/calendar-contracts/booking";
 import type { GuestPermissions } from "@open-workspace/calendar-contracts/event";
 import type { SchedulingAnswer } from "@open-workspace/calendar-contracts/scheduling";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useFormatLocale } from "@open-workspace/client-core/localization";
-import { PeopleList, usePeopleSearch, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
+import { PeopleList, usePeopleSearch } from "@open-workspace/client-core/people/PeoplePicker";
+import type { PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { inspectPerson } from "@open-workspace/client-core/people/PersonCard";
 import { Modal } from "@open-workspace/client-core/shell";
 import { composing } from "@open-workspace/client-core/text";
@@ -27,6 +24,7 @@ import {
   Video,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { CALL_DEFAULTS } from "@open-workspace/core/call";
@@ -44,36 +42,39 @@ import {
   isPlainTime,
   timeOf,
 } from "@open-workspace/intl/time";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { AiScheduleAssistant } from "./AiScheduleAssistant";
-import {
-  CalendarRefusal,
-  calendarApi,
-  type AiScheduleSuggestion,
-  type CalendarExternalAccountView,
-  type CalendarView,
-  type EventKind,
-  type EventView,
-  type Occurrence,
-  type ResourceView,
-  type Scope,
-  type TimeInput,
+import { CalendarRefusal, calendarApi } from "./api";
+import type {
+  AiScheduleSuggestion,
+  CalendarExternalAccountView,
+  CalendarView,
+  EventKind,
+  EventView,
+  Occurrence,
+  ResourceView,
+  Scope,
+  TimeInput,
 } from "./api";
 import { clock, eventSlot, minuteOf } from "./availability";
 import { DescriptionEditor } from "./BookingDescription";
 import { createEventMeeting } from "./event-meeting";
 import type { EventSlot } from "./EventAvailability";
 import { EventAvailability } from "./EventAvailability";
-import { EventTimes, GuestList, InviteGroup, invalidMeeting, MeetingLimit } from "./EventFields";
 import {
+  EventTimes,
+  GuestList,
+  InviteGroup,
+  invalidMeeting,
+  MeetingLimit,
   AttachmentField,
   EventSettings,
   eventTimeZones,
-  type EventServices,
-  type EventFiles,
-  type EventOptions,
 } from "./EventFields";
-import { editableRepeat, repeatChoices, type AnchorRect } from "./layout";
+import type { EventServices, EventFiles, EventOptions } from "./EventFields";
+import { editableRepeat, repeatChoices } from "./layout";
+import type { AnchorRect } from "./layout";
 import { AvailabilitySummary, MeetingLanes, useAvailability } from "./MeetingLanes";
 import { ScheduleHistory } from "./ScheduleHistory";
 import { SchedulingSuggestion } from "./SchedulingSuggestion";
@@ -371,9 +372,9 @@ export function EventDialog({
   }, [event]);
   useEffect(() => {
     let active = true;
-    const rangeParams: { from?: string; to?: string; excludeEventId?: string } = {
-      ...(event ? { excludeEventId: event.id } : {}),
-    };
+    const rangeParams: { from?: string; to?: string; excludeEventId?: string } = event
+      ? { excludeEventId: event.id }
+      : {};
     if (!allDay && startDate && endDate && startTime && endTime && timeZone) {
       try {
         const s = wallClock.toInstant(`${startDate}T${startTime}`, timeZone, icalendarDstPolicy).instant;
@@ -398,25 +399,33 @@ export function EventDialog({
       active = false;
     };
   }, [allDay, startDate, endDate, startTime, endTime, timeZone, event]);
-  useEffect(() => setGuestActive(0), [guestResults]);
-  useEffect(() => {
-    if (meetingState !== "attached" || !initialMeeting?.id || !meetAvailable) {
-      setMeetingCode(undefined);
-      return;
-    }
-    let active = true;
-    void callCapability<{ meeting: { code: string } }>("meet.meeting.get", { meeting: initialMeeting.id }).then(
-      ({ meeting }) => {
-        if (active) setMeetingCode(MEETING_CODE.test(meeting.code) ? meeting.code : null);
-      },
-      () => {
-        if (active) setMeetingCode(null);
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [meetingState, initialMeeting?.id, meetAvailable]);
+  const [guestMatches, setGuestMatches] = useState(guestResults);
+  if (guestMatches !== guestResults) {
+    setGuestMatches(guestResults);
+    setGuestActive(0);
+  }
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (meetingState !== "attached" || !initialMeeting?.id || !meetAvailable) {
+          setMeetingCode(undefined);
+          return;
+        }
+        let active = true;
+        void callCapability<{ meeting: { code: string } }>("meet.meeting.get", { meeting: initialMeeting.id }).then(
+          ({ meeting }) => {
+            if (active) setMeetingCode(MEETING_CODE.test(meeting.code) ? meeting.code : null);
+          },
+          () => {
+            if (active) setMeetingCode(null);
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [meetingState, initialMeeting?.id, meetAvailable],
+  );
   const zones = useMemo(() => eventTimeZones(zone), [zone]);
   const repeats = startDate ? repeatChoices(startDate as PlainDate, !allDay) : [];
   const repeating = editableRepeat(rule);
@@ -756,6 +765,7 @@ export function EventDialog({
   // Enter or blur may arrive before the directory reply. Only accept a single person implicitly. Expanding a label requires a pick.
   useEffect(() => {
     if (!pendingGuest || guestSearch.loading) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- Complete an earlier Enter or blur action only when the directory reply arrives.
     setPendingGuest(false);
     const text = guest.trim().toLowerCase();
     const exact = guestResults.filter((entry) =>
@@ -816,6 +826,7 @@ export function EventDialog({
             {(["default", "focusTime", "outOfOffice"] as const).map((kind) => (
               <Button
                 key={kind}
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The segmented control uses styled buttons to expose a mutually exclusive event kind.
                 role="radio"
                 aria-checked={eventKind === kind}
                 className={`cal-kind-tab ${eventKind === kind ? "chosen" : ""}`}
@@ -882,7 +893,7 @@ export function EventDialog({
             </div>
           )}
           {choices && (
-            <div className="cal-dst" role="group" aria-label={t("calendar.dstChoice")}>
+            <fieldset className="cal-dst ow-group" aria-label={t("calendar.dstChoice")}>
               <p>{problem}</p>
               {choices.options.map((option) => (
                 <label key={option}>
@@ -890,7 +901,7 @@ export function EventDialog({
                   {t(`calendar.dst.${option}`)}
                 </label>
               ))}
-            </div>
+            </fieldset>
           )}
           <div className="cal-row cal-repeat-row">
             <Repeat size={20} aria-hidden />

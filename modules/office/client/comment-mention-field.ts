@@ -1,11 +1,6 @@
 import { OFFICE_MENTION_ID } from "@open-workspace/core/office-mention";
-import {
-  generateRandomId,
-  ICommandService,
-  type ICustomRange,
-  type IDocumentBody,
-  type Injector,
-} from "@univerjs/core";
+import { generateRandomId, ICommandService } from "@univerjs/core";
+import type { ICustomRange, IDocumentBody, Injector } from "@univerjs/core";
 import { IThreadCommentDataSourceService, ThreadCommentModel, UpdateCommentCommand } from "@univerjs/thread-comment";
 import { commentMentionBody, settlingMentions, withoutCommentMention } from "./comment-mentions";
 
@@ -57,13 +52,11 @@ export function commentMentionField(injector: Injector, file: { id: string }, se
         .find((each) => each.id === commentId);
       if (!comment) return;
       const text = withoutCommentMention(comment.text, person);
-      await injector
-        .get(ICommandService)
-        .executeCommand(UpdateCommentCommand.id, {
-          unitId: file.id,
-          subUnitId: comment.subUnitId,
-          payload: { commentId, text: structuredClone(text) },
-        });
+      await injector.get(ICommandService).executeCommand(UpdateCommentCommand.id, {
+        unitId: file.id,
+        subUnitId: comment.subUnitId,
+        payload: { commentId, text: structuredClone(text) },
+      });
     },
     stop() {
       if (comments && source) comments.dataSource = source;

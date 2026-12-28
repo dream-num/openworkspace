@@ -1,4 +1,5 @@
-import { Rectangle, type IRange } from "@univerjs/core";
+import { Rectangle } from "@univerjs/core";
+import type { IRange } from "@univerjs/core";
 
 export interface TableEligibilityInput {
   isGridSheet: boolean;

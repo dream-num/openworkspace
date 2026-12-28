@@ -1,11 +1,13 @@
 import { Avatar } from "@open-workspace/client-core/AccountMenu";
 import { useT } from "@open-workspace/client-core/i18n";
 import { forgetCards } from "@open-workspace/client-core/people/directory";
+import { scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
-import { workspaceRoles, type Member, type WorkspaceRole } from "@open-workspace/core/organization";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { workspaceRoles } from "@open-workspace/core/organization";
+import type { Member, WorkspaceRole } from "@open-workspace/core/organization";
+import { useId, useLayoutEffect, useCallback, useEffect, useRef, useState } from "react";
 import { capability, Failure, FormDialog, useAnswer, useDate, useReader, useRefusal, useRoleName } from "./shared";
 
 /*
@@ -141,7 +143,7 @@ export function OffboardDialog({
           maxLength={500}
           placeholder={t("organization.users.offboardReasonPlaceholder")}
           onChange={(event) => setReason(event.target.value)}
-          autoFocus
+          ref={focusOnMount}
         />
       </label>
     </FormDialog>
@@ -231,14 +233,20 @@ export function FormerMembersPanel({
   onRestored: () => void;
   onCountChange?: (total: number) => void;
 }) {
+  const cellId = useId();
+  const controlId = useId();
   const t = useT();
   const date = useDate();
   const reader = useReader(adminPrivilegeIds.peopleManage);
   const refusal = useRefusal();
   const refusalRef = useRef(refusal);
-  refusalRef.current = refusal;
+  useLayoutEffect(() => {
+    refusalRef.current = refusal;
+  }, [refusal]);
   const onCountChangeRef = useRef(onCountChange);
-  onCountChangeRef.current = onCountChange;
+  useLayoutEffect(() => {
+    onCountChangeRef.current = onCountChange;
+  }, [onCountChange]);
 
   const [query, setQuery] = useState("");
   const [list, setList] = useState<FormerMemberEntry[]>();
@@ -282,9 +290,13 @@ export function FormerMembersPanel({
     }
   }, []);
 
-  useEffect(() => {
-    void loadSetting();
-  }, [loadSetting]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadSetting();
+      }),
+    [loadSetting],
+  );
 
   useEffect(() => {
     const timer = window.setTimeout(
@@ -327,24 +339,22 @@ export function FormerMembersPanel({
     <section className="og-former-section" aria-label={t("organization.former.title")}>
       <Failure text={failure} />
       <div className="og-former-policy">
-        <label className="og-check og-former-toggle">
+        <label aria-labelledby={controlId} className="og-check og-former-toggle">
           <input
+            aria-labelledby={controlId}
             type="checkbox"
             role="switch"
             checked={showAvatar}
+            aria-checked={showAvatar}
             disabled={policyBusy || Boolean(lockedReason)}
             onChange={(event) => void toggleShowAvatar(event.target.checked)}
           />
-          <span>
+          <span id={controlId}>
             <strong>{t("organization.former.showAvatar")}</strong>
             <small className="og-reading">{lockedReason || t("organization.former.showAvatarLead")}</small>
           </span>
         </label>
-        {policySaved && (
-          <span className="ad-status" role="status">
-            {t("organization.saved")}
-          </span>
-        )}
+        {policySaved && <output className="ad-status">{t("organization.saved")}</output>}
       </div>
 
       <div className="og-inline og-former-toolbar">
@@ -389,8 +399,8 @@ export function FormerMembersPanel({
                   const lockedOwner = !reader.owner && member.role === "owner";
                   return (
                     <tr key={member.userId} className="og-departed-row">
-                      <td>
-                        <span className="og-person">
+                      <td aria-labelledby={cellId + "-" + member.userId}>
+                        <span id={cellId + "-" + member.userId} className="og-person">
                           <span className="og-departed-avatar">
                             <Avatar
                               user={{

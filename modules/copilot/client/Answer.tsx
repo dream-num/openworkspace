@@ -6,18 +6,13 @@ import "./answer-visual.css";
 import { Check, Copy } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { TextArea } from "@open-workspace/client-core/ui/TextArea";
-import {
-  answerBlock,
-  answerBody,
-  answerText,
-  visualText,
-  type RunAttachment,
-  type Visual,
-} from "@open-workspace/copilot-contracts";
+import { answerBlock, answerBody, answerText, visualText } from "@open-workspace/copilot-contracts";
+import type { RunAttachment, Visual } from "@open-workspace/copilot-contracts";
 import { routes } from "@open-workspace/core/api";
 import { documentRoute } from "@open-workspace/core/navigation";
 import { Children, createContext, lazy, memo, Suspense, useContext, useEffect, useId, useMemo, useState } from "react";
-import Markdown, { type Components, type ExtraProps } from "react-markdown";
+import Markdown from "react-markdown";
+import type { Components, ExtraProps } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import { answerMarkdown, illustrateSections, indentJson, isJsonContainer, recoverControl } from "./answer-code";
@@ -72,7 +67,11 @@ export function CopyText({
         >
           <Icon size={18} aria-hidden />
         </button>
-        {state === "failed" && <span role="status">{hint}</span>}
+        {state === "failed" && (
+          <span>
+            <output>{hint}</output>
+          </span>
+        )}
       </>
     );
   return (
@@ -121,6 +120,7 @@ export function CodeBlock({ language, source, complete }: { language: string; so
         <span>{label}</span>
         {complete && <CopyText kind="code" text={source} />}
       </div>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The overflow area must be reachable for keyboard scrolling. */}
       <pre tabIndex={0}>
         <code>
           {highlight ? (
@@ -227,6 +227,7 @@ const components: Components = {
   // An untrusted answer cannot fetch a tracking pixel. Attachments have their own permission-checked viewer.
   img: ({ src, alt }) => <AnswerImage src={typeof src === "string" ? src : undefined} alt={alt ?? ""} caption />,
   table: ({ children }) => (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The overflow area must be reachable for keyboard scrolling.
     <div className="cp-answer-table" tabIndex={0}>
       <table>{children}</table>
     </div>

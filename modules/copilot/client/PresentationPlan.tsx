@@ -127,7 +127,9 @@ export function PresentationPlan({ deck, onClose }: { deck: OpenDeck; onClose():
     return (
       <section className="cp-plan" aria-label={t("copilot.deck.title")}>
         <h2 className="cp-plan-title">{t("copilot.deck.title")}</h2>
-        <p role="status">{t("copilot.deck.made", { count: made.count })}</p>
+        <p>
+          <output>{t("copilot.deck.made", { count: made.count })}</output>
+        </p>
         {made.notices.map((notice) => (
           <p key={notice} className="cp-plan-note">
             {notice}
@@ -236,7 +238,11 @@ export function PresentationPlan({ deck, onClose }: { deck: OpenDeck; onClose():
           {error}
         </p>
       )}
-      {busy && <p role="status">{t(busy === "planning" ? "copilot.deck.planning" : "copilot.deck.making")}</p>}
+      {busy && (
+        <p>
+          <output>{t(busy === "planning" ? "copilot.deck.planning" : "copilot.deck.making")}</output>
+        </p>
+      )}
       <div className="cp-plan-actions">
         <button
           type="button"

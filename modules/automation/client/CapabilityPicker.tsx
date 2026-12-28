@@ -19,8 +19,10 @@ import {
   Star,
 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
-import { appGroup, catalog, rank, types, type Entry } from "./discovery";
+import { useLayoutEffect, useId, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent, RefObject } from "react";
+import { appGroup, catalog, rank, types } from "./discovery";
+import type { Entry } from "./discovery";
 import { appOfModule } from "./FlowMarks";
 import { availabilityHint } from "./labels";
 import type { Suggestion } from "./suggestions";
@@ -79,12 +81,17 @@ export function SearchField({
   inputRef?: RefObject<HTMLInputElement | null>;
   onKeyDown?(event: KeyboardEvent<HTMLInputElement>): void;
 }) {
+  const fallback = useRef<HTMLInputElement>(null);
+  const input = inputRef ?? fallback;
+  useLayoutEffect(() => {
+    if (focus) input.current?.focus();
+  }, [focus, input]);
+
   return (
     <label className="fl-add-search">
       <Search size={18} />
       <input
-        ref={inputRef}
-        autoFocus={focus}
+        ref={input}
         type="search"
         aria-label={label}
         placeholder={label}
@@ -176,18 +183,18 @@ export function Filter({
       <Combobox.Portal>
         <Combobox.Positioner className="fl-choice-layer" align="start" sideOffset={4}>
           <Combobox.Popup className={grouped ? "fl-choice-popup grouped" : "fl-choice-popup"}>
-            <label className="fl-add-search">
+            <div className="fl-add-search">
               <Search size={18} />
               <Combobox.Input ref={input} aria-label={search} placeholder={search} />
-            </label>
+            </div>
             {grouped && (
-              <div className="fl-category-filter fl-choice-groups" role="group" aria-label={t("flows.groups.label")}>
+              <fieldset className="ow-group fl-category-filter fl-choice-groups" aria-label={t("flows.groups.label")}>
                 {["", ...groups].map((name) => (
                   <button key={name} type="button" aria-pressed={name === active} onClick={() => chooseGroup(name)}>
                     {name || t("flows.groups.all")}
                   </button>
                 ))}
-              </div>
+              </fieldset>
             )}
             <Combobox.Empty className="fl-empty">{t("flows.catalog.empty")}</Combobox.Empty>
             <Combobox.List ref={list} className="fl-choice-list">
@@ -429,11 +436,11 @@ export function CapabilityPicker({
         </section>
       )}
       <div className="fl-catalog-count">
-        <span role="status">
+        <output>
           {results.length
             ? t("flows.catalog.results", { count: results.length })
             : t(search === "flows.add.search" ? "flows.add.noMatches" : "flows.catalog.empty")}
-        </span>
+        </output>
         {(app || type || view || query) && (
           <button type="button" className="fl-text-button" onClick={reset}>
             {t("flows.activity.clearFilters")}
@@ -451,6 +458,7 @@ export function CapabilityPicker({
           </button>
         )}
       </div>
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Arrow navigation is delegated from the currently focused capability button. */}
       <div className="fl-add-list" ref={list} onKeyDown={navigate} key={JSON.stringify([app, type, words, view, mode])}>
         {[...groups].map(([group, items]) => (
           <section key={group} aria-label={group || undefined}>

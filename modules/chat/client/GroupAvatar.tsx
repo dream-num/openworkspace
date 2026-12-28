@@ -1,9 +1,5 @@
-import {
-  collageMaxForSize,
-  collageRowPattern,
-  type ChatPerson,
-  type ConversationKind,
-} from "@open-workspace/chat-contracts";
+import { collageMaxForSize, collageRowPattern } from "@open-workspace/chat-contracts";
+import type { ChatPerson, ConversationKind } from "@open-workspace/chat-contracts";
 import { useDefaultAvatarStyle } from "@open-workspace/client-core/account";
 import { Users } from "@open-workspace/client-core/ui/icons";
 import { memberPicture } from "@open-workspace/core/member-portraits";
@@ -87,7 +83,6 @@ export function ConversationAvatar({ conversation, size }: { conversation: Group
   const cellRadius = Math.max(1.5, Math.round(cell * 0.22 * 10) / 10);
   const fontSize = Math.max(7, Math.round(cell * 0.54));
 
-  let offset = 0;
   return (
     <span
       className={`ch-group-avatar collage${spaceClasses}`}
@@ -99,8 +94,9 @@ export function ConversationAvatar({ conversation, size }: { conversation: Group
       aria-hidden
     >
       {rows.map((rowCount, rowIndex) => {
+        const offset = rows.slice(0, rowIndex).reduce((sum, count) => sum + count, 0);
         const slice = tiles.slice(offset, offset + rowCount);
-        offset += rowCount;
+
         return (
           <span key={rowIndex} className="ch-collage-row" style={{ gap }}>
             {slice.map((person) => {

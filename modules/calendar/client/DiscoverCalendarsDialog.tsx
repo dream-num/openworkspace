@@ -1,9 +1,11 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { Modal } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useCallback, useEffect, useId, useState } from "react";
-import { calendarApi, type CalendarView } from "./api";
+import { calendarApi } from "./api";
+import type { CalendarView } from "./api";
 
 export function DiscoverCalendarsDialog({ onClose, onChanged }: { onClose: () => void; onChanged: () => void }) {
   const t = useT();
@@ -25,9 +27,13 @@ export function DiscoverCalendarsDialog({ onClose, onChanged }: { onClose: () =>
     }
   }, []);
 
-  useEffect(() => {
-    void load(query);
-  }, [load, query]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load(query);
+      }),
+    [load, query],
+  );
 
   const toggleSub = async (cal: CalendarView) => {
     setProblem(undefined);

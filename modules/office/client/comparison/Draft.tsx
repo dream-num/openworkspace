@@ -3,6 +3,7 @@ import { useT } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Check, Pencil, Send, Trash2 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { pendingChangeCapabilities } from "@open-workspace/core/pending-changes";
 import { useEffect, useState } from "react";
@@ -36,6 +37,7 @@ function ReviewActions({ review }: { review: Review }) {
   }, [pendingId]);
   if (!confirm && !request && !discard) return null;
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape cancels the feedback or rejection mode from either nested control.
     <div
       className="oc-review"
       onKeyDown={(event) => {
@@ -73,7 +75,7 @@ function ReviewActions({ review }: { review: Review }) {
         <>
           {mode === "feedback" ? (
             <input
-              autoFocus
+              ref={focusOnMount}
               type="text"
               maxLength={2000}
               disabled={busy}
@@ -83,9 +85,16 @@ function ReviewActions({ review }: { review: Review }) {
               placeholder={t("office.review.revisionNotePlaceholder")}
             />
           ) : (
-            <span role="status">{t("office.review.rejectPrompt")}</span>
+            <span>
+              <output>{t("office.review.rejectPrompt")}</output>
+            </span>
           )}
-          <Button variant="text" autoFocus={mode === "reject"} disabled={busy} onClick={() => setMode("review")}>
+          <Button
+            variant="text"
+            ref={mode === "reject" ? focusOnMount : undefined}
+            disabled={busy}
+            onClick={() => setMode("review")}
+          >
             {t("workspace.cancel")}
           </Button>
           {mode === "feedback" ? (
@@ -120,25 +129,29 @@ export default function CompareDraft({
 }) {
   const t = useT();
   const [input, setInput] = useState<ComparisonInput>();
-  useEffect(() => {
-    const controller = new AbortController();
-    const left = file.kind === "sheet" ? draftFormulaView(snapshots.theirs) : undefined;
-    const right = file.kind === "sheet" ? draftFormulaView(snapshots.mine) : undefined;
-    const source = {
-      fileId: file.id,
-      name: file.name,
-      kind: file.kind,
-      formulaPreview: !!(left || right),
-      left: { revision, unitData: left ?? snapshots.theirs },
-      right: { unitData: right ?? snapshots.mine },
-    };
-    if (!worktree) setInput(source);
-    else
-      void historyFor(source, controller.signal, worktree).then((history) => {
-        if (!controller.signal.aborted) setInput({ ...source, history });
-      });
-    return () => controller.abort();
-  }, [file, snapshots, revision, worktree]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        const left = file.kind === "sheet" ? draftFormulaView(snapshots.theirs) : undefined;
+        const right = file.kind === "sheet" ? draftFormulaView(snapshots.mine) : undefined;
+        const source = {
+          fileId: file.id,
+          name: file.name,
+          kind: file.kind,
+          formulaPreview: !!(left || right),
+          left: { revision, unitData: left ?? snapshots.theirs },
+          right: { unitData: right ?? snapshots.mine },
+        };
+        if (!worktree) setInput(source);
+        else
+          void historyFor(source, controller.signal, worktree).then((history) => {
+            if (!controller.signal.aborted) setInput({ ...source, history });
+          });
+        return () => controller.abort();
+      }),
+    [file, snapshots, revision, worktree],
+  );
   return (
     <CompareFrame onClose={onClose}>
       {input ? (

@@ -5,7 +5,7 @@ import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { GuestLink, GuestLinkMode } from "@open-workspace/core/call-management";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { MeetingView } from "./common";
 
 export function GuestLinkControls({ meeting }: { meeting: MeetingView }) {
@@ -21,11 +21,13 @@ export function GuestLinkControls({ meeting }: { meeting: MeetingView }) {
   const [confirming, setConfirming] = useState(false);
   const [problem, setProblem] = useState("");
   const [notice, setNotice] = useState("");
-  useEffect(() => {
+  const [linkDefaults, setLinkDefaults] = useState([current, initial] as const);
+  if (linkDefaults[0] !== current || linkDefaults[1] !== initial) {
+    setLinkDefaults([current, initial] as const);
     setActive(current);
     setMode(initial);
     setInvitation((value) => (value?.mode === current ? value : undefined));
-  }, [current, initial]);
+  }
   if (!policy || (!policy.available && !active)) return null;
 
   async function copy() {
@@ -153,7 +155,11 @@ export function GuestLinkControls({ meeting }: { meeting: MeetingView }) {
           </>
         )}
       </div>
-      {notice && <small role="status">{notice}</small>}
+      {notice && (
+        <small>
+          <output>{notice}</output>
+        </small>
+      )}
       {problem && <p role="alert">{problem}</p>}
     </section>
   );

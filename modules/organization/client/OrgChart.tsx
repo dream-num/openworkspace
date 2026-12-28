@@ -1,19 +1,16 @@
-import { useAdminList, type AdminPageProps } from "@open-workspace/client-core/admin";
+import { useAdminList } from "@open-workspace/client-core/admin";
+import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { useT } from "@open-workspace/client-core/i18n";
 import { DepartmentSelect } from "@open-workspace/client-core/people/DepartmentPicker";
-import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
-import { Avatar } from "@open-workspace/client-core/people/PeoplePicker";
+import { PeopleSelect, Avatar } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip, PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { ArrowUp, Building, ChevronDown, ChevronRight, Users as UsersIcon } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged, scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  departmentCapabilities,
-  type Department,
-  type OrgChartPerson,
-  type OrgChartView,
-} from "@open-workspace/core/departments";
+import { departmentCapabilities } from "@open-workspace/core/departments";
+import type { Department, OrgChartPerson, OrgChartView } from "@open-workspace/core/departments";
 import type { Member } from "@open-workspace/core/organization";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { capability, Failure, Heading, useReader, useRefusal } from "./shared";
 
 /*
@@ -39,7 +36,9 @@ export default function OrgChart({ route }: AdminPageProps) {
   const reader = useReader();
   const refusal = useRefusal();
   const refusalRef = useRef(refusal);
-  refusalRef.current = refusal;
+  useLayoutEffect(() => {
+    refusalRef.current = refusal;
+  }, [refusal]);
 
   const routeUserId = userFromRoute(route);
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -50,9 +49,9 @@ export default function OrgChart({ route }: AdminPageProps) {
   const [failure, setFailure] = useState("");
   const [reportsExpanded, setReportsExpanded] = useState(true);
 
-  useEffect(() => {
+  if (useInputsChanged(routeUserId)) {
     if (routeUserId) setFocusUserId(routeUserId);
-  }, [routeUserId]);
+  }
 
   useEffect(() => {
     let live = true;
@@ -86,9 +85,13 @@ export default function OrgChart({ route }: AdminPageProps) {
     }
   }, [focusUserId, departmentId]);
 
-  useEffect(() => {
-    void loadChart();
-  }, [loadChart]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadChart();
+      }),
+    [loadChart],
+  );
 
   const selectPerson = useCallback((userId: string) => {
     setFocusUserId(userId);

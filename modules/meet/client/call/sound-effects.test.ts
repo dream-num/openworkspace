@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { InvitationView, ParticipantView } from "@open-workspace/core/call";
-import { diffCallSoundEvents, shouldPlayRingback, type CallSnapshotLike } from "./sound-effects.ts";
+import { diffCallSoundEvents, shouldPlayRingback } from "./sound-effects.ts";
+import type { CallSnapshotLike } from "./sound-effects.ts";
 
 function person(id: string, overrides: Partial<ParticipantView> = {}): ParticipantView {
   return {

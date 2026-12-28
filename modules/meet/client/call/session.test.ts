@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CALL_DEFAULTS, type ProducerView, type TrackSource } from "@open-workspace/core/call";
+import { CALL_DEFAULTS } from "@open-workspace/core/call";
+import type { ProducerView, TrackSource } from "@open-workspace/core/call";
 import type { SignalingChange, SignalingError, SignalingSnapshot } from "@open-workspace/core/call-signaling";
 import type { MediaRtpCapabilities } from "@open-workspace/core/media-service";
-import { startCallMedia, type CallMediaOptions, type MediaDevice } from "./session.ts";
-import { SignalingRefused, type Signaling, type SignalingOptions } from "./signaling.ts";
+import { startCallMedia } from "./session.ts";
+import type { CallMediaOptions, MediaDevice, TransportHandlers } from "./session.ts";
+import { SignalingRefused } from "./signaling.ts";
+import type { Signaling, SignalingOptions } from "./signaling.ts";
 
 /*
  * The page's media session against a call a test plays and a device that makes no connection (RAT-13 and RAT-14 on
@@ -602,10 +605,7 @@ test("a device whose network changed restarts ICE in place with fresh TURN crede
   const server = call([producer("mic", "microphone")]);
   const { device, did } = deviceOf();
   /** By transport: what its peer connection says of itself, as a browser's does. */
-  const say = new Map<
-    string,
-    Required<Pick<import("./session.ts").TransportHandlers, "failed" | "disconnected" | "connected">>
-  >();
+  const say = new Map<string, Required<Pick<TransportHandlers, "failed" | "disconnected" | "connected">>>();
   const restarted: string[] = [];
   let restartFails = false;
   const restartable: MediaDevice = {

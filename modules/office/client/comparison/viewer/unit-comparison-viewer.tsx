@@ -1,5 +1,6 @@
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { lazy, Suspense, type ReactElement } from "react";
+import { lazy, Suspense } from "react";
+import type { ReactElement } from "react";
 import { BaseTableDiffViewer } from "./base/base-comparison-view.js";
 import { structuralDiffItemsFromContext } from "./comparison-presentation.js";
 import type {
@@ -8,11 +9,8 @@ import type {
   NativeComparisonViewerValue,
   SheetComparisonViewerValue,
 } from "./comparison-types.js";
-import {
-  UnitComparisonMessagesProvider,
-  useUnitComparisonViewerMessages,
-  type IUnitComparisonViewerMessages,
-} from "./i18n/messages.js";
+import { UnitComparisonMessagesProvider, useUnitComparisonViewerMessages } from "./i18n/messages.js";
+import type { IUnitComparisonViewerMessages } from "./i18n/messages.js";
 import { NativeComparisonView } from "./native/native-comparison-view.js";
 import { UNIT_TYPE_BASE, UNIT_TYPE_BOARD, UNIT_TYPE_DOC, UNIT_TYPE_SHEET, UNIT_TYPE_SLIDE } from "./unit-types.js";
 

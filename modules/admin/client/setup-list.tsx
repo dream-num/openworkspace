@@ -4,7 +4,8 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { translateText, useT } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
 import { ChevronDown } from "@open-workspace/client-core/ui/icons";
-import { setupCapabilities, type SetupStepView, type SetupView } from "@open-workspace/core/setup";
+import { setupCapabilities } from "@open-workspace/core/setup";
+import type { SetupStepView, SetupView } from "@open-workspace/core/setup";
 import { useCallback, useEffect, useState } from "react";
 
 /*

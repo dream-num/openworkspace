@@ -950,7 +950,7 @@ a.og-back {
   flex: 1 0 100%;
   margin: 0;
 }
-.og-department-mail [role="status"] {
+.og-department-mail :is([role="status"], output) {
   color: var(--ow-color-on-surface-variant);
 }
 .og-space-roles {
@@ -1791,7 +1791,13 @@ a.og-back {
   outline: 2px solid var(--ow-color-focus-ring);
   outline-offset: 2px;
 }
+.og-sp-grid > li {
+  display: grid;
+}
 .og-sp-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 12px;

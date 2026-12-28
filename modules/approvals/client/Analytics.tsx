@@ -6,15 +6,16 @@ import { Modal, errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Download, ListFilter, Plus, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  approvalRequestStatuses,
-  type ApprovalCatalog,
-  type ApprovalMeasure,
-  type ApprovalReport,
-  type ApprovalReportFilter,
-  type ApprovalReportPreset,
+import { approvalRequestStatuses } from "@open-workspace/core/approvals";
+import type {
+  ApprovalCatalog,
+  ApprovalMeasure,
+  ApprovalReport,
+  ApprovalReportFilter,
+  ApprovalReportPreset,
 } from "@open-workspace/core/approvals";
 import { useEffect, useId, useState } from "react";
 import { approvalsApi } from "./api";
@@ -64,36 +65,40 @@ export function Analytics({
     setFilter(next);
     setPreset(id);
   }
-  useEffect(() => {
-    let live = true;
-    setBusy(true);
-    setError("");
-    void approvalsApi
-      .report(filter)
-      .then((value) => {
-        if (!live) return;
-        if (!initialized) {
-          const saved = value.presets.find((r) => r.id === initial);
-          setInitialized(true);
-          if (saved) {
-            apply(saved.filter, saved.id);
-            return;
-          }
-        }
-        setReport(value);
-        setBusy(false);
-      })
-      .catch((cause) => {
-        if (live) {
-          setError(errorText(cause));
-          setReport(undefined);
-          setBusy(false);
-        }
-      });
-    return () => {
-      live = false;
-    };
-  }, [filter, refresh, initialized, initial]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setBusy(true);
+        setError("");
+        void approvalsApi
+          .report(filter)
+          .then((value) => {
+            if (!live) return;
+            if (!initialized) {
+              const saved = value.presets.find((r) => r.id === initial);
+              setInitialized(true);
+              if (saved) {
+                apply(saved.filter, saved.id);
+                return;
+              }
+            }
+            setReport(value);
+            setBusy(false);
+          })
+          .catch((cause) => {
+            if (live) {
+              setError(errorText(cause));
+              setReport(undefined);
+              setBusy(false);
+            }
+          });
+        return () => {
+          live = false;
+        };
+      }),
+    [filter, refresh, initialized, initial],
+  );
 
   async function save() {
     if (!report || busy) return;
@@ -489,7 +494,7 @@ export function Analytics({
               <>
                 <label className="ap-field">
                   <span>{t("approvals.report.title")}</span>
-                  <input autoFocus value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
+                  <input ref={focusOnMount} value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
                 </label>
                 <label className="ap-field">
                   <span>{t("approvals.report.digest")}</span>

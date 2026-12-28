@@ -51,7 +51,7 @@ function server(granularity: number, drops: Set<number>) {
     assert.equal(url, "https://workspace.test/workspace-api/uploads/u");
     if (init?.method === "HEAD")
       return new Response(null, { status: 200, headers: { "Upload-Offset": String(kept.length) } });
-    const offset = Number((init?.headers as Record<string, string>)["Upload-Offset"]);
+    const offset = Number((init?.headers as Record<string, string>)?.["Upload-Offset"]);
     patches.push(offset);
     if (offset !== kept.length)
       return new Response(null, { status: 409, headers: { "Upload-Offset": String(kept.length) } });

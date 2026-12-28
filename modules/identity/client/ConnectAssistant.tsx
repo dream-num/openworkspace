@@ -44,7 +44,7 @@ function Copyable({ label, value }: { label: string; value: string }) {
         aria-label={t("identity.connect.copyOf", { what: label })}
         {...action.click("copy", copy)}
       >
-        <span role="status">{t(feedback === "copied" ? "identity.connect.copied" : "identity.connect.copy")}</span>
+        <output>{t(feedback === "copied" ? "identity.connect.copied" : "identity.connect.copy")}</output>
       </Button>
       {feedback === "failed" && <span role="alert">{t("identity.connect.copyFailed")}</span>}
     </div>

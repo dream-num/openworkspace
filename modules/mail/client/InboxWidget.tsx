@@ -9,10 +9,12 @@ import { composing, UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Archive, MailOpen, Reply } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { TextArea } from "@open-workspace/client-core/ui/TextArea";
 import { Figure, Widget, WidgetEmpty } from "@open-workspace/client-core/widget-kit";
 import type { HeldSend, Mailbox, MailMessage, MailSummary } from "@open-workspace/mail-contracts";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { mailApi } from "./api";
 import { rowActions } from "./ListActions";
 import "./inbox-widget.css";
@@ -146,7 +148,7 @@ function Answer({
         aria-label={t("mail.desk.to", { name: to })}
         placeholder={t("mail.desk.write")}
         value={text}
-        autoFocus={focus}
+        textareaRef={focus ? focusOnMount : undefined}
         readOnly={busy}
         onChange={(event) => {
           setText(event.target.value);
@@ -202,6 +204,7 @@ export default function InboxWidget({ size, compact, preview }: WidgetProps) {
   const [leaving, setLeaving] = useState<readonly string[]>([]);
   const checks = useRef(new Set<number>());
   useEffect(() => () => checks.current.forEach((timer) => window.clearTimeout(timer)), []);
+  const [sampleTime] = useState(Date.now);
   const letters = useMemo(
     (): Letter[] | undefined =>
       preview
@@ -211,7 +214,7 @@ export default function InboxWidget({ size, compact, preview }: WidgetProps) {
             from: t(`mail.desk.sample.${id}From`),
             subject: t(`mail.desk.sample.${id}`),
             preview: t(`mail.desk.sample.${id}Text`),
-            at: Date.now() - [12, 44, 1500, 1620, 3100][index] * 60000,
+            at: sampleTime - [12, 44, 1500, 1620, 3100][index] * 60000,
             unread: index < 2,
             mine: true,
             ...(id === "notes" && { person: "sample-notes", picture: "/avatars/fluent/107.webp" }),
@@ -230,7 +233,7 @@ export default function InboxWidget({ size, compact, preview }: WidgetProps) {
               mine: mail.to.includes(box.address),
             }))
             .sort((a, b) => b.at - a.at),
-    [preview, data, t],
+    [preview, data, t, sampleTime],
   );
   const count = data?.unread ?? 0;
   useWidgetReport({
@@ -625,13 +628,10 @@ export default function InboxWidget({ size, compact, preview }: WidgetProps) {
                   setWriting(typed.current.get(each.key));
                 }}
               >
-                <i
-                  role="img"
-                  aria-label={each.unread ? t("mail.desk.new") : undefined}
-                  aria-hidden={!each.unread || undefined}
-                />
+                <i aria-hidden="true" />
                 <span>
                   <b>
+                    {each.unread && <span className="sr-only">{t("mail.desk.new")}</span>}
                     <UserText>{each.subject}</UserText>
                   </b>
                   <small>
@@ -748,13 +748,14 @@ function Sheet({
       <a className="iw-title" {...open}>
         <UserText>{letter.subject}</UserText>
       </a>
-      <div className="iw-body" tabIndex={0} role="group" aria-label={t("mail.desk.text")}>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Keyboard users must be able to scroll the message body independently. */}
+      <section className="iw-body" tabIndex={0} aria-label={t("mail.desk.text")}>
         {(mail ? said(mail.text) : letter.preview).split(/\n{2,}|\n(?=.{40})/).map((part, index) => (
           <p key={index}>
             <UserText>{part}</UserText>
           </p>
         ))}
-      </div>
+      </section>
       {drafted && <p className="iw-drafted">{t("mail.desk.drafted")}</p>}
       {children(mail, draft ?? (preview && drafted ? ({} as MailMessage) : undefined), drafted)}
     </article>

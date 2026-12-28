@@ -1,6 +1,7 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { useSyncExternalStore } from "react";
-import { noiseAvailable, type NoisePreference, type ReplaceMicrophone } from "./call/noise";
+import { noiseAvailable } from "./call/noise";
+import type { NoisePreference, ReplaceMicrophone } from "./call/noise";
 
 export function NoiseCancellation({
   preference,
@@ -38,7 +39,11 @@ export function NoiseCancellation({
         {t("meet.devices.noise")}
       </label>
       {!supported && <span>{t("meet.devices.noiseUnavailable")}</span>}
-      {state.failed && <span role="status">{t("meet.devices.noiseRefused")}</span>}
+      {state.failed && (
+        <span>
+          <output>{t("meet.devices.noiseRefused")}</output>
+        </span>
+      )}
     </div>
   );
 }

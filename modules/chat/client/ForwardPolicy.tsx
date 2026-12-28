@@ -9,7 +9,8 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText } from "@open-workspace/client-core/shell";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { chatTargetCapabilities, type AdministeredTarget } from "@open-workspace/core/chat-platform-targets";
+import { chatTargetCapabilities } from "@open-workspace/core/chat-platform-targets";
+import type { AdministeredTarget } from "@open-workspace/core/chat-platform-targets";
 import type { ConfigValue, EffectiveSetting, StoredSettingState } from "@open-workspace/core/configuration";
 import { targetName } from "@open-workspace/core/recipient";
 import { useEffect, useState } from "react";
@@ -73,8 +74,8 @@ export function ForwardPolicy({
       },
     );
     void read().then(
-      (next) => {
-        if (mounted) show(next);
+      (policy) => {
+        if (mounted) show(policy);
       },
       (failure) => {
         if (mounted) setError(errorText(failure));
@@ -204,6 +205,7 @@ export function ForwardPolicy({
             <input
               type="checkbox"
               role="switch"
+              aria-checked={guests.effective.value === true}
               checked={guests.effective.value === true}
               disabled={Boolean(guests.effective.locked)}
               onChange={(event) => void save(guests, event.target.checked)}

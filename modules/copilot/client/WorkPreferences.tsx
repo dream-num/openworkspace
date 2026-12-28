@@ -5,9 +5,11 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { Card } from "@open-workspace/client-core/ui/Card";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { ChartColumn, Clock3, FactCheck, SlidersHorizontal, Video } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import { wakeIntervalMinutes, type WakePreview } from "@open-workspace/copilot-contracts";
+import { wakeIntervalMinutes } from "@open-workspace/copilot-contracts";
+import type { WakePreview } from "@open-workspace/copilot-contracts";
 import type { ConfigLayer } from "@open-workspace/core/configuration";
 import { repeatIntervalLabel } from "@open-workspace/intl/recurrence";
 import { useCallback, useEffect, useState } from "react";
@@ -41,9 +43,13 @@ export function ApprovalRule() {
     for (const entry of found.flat()) if (!flows.has(entry.flow)) flows.set(entry.flow, entry);
     setAsked([...flows.values()]);
   }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
   if (!rule) return null;
   const choose = (flows: string[]) =>
     actions.run("choose", async () => {
@@ -68,7 +74,7 @@ export function ApprovalRule() {
       .map((flow) => ({ flow })),
   ];
   return (
-    <section className="ag-setting" role="group" aria-labelledby="ag-approvals" aria-busy={!!actions.pending}>
+    <fieldset className="ow-group ag-setting" aria-labelledby="ag-approvals" aria-busy={!!actions.pending}>
       <div className="ag-setting-row">
         <div>
           <h3 id="ag-approvals">
@@ -107,7 +113,7 @@ export function ApprovalRule() {
           {problem}
         </p>
       )}
-    </section>
+    </fieldset>
   );
 }
 
@@ -149,9 +155,13 @@ function PersonalWakeCadence({ onSaved }: { onSaved: () => void }) {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   const parsed = Number(minutes);
   // Without an explicit minimum the inherited schedule sets the floor. A personal
@@ -160,24 +170,28 @@ function PersonalWakeCadence({ onSaved }: { onSaved: () => void }) {
     state?.minSource === "default" ? (state.source === "user" ? undefined : state.effectiveMinutes) : state?.minMinutes;
   const minMinutes = minimum ?? wakeIntervalMinutes.minimum;
   const valid = !!state && Number.isInteger(parsed) && parsed >= minMinutes && parsed <= wakeIntervalMinutes.maximum;
-  useEffect(() => {
-    if (!valid) {
-      setPreview(undefined);
-      return;
-    }
-    let cancelled = false;
-    void callCapability<WakePreview>("copilot.wake.preview", { scope: "person", wakeMinutes: parsed }).then(
-      (res) => {
-        if (!cancelled) setPreview(res);
-      },
-      () => {
-        if (!cancelled) setPreview(undefined);
-      },
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [parsed, valid]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!valid) {
+          setPreview(undefined);
+          return;
+        }
+        let cancelled = false;
+        void callCapability<WakePreview>("copilot.wake.preview", { scope: "person", wakeMinutes: parsed }).then(
+          (res) => {
+            if (!cancelled) setPreview(res);
+          },
+          () => {
+            if (!cancelled) setPreview(undefined);
+          },
+        );
+        return () => {
+          cancelled = true;
+        };
+      }),
+    [parsed, valid],
+  );
 
   if (!state) return null;
 
@@ -262,8 +276,8 @@ function PersonalWakeCadence({ onSaved }: { onSaved: () => void }) {
         </p>
       )}
       {notice && (
-        <p className="cp-bp-ok" role="status">
-          {notice}
+        <p className="cp-bp-ok">
+          <output>{notice}</output>
         </p>
       )}
       {problem && (
@@ -384,6 +398,7 @@ export default function WorkPreferences() {
           </div>
           <div
             className="ag-meter"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A nested fill shows quota saturation even when the configured budget is zero.
             role="meter"
             aria-label={t("copilot.work.budget")}
             aria-valuemin={0}

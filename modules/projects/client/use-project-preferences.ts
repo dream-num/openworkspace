@@ -2,7 +2,9 @@ import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { errorText } from "@open-workspace/client-core/shell";
-import { PROJECT_CAPABILITIES, PROJECT_EVENTS, type ProjectPreferences } from "@open-workspace/core/projects";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { PROJECT_CAPABILITIES, PROJECT_EVENTS } from "@open-workspace/core/projects";
+import type { ProjectPreferences } from "@open-workspace/core/projects";
 import { createContext, useContext, useCallback, useEffect, useRef, useState } from "react";
 
 type Snapshot = { version: number; value: ProjectPreferences };
@@ -26,14 +28,18 @@ export function useProjectPreferences(scope: string) {
       if (request === generation.current) setError(errorText(reason));
     }
   }, [key, scope]);
-  useEffect(() => {
-    void refresh();
-    window.addEventListener("focus", refresh);
-    return () => {
-      generation.current++;
-      window.removeEventListener("focus", refresh);
-    };
-  }, [refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void refresh();
+        window.addEventListener("focus", refresh);
+        return () => {
+          generation.current++;
+          window.removeEventListener("focus", refresh);
+        };
+      }),
+    [refresh],
+  );
   useLiveEvents([PROJECT_EVENTS.preferencesSaved], refresh, refresh);
   async function save(value: ProjectPreferences) {
     if (busy || !current) return false;

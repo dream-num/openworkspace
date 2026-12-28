@@ -2,6 +2,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { Phone } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { AgentCallingSettings, AgentConversation } from "@open-workspace/copilot-contracts";
@@ -46,26 +47,34 @@ function SettingsForm() {
     };
   }, [zone]);
   const day = enabled && at ? at.slice(0, 10) : "";
-  useEffect(() => {
-    let here = true;
-    setEvents([]);
-    if (day) {
-      const from = time.toInstant(day + "T00:00:00", zone, icalendarDstPolicy).instant;
-      const to = time.toInstant(addDays(day, 1) + "T00:00:00", zone, icalendarDstPolicy).instant;
-      void callCapability<{ occurrences: CalendarEvent[] }>("calendar.event.list", { from, to, timeZone: zone }).then(
-        ({ occurrences }) => {
-          if (here)
-            setEvents([
-              ...new Map(occurrences.filter((item) => !item.hidden).map((item) => [item.event, item])).values(),
-            ]);
-        },
-        () => undefined,
-      );
-    }
-    return () => {
-      here = false;
-    };
-  }, [day, zone]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let here = true;
+        setEvents([]);
+        if (day) {
+          const from = time.toInstant(day + "T00:00:00", zone, icalendarDstPolicy).instant;
+          const to = time.toInstant(addDays(day, 1) + "T00:00:00", zone, icalendarDstPolicy).instant;
+          void callCapability<{ occurrences: CalendarEvent[] }>("calendar.event.list", {
+            from,
+            to,
+            timeZone: zone,
+          }).then(
+            ({ occurrences }) => {
+              if (here)
+                setEvents([
+                  ...new Map(occurrences.filter((item) => !item.hidden).map((item) => [item.event, item])).values(),
+                ]);
+            },
+            () => undefined,
+          );
+        }
+        return () => {
+          here = false;
+        };
+      }),
+    [day, zone],
+  );
   async function save() {
     if (!saved || busy) return;
     setProblem("");
@@ -148,7 +157,11 @@ function SettingsForm() {
           {t("copilot.call.save")}
         </button>
       </fieldset>
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <p>
+          <output>{notice}</output>
+        </p>
+      )}
       {problem && <p role="alert">{problem}</p>}
     </form>
   );

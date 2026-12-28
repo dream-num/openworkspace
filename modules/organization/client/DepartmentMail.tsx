@@ -61,7 +61,7 @@ export function DepartmentMail({ group, saved }: { group: Group; saved: () => vo
           {t("organization.groups.departmentHelp")}
           {group.email && <> {t("organization.groups.stopMailHint")}</>}
         </p>
-        {done && <span role="status">{t("organization.groups.mailSaved")}</span>}
+        {done && <output>{t("organization.groups.mailSaved")}</output>}
         <Failure text={error} />
       </form>
       {confirm && (

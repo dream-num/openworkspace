@@ -1,4 +1,5 @@
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 import { resetOrganizationLanguage, resetPreferences, setLanguage } from "./support/localization";
 import { offerCapabilities, downloadSnapshot, editorMenu, openProduct, startEmpty, tool } from "./support/workspace";
 
@@ -262,12 +263,10 @@ test("an existing form can retry loading, add different field types and re-add a
     if (chinese) await page.reload();
     await button(chinese ? "添加智能表格字段" : "Add smart table fields").click();
     await expect(dialog.getByRole("alert")).toContainText(chinese ? "无法加载字段" : "Couldn’t load the fields");
-    await test
-      .info()
-      .attach(chinese ? "retry-zh" : "retry-en", {
-        contentType: "image/png",
-        body: await page.screenshot({ animations: "disabled" }),
-      });
+    await test.info().attach(chinese ? "retry-zh" : "retry-en", {
+      contentType: "image/png",
+      body: await page.screenshot({ animations: "disabled" }),
+    });
     await button(chinese ? "重新加载字段" : "Reload fields").click();
     await expect(dialog.getByLabel(/Topics/)).toBeEnabled();
     if (!chinese) await button("Cancel").click();
@@ -467,12 +466,10 @@ test("Chinese templates fit a phone and open with matching questions and artwork
   await picker.getByRole("button", { name: "更多选项" }).click();
   const fromUrl = page.getByRole("menuitem", { name: "通过网址添加" });
   await expect(fromUrl).toBeVisible();
-  await test
-    .info()
-    .attach("mobile-header-more", {
-      contentType: "image/png",
-      body: await page.screenshot({ animations: "disabled" }),
-    });
+  await test.info().attach("mobile-header-more", {
+    contentType: "image/png",
+    body: await page.screenshot({ animations: "disabled" }),
+  });
   await fromUrl.click();
   await picker.getByLabel("封面图片网址").fill("bad");
   await expect(picker.getByRole("alert")).toContainText("请输入 HTTP");
@@ -1389,7 +1386,7 @@ test("late options cannot appear on a different card or overwrite manual edits",
   });
   const generate = page.getByRole("button", { name: "Generate options with AI" });
   await generate.first().click();
-  await expect(page.locator(".fm-ai-options [role=status]")).toBeVisible();
+  await expect(page.locator(".fm-ai-options").getByRole("status")).toBeVisible();
   await generate.last().click();
   await expect(page.getByRole("button", { name: "Evening" })).toBeVisible();
   const lateResponse = page.waitForResponse((r) => r.url().endsWith("/forms.ai.suggest"));

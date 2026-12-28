@@ -3,6 +3,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type {
   AiReleaseRecord,
@@ -12,7 +13,8 @@ import type {
   ReleaseRolloutRecord,
   TrainedAssetSummary,
 } from "@open-workspace/core/process-ops";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 interface DeptSummary {
   id: string;
@@ -114,18 +116,22 @@ export default function ReleasesTab({ canManageLearning = true }: { canManageLea
     }
   }, []);
 
-  useEffect(() => {
-    void loadAll();
-    try {
-      const pendingNotice = sessionStorage.getItem("ow.models.releasesNotice");
-      if (pendingNotice) {
-        sessionStorage.removeItem("ow.models.releasesNotice");
-        setStatusNote(pendingNotice);
-      }
-    } catch {
-      // Ignore storage read errors.
-    }
-  }, [loadAll]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadAll();
+        try {
+          const pendingNotice = sessionStorage.getItem("ow.models.releasesNotice");
+          if (pendingNotice) {
+            sessionStorage.removeItem("ow.models.releasesNotice");
+            setStatusNote(pendingNotice);
+          }
+        } catch {
+          // Ignore storage read errors.
+        }
+      }),
+    [loadAll],
+  );
 
   const formatUsd = (amount: number) =>
     displayMoney(amount, "USD", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
@@ -429,7 +435,7 @@ export default function ReleasesTab({ canManageLearning = true }: { canManageLea
   const latestFailedReplay = replays.find((r) => !r.passed && r.failingCases.length > 0);
 
   return (
-    <div className="md-learning" role="region" aria-label={t("models.tab.releases")}>
+    <section className="md-learning" aria-label={t("models.tab.releases")}>
       <p className="ad-message">{t("models.releases.lead")}</p>
       {failure && (
         <p className="ad-error" role="alert">
@@ -437,13 +443,13 @@ export default function ReleasesTab({ canManageLearning = true }: { canManageLea
         </p>
       )}
       {statusNote && (
-        <p className="md-notice" role="status">
-          {statusNote}
+        <p className="md-notice">
+          <output>{statusNote}</output>
         </p>
       )}
       {abEvalNote && (
-        <p className="md-notice" role="status">
-          {abEvalNote}
+        <p className="md-notice">
+          <output>{abEvalNote}</output>
         </p>
       )}
 
@@ -586,7 +592,7 @@ export default function ReleasesTab({ canManageLearning = true }: { canManageLea
         )}
 
         {latestFailedReplay && (
-          <div role="region" aria-label={t("models.releases.failingCases")}>
+          <section aria-label={t("models.releases.failingCases")}>
             <h3>{t("models.releases.failingCases")}</h3>
             <ul className="md-sample-list">
               {latestFailedReplay.failingCases.slice(0, 5).map((fc) => (
@@ -599,7 +605,7 @@ export default function ReleasesTab({ canManageLearning = true }: { canManageLea
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         )}
       </section>
 
@@ -851,9 +857,9 @@ export default function ReleasesTab({ canManageLearning = true }: { canManageLea
           </div>
         </form>
         {rolloutFeedbackOffer && rolloutFeedbackOffer.departmentIds.length > 0 && canStartRolloutFeedback && (
-          <div
+          <section
             className="md-notice md-offer"
-            role="region"
+
             aria-label={t("models.releases.feedbackOfferTitle")}
             data-testid="rollout-feedback-offer"
           >
@@ -873,7 +879,7 @@ export default function ReleasesTab({ canManageLearning = true }: { canManageLea
             >
               {t("models.releases.startFeedbackRequest")}
             </button>
-          </div>
+          </section>
         )}
         {rollouts.length > 0 && (
           <table className="ad-table md-table">
@@ -1034,6 +1040,6 @@ export default function ReleasesTab({ canManageLearning = true }: { canManageLea
           </table>
         )}
       </section>
-    </div>
+    </section>
   );
 }

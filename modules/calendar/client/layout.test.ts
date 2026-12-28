@@ -18,8 +18,8 @@ import {
   routeOf,
   snapMinutes,
   step,
-  type Placed,
 } from "./layout.ts";
+import type { Placed } from "./layout.ts";
 
 const time = createTimeService();
 const inNewYork = (at: string) => time.toLocal(at, "America/New_York");

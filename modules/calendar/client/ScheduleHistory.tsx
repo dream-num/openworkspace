@@ -4,7 +4,8 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { ChangeHistory } from "@open-workspace/client-core/ui/ChangeHistory";
 import type { ScheduleChange } from "@open-workspace/core/projects";
 import { createTimeService } from "@open-workspace/intl/time";
-import { todosApi, type Todo } from "./todos";
+import { todosApi } from "./todos";
+import type { Todo } from "./todos";
 
 const clock = createTimeService();
 

@@ -7,7 +7,8 @@ import { usePendingAction } from "@open-workspace/client-core/ui/usePendingActio
 import type { MeetingMinutesPostView } from "@open-workspace/core/call-after-meeting";
 import { conversationRoute } from "@open-workspace/core/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { MEET_EVENTS, type MeetingView } from "./common";
+import { MEET_EVENTS } from "./common";
+import type { MeetingView } from "./common";
 
 /*
  * After-the-meeting host controls (MA9; AGH-180, HAT-61):
@@ -119,6 +120,7 @@ export function AfterMeetingControls({
           role="switch"
           data-testid="after-meeting-review-toggle"
           checked={reviewBeforePost}
+          aria-checked={reviewBeforePost}
           disabled={busy}
           aria-label={t("meet.afterMeeting.reviewBeforePost")}
           onChange={(event) => {
@@ -213,6 +215,7 @@ export function MinutesPosts({ meeting, call }: { meeting: MeetingView; call?: s
           key={`${post.call}:${post.summary}`}
           className="mam-card mam-pending"
           data-testid="minutes-pending-review"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The minutes announcement groups a paragraph and a row of actions.
           role="status"
         >
           <p className="mam-card-title">{t("meet.afterMeeting.pendingReview")}</p>
@@ -239,6 +242,7 @@ export function MinutesPosts({ meeting, call }: { meeting: MeetingView; call?: s
           key={`${post.call}:${post.summary}`}
           className="mam-card mam-posted"
           data-testid="minutes-posted"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The minutes announcement groups a paragraph and a row of actions.
           role="status"
         >
           <p className="mam-card-title">{t("meet.afterMeeting.posted")}</p>

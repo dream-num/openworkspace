@@ -2,6 +2,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
@@ -53,9 +54,13 @@ export default function AdminProtected() {
       setFailure(errorText(error));
     }
   }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   async function attempt(work: () => Promise<unknown>) {
     setFailure("");
@@ -155,6 +160,7 @@ export default function AdminProtected() {
               type="checkbox"
               role="switch"
               checked={setting.exportVerify}
+              aria-checked={setting.exportVerify}
               onChange={(event) => setSetting({ ...setting, exportVerify: event.target.checked })}
             />
             {t("drive.protected.exportVerify")}

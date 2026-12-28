@@ -32,7 +32,7 @@ export function ComparisonPageTabs(input: {
                 option.status === "delete" && "border-diff-delete/45 text-diff-delete",
                 option.status === "update" && "border-diff-update/45 text-diff-update",
                 active &&
-                  "z-[1] h-[33px] border-border bg-card text-foreground shadow-[inset_0_2px_0_var(--comparison-tab-accent)]",
+                  "z-1 h-[33px] border-border bg-card text-foreground shadow-[inset_0_2px_0_var(--comparison-tab-accent)]",
                 active && option.status === "insert" && "[--comparison-tab-accent:var(--color-diff-insert)]",
                 active && option.status === "delete" && "[--comparison-tab-accent:var(--color-diff-delete)]",
                 active && option.status === "update" && "[--comparison-tab-accent:var(--color-diff-update)]",

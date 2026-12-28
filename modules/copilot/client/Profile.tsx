@@ -4,8 +4,10 @@ import { download } from "@open-workspace/client-core/shell";
 import { Download, Import, Lock } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { profileStyles, type ProfileInEffect, type ProfileItem } from "@open-workspace/copilot-contracts";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { profileStyles } from "@open-workspace/copilot-contracts";
+import type { ProfileInEffect, ProfileItem } from "@open-workspace/copilot-contracts";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 /*
  * The person's agent.md (COP-06, COP-07, SAT-03): each item with the value in effect and where it comes from, the ones
@@ -45,7 +47,13 @@ export function Profile() {
   if (!read)
     return (
       <div className="cp-profile">
-        {error ? <p role="status">{error}</p> : <LoadingBar label={t("copilot.loading")} />}
+        {error ? (
+          <p>
+            <output>{error}</output>
+          </p>
+        ) : (
+          <LoadingBar label={t("copilot.loading")} />
+        )}
       </div>
     );
   const { items, policy } = read.profile;
@@ -168,7 +176,8 @@ export function Profile() {
         />
       ))}
       {outcome && (
-        <div className="cp-outcome" role="status">
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The live card contains block content that cannot go inside the phrasing-only output element.
+        <div role="status" className="cp-outcome">
           <p>{t("copilot.profile.saved")}</p>
           {outcome.lines.map((line) => (
             <p key={line} className="cp-skipped">

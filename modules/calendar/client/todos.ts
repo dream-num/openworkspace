@@ -1,6 +1,7 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import type { Instant, LocalDateTime, PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import { conversationRoute, documentRoute } from "@open-workspace/core/navigation";
+import type { ScheduleChange } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { capability } from "./api";
 
@@ -24,7 +25,7 @@ export interface TodoList {
   version: number;
 }
 export interface Todo {
-  scheduleChanges?: import("@open-workspace/core/projects").ScheduleChange[];
+  scheduleChanges?: ScheduleChange[];
   id: string;
   list: string;
   owner: PersonRef;

@@ -4,7 +4,8 @@ import {
   OFFICE_MENTION_WITHOUT_NOTIFYING,
   officeCommentMentionProperties,
 } from "@open-workspace/core/office-mention";
-import { CustomRangeType, type ICustomRange, type IDocumentBody } from "@univerjs/core";
+import { CustomRangeType } from "@univerjs/core";
+import type { ICustomRange, IDocumentBody } from "@univerjs/core";
 import type { IThreadComment, IThreadCommentDataSource } from "@univerjs/thread-comment";
 import { withoutSpan } from "./mention-text.ts";
 

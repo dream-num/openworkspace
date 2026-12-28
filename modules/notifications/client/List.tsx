@@ -1,6 +1,7 @@
 import { useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
-import { appFor, StaticIdentity, type AppIdentity } from "@open-workspace/client-core/apps";
+import { appFor, StaticIdentity } from "@open-workspace/client-core/apps";
+import type { AppIdentity } from "@open-workspace/client-core/apps";
 import { attentionText, openAttentionDetail } from "@open-workspace/client-core/attention";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { activityCalendar, displayDateFormatter } from "@open-workspace/client-core/model";
@@ -8,12 +9,15 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { Bell, Check, ChevronDown, Ellipsis, Mail, Undo2, X } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
+import { Menu } from "@open-workspace/client-core/ui/Menu";
+import type { MenuEntry } from "@open-workspace/client-core/ui/Menu";
 import type { AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import { isAttentionTodo } from "@open-workspace/core/attention";
 import type { AttentionItemView } from "@open-workspace/core/attention";
-import { Fragment, useEffect, useRef, useState, type MouseEvent } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import type { MouseEvent } from "react";
 import {
   addressOf,
   documentTarget,
@@ -25,8 +29,8 @@ import {
   setUnread,
   sourceName,
   useVersion,
-  type AttentionFilterStatus,
 } from "./data";
+import type { AttentionFilterStatus } from "./data";
 import { NoticeReview, reviewFor } from "./NoticeReview";
 
 /*
@@ -44,7 +48,7 @@ export function NotificationFilters({
 }) {
   const t = useT();
   return (
-    <div className="nt-filter" role="group" aria-label={t("notifications.show")}>
+    <fieldset className="ow-group nt-filter" aria-label={t("notifications.show")}>
       <button type="button" aria-pressed={status === "all"} onClick={() => onChange("all")}>
         {t("notifications.all")}
       </button>
@@ -60,7 +64,7 @@ export function NotificationFilters({
       <button type="button" aria-pressed={status === "dismissed"} onClick={() => onChange("dismissed")}>
         {t("notifications.attention.state.dismissed")}
       </button>
-    </div>
+    </fieldset>
   );
 }
 
@@ -114,10 +118,10 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
   const [loadingMore, setLoadingMore] = useState(false);
   const [failure, setFailure] = useState("");
 
-  useEffect(() => {
+  if (useInputsChanged(status, kind, app)) {
     setScrollEnabled(false);
     setFailure("");
-  }, [status, kind, app]);
+  }
 
   useEffect(() => {
     let current = true;
@@ -279,8 +283,10 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
             >
               {review ? (
                 <div className="nt-review">
+                  {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- The wrapper isolates nested review controls from the parent row click. */}
                   <div className="nt-review-head" onClick={(event) => event.stopPropagation()}>
                     {entry.readAt === undefined && (
+                      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The CSS unread dot needs a text alternative for screen readers.
                       <span className="nt-dot" role="img" aria-label={t("notifications.unread")} />
                     )}
                     <span className="nt-title">{t("notifications.followUps")}</span>
@@ -375,6 +381,7 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
                     </span>
                   </span>
                   {entry.readAt === undefined && (
+                    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The CSS unread dot needs a text alternative for screen readers.
                     <span className="nt-dot" role="img" aria-label={t("notifications.unread")} />
                   )}
                 </a>
@@ -452,9 +459,9 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
         </button>
       )}
       {!changing && scrollEnabled && (loadingMore || loadMore) && (
-        <span className="nt-scroll-status" role="status">
+        <output className="nt-scroll-status">
           {loadingMore ? <LoadingBar label={t("notifications.loading")} /> : t("notifications.scrollMore")}
-        </span>
+        </output>
       )}
     </>
   );

@@ -5,13 +5,8 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { Bell } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { pendingButton, usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import {
-  highlightFormats,
-  highlightSources,
-  type ChatHighlight,
-  type HighlightFormat,
-  type HighlightPreferences,
-} from "@open-workspace/copilot-contracts";
+import { highlightFormats, highlightSources } from "@open-workspace/copilot-contracts";
+import type { ChatHighlight, HighlightFormat, HighlightPreferences } from "@open-workspace/copilot-contracts";
 import { useEffect, useRef, useState } from "react";
 import "./agent-call.css";
 
@@ -81,7 +76,11 @@ export function HighlightSettings({ preferences }: { preferences: HighlightPrefe
             {t("copilot.highlight.save")}
           </button>
         </fieldset>
-        {status && <p role="status">{status}</p>}
+        {status && (
+          <p>
+            <output>{status}</output>
+          </p>
+        )}
         {error && <p role="alert">{error}</p>}
       </form>
     </details>
@@ -131,7 +130,7 @@ export function HighlightCard({
         ...(selected === "todo" ? {} : { format: selected }),
       });
       if (!mounted.current) return;
-      if (plan) window.location.hash = "/calendar/tasks/item/" + encodeURIComponent(output.id);
+      if (plan) window.location.assign("#/calendar/tasks/item/" + encodeURIComponent(output.id));
       else setResult(output);
     } catch (failure) {
       setError(String(failure));
@@ -151,7 +150,7 @@ export function HighlightCard({
       );
       if (!mounted.current) return;
       const route = await prepare({ ...draft, revision });
-      if (route && mounted.current) window.location.hash = route;
+      if (route && mounted.current) window.location.assign(route.startsWith("#") ? route : "#" + route);
       else setError(t("copilot.highlight.cannotDraft"));
     } catch (failure) {
       setError(String(failure));
@@ -182,11 +181,21 @@ export function HighlightCard({
       {revision && (
         <>
           <div className="cp-card-actions">
-            <Button variant="outlined" size="sm" {...actions.click("plan", () => create(true))}>
+            <Button
+              variant="outlined"
+              size="sm"
+              {...actions.button("plan")}
+              onClick={() => actions.run("plan", () => create(true))}
+            >
               {t("copilot.highlight.plan")}
             </Button>
             {prepare && (
-              <Button variant="outlined" size="sm" {...actions.click("reply", reply)}>
+              <Button
+                variant="outlined"
+                size="sm"
+                {...actions.button("reply")}
+                onClick={() => actions.run("reply", reply)}
+              >
                 {t("copilot.highlight.draftReply")}
               </Button>
             )}
@@ -217,7 +226,7 @@ export function HighlightCard({
                 {t("copilot.highlight.open")}
               </Button>
             ) : (
-              <Button variant="filled" {...actions.click("create", create)}>
+              <Button variant="filled" {...actions.button("create")} onClick={() => actions.run("create", create)}>
                 {t("copilot.highlight.create")}
               </Button>
             )}
@@ -225,10 +234,14 @@ export function HighlightCard({
         </>
       )}
       <div className="cp-card-actions">
-        <Button size="sm" {...actions.click("snooze", () => hide(Date.now() + 60 * 60_000))}>
+        <Button
+          size="sm"
+          {...actions.button("snooze")}
+          onClick={() => actions.run("snooze", () => hide(Date.now() + 60 * 60_000))}
+        >
           {t("copilot.highlight.snooze")}
         </Button>
-        <Button size="sm" {...actions.click("dismiss", () => hide(0))}>
+        <Button size="sm" {...actions.button("dismiss")} onClick={() => actions.run("dismiss", () => hide(0))}>
           {t("copilot.highlight.dismiss")}
         </Button>
       </div>

@@ -1,6 +1,7 @@
 import { useSession } from "@open-workspace/client-core/account";
 import type { AdminPageProps } from "@open-workspace/client-core/admin";
-import { applyBrand, useBrand, type Brand, type BrandLink } from "@open-workspace/client-core/brand";
+import { applyBrand, useBrand } from "@open-workspace/client-core/brand";
+import type { Brand, BrandLink } from "@open-workspace/client-core/brand";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
@@ -10,14 +11,16 @@ import {
   normalizeSoundPack,
   playWorkspaceSound,
   SOUND_PACKS,
-  type SoundPackId,
 } from "@open-workspace/client-core/sound";
+import type { SoundPackId } from "@open-workspace/client-core/sound";
 import { UserText } from "@open-workspace/client-core/text";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { ConfigLayer } from "@open-workspace/core/configuration";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import "./brand.css";
 
 /*
@@ -135,12 +138,12 @@ export default function BrandPage(_props: AdminPageProps) {
     setError(undefined);
   }, []);
   const load = useCallback(() => {
-    callCapability<Settings>("admin.brand.settings.get").then(
-      (answer) => {
+    callCapability<Settings>("admin.brand.settings.get")
+      .then((answer) => {
         show(answer);
         setFailure(undefined);
-      },
-      (refusal: unknown) =>
+      })
+      .catch((refusal: unknown) =>
         setFailure(
           refusal instanceof CapabilityRefusal && (refusal.code === "forbidden" || refusal.code === "unauthenticated")
             ? t("admin.notAdministrator")
@@ -148,7 +151,7 @@ export default function BrandPage(_props: AdminPageProps) {
               ? t("admin.noServer")
               : errorText(refusal),
         ),
-    );
+      );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [show]);
   useEffect(load, [load]);
@@ -162,27 +165,30 @@ export default function BrandPage(_props: AdminPageProps) {
 
   // A color is measured as it is typed, a moment after the last key.
   const color = draft?.color.trim().toLowerCase() ?? "";
-  useEffect(() => {
-    if (!HEX.test(color)) {
-      setCheck(undefined);
-      return;
-    }
-    let live = true;
-    const wait = window.setTimeout(() => {
-      callCapability<ColorCheck>("admin.brand.color.check", { color }).then(
-        (answer) => {
-          if (live) setCheck(answer);
-        },
-        () => {
-          if (live) setCheck(undefined);
-        },
-      );
-    }, 200);
-    return () => {
-      live = false;
-      window.clearTimeout(wait);
-    };
-  }, [color]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!HEX.test(color)) {
+          setCheck(undefined);
+          return;
+        }
+        let live = true;
+        const wait = window.setTimeout(() => {
+          callCapability<ColorCheck>("admin.brand.color.check", { color })
+            .then((answer) => {
+              if (live) setCheck(answer);
+            })
+            .catch(() => {
+              if (live) setCheck(undefined);
+            });
+        }, 200);
+        return () => {
+          live = false;
+          window.clearTimeout(wait);
+        };
+      }),
+    [color],
+  );
   const measured = check?.color === color ? check : undefined;
   const colorProblem =
     color !== "" && !HEX.test(color) ? "form" : measured && !measured.readable ? "contrast" : undefined;
@@ -512,41 +518,44 @@ export default function BrandPage(_props: AdminPageProps) {
             </div>
             <div
               id="brand-color-measure"
-              role="status"
               className={colorProblem ? "ad-error ad-brand-measure" : "ad-hint ad-brand-measure"}
             >
-              {colorProblem === "form" ? (
-                t("admin.brand.colorForm")
-              ) : measured && !measured.readable ? (
-                <>
-                  <span>
-                    {t(
-                      measured.onTint < measured.needed
-                        ? "admin.brand.colorUnreadableOnTint"
-                        : "admin.brand.colorUnreadableUnderWhite",
-                      {
-                        ratio: contrastRatio(measured.onTint < measured.needed ? measured.onTint : measured.underWhite),
-                        needed: measured.needed,
-                      },
+              <output>
+                {colorProblem === "form" ? (
+                  t("admin.brand.colorForm")
+                ) : measured && !measured.readable ? (
+                  <>
+                    <span>
+                      {t(
+                        measured.onTint < measured.needed
+                          ? "admin.brand.colorUnreadableOnTint"
+                          : "admin.brand.colorUnreadableUnderWhite",
+                        {
+                          ratio: contrastRatio(
+                            measured.onTint < measured.needed ? measured.onTint : measured.underWhite,
+                          ),
+                          needed: measured.needed,
+                        },
+                      )}
+                    </span>
+                    {measured.nearest && (
+                      <button type="button" className="ad-button" onClick={() => edit({ color: measured.nearest! })}>
+                        {t("admin.brand.colorUseNearest", { color: measured.nearest })}
+                      </button>
                     )}
-                  </span>
-                  {measured.nearest && (
-                    <button type="button" className="ad-button" onClick={() => edit({ color: measured.nearest! })}>
-                      {t("admin.brand.colorUseNearest", { color: measured.nearest })}
-                    </button>
-                  )}
-                </>
-              ) : measured ? (
-                t("admin.brand.colorReadable", {
-                  onTint: contrastRatio(measured.onTint),
-                  underWhite: contrastRatio(measured.underWhite),
-                  needed: measured.needed,
-                })
-              ) : color === "" ? (
-                t("admin.brand.colorNone")
-              ) : (
-                ""
-              )}
+                  </>
+                ) : measured ? (
+                  t("admin.brand.colorReadable", {
+                    onTint: contrastRatio(measured.onTint),
+                    underWhite: contrastRatio(measured.underWhite),
+                    needed: measured.needed,
+                  })
+                ) : color === "" ? (
+                  t("admin.brand.colorNone")
+                ) : (
+                  ""
+                )}
+              </output>
             </div>
             {source("color")}
           </div>
@@ -619,9 +628,8 @@ export default function BrandPage(_props: AdminPageProps) {
                   </option>
                 ))}
               </SelectControl>
-              <div
-                className="ad-actions ad-brand-sound-preview"
-                role="group"
+              <fieldset
+                className="ow-group ad-actions ad-brand-sound-preview"
                 aria-label={t("admin.brand.soundPreview")}
               >
                 <button
@@ -645,7 +653,7 @@ export default function BrandPage(_props: AdminPageProps) {
                 >
                   {t("admin.brand.soundPreviewVoice")}
                 </button>
-              </div>
+              </fieldset>
               {source("sound")}
             </div>
           </section>
@@ -655,7 +663,7 @@ export default function BrandPage(_props: AdminPageProps) {
             <h3 id="brand-navigation">{t("admin.brand.navigation")}</h3>
             <p>{t("admin.brand.navigationHint", { count: limits.links })}</p>
           </div>
-          <div className="ad-setting-body" role="group" aria-labelledby="brand-navigation">
+          <fieldset className="ow-group ad-setting-body" aria-labelledby="brand-navigation">
             {draft.navigation.length === 0 && <div className="ad-value">{t("admin.none")}</div>}
             {draft.navigation.map((link, index) => (
               <div key={index} className="ad-brand-link">
@@ -702,7 +710,7 @@ export default function BrandPage(_props: AdminPageProps) {
               </button>
             </div>
             {source("navigation")}
-          </div>
+          </fieldset>
         </section>
       </div>
 
@@ -717,8 +725,8 @@ export default function BrandPage(_props: AdminPageProps) {
         </div>
       )}
       {saved && !changed && !error && (
-        <p className="ad-hint ad-brand-result" role="status">
-          {t("admin.brand.saved")}
+        <p className="ad-hint ad-brand-result">
+          <output>{t("admin.brand.saved")}</output>
         </p>
       )}
       <div className="ad-actions ad-brand-save">

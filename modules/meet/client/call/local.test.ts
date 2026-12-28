@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { CallAction, TrackSource } from "@open-workspace/core/call";
 import type { DeviceProblem } from "./devices.ts";
-import { createLocalMedia, type Captured, type LocalChoice, type LocalSource } from "./local.ts";
+import { createLocalMedia } from "./local.ts";
+import type { Captured, LocalChoice, LocalSource } from "./local.ts";
 import type { CallMedia, CallMediaState } from "./session.ts";
 
 /*
@@ -84,7 +85,7 @@ function sessionOf(initial: Partial<CallMediaState> = {}) {
   };
   const set = (patch: Partial<CallMediaState>) => {
     state = { ...state, ...patch };
-    for (const listener of [...listeners]) listener();
+    for (const listener of Array.from(listeners)) listener();
   };
   const refused = (what: string) => {
     if (refuse.has(what)) throw refuse.get(what);

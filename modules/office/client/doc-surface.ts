@@ -1,4 +1,5 @@
-import { capability, providerId, type EditorSurface } from "@open-workspace/client-core/surface";
+import { capability, providerId } from "@open-workspace/client-core/surface";
+import type { EditorSurface } from "@open-workspace/client-core/surface";
 import type { Nullable } from "@univerjs/core";
 
 export function documentSurface(

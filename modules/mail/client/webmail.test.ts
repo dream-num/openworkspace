@@ -1,14 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  addDraftAttachments,
-  addressList,
-  draftHtml,
-  draftsOf,
-  draftText,
-  reopenDraftBody,
-  type Draft,
-} from "./drafts.ts";
+import { addDraftAttachments, addressList, draftHtml, draftsOf, draftText, reopenDraftBody } from "./drafts.ts";
+import type { Draft } from "./drafts.ts";
 import { mailboxAnswers } from "./scope.ts";
 import { asksSomething, parseSearch, searchText } from "./search.ts";
 

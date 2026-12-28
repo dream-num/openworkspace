@@ -1,21 +1,20 @@
-import { appById, type FileViewProps } from "@open-workspace/client-core/apps";
+import { appById } from "@open-workspace/client-core/apps";
+import type { FileViewProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDateTime } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { ArrowLeft } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { MeetingSummary, RecordingView, Transcript } from "@open-workspace/core/call-artifacts";
 import { useEffect, useMemo, useState } from "react";
-import {
-  loadTranscriptSegmentAnchor,
-  parseRecordingFileAnchorQuery,
-  type ResolvedTranscriptSegment,
-  type TranscriptAnchorRouteTarget,
-} from "./knowledge-navigation";
+import { loadTranscriptSegmentAnchor, parseRecordingFileAnchorQuery } from "./knowledge-navigation";
+import type { ResolvedTranscriptSegment, TranscriptAnchorRouteTarget } from "./knowledge-navigation";
 import { useRecordingResult } from "./recording-result";
-import { RecordingPlayback, type CitedMinutes, type CitedSpeech } from "./RecordingPlayback";
+import { RecordingPlayback } from "./RecordingPlayback";
+import type { CitedMinutes, CitedSpeech } from "./RecordingPlayback";
 import { TranscriptPassages } from "./TranscriptPassages";
 import "./meet.css";
 
@@ -102,17 +101,21 @@ export function TranscriptSource({ target }: { target: TranscriptAnchorRouteTarg
   const t = useT();
   const targetKey = anchorTargetKey(target);
   const [resolved, setResolved] = useState<ResolvedTranscriptSegment>();
-  useEffect(() => {
-    let live = true;
-    setResolved(undefined);
-    void loadTranscriptSegmentAnchor(target).then((result) => {
-      if (live) setResolved(result);
-    });
-    return () => {
-      live = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [targetKey]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setResolved(undefined);
+        void loadTranscriptSegmentAnchor(target).then((result) => {
+          if (live) setResolved(result);
+        });
+        return () => {
+          live = false;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }),
+    [targetKey],
+  );
 
   if (!resolved) return <LoadingBar label={t("meet.recordingFile.loading")} />;
   if (resolved.status === "unavailable") {
@@ -159,13 +162,13 @@ export function TranscriptSource({ target }: { target: TranscriptAnchorRouteTarg
           data-anchor-start-ms={String(resolved.startMs)}
         >
           {resolved.status === "moved" && (
-            <p role="status" className="mr-anchor-notice" data-anchor-status="moved">
-              {t("meet.transcript.passageMoved")}
+            <p className="mr-anchor-notice" data-anchor-status="moved">
+              <output>{t("meet.transcript.passageMoved")}</output>
             </p>
           )}
           {resolved.status === "changed_readonly" && (
-            <p role="status" className="mr-anchor-notice" data-anchor-status="changed_readonly">
-              {t("meet.transcript.passageChanged")}
+            <p className="mr-anchor-notice" data-anchor-status="changed_readonly">
+              <output>{t("meet.transcript.passageChanged")}</output>
             </p>
           )}
           <TranscriptPassages
@@ -203,73 +206,81 @@ function RecordingReader({
   const [queryTarget, setQueryTarget] = useState<CitedSpeech>();
   const [queryUnavailable, setQueryUnavailable] = useState(false);
 
-  useEffect(() => {
-    if (initialRecording && initialRecording.id === file.id) {
-      setFound({ recording: initialRecording });
-      return;
-    }
-    let live = true;
-    void callCapability<RecordingView>("recording.recording.get", { recording: file.id }).then(
-      (recording) => {
-        if (live) setFound({ recording });
-      },
-      (error: unknown) => {
-        if (live) setFound({ problem: errorText(error) });
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [file.id, initialRecording]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (initialRecording && initialRecording.id === file.id) {
+          setFound({ recording: initialRecording });
+          return;
+        }
+        let live = true;
+        void callCapability<RecordingView>("recording.recording.get", { recording: file.id }).then(
+          (recording) => {
+            if (live) setFound({ recording });
+          },
+          (error: unknown) => {
+            if (live) setFound({ problem: errorText(error) });
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [file.id, initialRecording],
+  );
 
   const recording = found?.recording?.id === file.id ? found.recording : undefined;
   const anchorQueryKey = anchorTargetKey(anchorQuery);
   const hasExplicitTarget = Boolean(target);
 
-  useEffect(() => {
-    if (!anchorQuery || hasExplicitTarget || !recording) {
-      setQueryTarget(undefined);
-      setQueryUnavailable(false);
-      return;
-    }
-    let live = true;
-    setQueryTarget(undefined);
-    setQueryUnavailable(false);
-    void (async () => {
-      let resolved: ResolvedTranscriptSegment | undefined;
-      if (anchorQuery.transcriptId || anchorQuery.passageId || anchorQuery.callId) {
-        resolved = await loadTranscriptSegmentAnchor(anchorQuery);
-      } else {
-        const located = await callCapability<{ transcript?: string }>("transcription.transcript.find", {
-          recording: recording.id,
-          sourceRevision: recording.revision,
-        }).catch(() => ({ transcript: undefined }));
-        if (located.transcript) {
-          resolved = await loadTranscriptSegmentAnchor({
-            ...anchorQuery,
-            transcriptId: located.transcript,
-            callId: recording.callId,
-          });
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!anchorQuery || hasExplicitTarget || !recording) {
+          setQueryTarget(undefined);
+          setQueryUnavailable(false);
+          return;
         }
-      }
-      if (!live) return;
-      if (!resolved || resolved.status === "unavailable" || resolved.transcript.recordingRef?.id !== recording.id) {
+        let live = true;
         setQueryTarget(undefined);
-        setQueryUnavailable(true);
-        return;
-      }
-      setQueryTarget({
-        transcript: resolved.transcript,
-        passage: resolved.segment,
-        startMs: resolved.startMs,
-        status: resolved.status,
-      });
-    })();
-    return () => {
-      live = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [anchorQueryKey, hasExplicitTarget, recording?.id, recording?.revision, recording?.callId]);
+        setQueryUnavailable(false);
+        void (async () => {
+          let resolved: ResolvedTranscriptSegment | undefined;
+          if (anchorQuery.transcriptId || anchorQuery.passageId || anchorQuery.callId) {
+            resolved = await loadTranscriptSegmentAnchor(anchorQuery);
+          } else {
+            const located = await callCapability<{ transcript?: string }>("transcription.transcript.find", {
+              recording: recording.id,
+              sourceRevision: recording.revision,
+            }).catch(() => ({ transcript: undefined }));
+            if (located.transcript) {
+              resolved = await loadTranscriptSegmentAnchor({
+                ...anchorQuery,
+                transcriptId: located.transcript,
+                callId: recording.callId,
+              });
+            }
+          }
+          if (!live) return;
+          if (!resolved || resolved.status === "unavailable" || resolved.transcript.recordingRef?.id !== recording.id) {
+            setQueryTarget(undefined);
+            setQueryUnavailable(true);
+            return;
+          }
+          setQueryTarget({
+            transcript: resolved.transcript,
+            passage: resolved.segment,
+            startMs: resolved.startMs,
+            status: resolved.status,
+          });
+        })();
+        return () => {
+          live = false;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }),
+    [anchorQueryKey, hasExplicitTarget, recording?.id, recording?.revision, recording?.callId],
+  );
 
   const activeTarget = target ?? queryTarget;
   return (

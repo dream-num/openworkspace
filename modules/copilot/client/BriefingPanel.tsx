@@ -5,6 +5,7 @@ import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequ
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { DailyBriefingView } from "@open-workspace/core/outside-connections";
 import { useCallback, useEffect, useState } from "react";
@@ -39,16 +40,20 @@ export function BriefingPanel() {
     }
   }, [modelsConfigured]);
 
-  useEffect(() => {
-    if (!modelsConfigured) return;
-    void loadExisting();
-  }, [loadExisting, modelsConfigured]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!modelsConfigured) return;
+        void loadExisting();
+      }),
+    [loadExisting, modelsConfigured],
+  );
 
   if (!modelsConfigured) {
     return (
       <section className="cp-bp-panel" aria-label={t("copilot.bp29.briefing.title")} data-testid="briefing-no-model">
-        <p className="cp-note" role="status">
-          {t("copilot.bp29.common.modelUnavailable")}
+        <p className="cp-note">
+          <output>{t("copilot.bp29.common.modelUnavailable")}</output>
         </p>
       </section>
     );
@@ -109,13 +114,16 @@ export function BriefingPanel() {
 
           {briefing.spoken && briefing.audio && briefing.audioMediaType ? (
             <div className="cp-bp-audio">
+              {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- The generated briefing provides audio and text without a timed caption track. */}
               <audio controls src={`data:${briefing.audioMediaType};base64,${briefing.audio}`} />
             </div>
           ) : (
-            <p className="cp-note" role="status">
-              {t("copilot.bp29.briefing.speechUnavailable", {
-                reason: briefing.speechUnavailableReason || t("copilot.bp29.common.modelUnavailable"),
-              })}
+            <p className="cp-note">
+              <output>
+                {t("copilot.bp29.briefing.speechUnavailable", {
+                  reason: briefing.speechUnavailableReason || t("copilot.bp29.common.modelUnavailable"),
+                })}
+              </output>
             </p>
           )}
 

@@ -6,18 +6,17 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { Check, Play, Sparkles } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  approvalAmountRule,
-  approvalFormFieldsOf,
-  normalizeSpecialCases,
-  type ApprovalConditionExpr,
-  type ApprovalChainNode,
-  type ApprovalDesignInput,
-  type ApprovalDesignReview,
-  type ApprovalDesign,
+import { approvalAmountRule, approvalFormFieldsOf, normalizeSpecialCases } from "@open-workspace/core/approvals";
+import type {
+  ApprovalConditionExpr,
+  ApprovalChainNode,
+  ApprovalDesignInput,
+  ApprovalDesignReview,
+  ApprovalDesign,
 } from "@open-workspace/core/approvals";
 import { useEffect, useState } from "react";
-import { approvalsApi, type DepartmentOption, type OrgRoleOption } from "./api";
+import { approvalsApi } from "./api";
+import type { DepartmentOption, OrgRoleOption } from "./api";
 import { FormFieldsInput } from "./FormFieldsInput";
 import { SampleRequester, SimulationRoute } from "./Simulation";
 

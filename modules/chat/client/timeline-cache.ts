@@ -100,13 +100,11 @@ export function timelineReader(snapshot: Promise<Page | undefined>) {
   let pending: Promise<Page | undefined> | undefined;
   return () => {
     if (!pending) {
-      pending = new Promise<Page | undefined>((resolve) => {
-        const timer = setTimeout(() => resolve(undefined), 80);
-        available.then((page) => {
-          clearTimeout(timer);
-          resolve(page);
-        });
+      let timer: number;
+      const fallback = new Promise<undefined>((resolve) => {
+        timer = setTimeout(resolve, 80);
       });
+      pending = Promise.race([available, fallback]).finally(() => clearTimeout(timer));
     }
     return pending;
   };

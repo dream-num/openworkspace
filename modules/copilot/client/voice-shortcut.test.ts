@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  createVoiceHoldController,
-  formatVoiceShortcut,
-  shortcutFromKeyEvent,
-  type KeyEventLike,
-} from "./voice-shortcut.ts";
+import { createVoiceHoldController, formatVoiceShortcut, shortcutFromKeyEvent } from "./voice-shortcut.ts";
+import type { KeyEventLike } from "./voice-shortcut.ts";
 
 function key(overrides: Partial<KeyEventLike> & Pick<KeyEventLike, "code" | "key">): KeyEventLike {
   return {

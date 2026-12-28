@@ -1,9 +1,8 @@
-import {
-  connectorSignIns,
-  mcpProviders,
-  type ConnectorSignInKind,
-  type ConnectorView,
-  type OfferedConnector,
+import { connectorSignIns, mcpProviders } from "@open-workspace/automation-contracts/connectors";
+import type {
+  ConnectorSignInKind,
+  ConnectorView,
+  OfferedConnector,
 } from "@open-workspace/automation-contracts/connectors";
 import type {
   DataConnectionView,
@@ -23,7 +22,8 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import { useCallback, useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { api, useLoaded } from "./api";
 import { useDataTarget } from "./DataTarget";
 import { ProviderMark, RedirectUri, useMcpRegistration } from "./McpProvider";
@@ -91,10 +91,10 @@ export function StudioConnections({ tab }: { tab: string }) {
 
 function EmptyConnections({ message }: { message: string }) {
   return (
-    <p className="cn-empty" role="status">
+    <output className="cn-empty">
       <Link size={20} />
       {message}
-    </p>
+    </output>
   );
 }
 
@@ -172,9 +172,9 @@ function ConnectionList({ manager, tab, inline }: { manager?: ConnectionManagerP
   // The service sent the person back here: the address says how the sign-in ended.
   const [landed] = useState(() => new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("signIn") ?? "");
   const load = useCallback(() => {
-    callCapability<Listed>("automation.connector.list", {}).then(setListed, (error: unknown) =>
-      setProblem(errorText(error)),
-    );
+    callCapability<Listed>("automation.connector.list", {})
+      .then(setListed)
+      .catch((error: unknown) => setProblem(errorText(error)));
   }, []);
   useEffect(load, [load]);
   const act = async (work: () => Promise<unknown>) => {
@@ -284,10 +284,16 @@ function ConnectionList({ manager, tab, inline }: { manager?: ConnectionManagerP
           ))}
         </nav>
       )}
-      {signingIn && <p role="status">{t("flows.hub.signIn")}</p>}
+      {signingIn && (
+        <p>
+          <output>{t("flows.hub.signIn")}</output>
+        </p>
+      )}
       {landed && (
-        <p className={landed === "connected" ? "cn-note" : "cn-error"} role="status">
-          {t(landed === "connected" ? "flows.connectors.landedConnected" : "flows.connectors.landedNot")}
+        <p className={landed === "connected" ? "cn-note" : "cn-error"}>
+          <output>
+            {t(landed === "connected" ? "flows.connectors.landedConnected" : "flows.connectors.landedNot")}
+          </output>
         </p>
       )}
       {problem && (
@@ -372,8 +378,8 @@ function ConnectionList({ manager, tab, inline }: { manager?: ConnectionManagerP
               </p>
             )}
             {checked[connector.id] && (
-              <p className="cn-row" role="status">
-                {checked[connector.id]}
+              <p className="cn-row">
+                <output>{checked[connector.id]}</output>
               </p>
             )}
             <div className="cn-actions">
@@ -890,8 +896,8 @@ function PersonalDataConnectionsSection() {
                   </div>
                 )}
                 {statusById[conn.id] && (
-                  <div className="fl-conn-sub" role="status">
-                    {statusById[conn.id]}
+                  <div className="fl-conn-sub">
+                    <output>{statusById[conn.id]}</output>
                   </div>
                 )}
               </div>

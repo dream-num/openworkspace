@@ -6,9 +6,10 @@ import {
   pathOf,
   resolve,
   writePath,
-  type Reference,
 } from "@open-workspace/automation-contracts/expression";
-import { unfinishedCondition, type FlowNode } from "@open-workspace/automation-contracts/tree";
+import type { Reference } from "@open-workspace/automation-contracts/expression";
+import { unfinishedCondition } from "@open-workspace/automation-contracts/tree";
+import type { FlowNode } from "@open-workspace/automation-contracts/tree";
 
 export const OPERATORS = ["==", "!=", ">", ">=", "<", "<=", "contains", "empty"] as const;
 export type Operator = (typeof OPERATORS)[number];

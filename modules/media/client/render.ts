@@ -5,16 +5,16 @@ import {
   THUMBNAIL_QUALITY,
   THUMBNAIL_WIDTH,
 } from "@open-workspace/media-contracts/draw";
-import {
-  identity,
-  MAX_INLINE_BYTES,
-  type ImageContent,
-  type ImageSize,
-  type InlineImageDocument,
-  type InlineSource,
-  type SourceType,
+import { identity, MAX_INLINE_BYTES } from "@open-workspace/media-contracts/image";
+import type {
+  ImageContent,
+  ImageSize,
+  InlineImageDocument,
+  InlineSource,
+  SourceType,
 } from "@open-workspace/media-contracts/image";
-import { animated, MAX_PIXELS, MAX_SIDE, sniffed, type PictureRefusal } from "@open-workspace/media-contracts/pictures";
+import { animated, MAX_PIXELS, MAX_SIDE, sniffed } from "@open-workspace/media-contracts/pictures";
+import type { PictureRefusal } from "@open-workspace/media-contracts/pictures";
 
 /*
  * Pixels, in the browser: reading an uploaded picture for an image file, drawing the file's result, and writing

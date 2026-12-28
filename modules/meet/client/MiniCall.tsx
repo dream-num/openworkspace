@@ -94,7 +94,7 @@ export function MiniCall({
   return (
     <section
       className={`mc-mini${floating ? " floating" : ""}`}
-      role="region"
+
       aria-label={t("meet.mini.region")}
       data-testid="mini-call"
     >

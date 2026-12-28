@@ -1,4 +1,5 @@
-import { serif, white, type Publication } from "./pdf-layout";
+import { serif, white } from "./pdf-layout";
+import type { Publication } from "./pdf-layout";
 import type { PdfTexts } from "./pdf-texts";
 
 export function archive({ page }: Publication, { archive: t }: PdfTexts) {

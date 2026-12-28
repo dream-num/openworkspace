@@ -1,5 +1,6 @@
 import type { NoticeChannel, NoticeRequest, NoticeView } from "@open-workspace/core/notification";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useState } from "react";
+import type { ReactNode } from "react";
 
 type Kind = "organization" | "group" | "person";
 export interface Review {

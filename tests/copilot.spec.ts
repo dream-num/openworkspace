@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { setTimeout as pause } from "node:timers/promises";
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { expectReadableHover } from "./support/contrast";
 import { deviceVoices, voiceFixture } from "./support/device-voices";
 import { turnOff, turnOnWithDefaults } from "./support/features";
@@ -714,7 +715,7 @@ test("the composer follows pages silently and only shows a pinned project across
     await page.goto("/#/projects/p/" + project.id);
     await expect(page.getByTestId("goal-dashboard-title")).toHaveText(title);
     const side = await openPanel(page);
-    const source = side.locator(".cp-context[role=status]");
+    const source = side.locator(".cp-context").filter({ has: page.getByRole("status") });
     await expect(side.locator(".cp-dock .cp-context, .cp-source-bar")).toHaveCount(0);
     await expect(side.getByRole("button", { name: "Pin context" })).toHaveCount(0);
     await expect(side.getByText("Summarize this project", { exact: true })).toBeVisible();

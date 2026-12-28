@@ -1,17 +1,14 @@
 import { useSession } from "@open-workspace/client-core/account";
 import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import { translate, useLocale, useT } from "@open-workspace/client-core/i18n";
-import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { can } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { ChevronLeft, ChevronRight, X } from "@open-workspace/client-core/ui/icons";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { Availability } from "@open-workspace/core/capability";
 import { administers } from "@open-workspace/core/organization";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import {
-  type DocProofreadRenderer,
-  type ProofreadCategory,
-  type ProofreadDecorationItem,
-} from "./doc-proofread-overlay";
+import type { DocProofreadRenderer, ProofreadCategory, ProofreadDecorationItem } from "./doc-proofread-overlay";
 import "./pickers.css";
 
 export interface ProofreadSuggestion {
@@ -214,9 +211,9 @@ function DocProofreadPanelBody({
   const showAdminLink = isAdmin && (availability?.state === "not_enabled" || availability?.state === "not_configured");
 
   return (
-    <aside
+    <section
       className="office-proofread-panel"
-      role="region"
+
       aria-label={t("office.proofread.title")}
       data-testid="office-proofread-panel"
     >
@@ -286,16 +283,17 @@ function DocProofreadPanelBody({
         </form>
 
         {!editable && (
-          <p className="office-tools-note" role="status">
-            {t("workspace.askForAccess")}
+          <p className="office-tools-note">
+            <output>{t("workspace.askForAccess")}</output>
           </p>
         )}
         {editable && file.protected && (
-          <p className="office-tools-note" role="status">
-            {t("office.proofread.protected")}
+          <p className="office-tools-note">
+            <output>{t("office.proofread.protected")}</output>
           </p>
         )}
         {editable && !file.protected && availability && !ready && (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The availability message includes a separate row of recovery actions.
           <div className="office-tools-note" role="status">
             <span>{availability.reason ?? t("office.proofread.unavailable")}</span>
             {showAdminLink && (
@@ -315,8 +313,8 @@ function DocProofreadPanelBody({
         )}
 
         {busy && (
-          <p className="office-tools-note" role="status">
-            {t(busy === "applying" ? "office.proofread.applying" : "office.proofread.checking")}
+          <p className="office-tools-note">
+            <output>{t(busy === "applying" ? "office.proofread.applying" : "office.proofread.checking")}</output>
           </p>
         )}
         {error && (
@@ -326,8 +324,8 @@ function DocProofreadPanelBody({
         )}
 
         {checkedOnce && !busy && suggestions.length === 0 && (
-          <p className="office-tools-note" role="status">
-            {t(appliedCount > 0 ? "office.proofread.allResolved" : "office.proofread.noIssues")}
+          <p className="office-tools-note">
+            <output>{t(appliedCount > 0 ? "office.proofread.allResolved" : "office.proofread.noIssues")}</output>
           </p>
         )}
 
@@ -403,6 +401,6 @@ function DocProofreadPanelBody({
           </button>
         </div>
       )}
-    </aside>
+    </section>
   );
 }

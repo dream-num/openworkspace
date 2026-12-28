@@ -1,7 +1,8 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { useFormatLocale } from "@open-workspace/client-core/localization";
 import type { TimeZoneId } from "@open-workspace/core/localization";
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState } from "react";
+import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import { timeText } from "./format";
 import { snapped } from "./tasks-layout";
 import type { Todo } from "./todos";

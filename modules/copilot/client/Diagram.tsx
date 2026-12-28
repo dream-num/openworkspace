@@ -2,7 +2,8 @@ import dagre from "@dagrejs/dagre";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Card } from "@open-workspace/client-core/ui/Card";
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { diagramData } from "./diagram-data";
 
 function layout(source: string) {
@@ -55,7 +56,8 @@ export default function Diagram({ source, fallback }: { source: string; fallback
           </Button>
         )}
       </div>
-      <div ref={viewport} className="cp-graph" data-zoom={zoom} tabIndex={0} role="region" aria-label={title}>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The overflow area must be reachable for keyboard scrolling. */}
+      <section ref={viewport} className="cp-graph" data-zoom={zoom} tabIndex={0} aria-label={title}>
         <svg width={width} height={height} viewBox={"0 0 " + width + " " + height} direction="ltr">
           <defs>
             <marker id={arrowId} viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto">
@@ -98,7 +100,7 @@ export default function Diagram({ source, fallback }: { source: string; fallback
             );
           })}
         </svg>
-      </div>
+      </section>
       <details className="cp-data">
         <summary>{t("copilot.visual.source")}</summary>
         {fallback}

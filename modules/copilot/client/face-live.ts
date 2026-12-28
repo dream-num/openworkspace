@@ -1,6 +1,7 @@
 import type { AgentFace, FaceMood, FaceState } from "@open-workspace/copilot-contracts";
 import { shapeDefinition } from "@open-workspace/copilot-contracts/shapes";
-import { mountAvatar, type AvatarOptions, type MountedAvatar } from "open-bot-avatar/dom";
+import { mountAvatar } from "open-bot-avatar/dom";
+import type { AvatarOptions, MountedAvatar } from "open-bot-avatar/dom";
 
 /*
  * The living face (decision 0061, points 4 and 6): Open Bot Avatar's canvas renderer, loaded by `import()` from

@@ -6,11 +6,12 @@ import { displayDateTime } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { ClusterRole, ClusterView, NodeView, TokenView } from "@open-workspace/core/cluster";
 import { clusterRoles, holdsStores } from "@open-workspace/core/cluster";
-import { useCallback, useEffect, useState } from "react";
+import { useId, useCallback, useEffect, useState } from "react";
 import "./regions.css";
 import "./cluster.css";
 
@@ -28,6 +29,7 @@ const when = (at: string | undefined) => (at ? displayDateTime(at) : "");
 
 /** Account › Cluster. */
 export default function Cluster() {
+  const cellId = useId();
   const t = useT();
   const [cluster, setCluster] = useState<ClusterView>();
   const [tokens, setTokens] = useState<TokenView[]>();
@@ -48,12 +50,16 @@ export default function Cluster() {
       setFailure(errorText(error));
     }
   }, []);
-  useEffect(() => {
-    void load();
-    // The roster changes by itself: heartbeats, machines joining. A look every ten seconds, as often as heartbeats come.
-    const timer = setInterval(() => void load(), 10_000);
-    return () => clearInterval(timer);
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+        // The roster changes by itself: heartbeats, machines joining. A look every ten seconds, as often as heartbeats come.
+        const timer = setInterval(() => void load(), 10_000);
+        return () => clearInterval(timer);
+      }),
+    [load],
+  );
 
   const act = async (work: () => Promise<unknown>) => {
     setBusy(true);
@@ -99,7 +105,7 @@ export default function Cluster() {
                 </tr>
                 <tr>
                   <th scope="row">{t("admin.cluster.features")}</th>
-                  <td>
+                  <td aria-label={t("admin.cluster.featureCount", { count: cluster.features.length })}>
                     <details>
                       <summary>{t("admin.cluster.featureCount", { count: cluster.features.length })}</summary>
                       <p className="rg-missing">
@@ -122,8 +128,8 @@ export default function Cluster() {
                 </tr>
                 <tr>
                   <th scope="row">{t("admin.cluster.stores")}</th>
-                  <td>
-                    <div className="rg-region-cell">
+                  <td aria-labelledby={cellId}>
+                    <div id={cellId} className="rg-region-cell">
                       <span dir="ltr">
                         {cluster.stores.database}, {cluster.stores.objects}
                       </span>

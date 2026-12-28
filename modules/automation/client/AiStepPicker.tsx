@@ -1,11 +1,14 @@
 import type { FlowDocument, FlowFunction, FlowStarter } from "@open-workspace/automation-contracts";
-import { readFlow, walk, type Slot } from "@open-workspace/automation-contracts/tree";
+import { readFlow, walk } from "@open-workspace/automation-contracts/tree";
+import type { Slot } from "@open-workspace/automation-contracts/tree";
 import { useT } from "@open-workspace/client-core/i18n";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { CapabilityPicker } from "./CapabilityPicker";
-import { controls, starterKind, type Choice } from "./discovery";
+import { controls, starterKind } from "./discovery";
+import type { Choice } from "./discovery";
 import type { Suggestion } from "./suggestions";
 import { variablesForSlot } from "./Variables";
 
@@ -76,7 +79,7 @@ export function AiStepPicker({
       >
         <div className="fl-add-search">
           <input
-            autoFocus
+            ref={focusOnMount}
             aria-label={t("flows.suggest.goal")}
             placeholder={t("flows.suggest.goal")}
             maxLength={500}
@@ -96,11 +99,7 @@ export function AiStepPicker({
           </button>
         </div>
         <span className="fl-field-hint">{t("flows.suggest.notice")}</span>
-        {answer && !answer.size && (
-          <span role="status" className="fl-field-hint">
-            {t("flows.suggest.fallback")}
-          </span>
-        )}
+        {answer && !answer.size && <output className="fl-field-hint">{t("flows.suggest.fallback")}</output>}
       </form>
       <CapabilityPicker
         mode={answer?.size ? "results" : "goal"}

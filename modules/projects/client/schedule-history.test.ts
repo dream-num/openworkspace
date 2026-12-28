@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { scheduleAt, type Entry } from "./schedule-history.ts";
+import { scheduleAt } from "./schedule-history.ts";
+import type { Entry } from "./schedule-history.ts";
 
 test("a report sees only a schedule already recorded at that instant and never fills gaps", () => {
   const first: Entry = {

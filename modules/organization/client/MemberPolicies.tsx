@@ -276,6 +276,7 @@ export function TransferPreview({ userId, assignment }: { userId: string; assign
       </button>
       <Failure text={failure} />
       {report && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The transfer status includes a change list and explanatory paragraph. Output only permits phrasing content.
         <div role="status">
           <strong>{report.summary}</strong>
           <ul>

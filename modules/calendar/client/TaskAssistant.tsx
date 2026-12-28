@@ -1,11 +1,13 @@
-import { appById, StaticIdentity, type AppIdentity } from "@open-workspace/client-core/apps";
+import { appById, StaticIdentity } from "@open-workspace/client-core/apps";
+import type { AppIdentity } from "@open-workspace/client-core/apps";
 import { useT } from "@open-workspace/client-core/i18n";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { TimeZoneId } from "@open-workspace/core/localization";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { TaskRuleActions, taskRuleFor } from "./PersonalTaskRules";
 import { TodoDraftReview } from "./TodoDraftReview";
-import { todosApi, type RuleProposal, type TaskRule, type Todo } from "./todos";
+import { todosApi } from "./todos";
+import type { RuleProposal, TaskRule, Todo } from "./todos";
 
 const faces = {
   queued: "thinking",
@@ -60,8 +62,12 @@ function AssistantCard({
   const active = agent?.active === true;
   const canAsk = active && !!todo.canDelegate && todo.state === "open";
   const canSuggest = active && !!rule && !datesEdited;
+  const [suggestionTarget, setSuggestionTarget] = useState([todo.id, todo.version, canSuggest] as const);
+  if (suggestionTarget[0] !== todo.id || suggestionTarget[1] !== todo.version || suggestionTarget[2] !== canSuggest) {
+    setSuggestionTarget([todo.id, todo.version, canSuggest] as const);
+    if (action === "suggest") setAction(undefined);
+  }
   useEffect(() => {
-    setAction((current) => (current === "suggest" ? undefined : current));
     return () => request.current?.abort();
   }, [todo.id, todo.version, canSuggest]);
 

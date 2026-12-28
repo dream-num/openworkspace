@@ -5,15 +5,14 @@ import { displayFormats } from "@open-workspace/client-core/localization";
 import { displayDate, formatBytes } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   DATA_EXPORT_DEFAULT_RETENTION_DAYS,
   DATA_EXPORT_MAX_RETENTION_DAYS,
   dataExportCapabilities,
-  type DataExportJob,
-  type DataExportSource,
-  type DataExportStatus,
 } from "@open-workspace/core/data-export";
+import type { DataExportJob, DataExportSource, DataExportStatus } from "@open-workspace/core/data-export";
 import { useCallback, useEffect, useId, useState } from "react";
 import "./data-export.css";
 
@@ -63,9 +62,13 @@ export default function DataExport() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   const hasActive = Boolean(exports?.some((job) => job.status === "queued" || job.status === "running"));
   useEffect(() => {
@@ -153,8 +156,8 @@ export default function DataExport() {
         </p>
       )}
       {notice && !failure && (
-        <p className="ad-message" role="status">
-          {notice}
+        <p className="ad-message">
+          <output>{notice}</output>
         </p>
       )}
 
@@ -356,6 +359,7 @@ function StartExportDialog({
   onClose(): void;
   onStarted(): void;
 }) {
+  const controlId = useId();
   const t = useT();
   const [selected, setSelected] = useState<string[]>(() =>
     sources.filter((entry) => entry.enabled).map((entry) => entry.id),
@@ -392,14 +396,15 @@ function StartExportDialog({
       <fieldset className="de-apps">
         <legend>{t("admin.dataExport.selectApps")}</legend>
         {sources.map((source) => (
-          <label key={source.id} className="de-app">
+          <label aria-labelledby={controlId + "-" + source.id} key={source.id} className="de-app">
             <input
+              aria-labelledby={controlId + "-" + source.id}
               type="checkbox"
               disabled={!source.enabled || busy}
               checked={selected.includes(source.id)}
               onChange={() => toggle(source.id)}
             />
-            <span>
+            <span id={controlId + "-" + source.id}>
               <strong>{source.name}</strong>
               <span className="de-app-desc">
                 {source.enabled ? source.description : t("admin.dataExport.appDisabled")}

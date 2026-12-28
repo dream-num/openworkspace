@@ -1,4 +1,5 @@
-import { ink, notes, paper, type Surface } from "./board-surface.ts";
+import { ink, notes, paper } from "./board-surface.ts";
+import type { Surface } from "./board-surface.ts";
 import type { BoardTexts } from "./board-texts.ts";
 
 export function journey(s: Surface, { journey: t }: BoardTexts) {

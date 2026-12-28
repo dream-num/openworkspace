@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { startEmpty, tool } from "./support/workspace";
 
@@ -133,7 +134,7 @@ const CORE_APPS: AppRoute[] = [
     url: "/#/admin",
     ready: async (page) => {
       await expect(page.locator(".ad-main h1")).toBeVisible();
-      await expect(page.locator(".ad-main :is([role=status], .ow-loading-bar)")).toHaveCount(0);
+      await expect(page.locator(".ad-main :is([role=status], output, .ow-loading-bar)")).toHaveCount(0);
     },
   },
   {
@@ -141,7 +142,7 @@ const CORE_APPS: AppRoute[] = [
     url: "/#/admin/p/organization.users",
     ready: async (page) => {
       await expect(page.locator(".ad-main h1")).toBeVisible();
-      await expect(page.locator(".ad-main :is([role=status], .ow-loading-bar)")).toHaveCount(0);
+      await expect(page.locator(".ad-main :is([role=status], output, .ow-loading-bar)")).toHaveCount(0);
     },
   },
   {
@@ -149,7 +150,7 @@ const CORE_APPS: AppRoute[] = [
     url: "/#/admin/p/console.apps",
     ready: async (page) => {
       await expect(page.locator(".ad-main h1")).toBeVisible();
-      await expect(page.locator(".ad-main :is([role=status], .ow-loading-bar)")).toHaveCount(0);
+      await expect(page.locator(".ad-main :is([role=status], output, .ow-loading-bar)")).toHaveCount(0);
     },
   },
   {
@@ -157,7 +158,7 @@ const CORE_APPS: AppRoute[] = [
     url: "/#/admin/p/console.audit",
     ready: async (page) => {
       await expect(page.locator(".ad-main h1")).toBeVisible();
-      await expect(page.locator(".ad-main :is([role=status], .ow-loading-bar)")).toHaveCount(0);
+      await expect(page.locator(".ad-main :is([role=status], output, .ow-loading-bar)")).toHaveCount(0);
     },
   },
 ];
@@ -240,7 +241,7 @@ test("the global header keeps active project names out of the interface in eithe
         await page.reload();
       }
       await expect(page.locator(".ad-main h1")).toBeVisible();
-      await expect(page.locator(".ad-main :is([role=status], .ow-loading-bar)")).toHaveCount(0);
+      await expect(page.locator(".ad-main :is([role=status], output, .ow-loading-bar)")).toHaveCount(0);
       await expect(page.getByTestId("shell-goal-indicator")).toHaveCount(0);
       for (const project of projects) await expect(page.getByRole("button", { name: project.title })).toHaveCount(0);
       await auditPage(page, "Admin with active projects in " + language);

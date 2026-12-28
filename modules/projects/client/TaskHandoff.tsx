@@ -5,14 +5,11 @@ import { displayDate } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Check, Copy } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  PROJECT_CAPABILITIES,
-  type HandoffCheck,
-  type ProjectWorkResult,
-  type ProjectRecord,
-} from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import type { HandoffCheck, ProjectWorkResult, ProjectRecord } from "@open-workspace/core/projects";
 import { createTimeService, icalendarDstPolicy } from "@open-workspace/intl/time";
 import { useEffect, useState } from "react";
 import type { ProjectItem } from "./project-sources";
@@ -67,28 +64,32 @@ export function TaskHandoff({ w, item }: { w: Work; item: ProjectItem }) {
   const stage = stages.find((s) => s.id === choice)?.id ?? stages[0]?.id;
   const key = JSON.stringify([w.goal.id, item.id, stage, w.current.version, attempt]);
   const result = loaded?.key === key ? loaded.result : undefined;
-  useEffect(() => {
-    if (!stage) return;
-    fail("");
-    const controller = new AbortController();
-    void callCapability<HandoffCheck>(
-      PROJECT_CAPABILITIES.workCheck,
-      {
-        projectId: w.goal.id,
-        taskId: item.id,
-        stage,
-      },
-      { signal: controller.signal },
-    ).then(
-      (check) => {
-        if (!controller.signal.aborted) set({ key, result: check });
-      },
-      (reason) => {
-        if (!controller.signal.aborted) fail(errorText(reason));
-      },
-    );
-    return () => controller.abort();
-  }, [key, stage, w.goal.id, item.id]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!stage) return;
+        fail("");
+        const controller = new AbortController();
+        void callCapability<HandoffCheck>(
+          PROJECT_CAPABILITIES.workCheck,
+          {
+            projectId: w.goal.id,
+            taskId: item.id,
+            stage,
+          },
+          { signal: controller.signal },
+        ).then(
+          (check) => {
+            if (!controller.signal.aborted) set({ key, result: check });
+          },
+          (reason) => {
+            if (!controller.signal.aborted) fail(errorText(reason));
+          },
+        );
+        return () => controller.abort();
+      }),
+    [key, stage, w.goal.id, item.id],
+  );
   if (!stage) return null;
   const fieldIds = new Set(result?.fields);
   const approvals = new Set<string>();
@@ -179,40 +180,44 @@ export function DependencyPreview({
   const [offset, page] = useState(0);
   const [result, set] = useState<ProjectWorkResult>();
   const [error, fail] = useState("");
-  useEffect(() => {
-    if (!expanded) return;
-    const controller = new AbortController();
-    set(undefined);
-    fail("");
-    const timer = setTimeout(() => {
-      async function run() {
-        const finishAt = end ? createTimeService().toInstant(end, zone, icalendarDstPolicy).instant : undefined;
-        return callCapability<ProjectWorkResult>(
-          PROJECT_CAPABILITIES.workQuery,
-          {
-            projectIds: [goal.id],
-            downstreamOf: taskId,
-            finishAt,
-            offset,
-            limit: 6,
-          },
-          { signal: controller.signal },
-        );
-      }
-      void run().then(
-        (value) => {
-          if (!controller.signal.aborted) set(value);
-        },
-        (reason) => {
-          if (!controller.signal.aborted) fail(errorText(reason));
-        },
-      );
-    }, 140);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [taskId, expanded, offset, goal.id, goal.version, end, zone]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!expanded) return;
+        const controller = new AbortController();
+        set(undefined);
+        fail("");
+        const timer = setTimeout(() => {
+          async function run() {
+            const finishAt = end ? createTimeService().toInstant(end, zone, icalendarDstPolicy).instant : undefined;
+            return callCapability<ProjectWorkResult>(
+              PROJECT_CAPABILITIES.workQuery,
+              {
+                projectIds: [goal.id],
+                downstreamOf: taskId,
+                finishAt,
+                offset,
+                limit: 6,
+              },
+              { signal: controller.signal },
+            );
+          }
+          void run().then(
+            (value) => {
+              if (!controller.signal.aborted) set(value);
+            },
+            (reason) => {
+              if (!controller.signal.aborted) fail(errorText(reason));
+            },
+          );
+        }, 140);
+        return () => {
+          clearTimeout(timer);
+          controller.abort();
+        };
+      }),
+    [taskId, expanded, offset, goal.id, goal.version, end, zone],
+  );
   if (!goal.plan?.dependencies.some((edge) => edge.before === taskId)) return null;
   const milestones = new Map(goal.plan.milestones.map((mark) => [mark.id, mark.title]));
   return (

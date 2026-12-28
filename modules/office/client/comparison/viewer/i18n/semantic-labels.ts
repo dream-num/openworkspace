@@ -4,7 +4,8 @@ import {
   getUnitComparisonPathLabels,
   getUnitComparisonValueLabel,
 } from "@univerjs-pro/edit-history-ui";
-import { LocaleService, type ILanguagePack, type LocaleType } from "@univerjs/core";
+import { LocaleService } from "@univerjs/core";
+import type { ILanguagePack, LocaleType } from "@univerjs/core";
 import type { UnitComparisonSemanticMessages } from "./types.js";
 
 /** Build SDK-owned entity, path, and enum labels without borrowing the host application's i18n. */

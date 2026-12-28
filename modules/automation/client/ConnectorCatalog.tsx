@@ -1,13 +1,11 @@
 import { Menu } from "@base-ui/react/menu";
-import {
-  mcpProviderFor,
-  type ConnectorAudience,
-  type ConnectorView,
-} from "@open-workspace/automation-contracts/connectors";
+import { mcpProviderFor } from "@open-workspace/automation-contracts/connectors";
+import type { ConnectorAudience, ConnectorView } from "@open-workspace/automation-contracts/connectors";
 import { useT } from "@open-workspace/client-core/i18n";
 import { ChevronDown, Search } from "@open-workspace/client-core/ui/icons";
 // Both connector kinds share one catalog so administrators can filter and manage them by the same state and audience.
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import type { ReactNode } from "react";
 import { ProviderMark } from "./McpProvider";
 
 export const catalogHref = "#/admin/p/automation.connectors";
@@ -230,7 +228,7 @@ export function ConnectorCatalog({
                     )}
                     {c.health?.ok === false && <small className="fl-conn-sub">{c.health.message}</small>}
                   </td>
-                  <td>
+                  <td aria-label={t("flows.admin.actions")}>
                     <Menu.Root>
                       <Menu.Trigger className="cn-menu-trigger">
                         {t("flows.admin.actions")} <ChevronDown size={16} />

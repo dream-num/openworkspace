@@ -2,8 +2,8 @@ import {
   CHAT_LINK_PREVIEW_IMAGE_KEY,
   CHAT_LINK_PREVIEW_IMAGES,
   chatLinkPreviewImageUrl,
-  type OutsideLinkPreview,
 } from "@open-workspace/chat-contracts";
+import type { OutsideLinkPreview } from "@open-workspace/chat-contracts";
 import { useT } from "@open-workspace/client-core/i18n";
 import { CopyLinkButton } from "@open-workspace/client-core/ui/CopyLinkButton";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
@@ -43,9 +43,8 @@ export function OutsideLinkPreviewCard({ preview, onRemove }: { preview: Outside
   const safeHref = preview.url.startsWith("https://") ? preview.url : undefined;
 
   return (
-    <div
-      className={`ch-link-preview ow-copy-target${onRemove ? " composer" : ""}`}
-      role="group"
+    <fieldset
+      className={`ow-group ch-link-preview ow-copy-target${onRemove ? " composer" : ""}`}
       aria-label={t("chat.linkPreview.card", { title: preview.title })}
       data-testid="outside-link-preview-card"
     >
@@ -67,7 +66,14 @@ export function OutsideLinkPreviewCard({ preview, onRemove }: { preview: Outside
       </div>
       {safeCover &&
         (safeHref ? (
-          <a className="ch-link-preview-cover" href={safeHref} target="_blank" rel="noopener noreferrer" tabIndex={-1}>
+          <a
+            aria-label={preview.title}
+            className="ch-link-preview-cover"
+            href={safeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={-1}
+          >
             <img src={safeCover} alt="" loading="lazy" draggable={false} />
           </a>
         ) : (
@@ -85,6 +91,6 @@ export function OutsideLinkPreviewCard({ preview, onRemove }: { preview: Outside
           </>
         )}
       </div>
-    </div>
+    </fieldset>
   );
 }

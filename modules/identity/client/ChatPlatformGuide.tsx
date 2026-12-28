@@ -90,7 +90,11 @@ function CopyButton({ label, value, compact = false }: { label: string; value: s
         {copied ? <Check size={16} /> : <Copy size={16} />}
         {!compact && t("identity.platformSetup.copy")}
       </button>
-      {result && <small role="status">{t(result)}</small>}
+      {result && (
+        <small>
+          <output>{t(result)}</output>
+        </small>
+      )}
     </>
   );
 }

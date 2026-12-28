@@ -169,7 +169,11 @@ function Settings() {
         <section className="cp-settings-section">
           <div className="cp-settings-section-head">
             <h3>{t("copilot.keys.personal")}</h3>
-            {active && <p role="status">{label}</p>}
+            {active && (
+              <p>
+                <output>{label}</output>
+              </p>
+            )}
             {access.saved && !active && <p>{t("copilot.keys.suspended")}</p>}
             {access.mode !== "off" && <p className="cp-intro">{notice}</p>}
           </div>
@@ -232,7 +236,11 @@ function Settings() {
                   </SelectControl>
                 </label>
               )}
-              {models?.length === 0 && <p role="status">{t("copilot.keys.nothing")}</p>}
+              {models?.length === 0 && (
+                <p>
+                  <output>{t("copilot.keys.nothing")}</output>
+                </p>
+              )}
               <p className="cp-settings-note">{t("copilot.keys.hint")}</p>
               <div className="cp-profile-actions">
                 {model ? (

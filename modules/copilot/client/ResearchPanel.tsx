@@ -3,6 +3,7 @@ import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackContro
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { ResearchReportView } from "@open-workspace/core/outside-connections";
 import { useCallback, useEffect, useState } from "react";
@@ -34,9 +35,13 @@ export function ResearchPanel() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   async function runResearch() {
     if (!query.trim()) return;
@@ -70,8 +75,8 @@ export function ResearchPanel() {
       </header>
 
       {typeof offered === "string" && (
-        <p className="cp-unavailable" role="status">
-          {offered || t("copilot.bp29.common.modelUnavailable")}
+        <p className="cp-unavailable">
+          <output>{offered || t("copilot.bp29.common.modelUnavailable")}</output>
         </p>
       )}
       {error && (

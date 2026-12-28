@@ -1,7 +1,9 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { UserText } from "@open-workspace/client-core/text";
-import { definitionFields, definitionSubmission, type DefinitionReview } from "@open-workspace/core/knowledge";
-import { appliesOnApproval, type WorkspaceRequest } from "@open-workspace/core/request";
+import { definitionFields, definitionSubmission } from "@open-workspace/core/knowledge";
+import type { DefinitionReview } from "@open-workspace/core/knowledge";
+import { appliesOnApproval } from "@open-workspace/core/request";
+import type { WorkspaceRequest } from "@open-workspace/core/request";
 
 export function definitionRequest(request?: WorkspaceRequest) {
   return request?.capability === definitionSubmission && appliesOnApproval(request);

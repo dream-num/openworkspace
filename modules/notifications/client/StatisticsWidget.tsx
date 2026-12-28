@@ -1,4 +1,5 @@
-import { appFor, type WidgetProps } from "@open-workspace/client-core/apps";
+import { appFor } from "@open-workspace/client-core/apps";
+import type { WidgetProps } from "@open-workspace/client-core/apps";
 import { attentionKindName } from "@open-workspace/client-core/attention";
 import {
   useMinute,
@@ -13,13 +14,10 @@ import { ProductIcon } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Bell, BellOff, CircleCheck, MessageSquareText } from "@open-workspace/client-core/ui/icons";
 import { Figure, Widget } from "@open-workspace/client-core/widget-kit";
-import {
-  ATTENTION_LIVE_EVENTS,
-  type AttentionAppCount,
-  type AttentionDaySummary,
-  type AttentionHourCount,
-} from "@open-workspace/core/attention";
-import { useCallback, useMemo, type CSSProperties } from "react";
+import { ATTENTION_LIVE_EVENTS } from "@open-workspace/core/attention";
+import type { AttentionAppCount, AttentionDaySummary, AttentionHourCount } from "@open-workspace/core/attention";
+import { useCallback, useMemo } from "react";
+import type { CSSProperties } from "react";
 import {
   muteAttentionKind,
   notificationRoute,
@@ -109,6 +107,7 @@ function Hours({ day, now }: { day: AttentionDaySummary; now: number }) {
   return (
     <div
       className="ns-hours"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The hourly CSS bars form a single chart with a localized summary.
       role="img"
       aria-label={t("notifications.desk.day.chart", { total: day.total, count: day.interrupted })}
     >

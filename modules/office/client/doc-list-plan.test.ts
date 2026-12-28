@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { IBullet, IParagraph } from "@univerjs/core";
-import { isEmptyDocParagraph, pickFormatParagraph, planListOperation, type ParagraphSpan } from "./doc-list-plan.ts";
+import { isEmptyDocParagraph, pickFormatParagraph, planListOperation } from "./doc-list-plan.ts";
+import type { ParagraphSpan } from "./doc-list-plan.ts";
 
 function buildParagraphs(lines: { text: string; bullet?: IBullet; borderBottom?: boolean }[]): {
   dataStream: string;

@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   Users,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Radio } from "@open-workspace/client-core/ui/Radio";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -26,7 +27,8 @@ import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { Tooltip } from "@open-workspace/client-core/ui/Tooltip";
 import type { MailSenderView } from "@open-workspace/core/notification";
 import type { MailGatewayConfig, MailOverview, MailPolicyView, MailService } from "@open-workspace/mail-contracts";
-import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { DeliveryTest, DeliverabilityAdmin } from "./AdminDeliverability";
 import { GatewayAdmin } from "./AdminMailPolicies";
 import { mailApi } from "./api";
@@ -76,8 +78,8 @@ function Task({ at, title, help, children }: { at: Location; title: string; help
         {help && <SetupHelp title={title} help={help} expanded={expanded} toggle={() => setExpanded(!expanded)} />}
       </h4>
       {help && expanded && (
-        <p className="ml-setup-explanation" role="status">
-          {help}
+        <p className="ml-setup-explanation">
+          <output>{help}</output>
         </p>
       )}
       {children}
@@ -123,7 +125,7 @@ function CopyValue({ label, value }: { label: string; value: string }) {
       <Button icon={Copy} size="sm" onClick={() => void copy()}>
         {t(copied === value ? "mail.admin.deliverability.copied" : "mail.admin.deliverability.copy")}
       </Button>
-      {failed && <span role="status">{t("mail.setup.copyFailed")}</span>}
+      {failed && <output>{t("mail.setup.copyFailed")}</output>}
     </div>
   );
 }
@@ -131,7 +133,7 @@ function CopyValue({ label, value }: { label: string; value: string }) {
 function Flow({ steps }: { steps: (keyof typeof nodes)[] }) {
   const t = useT();
   return (
-    <div className="ml-setup-flow" role="group" aria-label={t("mail.setup.flow")}>
+    <fieldset className="ml-setup-flow ow-group" aria-label={t("mail.setup.flow")}>
       {steps.map((key, index) => {
         const Icon = nodes[key];
         const node = (
@@ -153,7 +155,7 @@ function Flow({ steps }: { steps: (keyof typeof nodes)[] }) {
           </Fragment>
         );
       })}
-    </div>
+    </fieldset>
   );
 }
 
@@ -238,8 +240,10 @@ function Receiving({
         ))}
       </fieldset>
       {help && (
-        <p className="ml-setup-explanation" role="status">
-          <strong>{t(`mail.setup.${help}`)}</strong> · {t(`mail.setup.${help}Help`)}
+        <p className="ml-setup-explanation">
+          <output>
+            <strong>{t(`mail.setup.${help}`)}</strong> · {t(`mail.setup.${help}Help`)}
+          </output>
         </p>
       )}
       <Flow steps={routes[route]} />
@@ -300,26 +304,30 @@ function useSetupRules(step?: string) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [revision, refresh] = useState(0);
-  useEffect(() => {
-    setView(undefined);
-    setError("");
-    if (!step) return;
-    let current = true;
-    void Promise.all([mailApi.externalRules({ scope: "organization" }), mailApi.gateway()]).then(
-      ([result, saved]) => {
-        if (current) {
-          setView(result);
-          setGateway(saved);
-        }
-      },
-      (failure) => {
-        if (current) setError(errorText(failure));
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [step, revision]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setView(undefined);
+        setError("");
+        if (!step) return;
+        let current = true;
+        void Promise.all([mailApi.externalRules({ scope: "organization" }), mailApi.gateway()]).then(
+          ([result, saved]) => {
+            if (current) {
+              setView(result);
+              setGateway(saved);
+            }
+          },
+          (failure) => {
+            if (current) setError(errorText(failure));
+          },
+        );
+        return () => {
+          current = false;
+        };
+      }),
+    [step, revision],
+  );
 
   async function updateRule(change: { inbound: "internal" } | { outbound: boolean }) {
     if (!view || busy) return;
@@ -596,7 +604,9 @@ function ProviderSetup({
   if (blocked || (provider === "imap" && servers.length > 0 && !connection?.available)) {
     return (
       <Task at="ows" title={t("mail.setup.policy")}>
-        <p role="status">{connection?.reason}</p>
+        <p>
+          <output>{connection?.reason}</output>
+        </p>
         {settings}
       </Task>
     );
@@ -811,7 +821,7 @@ function SetupGuide({ overview, reload, domainsLink, storageKey: key }: SetupPro
   const choice = (key: Path) => {
     const Icon = paths[key];
     return (
-      <label className="ml-setup-path" data-selected={path === key}>
+      <label htmlFor={"ml-setup-path-" + key} className="ml-setup-path" data-selected={path === key}>
         <span>
           <Icon size={24} aria-hidden="true" />
         </span>
@@ -820,6 +830,7 @@ function SetupGuide({ overview, reload, domainsLink, storageKey: key }: SetupPro
           <span>{t(`mail.setup.${key}Hint`)}</span>
         </span>
         <Radio
+          id={"ml-setup-path-" + key}
           name="ml-setup-path"
           checked={path === key}
           disabled={key === "hosted" && !overview.selfHosted}
@@ -931,9 +942,7 @@ function SetupGuide({ overview, reload, domainsLink, storageKey: key }: SetupPro
                 <p>{t(relayed ? "mail.setup.keepMx" : "mail.setup.internalHint")}</p>
                 <div className="ad-actions">
                   {internal ? (
-                    <span className="ad-status" role="status">
-                      {t("mail.setup.internalActive")}
-                    </span>
+                    <output className="ad-status">{t("mail.setup.internalActive")}</output>
                   ) : (
                     <Button
                       variant="filled"
@@ -1023,8 +1032,10 @@ function SetupGuide({ overview, reload, domainsLink, storageKey: key }: SetupPro
         {step === "review" && path === "existing" && (
           <>
             {managed && entry && (
-              <p role="status">
-                <strong>{entry.name}</strong> · {entry.domain} · {t("mail.admin.saved")}
+              <p>
+                <output>
+                  <strong>{entry.name}</strong> · {entry.domain} · {t("mail.admin.saved")}
+                </output>
               </p>
             )}
             <Task at="ows" title={t("mail.setup.available")}>
@@ -1144,7 +1155,11 @@ function SetupGuide({ overview, reload, domainsLink, storageKey: key }: SetupPro
             )}
           </>
         )}
-        {dirty && step !== "send" && <p role="status">{t("mail.setup.unsaved")}</p>}
+        {dirty && step !== "send" && (
+          <p>
+            <output>{t("mail.setup.unsaved")}</output>
+          </p>
+        )}
         <footer>
           {managed && step !== "review" && (
             <Button href="#/admin/p/mail.settings/overview" disabled={locked}>

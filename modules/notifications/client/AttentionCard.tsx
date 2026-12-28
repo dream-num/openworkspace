@@ -19,6 +19,7 @@ import { composing, UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Bell, BellOff, ChevronRight, Clock3, Moon, TriangleAlert, X } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import type {
@@ -51,7 +52,8 @@ import {
   useVersion,
 } from "./data";
 import { NoticeReview, reviewFor, useNoticeReview } from "./NoticeReview";
-import { resumedCard, SHORT_SNOOZE_MINUTES, type ResumeWindow } from "./resume";
+import { resumedCard, SHORT_SNOOZE_MINUTES } from "./resume";
+import type { ResumeWindow } from "./resume";
 import { WorkspacePause } from "./WorkspacePause";
 import "./notifications.css";
 
@@ -177,13 +179,13 @@ export default function AttentionCard() {
   }, [id, load]);
   const collapseSeconds = card?.cardCollapseSeconds ?? 30;
   // Relocating the card unmounts its old element without a blur or pointer-leave event.
-  useEffect(() => {
+  if (useInputsChanged(host, Boolean(item))) {
     setHovered(false);
     setFocused(false);
-  }, [host, Boolean(item)]);
-  useEffect(() => {
+  }
+  if (useInputsChanged(item?.id)) {
     setShowSnooze(false);
-  }, [item?.id]);
+  }
 
   // Auto-collapse untouched P1/P2 card into Bell WITHOUT marking seen (P0 NEVER auto-collapses).
   useEffect(() => {
@@ -344,6 +346,7 @@ export default function AttentionCard() {
     </Button>
   );
   const content = (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Hover and focus on descendants pause dismissal while a notification is being read.
     <section
       className={`nt-at-card nt-at-card-${item.level.toLowerCase()}`}
       role={isP0 ? "alert" : "region"}

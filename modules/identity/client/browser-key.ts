@@ -1,14 +1,8 @@
 import { translate } from "@open-workspace/client-core/i18n";
 import { createPasskey, getPasskey } from "@open-workspace/client-core/own-account";
 import type { PasskeyCreation, PasskeyRequest } from "@open-workspace/core/accounts";
-import {
-  browserRoutes,
-  PROOF_HEADER,
-  PROOF_NONCE_HEADER,
-  PROOF_TYPE,
-  type BrowserView,
-  type JsonWebKeyLike,
-} from "@open-workspace/core/protection";
+import { browserRoutes, PROOF_HEADER, PROOF_NONCE_HEADER, PROOF_TYPE } from "@open-workspace/core/protection";
+import type { BrowserView, JsonWebKeyLike } from "@open-workspace/core/protection";
 import { BrowserActionError } from "./browser-error";
 
 /*

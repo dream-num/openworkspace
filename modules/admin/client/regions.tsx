@@ -9,7 +9,8 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { providerName } from "./provider-name";
 import "./regions.css";
 
@@ -325,8 +326,8 @@ export default function Regions() {
             </tbody>
           </table>
           {assignment.unknown.length > 0 && (
-            <p className="rg-caution" role="status">
-              {t("admin.regions.unknown", { regions: displayList(assignment.unknown) })}
+            <p className="rg-caution">
+              <output>{t("admin.regions.unknown", { regions: displayList(assignment.unknown) })}</output>
             </p>
           )}
           <p className="ad-hint rg-note">{t("admin.regions.notLaw")}</p>
@@ -339,7 +340,7 @@ export default function Regions() {
           <p className="ad-lead">
             {t("admin.regions.compliance.lead", { services: displayList(compliance.services.map(serviceName)) })}
           </p>
-          <div className="rg-compliance-bar" role="status">
+          <output className="rg-compliance-bar">
             <span
               className={`ad-status ${compliance.summary.status === "compliant" ? "rg-ok" : compliance.summary.status === "non_compliant" ? "rg-failed" : "rg-warning"}`}
             >
@@ -352,7 +353,7 @@ export default function Regions() {
                 overrides: compliance.summary.departmentOverrides,
               })}
             </span>
-          </div>
+          </output>
           <div className="ad-scroll">
             <table className="ad-table ad-records" aria-labelledby="rg-compliance">
               <thead>
@@ -415,7 +416,11 @@ export default function Regions() {
                 />
                 {page.controls}
               </div>
-              {!page.rows.length && <p role="status">{t("admin.noDepartments")}</p>}
+              {!page.rows.length && (
+                <p>
+                  <output>{t("admin.noDepartments")}</output>
+                </p>
+              )}
               <div className="ad-scroll">
                 <table className="ad-table ad-records" aria-labelledby="rg-departments">
                   <thead>
@@ -575,16 +580,18 @@ export default function Regions() {
               </button>
             </div>
             {checkResult && (
-              <p className={checkResult.allowed ? "rg-relay-summary" : "ad-error"} role="status">
-                <span className={`ad-status ${checkResult.allowed ? "rg-ok" : "rg-failed"}`}>
-                  {checkResult.allowed ? t("admin.regions.tester.allowed") : t("admin.regions.tester.refused")}
-                </span>
-                <span>
-                  {checkResult.reason ??
-                    t("admin.regions.tester.allowedDetail", {
-                      region: checkResult.region ?? checkResult.organizationRegion,
-                    })}
-                </span>
+              <p className={checkResult.allowed ? "rg-relay-summary" : "ad-error"}>
+                <output>
+                  <span className={`ad-status ${checkResult.allowed ? "rg-ok" : "rg-failed"}`}>
+                    {checkResult.allowed ? t("admin.regions.tester.allowed") : t("admin.regions.tester.refused")}
+                  </span>
+                  <span>
+                    {checkResult.reason ??
+                      t("admin.regions.tester.allowedDetail", {
+                        region: checkResult.region ?? checkResult.organizationRegion,
+                      })}
+                  </span>
+                </output>
               </p>
             )}
           </form>
@@ -753,7 +760,7 @@ export default function Regions() {
               </form>
             ))}
           {move && (
-            <div className="rg-move" role="group" aria-label={t("admin.regions.moveTo", { region: move.target })}>
+            <fieldset className="ow-group rg-move" aria-label={t("admin.regions.moveTo", { region: move.target })}>
               <h3>
                 {t("admin.regions.moveTo", { region: move.target })}{" "}
                 <span className={`ad-status rg-${move.state}`}>{t(`admin.regions.state.${move.state}`)}</span>
@@ -764,8 +771,8 @@ export default function Regions() {
                 {move.note && <> · {move.note}</>}
               </p>
               {move.error && (
-                <p className="ad-error" role="status">
-                  {move.error.message}
+                <p className="ad-error">
+                  <output>{move.error.message}</output>
                 </p>
               )}
               {move.oldCopies && (
@@ -858,7 +865,7 @@ export default function Regions() {
                 )}
               </div>
               {move.state === "planned" && !move.ready && <p className="rg-caution">{t("admin.regions.blocked")}</p>}
-            </div>
+            </fieldset>
           )}
         </section>
       )}

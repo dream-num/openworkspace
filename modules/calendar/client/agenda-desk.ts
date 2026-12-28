@@ -5,9 +5,11 @@ import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
 import type { PlainDate } from "@open-workspace/core/localization";
 import { addDays, calendarDays, createTimeService, instant } from "@open-workspace/intl/time";
-import { useCallback, useMemo } from "react";
-import { agendaEvents, movedBy, onlyThis, type AgendaEvent } from "./agenda";
-import { calendarApi, type EventChanges, type EventView, type Response } from "./api";
+import { useCallback, useMemo, useState } from "react";
+import { agendaEvents, movedBy, onlyThis } from "./agenda";
+import type { AgendaEvent } from "./agenda";
+import { calendarApi } from "./api";
+import type { EventChanges, EventView, Response } from "./api";
 
 /* What the two calendar widgets of the Workbench desk share: the person's own events, and what is done to them in place. */
 
@@ -21,11 +23,12 @@ export const clock = (at: number, locale: string) => displayDate(at, locale, { h
 export function useSampleAgenda(preview: boolean | undefined, today: PlainDate) {
   const t = useT();
   const zone = displayTimeZone();
+  const [sampleTime] = useState(Date.now);
   return useMemo(() => {
     if (!preview) return undefined;
-    const calendar = calendarDays(zone, Date.now());
+    const calendar = calendarDays(zone, sampleTime);
     const at = (day: number, hour: number) => calendar.start(addDays(today, day)) + hour * HOUR;
-    const soon = Math.ceil(Date.now() / HOUR) * HOUR;
+    const soon = Math.ceil(sampleTime / HOUR) * HOUR;
     const event = (id: string, title: string, start: number, hours: number, color: string): AgendaEvent => ({
       id,
       event: id,
@@ -49,7 +52,7 @@ export function useSampleAgenda(preview: boolean | undefined, today: PlainDate) 
       event("j", "lunch", at(4, 12), 1, "#0b8043"),
       event("k", "planning", at(5, 10), 1, "#8e24aa"),
     ];
-  }, [preview, zone, today, t]);
+  }, [preview, zone, today, t, sampleTime]);
 }
 
 /** The person's events from one day up to another, which is not included. */

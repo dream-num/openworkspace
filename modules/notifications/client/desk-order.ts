@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FocusEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FocusEvent } from "react";
 
 /* What a decision on the Workbench desk is safe from: that another one takes its place under the hand. */
 

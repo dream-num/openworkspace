@@ -1,4 +1,5 @@
-import { driveTargets, type DriveTarget } from "@open-workspace/automation-contracts/action-inputs";
+import { driveTargets } from "@open-workspace/automation-contracts/action-inputs";
+import type { DriveTarget } from "@open-workspace/automation-contracts/action-inputs";
 import type { FilePickerOptions } from "@open-workspace/core/file-sending";
 import { isContainer } from "@open-workspace/core/files";
 import { fileIdInRoute } from "@open-workspace/core/navigation";

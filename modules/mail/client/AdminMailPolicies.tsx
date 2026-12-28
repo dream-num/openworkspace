@@ -1,6 +1,7 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Radio } from "@open-workspace/client-core/ui/Radio";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -16,7 +17,8 @@ import type {
   MailSecurityPolicy,
   MailSpamAction,
 } from "@open-workspace/mail-contracts";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { mailApi } from "./api";
 import { detectMailBrand, mailBrandLabelKey } from "./provider-brands";
 import { MailProviderMark } from "./ProviderMark";
@@ -35,7 +37,7 @@ export function AliasesAdmin({ overview }: { overview: MailOverview }) {
     setError("");
     void mailApi.aliases().then(setAliases, (failure) => setError(errorText(failure)));
   }, []);
-  useEffect(load, [load]);
+  useEffect(() => scheduleLoad(load), [load]);
 
   const mailboxes = [
     ...new Set([
@@ -86,7 +88,7 @@ export function AliasesAdmin({ overview }: { overview: MailOverview }) {
             <tr>
               <th>{t("mail.admin.aliases.alias")}</th>
               <th>{t("mail.admin.aliases.target")}</th>
-              <th />
+              <th aria-label={t("mail.admin.rules.action")} />
             </tr>
           </thead>
           <tbody>
@@ -137,14 +139,20 @@ export function AliasesAdmin({ overview }: { overview: MailOverview }) {
         </label>
         <datalist id="mail-alias-targets">
           {mailboxes.map((item) => (
-            <option key={item} value={item} />
+            <option key={item} value={item}>
+              {item}
+            </option>
           ))}
         </datalist>
         <button type="submit" className="ad-button" disabled={busy || !alias.trim() || !mailbox.trim()}>
           {t("mail.admin.aliases.add")}
         </button>
       </form>
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <p>
+          <output>{notice}</output>
+        </p>
+      )}
       {error && (
         <p className="ad-error" role="alert">
           {error}
@@ -166,7 +174,7 @@ export function AccessPolicyAdmin() {
     setError("");
     void mailApi.accessPolicy().then(setPolicy, (failure) => setError(errorText(failure)));
   }, []);
-  useEffect(load, [load]);
+  useEffect(() => scheduleLoad(load), [load]);
 
   async function toggle(patch: { imapEnabled?: boolean; popEnabled?: boolean }) {
     if (busy || !policy) return;
@@ -203,6 +211,7 @@ export function AccessPolicyAdmin() {
             type="checkbox"
             role="switch"
             checked={policy.imapEnabled}
+            aria-checked={policy.imapEnabled}
             disabled={busy}
             onChange={(event) => void toggle({ imapEnabled: event.target.checked })}
           />
@@ -213,6 +222,7 @@ export function AccessPolicyAdmin() {
             type="checkbox"
             role="switch"
             checked={policy.popEnabled}
+            aria-checked={policy.popEnabled}
             disabled={busy}
             onChange={(event) => void toggle({ popEnabled: event.target.checked })}
           />
@@ -226,7 +236,11 @@ export function AccessPolicyAdmin() {
           smtpPort: policy.smtp.port,
         })}
       </p>
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <p>
+          <output>{notice}</output>
+        </p>
+      )}
       {error && (
         <p className="ad-error" role="alert">
           {error}
@@ -287,6 +301,7 @@ export function SecurityPolicyAdmin() {
             type="checkbox"
             role="switch"
             checked={policy.spamFilterEnabled}
+            aria-checked={policy.spamFilterEnabled}
             disabled={busy}
             onChange={(event) => setPolicy({ ...policy, spamFilterEnabled: event.target.checked })}
           />
@@ -297,6 +312,7 @@ export function SecurityPolicyAdmin() {
             type="checkbox"
             role="switch"
             checked={policy.virusScanEnabled}
+            aria-checked={policy.virusScanEnabled}
             disabled={busy}
             onChange={(event) => setPolicy({ ...policy, virusScanEnabled: event.target.checked })}
           />
@@ -307,6 +323,7 @@ export function SecurityPolicyAdmin() {
             type="checkbox"
             role="switch"
             checked={policy.blockExecutableAttachments}
+            aria-checked={policy.blockExecutableAttachments}
             disabled={busy}
             onChange={(event) => setPolicy({ ...policy, blockExecutableAttachments: event.target.checked })}
           />
@@ -394,7 +411,11 @@ export function SecurityPolicyAdmin() {
           {t("mail.admin.security.save")}
         </button>
       </div>
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <p>
+          <output>{notice}</output>
+        </p>
+      )}
       {error && (
         <p className="ad-error" role="alert">
           {error}
@@ -423,7 +444,7 @@ export function OrgRulesAdmin() {
     setError("");
     void mailApi.orgRules().then(setRules, (failure) => setError(errorText(failure)));
   }, []);
-  useEffect(load, [load]);
+  useEffect(() => scheduleLoad(load), [load]);
 
   async function create() {
     if (!name.trim() || busy) return;
@@ -508,7 +529,7 @@ export function OrgRulesAdmin() {
               <th>{t("mail.admin.rules.match")}</th>
               <th>{t("mail.admin.rules.action")}</th>
               <th>{t("mail.admin.state")}</th>
-              <th />
+              <th aria-label={t("mail.admin.rules.action")} />
             </tr>
           </thead>
           <tbody>
@@ -526,6 +547,7 @@ export function OrgRulesAdmin() {
                     type="checkbox"
                     role="switch"
                     checked={rule.enabled}
+                    aria-checked={rule.enabled}
                     disabled={busy}
                     aria-label={t("mail.admin.rules.toggle", { name: rule.name })}
                     onChange={() => void toggleEnabled(rule)}
@@ -619,7 +641,11 @@ export function OrgRulesAdmin() {
           {t("mail.admin.rules.create")}
         </button>
       </form>
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <p>
+          <output>{notice}</output>
+        </p>
+      )}
       {error && (
         <p className="ad-error" role="alert">
           {error}
@@ -823,6 +849,7 @@ export function GatewayAdmin({
             type="checkbox"
             role="switch"
             checked={config.enabled}
+            aria-checked={config.enabled}
             disabled={locked}
             onChange={(event) => update({ ...config, enabled: event.target.checked })}
           />
@@ -1019,14 +1046,20 @@ export function GatewayAdmin({
         )}
       </div>
       {testResult && (
-        <p role="status">
-          <span className={`ad-status${testResult.ok ? "" : " refused"}`}>
-            {t(testResult.ok ? "mail.admin.passed" : "mail.admin.failed")}
-          </span>{" "}
-          {testResult.detail}
+        <p>
+          <output>
+            <span className={`ad-status${testResult.ok ? "" : " refused"}`}>
+              {t(testResult.ok ? "mail.admin.passed" : "mail.admin.failed")}
+            </span>{" "}
+            {testResult.detail}
+          </output>
         </p>
       )}
-      {notice && !testResult?.ok && <p role="status">{notice}</p>}
+      {notice && !testResult?.ok && (
+        <p>
+          <output>{notice}</output>
+        </p>
+      )}
       {error && (
         <p className="ad-error" role="alert">
           {error}

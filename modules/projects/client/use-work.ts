@@ -3,17 +3,20 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
-import {
-  defaultProjectWork,
-  isWorkNumber,
-  PROJECT_CAPABILITIES,
-  type ProjectCellChange,
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
+import { defaultProjectWork, isWorkNumber, PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import type {
+  ProjectCellChange,
+  ProjectRecord,
+  ProjectWork,
+  WorkLayout,
+  WorkView,
 } from "@open-workspace/core/projects";
-import type { ProjectRecord, ProjectWork, WorkLayout, WorkView } from "@open-workspace/core/projects";
 import { createTimeService } from "@open-workspace/intl/time";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { projectApi } from "./project-api";
-import { createProjectTask, task, type ProjectItem, type Task } from "./project-sources";
+import { createProjectTask, task } from "./project-sources";
+import type { ProjectItem, Task } from "./project-sources";
 import { useCurrentProjectPreferences } from "./use-project-preferences";
 import { changeRows, emptyView, workModel, withoutField } from "./work-model";
 
@@ -87,10 +90,10 @@ export function useWork(
   const [selected, select] = useState<string[]>([]);
   const [collapsed, collapse] = useState<string[]>([]);
   const canEdit = !!goal.canEdit && goal.state === "active";
-  useEffect(() => {
+  if (useInputsChanged(view.id, group, view.layout, view.scope, view.query, view.filters)) {
     select([]);
     collapse([]);
-  }, [view.id, group, view.layout, view.scope, view.query, view.filters]);
+  }
   useEffect(() => {
     if (!undo) return;
     const timer = window.setTimeout(() => setUndo(undefined), 9000);

@@ -98,16 +98,16 @@ function Answer({ task, forget, ownerDocument }: { task: MeetingRun; forget(): v
           {t("workspace.tryAgain")}
         </button>
       )}
-      {!failed && (!answer || answer.state === "running") && <span role="status">{t("meet.agent.working")}</span>}
-      {answer?.state === "waiting" && <span role="status">{t("meet.agent.needsReview")}</span>}
+      {!failed && (!answer || answer.state === "running") && <output>{t("meet.agent.working")}</output>}
+      {answer?.state === "waiting" && <output>{t("meet.agent.needsReview")}</output>}
       {answer?.ask && (
         <a href={requestPage(answer.ask.id)} target="_blank" rel="noopener noreferrer">
           {t("meet.agent.review")}
         </a>
       )}
       {answer?.state === "failed" && <span role="alert">{answer.error || t("meet.agent.runFailed")}</span>}
-      {answer?.state === "cancelled" && <span role="status">{t("meet.agent.cancelled")}</span>}
-      {answer?.state === "done" && !answer.answer && <span role="status">{t("meet.agent.finished")}</span>}
+      {answer?.state === "cancelled" && <output>{t("meet.agent.cancelled")}</output>}
+      {answer?.state === "done" && !answer.answer && <output>{t("meet.agent.finished")}</output>}
     </section>
   );
 }

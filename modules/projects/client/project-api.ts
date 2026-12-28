@@ -1,21 +1,22 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import type { Role, Subject } from "@open-workspace/core/access";
-import {
-  PROJECT_CAPABILITIES,
-  type ProjectRecord,
-  type ProjectRole,
-  type ProjectState,
-  type ProjectIdentitySnapshot,
-  type GoalAdvisorFinding,
-  type GoalAdvisorStatus,
-  type GoalBinding,
-  type GoalBindingRole,
-  type GoalReportArtifact,
-  type GoalReportFormat,
-  type GoalShareGrantView,
-  type GoalWatch,
-  type GoalWatchKind,
-  type GoalWatchStatus,
+import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import type {
+  ProjectRecord,
+  ProjectRole,
+  ProjectState,
+  ProjectIdentitySnapshot,
+  GoalAdvisorFinding,
+  GoalAdvisorStatus,
+  GoalBinding,
+  GoalBindingRole,
+  GoalReportArtifact,
+  GoalReportFormat,
+  GoalShareGrantView,
+  GoalWatch,
+  GoalWatchKind,
+  GoalWatchStatus,
+  ProgressChange,
 } from "@open-workspace/core/projects";
 import type { ResourceRef } from "@open-workspace/core/resource";
 
@@ -60,7 +61,7 @@ export const projectApi = {
     );
   },
 
-  progress(input: import("@open-workspace/core/projects").ProgressChange) {
+  progress(input: ProgressChange) {
     return callCapability<ProjectRecord>(PROJECT_CAPABILITIES.progressChange, input);
   },
 

@@ -8,15 +8,16 @@ import {
   describe,
   fileKinds,
   turnedOff,
-  type AppPageProps,
 } from "@open-workspace/client-core/apps";
+import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability, partsRefused } from "@open-workspace/client-core/capabilities";
 import { CatalogThumbnail, coverMargins } from "@open-workspace/client-core/covers";
 import { DetailsDialog, formatSize, typeLabel } from "@open-workspace/client-core/FileDetails";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { Dialog, HelpDialog, PhoneDrawer, SettingsDialog } from "@open-workspace/client-core/home/dialogs";
 import { readPreference, useFileLayout } from "@open-workspace/client-core/home/preferences";
-import { messageFallbacks, useLocale, useT, type MessageParams } from "@open-workspace/client-core/i18n";
+import { messageFallbacks, useLocale, useT } from "@open-workspace/client-core/i18n";
+import type { MessageParams } from "@open-workspace/client-core/i18n";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { WorkspaceSearch } from "@open-workspace/client-core/knowledge";
 import { useLiveEvents } from "@open-workspace/client-core/live";
@@ -30,18 +31,12 @@ import {
   isDocument,
   isMine,
   isTrashed,
-  type Kind,
-  type WorkspaceFile,
 } from "@open-workspace/client-core/model";
+import type { Kind, WorkspaceFile } from "@open-workspace/client-core/model";
 import { byName, nameFilter } from "@open-workspace/client-core/names";
-import {
-  arrangeNavigation,
-  NAVIGATION_SEPARATOR,
-  navigationGroups,
-  type NavigationEntry,
-} from "@open-workspace/client-core/navigation";
+import { arrangeNavigation, NAVIGATION_SEPARATOR, navigationGroups } from "@open-workspace/client-core/navigation";
+import type { NavigationEntry } from "@open-workspace/client-core/navigation";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { serverStatus } from "@open-workspace/client-core/server";
 import { ShareButton, useSharing } from "@open-workspace/client-core/sharing";
 import {
@@ -51,9 +46,9 @@ import {
   FileDialog,
   filePath,
   ProductIcon,
-  type Action,
   NewMark,
 } from "@open-workspace/client-core/shell";
+import type { Action } from "@open-workspace/client-core/shell";
 import {
   createFile,
   deleteFile,
@@ -105,25 +100,26 @@ import {
   Pencil,
   Plus,
   RotateCcw,
-  Search,
   Settings,
   ShieldCheck,
   Star,
   Trash2,
   X,
   StarFilled,
-  ArrowRight,
   Link,
   Lock,
   UserPlus,
   Users,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged, scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { convertsOnUpload, editorsFor, uploadIcon, uploadTone, viewerFor } from "@open-workspace/client-core/uploads";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import type { CreationPolicy, LabelDefinition } from "@open-workspace/core/document-management";
-import { isPdfFile, type SharedDriveStorageStatus } from "@open-workspace/core/drive-ai";
-import { driveApprovalEvents, type DriveApprovalPolicy } from "@open-workspace/core/drive-approvals";
+import { isPdfFile } from "@open-workspace/core/drive-ai";
+import type { SharedDriveStorageStatus } from "@open-workspace/core/drive-ai";
+import { driveApprovalEvents } from "@open-workspace/core/drive-approvals";
+import type { DriveApprovalPolicy } from "@open-workspace/core/drive-approvals";
 import { extensionText } from "@open-workspace/core/extensions";
 import {
   emptyFileQuery,
@@ -132,26 +128,22 @@ import {
   hasFileFilters,
   matchesFileQuery,
   nameWordsOf,
-  type FileQuery,
 } from "@open-workspace/core/file-query";
+import type { FileQuery } from "@open-workspace/core/file-query";
 import type { FileSentRecord } from "@open-workspace/core/file-sending";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
-import { driveStorageSummaryCapability, type PersonalStorageSummary } from "@open-workspace/core/storage-quota";
+import { driveStorageSummaryCapability } from "@open-workspace/core/storage-quota";
+import type { PersonalStorageSummary } from "@open-workspace/core/storage-quota";
 import { CONTEXT_MAX_RESOURCES, FILE_RESOURCE } from "@open-workspace/core/surface";
-import { teamDriveEvents, teamDriveOperations, type TeamDrive } from "@open-workspace/core/team-drives";
+import { teamDriveEvents, teamDriveOperations } from "@open-workspace/core/team-drives";
+import type { TeamDrive } from "@open-workspace/core/team-drives";
 import { RESUMABLE_ABOVE } from "@open-workspace/drive-contracts/uploads";
-import {
-  Fragment,
-  lazy,
-  Suspense,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type DragEvent as ReactDragEvent,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type MouseEvent as ReactMouseEvent,
-  type ReactNode,
+import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type {
+  DragEvent as ReactDragEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
+  ReactNode,
 } from "react";
 import { downloadEntry } from "./download";
 import { SharedDriveCover, SharedDrivePicture } from "./drive-cover";
@@ -173,7 +165,8 @@ import {
   startOfLocalDay,
   wordsText,
 } from "./search";
-import { SearchBox, type SearchChip } from "./SearchBox";
+import { SearchBox } from "./SearchBox";
+import type { SearchChip } from "./SearchBox";
 import { Overview, useSearchSources } from "./SearchSources";
 import "./drive.css";
 
@@ -244,14 +237,13 @@ function SentIn({ id }: { id: string }) {
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
-    callCapability<FileSentRecord[]>("drive.file.sent.list", { id }).then(
-      (records) => {
+    callCapability<FileSentRecord[]>("drive.file.sent.list", { id })
+      .then((records) => {
         if (active) setPlaces(records);
-      },
-      (error) => {
+      })
+      .catch((error) => {
         if (active) setError(errorText(error));
-      },
-    );
+      });
     return () => {
       active = false;
     };
@@ -282,6 +274,7 @@ function FileMark({ file, size = 16 }: { file: WorkspaceFile; size?: number }) {
   if (isDocument(file.kind)) return <ProductIcon kind={file.kind} size={size} />;
   if (file.kind === "upload") {
     const Icon = uploadIcon(file);
+    // oxlint-disable-next-line react/static-components -- uploadIcon selects an existing component from the attachment family registry.
     return <Icon size={size} className={`dr-mark tone-${uploadTone(file)}`} aria-hidden />;
   }
   const Icon = file.kind === "project" ? FolderKanban : Folder;
@@ -404,7 +397,10 @@ export function Drive({ app, route, files }: AppPageProps) {
   const routeParts = route.split("?")[0].split("/");
   const page = routeParts[1] === "drive" && routeParts[2] === "folder" ? "folder" : (routeParts[1] ?? "");
   const id = routeParts[1] === "drive" && routeParts[2] === "folder" ? routeParts[3] : routeParts[2];
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => {
+    const opened = searchOf(route);
+    return opened ? wordsText(opened) : "";
+  });
   const [driveName, setDriveName] = useState("");
   const [type, setType] = useState<TypeFilter>();
   const [modified, setModified] = useState<DateFilter>();
@@ -418,7 +414,10 @@ export function Drive({ app, route, files }: AppPageProps) {
   const [detailsKey, setDetailsKey] = useState(0);
   const [orgTemplatesOpen, setOrgTemplatesOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
-  const [sort, setSort] = useState<{ key: SortKey; reverse: boolean }>({ key: "name", reverse: false });
+  const [sort, setSort] = useState<{ key: SortKey; reverse: boolean }>(() => ({
+    key: searchOf(route) ? "relevance" : "name",
+    reverse: false,
+  }));
   const [selection, setSelection] = useState<string[]>([]);
   const root = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState<OpenMenu>();
@@ -446,9 +445,9 @@ export function Drive({ app, route, files }: AppPageProps) {
   const [suggestions, setSuggestions] = useState(true);
   const [showAll, setShowAll] = useState(false);
   const { phone, view, setView } = useFileLayout();
-  useEffect(() => {
+  if (useInputsChanged(phone, headerAction)) {
     setNavOpen(false);
-  }, [phone, headerAction]);
+  }
   const navButton = useRef<HTMLButtonElement>(null);
   const { summary: storageSummary, estimate } = useStorageSummary(files);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -501,8 +500,8 @@ export function Drive({ app, route, files }: AppPageProps) {
   useEffect(() => {
     if (!showCounts || !scope) return;
     let current = true;
-    callCapability<TeamDrive[]>(teamDriveOperations.list.id, { includeMemberCounts: true }).then(
-      (drives) => {
+    callCapability<TeamDrive[]>(teamDriveOperations.list.id, { includeMemberCounts: true })
+      .then((drives) => {
         if (current)
           setRoster({
             files,
@@ -513,11 +512,10 @@ export function Drive({ app, route, files }: AppPageProps) {
               ),
             ),
           });
-      },
-      () => {
+      })
+      .catch(() => {
         if (current) setRoster(undefined);
-      },
-    );
+      });
     return () => {
       current = false;
     };
@@ -529,24 +527,27 @@ export function Drive({ app, route, files }: AppPageProps) {
   const rootMembers = driveRoot && memberLabel(driveRoot);
   const [driveStorage, setDriveStorage] = useState<SharedDriveStorageStatus>();
   const activeDriveId = project?.id;
-  useEffect(() => {
-    if (!activeDriveId || !sharingHere()) {
-      setDriveStorage(undefined);
-      return;
-    }
-    let live = true;
-    callCapability<SharedDriveStorageStatus>("drive.drive.storage.get", { id: activeDriveId }).then(
-      (status) => {
-        if (live) setDriveStorage(status);
-      },
-      () => {
-        if (live) setDriveStorage(undefined);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [activeDriveId, files, scope, rosterVersion]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!activeDriveId || !sharingHere()) {
+          setDriveStorage(undefined);
+          return;
+        }
+        let live = true;
+        callCapability<SharedDriveStorageStatus>("drive.drive.storage.get", { id: activeDriveId })
+          .then((status) => {
+            if (live) setDriveStorage(status);
+          })
+          .catch(() => {
+            if (live) setDriveStorage(undefined);
+          });
+        return () => {
+          live = false;
+        };
+      }),
+    [activeDriveId, files, scope, rosterVersion],
+  );
 
   useEffect(() => {
     if (page === "shared" && sharingHere()) filesChanged();
@@ -575,8 +576,8 @@ export function Drive({ app, route, files }: AppPageProps) {
     };
   }, [scope]);
 
-  const wasSearching = useRef(false);
-  useEffect(() => {
+  const [wasSearching, setWasSearching] = useState(() => Boolean(searchOf(route)));
+  if (useInputsChanged(route)) {
     const opened = searchOf(route);
     setQuery(opened ? wordsText(opened) : "");
     setDriveName("");
@@ -587,11 +588,10 @@ export function Drive({ app, route, files }: AppPageProps) {
     setMenu(undefined);
     setSearchMenuChip(undefined);
     setNavOpen(false);
-    if (Boolean(opened) !== wasSearching.current || !opened)
-      setSort({ key: opened ? "relevance" : "name", reverse: false });
-    wasSearching.current = Boolean(opened);
+    if (Boolean(opened) !== wasSearching || !opened) setSort({ key: opened ? "relevance" : "name", reverse: false });
+    setWasSearching(Boolean(opened));
     setManagedDrive(undefined);
-  }, [route]);
+  }
   // The words of a search are looked for inside files too, by the workspace's content search, within what the person
   // may read (AUTH-09). Without a server, or where content search is off, names alone are searched.
   const source = asked?.source;
@@ -904,6 +904,7 @@ export function Drive({ app, route, files }: AppPageProps) {
     if (route !== newSharedDriveRoute || session === undefined) return;
     // Consume the intent so closing or refreshing the list never reopens the dialog.
     window.location.replace("#/shared-drives");
+    // oxlint-disable-next-line react/set-state-in-effect -- Consume the shared-drive creation URL together with opening its permission-gated dialog.
     if (mayCreateDrive) setAction({ type: "project" });
   }, [route, session, mayCreateDrive]);
   const all = (targets: WorkspaceFile[], what: Parameters<typeof can>[1]) =>
@@ -1656,6 +1657,7 @@ export function Drive({ app, route, files }: AppPageProps) {
   });
   /** A protected file's mark (EN2): its content opens only in an approved browser, and no cover of it is drawn here. */
   const shield = (file: WorkspaceFile) =>
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Lock renders a labeled inline SVG rather than an external image file.
     file.protected ? <Lock size={14} className="dr-protected" role="img" aria-label={t("drive.protected")} /> : null;
   const lockBadge = (file: WorkspaceFile) =>
     file.lock?.locked ? (
@@ -1740,6 +1742,7 @@ export function Drive({ app, route, files }: AppPageProps) {
   );
 
   const tile = (file: WorkspaceFile) => (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Folder tiles are selectable cells of the responsive ARIA grid.
     <div key={file.id} role="gridcell" className="dr-item dr-tile" {...itemProps(file)}>
       <FileMark file={file} size={24} />
       <strong title={file.name}>
@@ -1754,6 +1757,7 @@ export function Drive({ app, route, files }: AppPageProps) {
   const card = (file: WorkspaceFile) => (
     <div
       key={file.id}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- File cards participate in the keyboard selection model of the responsive ARIA grid.
       role="gridcell"
       className={`dr-item dr-card ${home ? "with-reason" : ""}`}
       aria-describedby={home ? `dr-foot-${file.id}` : undefined}
@@ -1815,7 +1819,7 @@ export function Drive({ app, route, files }: AppPageProps) {
                 "drive.column.size",
               ];
   const row = (file: WorkspaceFile) => (
-    <tr key={file.id} role="row" className="dr-item dr-row" {...itemProps(file)}>
+    <tr key={file.id} className="dr-item dr-row" {...itemProps(file)}>
       <td>
         <span className="dr-row-name">
           {driveList ? <SharedDrivePicture file={file} /> : <FileMark file={file} />}
@@ -1932,6 +1936,7 @@ export function Drive({ app, route, files }: AppPageProps) {
               ? "dr-list dr-home-list"
               : "dr-list"
       }
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role -- The file table implements multi-selection and arrow navigation as an interactive grid.
       role="grid"
       aria-multiselectable
     >
@@ -1975,11 +1980,13 @@ export function Drive({ app, route, files }: AppPageProps) {
     return (
       <div role="grid" aria-multiselectable className="dr-grid-wrap">
         {folders.length > 0 && (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The folder row belongs to a responsive grid of selectable tiles.
           <div role="row" className="dr-grid dr-tiles">
             {folders.map(tile)}
           </div>
         )}
         {rest.length > 0 && (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The file row wraps cards across columns of the responsive ARIA grid.
           <div role="row" className="dr-grid" ref={home ? homeGrid : undefined}>
             {rest.map(card)}
           </div>
@@ -1996,6 +2003,7 @@ export function Drive({ app, route, files }: AppPageProps) {
         <button
           key={mode}
           type="button"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This layout selector presents the active check and the view icon as a single radio.
           role="radio"
           aria-checked={view === mode}
           aria-label={t(mode === "list" ? "drive.listLayout" : "drive.gridLayout")}
@@ -2065,7 +2073,7 @@ export function Drive({ app, route, files }: AppPageProps) {
 
   /* ---- search (DS1): the query is in the address, and every chip writes a new one ---- */
   const go = (query: FileQuery) => {
-    window.location.hash = searchHref(query);
+    window.location.assign(searchHref(query));
   };
   const runSearch = (query: FileQuery) => {
     // Replaying the current address does not fire a hash change.
@@ -2208,7 +2216,7 @@ export function Drive({ app, route, files }: AppPageProps) {
       () => go({ ...query, source: undefined }),
     );
   const searchChips = asked && (
-    <div className="dr-chips dr-search-chips" role="group" aria-label={t("drive.search.filters")}>
+    <fieldset className="ow-group dr-chips dr-search-chips" aria-label={t("drive.search.filters")}>
       {chip(
         t("drive.type"),
         asked.type && t(typeName(asked.type)),
@@ -2262,7 +2270,7 @@ export function Drive({ app, route, files }: AppPageProps) {
           {t("drive.search.clearFilters")}
         </button>
       )}
-    </div>
+    </fieldset>
   );
 
   const pageName = drivePages[page as keyof typeof drivePages];
@@ -2451,6 +2459,7 @@ export function Drive({ app, route, files }: AppPageProps) {
         )
       }
     >
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- The drawer closes on nested link activation, including keyboard-generated clicks. */}
       <nav
         aria-label={t("drive.drive")}
         onClick={(event) => {
@@ -2592,10 +2601,13 @@ export function Drive({ app, route, files }: AppPageProps) {
               <span>{t("drive.new")}</span>
             </button>
           )}
-          {!phone && navOpen && <div className="dr-scrim" onClick={() => setNavOpen(false)} />}
+          {!phone && navOpen && (
+            <button type="button" className="dr-scrim" aria-label={t("drive.close")} onClick={closeDrawer} />
+          )}
         </>
       }
     >
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- The main pane accepts file drops and clears selection on blank space. Controls handle the keys. */}
       <main
         className={`dr-panel ${dropping ? "dropping" : ""}`}
         onDragOver={(event) => {
@@ -2618,6 +2630,7 @@ export function Drive({ app, route, files }: AppPageProps) {
         }}
       >
         {page === "activity" && !searching && Activity ? (
+          // oxlint-disable-next-line react/static-components -- The enabled notification app supplies its registered activity stream component.
           <Activity title={t("drive.page.activity")} appId="drive" since={activityCalendar().daysAgo(30)} />
         ) : (
           <>
@@ -2645,7 +2658,7 @@ export function Drive({ app, route, files }: AppPageProps) {
                         </button>
                       )}
                       {driveStorage && driveStorage.driveId === driveRoot.id && (
-                        <span className={`dr-drive-quota dr-drive-quota-${driveStorage.status}`} role="status">
+                        <output className={`dr-drive-quota dr-drive-quota-${driveStorage.status}`}>
                           {driveStorage.limitBytes !== null
                             ? t("drive.teamDrives.storageWithLimit", {
                                 used: displayStorageBytes(driveStorage.usedBytes),
@@ -2656,7 +2669,7 @@ export function Drive({ app, route, files }: AppPageProps) {
                                 used: displayStorageBytes(driveStorage.usedBytes),
                                 items: String(driveStorage.itemCount),
                               })}
-                        </span>
+                        </output>
                       )}
                     </div>
                   </div>
@@ -3103,6 +3116,7 @@ export function Drive({ app, route, files }: AppPageProps) {
         </Suspense>
       )}
       {notice && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The toast announces its text together with a group of available actions. Output only permits phrasing content.
         <div className="dr-toast" role="status" data-testid="drive-toast">
           <span>{notice.text}</span>
           {notice.actions && notice.actions.length > 0 && (

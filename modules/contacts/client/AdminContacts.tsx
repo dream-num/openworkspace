@@ -4,10 +4,12 @@ import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { askSecretary } from "@open-workspace/client-core/surface";
 import { Pencil, Plus, Trash2 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { SharedExternalContact } from "@open-workspace/contacts-contracts";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import "./contacts.css";
 
 interface DeptSummary {
@@ -110,6 +112,7 @@ function ImportContacts({
           </label>
         </fieldset>
         {preview && (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The import preview announces a summary followed by a list of sample records.
           <div role="status">
             <p>{t("contacts.admin.csvSummary", { count: preview.pending, duplicates: preview.existing })}</p>
             <ul>
@@ -183,9 +186,13 @@ export default function AdminContacts() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   function openEditor(target: SharedExternalContact | "new") {
     setError("");
@@ -312,8 +319,8 @@ export default function AdminContacts() {
         </p>
       )}
       {notice && (
-        <p role="status" className="ct-notice">
-          {notice}
+        <p className="ct-notice">
+          <output>{notice}</output>
         </p>
       )}
       {loading ? (
@@ -382,7 +389,13 @@ export default function AdminContacts() {
             <fieldset disabled={busy} className="ct-fields">
               <label>
                 {t("contacts.full")}
-                <input required autoFocus maxLength={256} value={full} onChange={(e) => setFull(e.target.value)} />
+                <input
+                  required
+                  ref={focusOnMount}
+                  maxLength={256}
+                  value={full}
+                  onChange={(e) => setFull(e.target.value)}
+                />
               </label>
               <label>
                 {t("contacts.email")}
@@ -407,7 +420,7 @@ export default function AdminContacts() {
                 <textarea rows={2} maxLength={4000} value={notes} onChange={(e) => setNotes(e.target.value)} />
               </label>
               {departments.length > 0 && (
-                <div className="ct-label-picker" role="group" aria-label={t("contacts.admin.departments")}>
+                <fieldset className="ct-label-picker ow-group" aria-label={t("contacts.admin.departments")}>
                   <span>{t("contacts.admin.departments")}</span>
                   <div className="ct-label-checks">
                     {departments.map((dept) => (
@@ -425,7 +438,7 @@ export default function AdminContacts() {
                       </label>
                     ))}
                   </div>
-                </div>
+                </fieldset>
               )}
             </fieldset>
             {error && <p role="alert">{error}</p>}

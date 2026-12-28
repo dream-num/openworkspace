@@ -1,6 +1,7 @@
 import { imageEmojiPattern, imageEmojiUrl } from "@open-workspace/chat-contracts";
 import { text } from "@open-workspace/intl/text";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 import "./animated-emoji.css";
 
 // Each drawing is an optional presentation of one complete Unicode grapheme. Keep the original
@@ -61,7 +62,7 @@ function face(features: ReactNode, color = "#ffcf38") {
 const artwork = new Map<string, ReactNode>([
   [
     "👍",
-    <g className="pop">
+    <g key="👍" className="pop">
       <path
         fill="#ffcc36"
         stroke="#e9941e"
@@ -75,7 +76,7 @@ const artwork = new Map<string, ReactNode>([
   ],
   [
     "❤️",
-    <g className="pulse">
+    <g key="❤️" className="pulse">
       {heart}
       <path d="M9 16Q10 10 16 11" stroke="white" strokeWidth="3" strokeLinecap="round" fill="none" />
     </g>,
@@ -111,7 +112,7 @@ const artwork = new Map<string, ReactNode>([
   ],
   [
     "🔥",
-    <g className="flicker">
+    <g key="🔥" className="flicker">
       <path
         fill="#ff5421"
         d="M24 46C8 46 1 31 11 16Q11 23 16 23C23 18 16 10 26 1Q25 13 35 18L37 11C51 32 39 46 24 46Z"
@@ -133,7 +134,7 @@ const artwork = new Map<string, ReactNode>([
   ],
   [
     "🚀",
-    <g className="launch">
+    <g key="🚀" className="launch">
       <path className="flicker" fill="#ff671b" d="M14 28Q3 30 2 46 18 45 20 34Z" />
       <path fill="#ffe33c" d="M15 32 7 41 17 37Z" />
       <path fill="#f33f68" d="M10 27 2 25Q5 15 21 15L33 27Q33 43 23 46L21 38Z" />
@@ -160,7 +161,7 @@ const artwork = new Map<string, ReactNode>([
   ],
   [
     "⭐",
-    <g className="pop">
+    <g key="⭐" className="pop">
       {star}
       <g transform="translate(5 6) scale(.8)">{eyes}</g>
       <path d="M20 28Q24 33 28 28" fill="none" stroke="#773519" strokeWidth="2.5" strokeLinecap="round" />
@@ -251,7 +252,7 @@ const artwork = new Map<string, ReactNode>([
   ],
   [
     "✅",
-    <g className="pop">
+    <g key="✅" className="pop">
       <rect x="3" y="3" width="42" height="42" rx="12" fill="#10b67c" />
       <path
         className="tick"
@@ -309,7 +310,15 @@ const artwork = new Map<string, ReactNode>([
   ],
   [
     "💯",
-    <g className="pop" fill="none" stroke="#f32b44" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round">
+    <g
+      key="💯"
+      className="pop"
+      fill="none"
+      stroke="#f32b44"
+      strokeWidth="3.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <path d="M4 19 13 11 6 33M18 39 38 35M10 44 32 41" />
       {[22, 36].map((x) => (
         <ellipse key={x} cx={x} cy="19" rx="5" ry="12" transform={`rotate(20 ${x} 19)`} />

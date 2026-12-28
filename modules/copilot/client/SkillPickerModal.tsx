@@ -13,13 +13,16 @@ import {
   skillProblem,
   skillSlug,
   skillTemplateCategories,
-  type SkillProblemMessage,
-  type SkillTemplate,
-  type SkillTemplateCategory,
-  type SkillText,
-  type SkillView,
 } from "@open-workspace/core/skills";
-import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import type {
+  SkillProblemMessage,
+  SkillTemplate,
+  SkillTemplateCategory,
+  SkillText,
+  SkillView,
+} from "@open-workspace/core/skills";
+import { useId, useMemo, useRef, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { loadSkills, localizedSkillTemplate, matchesTemplateId } from "./skill-store";
 import { SkillIcon } from "./SkillChip";
 
@@ -212,9 +215,7 @@ export default function SkillPickerModal({
 
   const selected = useMemo(() => items.find((item) => item.key === selectedKey) ?? items[0], [items, selectedKey]);
 
-  useEffect(() => {
-    if (selected && selected.key !== selectedKey) setSelectedKey(selected.key);
-  }, [selected, selectedKey]);
+  if (selected && selected.key !== selectedKey) setSelectedKey(selected.key);
 
   const activeCount = useMemo(() => existing.filter((skill) => skill.active).length, [existing]);
 
@@ -395,7 +396,7 @@ export default function SkillPickerModal({
             </div>
 
             {tab === "templates" && (
-              <div className="cp-category-pills" role="group" aria-label={t("copilot.skillPicker.categories")}>
+              <fieldset className="ow-group cp-category-pills" aria-label={t("copilot.skillPicker.categories")}>
                 {(["all", ...skillTemplateCategories] as const).map((entry) => (
                   <button
                     key={entry}
@@ -407,7 +408,7 @@ export default function SkillPickerModal({
                     {categoryLabel(entry)}
                   </button>
                 ))}
-              </div>
+              </fieldset>
             )}
           </div>
         )}
@@ -514,8 +515,8 @@ export default function SkillPickerModal({
         <div className="cp-picker-import">
           <p className="cp-picker-import-intro">{t("copilot.skillPicker.importIntro")}</p>
           {importNotice && (
-            <p className="cp-picker-import-ok" role="status">
-              {importNotice}
+            <p className="cp-picker-import-ok">
+              <output>{importNotice}</output>
             </p>
           )}
 
@@ -632,7 +633,7 @@ export default function SkillPickerModal({
         </div>
       ) : (
         <div className="cp-skill-modal-body">
-          <div className="cp-picker-list-col" role="region" aria-label={t("copilot.skillPicker.listLabel")}>
+          <section className="cp-picker-list-col" aria-label={t("copilot.skillPicker.listLabel")}>
             {items.length === 0 ? (
               <div className="cp-picker-empty">
                 <p>
@@ -681,6 +682,7 @@ export default function SkillPickerModal({
                         <input
                           type="checkbox"
                           role="switch"
+                          aria-checked={item.on}
                           checked={item.on}
                           disabled={Boolean(busyKey) || item.disabled}
                           aria-busy={isBusy || undefined}
@@ -695,9 +697,9 @@ export default function SkillPickerModal({
                 })}
               </ul>
             )}
-          </div>
+          </section>
 
-          <div className="cp-picker-detail" role="region" aria-label={t("copilot.skillPicker.detailLabel")}>
+          <section className="cp-picker-detail" aria-label={t("copilot.skillPicker.detailLabel")}>
             {selected ? (
               <>
                 <div className="cp-picker-detail-head">
@@ -715,6 +717,7 @@ export default function SkillPickerModal({
                     <input
                       type="checkbox"
                       role="switch"
+                      aria-checked={selected.on}
                       checked={selected.on}
                       disabled={Boolean(busyKey) || selected.disabled}
                       aria-label={t(selected.on ? "copilot.setup.preferences.turnOff" : "copilot.skills.turnOnNamed", {
@@ -754,13 +757,13 @@ export default function SkillPickerModal({
             ) : (
               <p className="cp-picker-empty">{t("copilot.skillPicker.selectHint")}</p>
             )}
-          </div>
+          </section>
         </div>
       )}
 
       <footer className="cp-skill-modal-footer">
-        <span className="cp-picker-count" role="status">
-          {t("copilot.skillPicker.activeCount", { count: activeCount })}
+        <span className="cp-picker-count">
+          <output>{t("copilot.skillPicker.activeCount", { count: activeCount })}</output>
         </span>
         <button type="button" className="primary" onClick={onClose}>
           {t("copilot.skillPicker.done")}

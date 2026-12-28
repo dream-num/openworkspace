@@ -1,13 +1,7 @@
-import {
-  blocks,
-  inlineDelimiters,
-  inlineTags,
-  isColorMark,
-  namedLinks,
-  type Inline,
-  type InlineMark,
-} from "@open-workspace/chat-contracts/text";
-import { replaceText, type ComposerDraft } from "./mentions.ts";
+import { blocks, inlineDelimiters, inlineTags, isColorMark, namedLinks } from "@open-workspace/chat-contracts/text";
+import type { Inline, InlineMark } from "@open-workspace/chat-contracts/text";
+import { replaceText } from "./mentions.ts";
+import type { ComposerDraft } from "./mentions.ts";
 
 // One style per UTF-16 position, the same units as the editor, mentions and Chat's 4096-character limit.
 export interface RichDraft extends ComposerDraft {

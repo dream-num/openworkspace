@@ -1,5 +1,6 @@
 import type { UnitStructuralDiffItem } from "../shared/structural-diff.js";
-import { UNIT_TYPE_BASE, UNIT_TYPE_BOARD, UNIT_TYPE_DOC, UNIT_TYPE_SLIDE, type UnitType } from "../unit-types.js";
+import { UNIT_TYPE_BASE, UNIT_TYPE_BOARD, UNIT_TYPE_DOC, UNIT_TYPE_SLIDE } from "../unit-types.js";
+import type { UnitType } from "../unit-types.js";
 
 export interface PreviewFocusTarget {
   readonly category: string;

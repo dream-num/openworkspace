@@ -1,14 +1,12 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  approvalAmountRule,
-  flattenChainNodes,
-  normalizeFieldOptions,
-  type ApprovalChainNode,
-  type ApprovalConditionExpr,
-  type ApprovalConditionOp,
-  type ApprovalFormField,
-  type ApprovalTemplateVersionView,
+import { approvalAmountRule, flattenChainNodes, normalizeFieldOptions } from "@open-workspace/core/approvals";
+import type {
+  ApprovalChainNode,
+  ApprovalConditionExpr,
+  ApprovalConditionOp,
+  ApprovalFormField,
+  ApprovalTemplateVersionView,
 } from "@open-workspace/core/approvals";
 import { useState } from "react";
 
@@ -255,7 +253,11 @@ export function RouteTest({ nodes, fields }: { nodes: ApprovalChainNode[]; field
           </li>
         ))}
       </ol>
-      {!route.length && <p role="status">{t("approvals.routing.empty")}</p>}
+      {!route.length && (
+        <p>
+          <output>{t("approvals.routing.empty")}</output>
+        </p>
+      )}
     </details>
   );
 }

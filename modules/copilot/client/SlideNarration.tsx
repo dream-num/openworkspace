@@ -49,6 +49,7 @@ export function SlideNarration({ deck, onClose }: { deck: OpenDeck; onClose(): v
     for (const slide of result?.slides ?? []) {
       if (slide.audio) next[slide.slideId] = audioUrlOf(slide.audio, slide.mediaType || "audio/wav");
     }
+    // oxlint-disable-next-line react/set-state-in-effect -- The playback URLs belong to this effect and must be revoked with their slide set.
     setUrls(next);
     return () => {
       for (const url of Object.values(next)) URL.revokeObjectURL(url);
@@ -72,7 +73,11 @@ export function SlideNarration({ deck, onClose }: { deck: OpenDeck; onClose(): v
     <section className="cp-plan" aria-label={t("copilot.slideNarration.title")}>
       <h2 className="cp-plan-title">{t("copilot.slideNarration.title")}</h2>
       <p className="cp-plan-note">{t("copilot.slideNarration.intro")}</p>
-      {busy && <p role="status">{t("copilot.slideNarration.generating")}</p>}
+      {busy && (
+        <p>
+          <output>{t("copilot.slideNarration.generating")}</output>
+        </p>
+      )}
       {error && (
         <p role="alert" className="cp-plan-error">
           {error}
@@ -97,6 +102,7 @@ export function SlideNarration({ deck, onClose }: { deck: OpenDeck; onClose(): v
                 </div>
                 <p className="cp-narration-script">{slide.script}</p>
                 {urls[slide.slideId] && (
+                  // oxlint-disable-next-line jsx-a11y/media-has-caption -- The narration response provides slide audio without time-aligned captions.
                   <audio
                     className="cp-spoken-player"
                     controls

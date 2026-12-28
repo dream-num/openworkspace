@@ -1,5 +1,7 @@
-import { kindById, type FileRevisions } from "@open-workspace/client-core/apps";
-import { can, contentRevision, isContainer, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { kindById } from "@open-workspace/client-core/apps";
+import type { FileRevisions } from "@open-workspace/client-core/apps";
+import { can, contentRevision, isContainer } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { fileAsNow } from "@open-workspace/client-core/storage";
 import { viewerFor } from "@open-workspace/client-core/uploads";
 import type { GoalBinding } from "@open-workspace/core/projects";

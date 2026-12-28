@@ -7,6 +7,7 @@ import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { errorText, ProductIcon, useModelFeature } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Bolt, Check } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { KnowledgeAnswer, KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { useEffect, useRef, useState } from "react";
@@ -19,30 +20,34 @@ export function useSearchSources(scope?: string) {
   const [excluded, setExcluded] = useState<string[]>([]);
   const answerReady = useModelFeature("knowledge.answer");
   const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    setAvailable([]);
-    setExcluded([]);
-    setFailed(false);
-    if (!scope) return;
-    let live = true;
-    void Promise.all([
-      callCapability<{ sources: { module: string }[] }>("knowledge.source.list"),
-      excludedSources(scope).catch(() => {
-        if (live) setFailed(true);
-        return overviewApps.slice(1);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setAvailable([]);
+        setExcluded([]);
+        setFailed(false);
+        if (!scope) return;
+        let live = true;
+        void Promise.all([
+          callCapability<{ sources: { module: string }[] }>("knowledge.source.list"),
+          excludedSources(scope).catch(() => {
+            if (live) setFailed(true);
+            return overviewApps.slice(1);
+          }),
+        ]).then(
+          ([{ sources }, disabled]) => {
+            if (!live) return;
+            setAvailable(overviewApps.filter((id) => appById(id) && sources.some((source) => source.module === id)));
+            setExcluded(disabled);
+          },
+          () => {},
+        );
+        return () => {
+          live = false;
+        };
       }),
-    ]).then(
-      ([{ sources }, disabled]) => {
-        if (!live) return;
-        setAvailable(overviewApps.filter((id) => appById(id) && sources.some((source) => source.module === id)));
-        setExcluded(disabled);
-      },
-      () => {},
-    );
-    return () => {
-      live = false;
-    };
-  }, [scope]);
+    [scope],
+  );
 
   function toggle(id: string) {
     if (!scope || id === "drive") return;
@@ -63,6 +68,7 @@ export function SourceMenu({ sources }: { sources: ReturnType<typeof useSearchSo
         <button
           key={id}
           type="button"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Each source is a single keyboard toggle containing its app icon and selected mark.
           role="checkbox"
           disabled={id === "drive"}
           aria-checked={sources.enabled.includes(id)}
@@ -140,6 +146,7 @@ export function Overview({
       </Button>
       {error && <p role="alert">{error}</p>}
       {answer && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The answer contains source links and a separate report action. Output only permits phrasing content.
         <div className="dr-answer" role="status">
           <p>{answer.found ? answer.answer : t("workspace.search.noAnswer")}</p>
           {answer.found && (

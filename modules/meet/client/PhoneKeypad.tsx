@@ -1,6 +1,8 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { Backspace as BackspaceIcon } from "@open-workspace/client-core/ui/icons";
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from "react";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
+import { useEffect, useRef } from "react";
+import type { MouseEvent, PointerEvent } from "react";
 
 const keys = [
   ["1", ""],
@@ -49,21 +51,21 @@ function usePress(press: () => void, hold?: () => void) {
 export function Keypad({
   press,
   plus,
-  autoFocus,
+  focusFirst,
 }: {
   press(key: string): void;
   plus?: () => void;
-  autoFocus?: boolean;
+  focusFirst?: boolean;
 }) {
   const t = useT();
   const zero = usePress(() => press("0"), plus);
   return (
-    <div className="mp-keys" role="group" aria-label={t("meet.phone.keypad")} dir="ltr">
+    <fieldset className="mp-keys ow-group" aria-label={t("meet.phone.keypad")} dir="ltr">
       {keys.map(([digit, letters]) => (
         <button
           key={digit}
           type="button"
-          autoFocus={autoFocus && digit === "1"}
+          ref={focusFirst && digit === "1" ? focusOnMount : undefined}
           aria-label={digit}
           title={digit === "0" && plus ? t("meet.phone.plus") : undefined}
           {...(digit === "0" ? zero : { onClick: () => press(digit) })}
@@ -74,7 +76,7 @@ export function Keypad({
           </span>
         </button>
       ))}
-    </div>
+    </fieldset>
   );
 }
 

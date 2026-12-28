@@ -1,7 +1,8 @@
 import { appName, appOfKind, describe } from "@open-workspace/client-core/apps";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
-import { can, type Kind, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { can } from "@open-workspace/client-core/model";
+import type { Kind, WorkspaceFile } from "@open-workspace/client-core/model";
 import { serverStatus } from "@open-workspace/client-core/server";
 import { errorText, filePath, ProductIcon } from "@open-workspace/client-core/shell";
 import { filesChanged, openForCollaboration } from "@open-workspace/client-core/storage";
@@ -132,6 +133,7 @@ export function EditCopyDialog({
                 <button
                   key={editor}
                   type="button"
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Each copy destination has a focusable radio card containing its own icon and description.
                   role="radio"
                   aria-checked={kind === editor}
                   className={`dv-copy-app-pill${kind === editor ? " active" : ""}`}

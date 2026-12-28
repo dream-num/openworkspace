@@ -1,10 +1,12 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
-import { isContainer, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { isContainer } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { fileAsNow } from "@open-workspace/client-core/storage";
 import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { TextArea } from "@open-workspace/client-core/ui/TextArea";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import type { NotificationView } from "@open-workspace/core/notification";
@@ -118,7 +120,7 @@ export default function DriveActions({ entry, onRead }: { entry: NotificationVie
           ) : (
             <>
               <TextArea
-                autoFocus
+                textareaRef={focusOnMount}
                 aria-label={t("drive.feed.reply")}
                 value={draft}
                 maxLength={10000}
@@ -135,7 +137,7 @@ export default function DriveActions({ entry, onRead }: { entry: NotificationVie
           )}
         </>
       )}
-      {sent && <span role="status">{t("drive.feed.sent")}</span>}
+      {sent && <output>{t("drive.feed.sent")}</output>}
       {failed && <p role="alert">{t("drive.feed.error")}</p>}
     </div>
   );

@@ -1,6 +1,8 @@
 import type { DeskWidget } from "@open-workspace/core/desk";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
-import { orderAt, type Columns } from "./layout";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent, RefObject } from "react";
+import { orderAt } from "./layout";
+import type { Columns } from "./layout";
 
 export interface Grid {
   columns: Columns;
@@ -45,7 +47,9 @@ function scroller(element: HTMLElement) {
 export function useDrag(options: Options) {
   const [held, setHeld] = useState<Held>();
   const latest = useRef(options);
-  latest.current = options;
+  useLayoutEffect(() => {
+    latest.current = options;
+  }, [options]);
   const stop = useRef<(() => void) | undefined>(undefined);
 
   // A touch that has begun cannot be claimed later, so the board listens as long as it is edited and claims only a held one.

@@ -12,7 +12,8 @@ import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { Check, KeyRound, Pencil, Plus, RotateCw, Trash2, X } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { api, useLoaded } from "./api";
 import { ConnectionHealthPanel } from "./ConnectionHealthPanel";
 import "./flows.css";
@@ -551,8 +552,12 @@ function ConnectionForm({
   const [members, setMembers] = useState<Member[]>([]);
   const [allGroups, setAllGroups] = useState<Group[]>([]);
   useEffect(() => {
-    callCapability<Member[]>("organization.member.list", {}).then(setMembers, () => setMembers([]));
-    callCapability<Group[]>("organization.group.list", {}).then(setAllGroups, () => setAllGroups([]));
+    callCapability<Member[]>("organization.member.list", {})
+      .then(setMembers)
+      .catch(() => setMembers([]));
+    callCapability<Group[]>("organization.group.list", {})
+      .then(setAllGroups)
+      .catch(() => setAllGroups([]));
   }, []);
   const toggle = (list: string[], id: string) =>
     list.includes(id) ? list.filter((each) => each !== id) : [...list, id];
@@ -793,6 +798,7 @@ function ConnectionForm({
             type="checkbox"
             role="switch"
             checked={firstUse}
+            aria-checked={firstUse}
             onChange={(event) => setFirstUse(event.target.checked)}
           />
           {t("flows.connections.firstUseChoice")}
@@ -806,13 +812,20 @@ function ConnectionForm({
             type="checkbox"
             role="switch"
             checked={signedCallbacks}
+            aria-checked={signedCallbacks}
             onChange={(event) => setSignedCallbacks(event.target.checked)}
           />
           {t("flows.connections.signedCallbacks")}
         </label>
       </fieldset>
       <label className="fl-conn-check">
-        <input type="checkbox" role="switch" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />
+        <input
+          type="checkbox"
+          role="switch"
+          checked={enabled}
+          aria-checked={enabled}
+          onChange={(event) => setEnabled(event.target.checked)}
+        />
         {t("flows.connections.enabled")}
       </label>
     </FormDialog>

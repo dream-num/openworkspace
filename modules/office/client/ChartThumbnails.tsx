@@ -153,12 +153,16 @@ function StackedPrismColumn({
   dx?: number;
   dy?: number;
 }) {
+  const offsets: number[] = [];
   let cursor = bottomY;
+  for (const seg of segments) {
+    cursor -= seg.h;
+    offsets.push(cursor);
+  }
   return (
     <g>
       {segments.map((seg, i) => {
-        const y = cursor - seg.h;
-        cursor = y;
+        const y = offsets[i];
         return (
           <Prism3D
             key={i}
@@ -193,12 +197,16 @@ function StackedPrismBar({
   dx?: number;
   dy?: number;
 }) {
+  const offsets: number[] = [];
   let cursor = startX;
+  for (const seg of segments) {
+    offsets.push(cursor);
+    cursor += seg.w;
+  }
   return (
     <g>
       {segments.map((seg, i) => {
-        const x = cursor;
-        cursor += seg.w;
+        const x = offsets[i];
         const isLast = i === segments.length - 1;
         return (
           <g key={i}>

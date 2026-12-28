@@ -1,5 +1,6 @@
 import { useT } from "@open-workspace/client-core/i18n";
-import { isProjectCommunication, type ProjectPickerTarget } from "@open-workspace/client-core/project-communication";
+import { isProjectCommunication } from "@open-workspace/client-core/project-communication";
+import type { ProjectPickerTarget } from "@open-workspace/client-core/project-communication";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { X } from "@open-workspace/client-core/ui/icons";
@@ -99,8 +100,10 @@ function AddCommunication({ target, close }: { target: ProjectPickerTarget; clos
       </div>
       {saved ? (
         <div className="psect-stack">
-          <p role="status">
-            {t(task ? "projects.work.linked" : "projects.communication.saved", { project: saved.title })}
+          <p>
+            <output>
+              {t(task ? "projects.work.linked" : "projects.communication.saved", { project: saved.title })}
+            </output>
           </p>
           <a
             href={

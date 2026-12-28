@@ -1,10 +1,7 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import type { RecordingQuality } from "@open-workspace/core/call-artifacts";
-import {
-  DEFAULT_MEET_USER_PREFERENCES,
-  type AppearanceTouchUp,
-  type MeetUserPreferences,
-} from "@open-workspace/core/call-management";
+import { DEFAULT_MEET_USER_PREFERENCES } from "@open-workspace/core/call-management";
+import type { AppearanceTouchUp, MeetUserPreferences } from "@open-workspace/core/call-management";
 import { useCallback, useEffect, useState } from "react";
 import type { NoisePreference } from "./noise";
 
@@ -121,18 +118,18 @@ export function useMediaPreferences(noise: NoisePreference) {
     void callCapability<{ preferences: MeetUserPreferences }>("meet.preferences.get", {}).then(
       ({ preferences }) => {
         if (!active) return;
-        const next: MediaPreferencesState = {
+        const mediaPreferences: MediaPreferencesState = {
           noiseSuppression: preferences.noiseSuppression,
           studioSound: preferences.studioSound,
           appearanceTouchUp: preferences.appearanceTouchUp,
           lightingAdjustment: preferences.lightingAdjustment,
           recordingQuality: preferences.recordingQuality,
         };
-        setPrefs(next);
-        writeLocal(next);
+        setPrefs(mediaPreferences);
+        writeLocal(mediaPreferences);
         // Hydrate initial noise suppression preference when no live track is open yet.
-        if (noise.state().preferred !== next.noiseSuppression) {
-          void noise.set(next.noiseSuppression);
+        if (noise.state().preferred !== preferences.noiseSuppression) {
+          void noise.set(preferences.noiseSuppression);
         }
       },
       () => undefined,

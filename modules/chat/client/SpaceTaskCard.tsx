@@ -32,9 +32,13 @@ export function SpaceTaskCard({
   const generation = useRef(0);
   useEffect(() => {
     generation.current++;
+  }, [card]);
+  const [originalCard, setOriginalCard] = useState(card);
+  if (originalCard !== card) {
+    setOriginalCard(card);
     setLive(card);
     setUnavailable(false);
-  }, [card]);
+  }
 
   // Resolve for this reader again when the task changes, including a private hand-off becoming public.
   async function refresh() {
@@ -146,7 +150,9 @@ export function SpaceTaskCard({
         {mine && (
           <div className="ch-async-actions">
             <Check size={16} aria-hidden />
-            <span role="status">{t("chat.tasks.inMine")}</span>
+            <span>
+              <output>{t("chat.tasks.inMine")}</output>
+            </span>
             {!live.owner.isCaller && (
               <IconButton
                 size="sm"

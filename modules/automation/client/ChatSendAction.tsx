@@ -1,10 +1,12 @@
-import { isExpression, resolve, valueOf, type Reference } from "@open-workspace/automation-contracts/expression";
+import { isExpression, resolve, valueOf } from "@open-workspace/automation-contracts/expression";
+import type { Reference } from "@open-workspace/automation-contracts/expression";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { RecipientPicker } from "@open-workspace/client-core/people/RecipientPicker";
 import { errorText } from "@open-workspace/client-core/shell";
 import type { Recipient, RecipientRef } from "@open-workspace/core/recipient";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 type Preview = {
   personal: boolean;

@@ -5,7 +5,8 @@ import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import { useState } from "react";
-import { calendarApi, type AiScheduleResult, type AiScheduleSuggestion } from "./api";
+import { calendarApi } from "./api";
+import type { AiScheduleResult, AiScheduleSuggestion } from "./api";
 
 export function AiScheduleAssistant({
   attendees,
@@ -98,13 +99,13 @@ export function AiScheduleAssistant({
         </p>
       )}
       {result?.state === "noCommonTime" && (
-        <p className="cal-muted" role="status">
-          {t("calendar.noJointOpening")}
+        <p className="cal-muted">
+          <output>{t("calendar.noJointOpening")}</output>
         </p>
       )}
       {result?.state === "unavailable" && (
-        <p className="cal-muted" role="status">
-          {t("calendar.noAvailability")}
+        <p className="cal-muted">
+          <output>{t("calendar.noAvailability")}</output>
         </p>
       )}
       {result?.state === "suggested" && result.suggestions.length > 0 && (

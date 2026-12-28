@@ -10,9 +10,8 @@ import {
   formatAttentionKindOverrides,
   KIND_OVERRIDES_SETTING,
   parseAttentionKindOverrides,
-  type AttentionKindDeclaration,
-  type AttentionLevel,
 } from "@open-workspace/core/attention";
+import type { AttentionKindDeclaration, AttentionLevel } from "@open-workspace/core/attention";
 import { useEffect, useState } from "react";
 
 interface Setting {
@@ -67,18 +66,14 @@ export function KindOverrides({
   useEffect(() => {
     let active = true;
     // Display labels are optional. A missing service must not make an existing override impossible to find.
-    callCapability<{ id: string; name?: string; translations?: Record<string, string> }[]>(
-      "workspace.module.list",
-      {},
-    ).then(
-      (list) => {
+    callCapability<{ id: string; name?: string; translations?: Record<string, string> }[]>("workspace.module.list", {})
+      .then((list) => {
         if (active)
           setServices(new Map(list.map((item) => [item.id, item.translations?.[locale] ?? item.name ?? item.id])));
-      },
-      () => {
+      })
+      .catch(() => {
         if (active) setServices(new Map());
-      },
-    );
+      });
     return () => {
       active = false;
     };
@@ -271,8 +266,16 @@ export function KindOverrides({
           {failure}
         </p>
       )}
-      {status && <p role="status">{status}</p>}
-      {!groups.size && !!kinds.length && <p role="status">{t("notifications.admin.noKinds")}</p>}
+      {status && (
+        <p>
+          <output>{status}</output>
+        </p>
+      )}
+      {!groups.size && !!kinds.length && (
+        <p>
+          <output>{t("notifications.admin.noKinds")}</output>
+        </p>
+      )}
       <div className="nt-kind-groups">
         {[...groups].map(([app, items]) => (
           <details

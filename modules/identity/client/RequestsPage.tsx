@@ -1,5 +1,6 @@
 import { currentSession, sessionScope } from "@open-workspace/client-core/account";
-import { appById, apps, type AppPageProps, type RequestIdentityProps } from "@open-workspace/client-core/apps";
+import { appById, apps } from "@open-workspace/client-core/apps";
+import type { AppPageProps, RequestIdentityProps } from "@open-workspace/client-core/apps";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -21,6 +22,7 @@ import {
   ShieldCheck,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { NoticeView } from "@open-workspace/core/notification";
@@ -31,11 +33,11 @@ import {
   requestEvents,
   requestOperations as ops,
   requestPage,
-  type RequestDecider,
-  type WorkspaceRequest,
 } from "@open-workspace/core/request";
+import type { RequestDecider, WorkspaceRequest } from "@open-workspace/core/request";
 import { SERVICE_ACCOUNT_RESOURCE } from "@open-workspace/core/service-account";
-import { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { DefinitionPreview, definitionRequest } from "./DefinitionPreview";
 import { calendarAction, FactList, RequestPreview } from "./RequestPreview";
 import { meetingHighlightsPreview, personalReplyPreview } from "./RequestReply.tsx";
@@ -115,7 +117,7 @@ function RequestDetails({ request }: { request: WorkspaceRequest }) {
     ]);
   }
   if (request.kind === "access" && request.resource && !request.resource.name)
-    rows.push([t("identity.request.fact.resource"), <UserText>{request.resource.id}</UserText>]);
+    rows.push([t("identity.request.fact.resource"), <UserText key="resource">{request.resource.id}</UserText>]);
   if (request.state === "waiting") {
     rows.push([
       t("identity.request.fact.deciders"),
@@ -123,7 +125,7 @@ function RequestDetails({ request }: { request: WorkspaceRequest }) {
     ]);
     rows.push([
       t("identity.request.fact.until"),
-      <time dateTime={new Date(request.expiresAt).toISOString()}>
+      <time key="until" dateTime={new Date(request.expiresAt).toISOString()}>
         {displayDate(request.expiresAt, locale, { dateStyle: "medium", timeStyle: "short" })}
       </time>,
     ]);
@@ -131,12 +133,12 @@ function RequestDetails({ request }: { request: WorkspaceRequest }) {
   if (request.decidedBy)
     rows.push([
       t("identity.request.fact.decidedBy"),
-      <PersonChip id={request.decidedBy.id} name={request.decidedBy.name} />,
+      <PersonChip key="decidedBy" id={request.decidedBy.id} name={request.decidedBy.name} />,
     ]);
   if (request.systemMessage === "organizationReview")
     rows.push([t("identity.request.fact.review"), t("identity.request.organizationReview")]);
   if (definitionRequest(request) && request.resource && request.input) {
-    rows.push([t("identity.request.fact.resource"), <UserText>{request.resource.id}</UserText>]);
+    rows.push([t("identity.request.fact.resource"), <UserText key="resource">{request.resource.id}</UserText>]);
     rows.push([
       t("identity.request.definition.version"),
       t("identity.request.definition.base", { version: Number(request.input.version) }),
@@ -145,7 +147,7 @@ function RequestDetails({ request }: { request: WorkspaceRequest }) {
   if (request.rule)
     rows.push([
       t("identity.request.fact.rule"),
-      <UserText>
+      <UserText key="rule">
         {t("identity.request.fact.ruleLevel", { rule: request.rule.key, level: request.rule.level })}
       </UserText>,
     ]);
@@ -167,6 +169,7 @@ function WithRequestIdentity({ request, children }: RequestIdentityProps) {
   const Identity = apps()
     .map((app) => app.requestIdentity?.(request))
     .find(Boolean);
+  // oxlint-disable-next-line react/static-components -- Request identity is an installed app contribution resolved from the registry.
   return Identity ? <Identity request={request}>{children}</Identity> : children(request);
 }
 
@@ -288,8 +291,8 @@ function One({ id }: { id: string }) {
 
   useEffect(() => {
     let live = true;
-    callCapability<WorkspaceRequest>(ops.get.id, { id }).then(
-      (found) => {
+    callCapability<WorkspaceRequest>(ops.get.id, { id })
+      .then((found) => {
         if (!live) return;
         // A saved URL can point to a decision that must be reviewed in the originating app.
         if (found.link.startsWith("/#/") && found.link !== requestPage(id)) {
@@ -298,13 +301,12 @@ function One({ id }: { id: string }) {
         }
         setRequest(found);
         setError((previous) => (previous === "loadFailed" || previous === "missing" ? undefined : previous));
-      },
-      (cause: unknown) => {
+      })
+      .catch((cause: unknown) => {
         if (!live) return;
         setRequest(undefined);
         setError(cause instanceof CapabilityRefusal && cause.code === "not_found" ? "missing" : "loadFailed");
-      },
-    );
+      });
     return () => {
       live = false;
     };
@@ -344,12 +346,12 @@ function Decision({
   const [notices, setNotices] = useState<NoticeView[]>([]);
   const target = adminReviewTarget(request);
   const chooseNotice = target === "notice" && request?.mayDecide;
-  useEffect(() => {
+  if (useInputsChanged(id, chooseNotice)) {
     setResultRef("");
     setNotices([]);
     setEarlier(undefined);
     setBefore(undefined);
-  }, [id, chooseNotice]);
+  }
 
   useEffect(() => {
     if (!chooseNotice || !request || request.id !== id) return;
@@ -664,13 +666,12 @@ function All() {
       (["decider", "asker", "decided"] as const).map((role) =>
         callCapability<WorkspaceRequest[]>(ops.list.id, { role, limit: 50 }),
       ),
-    ).then(
-      ([decide, asked, decided]) => {
+    )
+      .then(([decide, asked, decided]) => {
         setFailed(false);
         setLists({ decide, asked, decided });
-      },
-      () => setFailed(true),
-    );
+      })
+      .catch(() => setFailed(true));
   }, []);
   useEffect(load, [load]);
   useLiveEvents([...requestEvents.map((event) => event.type), "automation.flow.taskownerchanged"], load, load);

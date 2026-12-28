@@ -37,9 +37,11 @@ export default function PublicFile({ route }: { route: string }) {
   useEffect(() => {
     let current = true;
     readView(token)
-      .catch(() => "expired" as const)
       .then((view) => {
         if (current) setResult(view);
+      })
+      .catch(() => {
+        if (current) setResult("expired");
       });
     return () => {
       current = false;

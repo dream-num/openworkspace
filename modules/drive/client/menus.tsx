@@ -1,6 +1,7 @@
 import { Menu } from "@base-ui/react/menu";
 import { ArrowRight, Check } from "@open-workspace/client-core/ui/icons";
-import { useEffect, useMemo, type ReactNode, type RefObject } from "react";
+import { useEffect, useMemo } from "react";
+import type { ReactNode, RefObject } from "react";
 
 /*
  * Drive's menus: New, the menu of a file, and the filter and sort menus. One is open at a time, at a point:

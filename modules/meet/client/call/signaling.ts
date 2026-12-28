@@ -1,13 +1,11 @@
 import type { SignalingLive } from "@open-workspace/core/call-agent";
-import {
-  SIGNALING_ROUTE,
-  signalingProtocols,
-  signalingVersionOf,
-  type SignalingError,
-  type SignalingEvent,
-  type SignalingMethod,
-  type SignalingPayloads,
-  type SignalingServerMessage,
+import { SIGNALING_ROUTE, signalingProtocols, signalingVersionOf } from "@open-workspace/core/call-signaling";
+import type {
+  SignalingError,
+  SignalingEvent,
+  SignalingMethod,
+  SignalingPayloads,
+  SignalingServerMessage,
 } from "@open-workspace/core/call-signaling";
 
 /*

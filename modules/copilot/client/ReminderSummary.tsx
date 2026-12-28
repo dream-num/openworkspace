@@ -1,7 +1,8 @@
 import { translateParts, useT } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
 import { UserText } from "@open-workspace/client-core/text";
-import { Badge, type BadgeTone } from "@open-workspace/client-core/ui/Badge";
+import { Badge } from "@open-workspace/client-core/ui/Badge";
+import type { BadgeTone } from "@open-workspace/client-core/ui/Badge";
 import { CalendarDays } from "@open-workspace/client-core/ui/icons";
 import type { ProjectAlert } from "@open-workspace/copilot-contracts";
 import { focusOf } from "./next-steps";

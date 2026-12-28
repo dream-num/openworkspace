@@ -1,32 +1,24 @@
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type MutableRefObject,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import { useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { MutableRefObject, ReactElement, ReactNode } from "react";
 import { structuralDiffItemsFromContext } from "../comparison-presentation.js";
 import type { NativeComparisonViewerValue, UnitComparisonUniverFactory } from "../comparison-types.js";
 import { useUnitComparisonViewerMessages } from "../i18n/messages.js";
 import { DiffSidebarCollapseButton, DiffSidebarRail } from "../shared/diff-sidebar-rail.js";
-import { ComparisonPageTabs, type ComparisonPageTabOption } from "../shared/scope-tabs.js";
+import { ComparisonPageTabs } from "../shared/scope-tabs.js";
+import type { ComparisonPageTabOption } from "../shared/scope-tabs.js";
 import { shouldClearDiffSidebarSelection } from "../shared/sidebar-selection.js";
 import { structuralDiffItemEntityLabel, structuralDiffItemLabel } from "../shared/structural-diff-item-label.js";
-import {
-  filterSlidePageDiffItems,
-  slidePageIdOfDiffItem,
-  type UnitStructuralDiffItem,
-} from "../shared/structural-diff.js";
+import { filterSlidePageDiffItems, slidePageIdOfDiffItem } from "../shared/structural-diff.js";
+import type { UnitStructuralDiffItem } from "../shared/structural-diff.js";
 import { useEnsureSelectedDiffVisible } from "../shared/use-ensure-selected-diff-visible.js";
 import { Badge } from "../ui/badge.js";
 import { cn } from "../ui/cn.js";
 import { UNIT_TYPE_BOARD, UNIT_TYPE_SLIDE } from "../unit-types.js";
 import { structuralDiffFocusTarget } from "./comparison-focus.js";
-import { createComparisonPane, type ComparisonPaneHandle } from "./comparison-pane.js";
+import { createComparisonPane } from "./comparison-pane.js";
+import type { ComparisonPaneHandle } from "./comparison-pane.js";
 
 const EMPTY_PARAGRAPH_ALIGNMENT = [] as const;
 
@@ -79,143 +71,147 @@ export function NativeComparisonView(input: {
   const firstSlideId = pageTabs[0]?.id;
   const paragraphAlignment =
     result.productContext.kind === "doc" ? result.productContext.paragraphAlignment.rows : EMPTY_PARAGRAPH_ALIGNMENT;
-  selectedItemIdRef.current = selectedItemId;
-  selectedPageIdRef.current = selectedPageId;
+  useLayoutEffect(() => {
+    selectedItemIdRef.current = selectedItemId;
+    selectedPageIdRef.current = selectedPageId;
+  });
 
-  useEffect(() => {
-    if (selectedItemId !== undefined && !scopedItems.some((item) => item.id === selectedItemId)) {
-      setSelectedItemId(undefined);
-    }
-  }, [scopedItems, selectedItemId]);
+  if (selectedItemId !== undefined && !scopedItems.some((item) => item.id === selectedItemId)) {
+    setSelectedItemId(undefined);
+  }
 
-  useEffect(() => {
-    if (activePageId === null && selectedPageId !== null) setActivePageId(selectedPageId);
-  }, [activePageId, selectedPageId]);
+  if (activePageId === null && selectedPageId !== null) setActivePageId(selectedPageId);
 
-  useEffect(() => {
-    const handles = new Set<ComparisonPaneHandle>();
-    let disposeLinkedBoardViewport = (): void => undefined;
-    let disposed = false;
-    let failed = false;
-    const mountSelectedItemId = selectedItemIdRef.current;
-    const mountSlideId = selectedPageIdRef.current ?? firstSlideId;
-    setNativePanesReady(unitType !== UNIT_TYPE_BOARD);
-    setRenderError(null);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const handles = new Set<ComparisonPaneHandle>();
+        let disposeLinkedBoardViewport = (): void => undefined;
+        let disposed = false;
+        let failed = false;
+        const mountSelectedItemId = selectedItemIdRef.current;
+        const mountSlideId = selectedPageIdRef.current ?? firstSlideId;
+        setNativePanesReady(unitType !== UNIT_TYPE_BOARD);
+        setRenderError(null);
 
-    const mount = async (
-      target: HTMLDivElement | null,
-      unitData: typeof comparison.left.unitData,
-      peerUnitData: typeof comparison.right.unitData,
-      handleRef: MutableRefObject<ComparisonPaneHandle | null>,
-      side: "left" | "right",
-    ): Promise<void> => {
-      if (target === null || unitData === null) return;
-      const handle = await createComparisonPane({
-        container: target,
-        createUniver: input.createUniver,
-        unitType,
-        unitData,
-        ...(peerUnitData === null ? {} : { peerUnitData }),
-        side,
-        items: scopedItems,
-        paragraphAlignment,
-        ...(mountSelectedItemId === undefined ? {} : { selectedItemId: mountSelectedItemId }),
-        ...(unitType === UNIT_TYPE_SLIDE && mountSlideId !== undefined && slidePagePresent(unitData, mountSlideId)
-          ? { initialSlideId: mountSlideId }
-          : {}),
-        locale: input.locale,
-        darkMode: input.darkMode,
-      });
-      if (disposed || failed) {
-        handle.dispose();
-        return;
-      }
-      handleRef.current = handle;
-      handles.add(handle);
-    };
+        const mount = async (
+          target: HTMLDivElement | null,
+          unitData: typeof comparison.left.unitData,
+          peerUnitData: typeof comparison.right.unitData,
+          handleRef: MutableRefObject<ComparisonPaneHandle | null>,
+          side: "left" | "right",
+        ): Promise<void> => {
+          if (target === null || unitData === null) return;
+          const handle = await createComparisonPane({
+            container: target,
+            createUniver: input.createUniver,
+            unitType,
+            unitData,
+            ...(peerUnitData === null ? {} : { peerUnitData }),
+            side,
+            items: scopedItems,
+            paragraphAlignment,
+            ...(mountSelectedItemId === undefined ? {} : { selectedItemId: mountSelectedItemId }),
+            ...(unitType === UNIT_TYPE_SLIDE && mountSlideId !== undefined && slidePagePresent(unitData, mountSlideId)
+              ? { initialSlideId: mountSlideId }
+              : {}),
+            locale: input.locale,
+            darkMode: input.darkMode,
+          });
+          if (disposed || failed) {
+            handle.dispose();
+            return;
+          }
+          handleRef.current = handle;
+          handles.add(handle);
+        };
 
-    void nextTask()
-      .then(async () => {
-        if (disposed) return;
-        await Promise.all([
-          mount(leftRef.current, comparison.left.unitData, comparison.right.unitData, leftHandleRef, "left"),
-          mount(rightRef.current, comparison.right.unitData, comparison.left.unitData, rightHandleRef, "right"),
-        ]);
-      })
-      .then(async () => {
-        if (disposed) return;
-        if (unitType === UNIT_TYPE_BOARD) {
-          await waitForNativeCanvases(
-            [
-              comparison.left.unitData === null ? null : leftRef.current,
-              comparison.right.unitData === null ? null : rightRef.current,
-            ],
-            () => disposed,
-          );
-        }
-        if (disposed) return;
-        disposeLinkedBoardViewport = attachLinkedBoardViewport(
-          leftRef.current,
-          rightRef.current,
-          leftHandleRef.current,
-          rightHandleRef.current,
-        );
-        const currentSelectedItemId = selectedItemIdRef.current;
-        const currentSlideId = selectedPageIdRef.current ?? firstSlideId;
-        await Promise.all([
-          leftHandleRef.current?.setComparisonSelection(currentSelectedItemId),
-          rightHandleRef.current?.setComparisonSelection(currentSelectedItemId),
-        ]);
-        const initialItem =
-          scopedItems.find((item) => item.id === currentSelectedItemId) ??
-          (unitType === UNIT_TYPE_BOARD
-            ? undefined
-            : currentSlideId === undefined
-              ? scopedItems[0]
-              : (scopedItems.find((item) => item.entityType === "slide-element") ??
-                scopedItems.find((item) => item.entityType === "slide")));
-        if (initialItem !== undefined) {
-          await Promise.all([
-            leftHandleRef.current?.focusComparisonTarget(structuralDiffFocusTarget(initialItem, "left")),
-            rightHandleRef.current?.focusComparisonTarget(structuralDiffFocusTarget(initialItem, "right")),
-          ]);
-        }
-        if (!disposed) setNativePanesReady(true);
-      })
-      .catch((error: unknown) => {
-        if (disposed) return;
-        failed = true;
-        disposeLinkedNavigation();
-        disposeLinkedBoardViewport();
-        for (const handle of handles) setTimeout(() => handle.dispose(), 0);
-        handles.clear();
-        leftHandleRef.current = null;
-        rightHandleRef.current = null;
-        setRenderError(error instanceof Error ? error.message : String(error));
-      });
+        void nextTask()
+          .then(async () => {
+            if (disposed) return;
+            await Promise.all([
+              mount(leftRef.current, comparison.left.unitData, comparison.right.unitData, leftHandleRef, "left"),
+              mount(rightRef.current, comparison.right.unitData, comparison.left.unitData, rightHandleRef, "right"),
+            ]);
+          })
+          .then(async () => {
+            if (disposed) return;
+            if (unitType === UNIT_TYPE_BOARD) {
+              await waitForNativeCanvases(
+                [
+                  comparison.left.unitData === null ? null : leftRef.current,
+                  comparison.right.unitData === null ? null : rightRef.current,
+                ],
+                () => disposed,
+              );
+            }
+            if (disposed) return;
+            disposeLinkedBoardViewport = attachLinkedBoardViewport(
+              leftRef.current,
+              rightRef.current,
+              leftHandleRef.current,
+              rightHandleRef.current,
+            );
+            const currentSelectedItemId = selectedItemIdRef.current;
+            const currentSlideId = selectedPageIdRef.current ?? firstSlideId;
+            await Promise.all([
+              leftHandleRef.current?.setComparisonSelection(currentSelectedItemId),
+              rightHandleRef.current?.setComparisonSelection(currentSelectedItemId),
+            ]);
+            const initialItem =
+              scopedItems.find((item) => item.id === currentSelectedItemId) ??
+              (unitType === UNIT_TYPE_BOARD
+                ? undefined
+                : currentSlideId === undefined
+                  ? scopedItems[0]
+                  : (scopedItems.find((item) => item.entityType === "slide-element") ??
+                    scopedItems.find((item) => item.entityType === "slide")));
+            if (initialItem !== undefined) {
+              await Promise.all([
+                leftHandleRef.current?.focusComparisonTarget(structuralDiffFocusTarget(initialItem, "left")),
+                rightHandleRef.current?.focusComparisonTarget(structuralDiffFocusTarget(initialItem, "right")),
+              ]);
+            }
+            if (!disposed) setNativePanesReady(true);
+          })
+          .catch((error: unknown) => {
+            if (disposed) return;
+            failed = true;
+            disposeLinkedNavigation();
+            disposeLinkedBoardViewport();
+            for (const handle of handles) setTimeout(() => handle.dispose(), 0);
+            handles.clear();
+            leftHandleRef.current = null;
+            rightHandleRef.current = null;
+            setRenderError(error instanceof Error ? error.message : String(error));
+          });
 
-    const disposeLinkedNavigation =
-      unitType === UNIT_TYPE_BOARD ? () => undefined : attachLinkedWheelNavigation(leftRef.current, rightRef.current);
-    return () => {
-      disposed = true;
-      disposeLinkedNavigation();
-      disposeLinkedBoardViewport();
-      for (const handle of handles) setTimeout(() => handle.dispose(), 0);
-      handles.clear();
-      leftHandleRef.current = null;
-      rightHandleRef.current = null;
-    };
-  }, [
-    comparison.left.unitData,
-    comparison.right.unitData,
-    firstSlideId,
-    input.createUniver,
-    input.darkMode,
-    input.locale,
-    paragraphAlignment,
-    scopedItems,
-    unitType,
-  ]);
+        const disposeLinkedNavigation =
+          unitType === UNIT_TYPE_BOARD
+            ? () => undefined
+            : attachLinkedWheelNavigation(leftRef.current, rightRef.current);
+        return () => {
+          disposed = true;
+          disposeLinkedNavigation();
+          disposeLinkedBoardViewport();
+          for (const handle of handles) setTimeout(() => handle.dispose(), 0);
+          handles.clear();
+          leftHandleRef.current = null;
+          rightHandleRef.current = null;
+        };
+      }),
+    [
+      comparison.left.unitData,
+      comparison.right.unitData,
+      firstSlideId,
+      input.createUniver,
+      input.darkMode,
+      input.locale,
+      paragraphAlignment,
+      scopedItems,
+      unitType,
+    ],
+  );
 
   useEffect(() => {
     void Promise.all([
@@ -416,6 +412,7 @@ function NativeDiffSidebar(input: {
   const messages = useUnitComparisonViewerMessages();
   const sidebarRef = useEnsureSelectedDiffVisible<HTMLElement>(input.selectedItemId);
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- Only clicks on sidebar whitespace clear the selection. Nested diff controls handle activation.
     <aside
       className="min-h-0 overflow-auto overscroll-contain border-r bg-card p-3"
       ref={sidebarRef}

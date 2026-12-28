@@ -1,11 +1,11 @@
-import {
-  workColumns,
-  type ProjectRecord,
-  type ProjectWork,
-  type WorkLayout,
-  type WorkOption,
-  type WorkRow,
-  type WorkView,
+import { workColumns } from "@open-workspace/core/projects";
+import type {
+  ProjectRecord,
+  ProjectWork,
+  WorkLayout,
+  WorkOption,
+  WorkRow,
+  WorkView,
 } from "@open-workspace/core/projects";
 import { addDays } from "@open-workspace/intl/time";
 import { projectPeople } from "./project-groups";

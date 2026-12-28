@@ -13,6 +13,7 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Modal } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { ChevronDown, Clock3, Globe, Users, Video } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
@@ -81,7 +82,7 @@ function Available({ id }: { id: string }) {
   const [challengeRefresh, setChallengeRefresh] = useState(0);
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
-  const [receipt, setReceipt] = useState<GuestBookingReceipt>();
+  const [receipt, setReceipt] = useState<{ booking: GuestBookingReceipt; email: string }>();
   const proposed = useRef<GuestBookingInput>(undefined);
   const failure = (status?: number) =>
     t(
@@ -109,25 +110,29 @@ function Available({ id }: { id: string }) {
     );
     return () => controller.abort();
   }, [id, query, refresh]);
-  useEffect(() => {
-    if (!slot) {
-      setChallenge(undefined);
-      setChallengeAnswer("");
-      return;
-    }
-    const controller = new AbortController();
-    setChallenge(undefined);
-    setChallengeAnswer("");
-    void request<BookingChallengePayload>(`${endpoint}/${id}/challenge`, {}, controller.signal).then(
-      (loaded) => {
-        if (!controller.signal.aborted) setChallenge(loaded);
-      },
-      (reason) => {
-        if (!controller.signal.aborted) setNotice(failure(Number(reason) || 503));
-      },
-    );
-    return () => controller.abort();
-  }, [id, slot, challengeRefresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!slot) {
+          setChallenge(undefined);
+          setChallengeAnswer("");
+          return;
+        }
+        const controller = new AbortController();
+        setChallenge(undefined);
+        setChallengeAnswer("");
+        void request<BookingChallengePayload>(`${endpoint}/${id}/challenge`, {}, controller.signal).then(
+          (loaded) => {
+            if (!controller.signal.aborted) setChallenge(loaded);
+          },
+          (reason) => {
+            if (!controller.signal.aborted) setNotice(failure(Number(reason) || 503));
+          },
+        );
+        return () => controller.abort();
+      }),
+    [id, slot, challengeRefresh],
+  );
   function navigate(day: string) {
     setSearchFrom(undefined);
     setExhausted(false);
@@ -202,7 +207,10 @@ function Available({ id }: { id: string }) {
     setPending(true);
     setNotice("");
     try {
-      setReceipt(await request<GuestBookingReceipt>(`${endpoint}/${id}`, proposed.current));
+      setReceipt({
+        booking: await request<GuestBookingReceipt>(`${endpoint}/${id}`, proposed.current),
+        email: address,
+      });
       choose(undefined);
     } catch (reason) {
       if (reason === 409) {
@@ -308,9 +316,9 @@ function Available({ id }: { id: string }) {
       <footer>{t("calendar.booking.powered")}</footer>
       {receipt && (
         <BookingConfirmation
-          booking={receipt}
+          booking={receipt.booking}
           zone={zone}
-          email={proposed.current?.email ?? email}
+          email={receipt.email}
           close={() => {
             setReceipt(undefined);
             proposed.current = undefined;
@@ -335,7 +343,9 @@ function Available({ id }: { id: string }) {
             <label>
               {t("calendar.booking.first")}
               <input
+                type="text"
                 ref={firstField}
+                // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- The HTML autofill token given-name is valid on text inputs.
                 autoComplete="given-name"
                 required
                 maxLength={199}
@@ -347,6 +357,8 @@ function Available({ id }: { id: string }) {
             <label>
               {t("calendar.booking.last")}
               <input
+                type="text"
+                // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- The HTML autofill token family-name is valid on text inputs.
                 autoComplete="family-name"
                 required
                 maxLength={199}

@@ -1,5 +1,6 @@
 import { useSession } from "@open-workspace/client-core/account";
-import { apps, type AppPageProps } from "@open-workspace/client-core/apps";
+import { apps } from "@open-workspace/client-core/apps";
+import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -7,15 +8,10 @@ import { useLiveEvents } from "@open-workspace/client-core/live";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { administers } from "@open-workspace/core/organization";
-import {
-  COMPANY_HOME,
-  companyHomeEvents,
-  HOME_PAGE,
-  siteResourceAddress,
-  type CompanyHome,
-  type SiteNavigationItem,
-} from "@open-workspace/sites-contracts";
-import { Suspense, useCallback, useEffect, useState, type CSSProperties } from "react";
+import { COMPANY_HOME, companyHomeEvents, HOME_PAGE, siteResourceAddress } from "@open-workspace/sites-contracts";
+import type { CompanyHome, SiteNavigationItem } from "@open-workspace/sites-contracts";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import { SiteFrame } from "./SiteFrame";
 import "./sites.css";
 
@@ -35,17 +31,16 @@ export default function Company({ app, route }: AppPageProps) {
   const [failure, setFailure] = useState<{ code: string; message: string }>();
   const [reloads, setReloads] = useState(0);
   const load = useCallback(() => {
-    callCapability<CompanyHome>("sites.home.get").then(
-      (found) => {
+    callCapability<CompanyHome>("sites.home.get")
+      .then((found) => {
         setHome(found);
         setFailure(undefined);
         setReloads((count) => count + 1);
-      },
-      (error: unknown) => {
+      })
+      .catch((error: unknown) => {
         setHome(undefined);
         setFailure({ code: error instanceof CapabilityRefusal ? error.code : "internal", message: errorText(error) });
-      },
-    );
+      });
   }, []);
   useEffect(load, [load]);
   useLiveEvents([...companyHomeEvents], load, load);

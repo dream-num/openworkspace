@@ -160,6 +160,7 @@
   font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
 }
 .cal-menu-sep {
+  border: 0;
   height: 1px;
   margin: 6px 0;
   background: var(--ow-color-outline-variant);
@@ -913,6 +914,8 @@
   font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
 }
 .cal-schedule {
+  margin: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -2059,6 +2062,7 @@
   min-width: 0;
 }
 .cal-side-divider {
+  border: 0;
   height: 1px;
   margin: 8px 12px 12px;
   background: var(--ow-color-outline-variant);
@@ -4063,9 +4067,13 @@ a.cal-source:focus-visible {
   margin: 0 8px;
   font: var(--ow-font-size-22)/var(--ow-font-line-28) var(--ow-font-family-display);
 }
+.cal-find {
+  width: min(720px, 100%);
+  min-width: 0;
+}
 .cal-find-form {
   position: relative;
-  width: min(720px, 100%);
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 4px;

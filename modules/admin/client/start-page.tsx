@@ -3,9 +3,11 @@ import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/c
 import { useT } from "@open-workspace/client-core/i18n";
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { useStartPageOptions } from "./setting-choices";
 
 /*
@@ -73,9 +75,13 @@ export default function StartPageAdmin(_props: AdminPageProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   const options = useStartPageOptions(view?.companyHomeAvailable);
   const optionLabels = useMemo(() => new Map(options.map((item) => [item.id, item.label])), [options]);
@@ -86,17 +92,13 @@ export default function StartPageAdmin(_props: AdminPageProps) {
     [groups, overriddenIds],
   );
 
-  useEffect(() => {
-    if (newGroupId && !availableGroups.some((group) => group.id === newGroupId)) {
-      setNewGroupId("");
-    }
-  }, [availableGroups, newGroupId]);
+  if (newGroupId && !availableGroups.some((group) => group.id === newGroupId)) {
+    setNewGroupId("");
+  }
 
-  useEffect(() => {
-    if (options.length > 0 && !options.some((item) => item.id === newGroupTarget)) {
-      setNewGroupTarget(options[0].id);
-    }
-  }, [options, newGroupTarget]);
+  if (options.length > 0 && !options.some((item) => item.id === newGroupTarget)) {
+    setNewGroupTarget(options[0].id);
+  }
 
   async function saveOrg(event: FormEvent) {
     event.preventDefault();
@@ -197,8 +199,8 @@ export default function StartPageAdmin(_props: AdminPageProps) {
         </p>
       )}
       {notice && (
-        <p className="ad-message" role="status">
-          {notice}
+        <p className="ad-message">
+          <output>{notice}</output>
         </p>
       )}
       {!view && !failure && <LoadingBar label={t("admin.loading")} />}
@@ -249,6 +251,7 @@ export default function StartPageAdmin(_props: AdminPageProps) {
                   type="checkbox"
                   role="switch"
                   checked={view.personalAllowed}
+                  aria-checked={view.personalAllowed}
                   disabled={busy}
                   onChange={(event) => void togglePersonal(event.target.checked)}
                 />
@@ -296,7 +299,7 @@ export default function StartPageAdmin(_props: AdminPageProps) {
                             {!optionLabels.has(entry.target) && <option value={entry.target}>{entry.target}</option>}
                           </SelectControl>
                         </td>
-                        <td>
+                        <td aria-label={t("admin.startPage.actionsColumn")}>
                           <div className="ad-actions">
                             <button
                               type="button"

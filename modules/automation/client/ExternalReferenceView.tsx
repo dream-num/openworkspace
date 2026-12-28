@@ -2,19 +2,16 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { ArrowLeft, CircleAlert, CircleCheck, ExternalLink, Globe } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { AnchorResolutionResult } from "@open-workspace/core/anchors";
 import { externalRecordLocator } from "@open-workspace/core/resource";
-import {
-  AUTOMATION_EXTERNAL_REF_CAPABILITIES,
-  type StoredExternalRecordReference,
-} from "@open-workspace/core/trace-propagation";
-import { useEffect, useId, useState, type FormEvent } from "react";
-import {
-  parseOutsideRecordAnchorRoute,
-  resolveOutsideRecordPassageTarget,
-  type OutsideRecordAnchorTarget,
-} from "./knowledge-navigation";
+import { AUTOMATION_EXTERNAL_REF_CAPABILITIES } from "@open-workspace/core/trace-propagation";
+import type { StoredExternalRecordReference } from "@open-workspace/core/trace-propagation";
+import { useEffect, useId, useState } from "react";
+import type { FormEvent } from "react";
+import { parseOutsideRecordAnchorRoute, resolveOutsideRecordPassageTarget } from "./knowledge-navigation";
+import type { OutsideRecordAnchorTarget } from "./knowledge-navigation";
 
 interface ResolvedExternalRefResponse {
   resolution: AnchorResolutionResult;
@@ -43,45 +40,49 @@ export function ExternalReferenceView({ route }: { route: string }) {
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState("");
 
-  useEffect(() => {
-    let active = true;
-    const parsed = parseOutsideRecordAnchorRoute(route);
-    setTarget(parsed);
-    setResolved(undefined);
-    setError("");
-    setSavedNotice("");
-    if (!parsed) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    void resolveOutsideRecordPassageTarget(parsed)
-      .then(async (effective) => {
-        if (!active) return;
-        setTarget(effective);
-        const result = await callCapability<ResolvedExternalRefResponse>(
-          AUTOMATION_EXTERNAL_REF_CAPABILITIES.resolveAnchor,
-          {
-            connectionId: effective.connectionId,
-            recordId: effective.recordId,
-            ...(effective.field ? { field: effective.field } : {}),
-            ...(effective.revision ? { revision: effective.revision } : {}),
-          },
-        );
-        if (!active) return;
-        setResolved(result);
-        setNewStatus(result.reference?.lastSeenStatus ?? "");
-      })
-      .catch((err) => {
-        if (active) setError(errorText(err));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [route]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        const parsed = parseOutsideRecordAnchorRoute(route);
+        setTarget(parsed);
+        setResolved(undefined);
+        setError("");
+        setSavedNotice("");
+        if (!parsed) {
+          setLoading(false);
+          return;
+        }
+        setLoading(true);
+        void resolveOutsideRecordPassageTarget(parsed)
+          .then(async (effective) => {
+            if (!active) return;
+            setTarget(effective);
+            const result = await callCapability<ResolvedExternalRefResponse>(
+              AUTOMATION_EXTERNAL_REF_CAPABILITIES.resolveAnchor,
+              {
+                connectionId: effective.connectionId,
+                recordId: effective.recordId,
+                ...(effective.field ? { field: effective.field } : {}),
+                ...(effective.revision ? { revision: effective.revision } : {}),
+              },
+            );
+            if (!active) return;
+            setResolved(result);
+            setNewStatus(result.reference?.lastSeenStatus ?? "");
+          })
+          .catch((err) => {
+            if (active) setError(errorText(err));
+          })
+          .finally(() => {
+            if (active) setLoading(false);
+          });
+        return () => {
+          active = false;
+        };
+      }),
+    [route],
+  );
 
   const refreshStatus = async (event: FormEvent) => {
     event.preventDefault();
@@ -143,6 +144,7 @@ export function ExternalReferenceView({ route }: { route: string }) {
       {target.anchor && !unavailable && ref && (
         <div
           className="fl-extref-anchor-banner"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The anchor notice contains a heading and a block of record details. Output only permits phrasing content.
           role="status"
           data-testid="outside-record-anchor-banner"
           data-anchor-focused="true"
@@ -260,8 +262,8 @@ export function ExternalReferenceView({ route }: { route: string }) {
               </button>
             </div>
             {savedNotice && (
-              <p className="fl-field-hint" role="status">
-                {savedNotice}
+              <p className="fl-field-hint">
+                <output>{savedNotice}</output>
               </p>
             )}
           </form>

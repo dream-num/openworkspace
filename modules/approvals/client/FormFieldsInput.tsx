@@ -5,6 +5,7 @@ import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { FormattedTextEditor } from "@open-workspace/client-core/ui/FormattedText";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { ChevronLeft, ChevronRight, Plus, Star, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { starterChoice } from "@open-workspace/core/approval-starters";
 import {
@@ -12,19 +13,14 @@ import {
   normalizeFieldOptions,
   toSharedFormDefinition,
   validateAndComputeFormValues,
-  type ApprovalFormField,
-  type ApprovalFormSchema,
 } from "@open-workspace/core/approvals";
-import {
-  nextSectionFrom,
-  orderedSectionsOf,
-  type CurrencyAnswer,
-  type FileUploadAnswerItem,
-  type FormAnswers,
-  type LineItemsAnswer,
-} from "@open-workspace/core/forms";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { approvalsApi, type DepartmentOption } from "./api";
+import type { ApprovalFormField, ApprovalFormSchema } from "@open-workspace/core/approvals";
+import { nextSectionFrom, orderedSectionsOf } from "@open-workspace/core/forms";
+import type { CurrencyAnswer, FileUploadAnswerItem, FormAnswers, LineItemsAnswer } from "@open-workspace/core/forms";
+import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { approvalsApi } from "./api";
+import type { DepartmentOption } from "./api";
 import { AttachFiles } from "./ApprovalMaterials";
 import { DateField } from "./DateField";
 
@@ -70,9 +66,9 @@ export function FormFieldsInput({
   const [personLabels, setPersonLabels] = useState<Record<string, string>>({});
   const [otherInputs, setOtherInputs] = useState<Record<string, string>>({});
 
-  useEffect(() => {
+  if (useInputsChanged(schema)) {
     setSectionStack([0]);
-  }, [schema]);
+  }
 
   useEffect(() => {
     if (!fields.some((f) => f.type === "department")) return;
@@ -523,7 +519,7 @@ export function FormFieldsInput({
           <ChoiceGrid label={field.label}>
             <thead>
               <tr>
-                <th />
+                <th scope="col" aria-label={field.label} />
                 {cols.map((c) => (
                   <th scope="col" key={c.id}>
                     {c.label}
@@ -572,7 +568,7 @@ export function FormFieldsInput({
           <ChoiceGrid label={field.label}>
             <thead>
               <tr>
-                <th />
+                <th scope="col" aria-label={field.label} />
                 {cols.map((c) => (
                   <th scope="col" key={c.id}>
                     {c.label}

@@ -23,7 +23,8 @@ import type {
   OutboundWorkspaceContentMode,
   SearchPresetView,
 } from "@open-workspace/core/outside-connections";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { api, useLoaded } from "./api";
 import { catalogHref, ConnectorCatalog, connectorHref } from "./ConnectorCatalog";
 import { ConnectorPage } from "./ConnectorPage";
@@ -394,6 +395,7 @@ function ConnectorList({ returning }: { returning: string | null }) {
               type="checkbox"
               role="switch"
               checked={mayAdd}
+              aria-checked={mayAdd}
               disabled={!setting.value}
               onChange={(event) =>
                 void act(() =>
@@ -566,8 +568,8 @@ function ConnectorList({ returning }: { returning: string | null }) {
                   </div>
                   <p className="fl-conn-sub">{presetDescription}</p>
                   {residencyWarning && (
-                    <p className="cn-readonly-warn" role="status">
-                      {residencyWarning}
+                    <p className="cn-readonly-warn">
+                      <output>{residencyWarning}</output>
                     </p>
                   )}
                   <button
@@ -751,8 +753,12 @@ function ConnectorForm({
   const [members, setMembers] = useState<Member[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   useEffect(() => {
-    callCapability<Member[]>("organization.member.list", {}).then(setMembers, () => setMembers([]));
-    callCapability<Group[]>("organization.group.list", {}).then(setGroups, () => setGroups([]));
+    callCapability<Member[]>("organization.member.list", {})
+      .then(setMembers)
+      .catch(() => setMembers([]));
+    callCapability<Group[]>("organization.group.list", {})
+      .then(setGroups)
+      .catch(() => setGroups([]));
   }, []);
   const toggle = (list: string[], id: string) =>
     list.includes(id) ? list.filter((each) => each !== id) : [...list, id];
@@ -1060,6 +1066,7 @@ function ConnectorForm({
                 type="checkbox"
                 role="switch"
                 checked={enabled}
+                aria-checked={enabled}
                 onChange={(event) => setEnabled(event.target.checked)}
               />
               {t("flows.connections.enabled")}

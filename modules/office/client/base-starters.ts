@@ -5,14 +5,13 @@ import {
   BaseFilterOperator,
   BaseViewType,
   ImageSourceType,
-  type BaseCellValue,
-  type IGalleryViewConfig,
-  type IKanbanViewConfig,
 } from "@univerjs/core";
+import type { BaseCellValue, IGalleryViewConfig, IKanbanViewConfig } from "@univerjs/core";
 import { baseCollection } from "./base-collections.ts";
 import { addReport } from "./base-report";
 import type { BaseTexts } from "./base-texts.ts";
-import { printedPhoto, type Photograph } from "./starter-photos";
+import { printedPhoto } from "./starter-photos";
+import type { Photograph } from "./starter-photos";
 
 const colors = ["#ffe2c0", "#dce9ff", "#ebddff", "#cef2e0", "#ffd9df", "#d3eef2", "#f2f0b6"];
 

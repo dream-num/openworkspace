@@ -8,14 +8,10 @@ import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { Search } from "@open-workspace/client-core/ui/icons";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import {
-  emptyFileQuery,
-  formatFileQuery,
-  splitSearchWords,
-  type FileLocation,
-  type FileQuery,
-} from "@open-workspace/core/file-query";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { emptyFileQuery, formatFileQuery, splitSearchWords } from "@open-workspace/core/file-query";
+import type { FileLocation, FileQuery } from "@open-workspace/core/file-query";
+import { useId, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { lastIncludedDay, modifiedRange, plainDate, presetOf, presetRange } from "./search";
 
 /*
@@ -180,6 +176,7 @@ export default function AdvancedSearch({
         </>
       }
     >
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Enter must not submit this form during IME composition in a child field. */}
       <form
         id={id}
         onSubmit={submit}

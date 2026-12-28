@@ -1,4 +1,5 @@
-import { kindById, type FileRevisions } from "@open-workspace/client-core/apps";
+import { kindById } from "@open-workspace/client-core/apps";
+import type { FileRevisions } from "@open-workspace/client-core/apps";
 import { agentAttribution, attentionFacts, documentSummary } from "@open-workspace/client-core/attention";
 import { callCapability, capabilityLabel, capabilityText } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -15,9 +16,8 @@ import {
   PENDING_CHANGE_RESOURCE,
   pendingComparisonHref,
   pendingChangeCapabilities as pcIds,
-  type DirectSecretaryEditView,
-  type PendingChangeView,
 } from "@open-workspace/core/pending-changes";
+import type { DirectSecretaryEditView, PendingChangeView } from "@open-workspace/core/pending-changes";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { reviewReason } from "./review-reasons";
 import { ReviewReferences } from "./ReviewReferences";
@@ -485,8 +485,8 @@ export function PendingChangesPanel({
         </p>
       )}
       {statusMsg && (
-        <p className="cp-bp-ok" role="status">
-          {statusMsg}
+        <p className="cp-bp-ok">
+          <output>{statusMsg}</output>
         </p>
       )}
       {activeItems.length === 0 && undoableConfirmed.length === 0 && directEdits.length === 0 && (

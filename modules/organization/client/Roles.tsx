@@ -10,13 +10,12 @@ import { ChevronDown, ChevronRight, Lock, Pencil, Plus, Trash2 } from "@open-wor
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import {
-  adminPrivilegeIds,
-  adminRoleCapabilities,
-  type AdminPrivilegeDefinition,
-  type AdminRole,
-  type AdminRoleAssignment,
-  type AdminRoleScopeKind,
+import { adminPrivilegeIds, adminRoleCapabilities } from "@open-workspace/core/admin-roles";
+import type {
+  AdminPrivilegeDefinition,
+  AdminRole,
+  AdminRoleAssignment,
+  AdminRoleScopeKind,
 } from "@open-workspace/core/admin-roles";
 import {
   adminScopeCapabilities,
@@ -24,11 +23,10 @@ import {
   delegatableAdminPrivileges,
   isDescendantPath,
   departmentCapabilities,
-  type AdminScope,
-  type DelegatableAdminPrivilege,
-  type Department,
 } from "@open-workspace/core/departments";
-import { workspaceRoles, type Group, type Member } from "@open-workspace/core/organization";
+import type { AdminScope, DelegatableAdminPrivilege, Department } from "@open-workspace/core/departments";
+import { workspaceRoles } from "@open-workspace/core/organization";
+import type { Group, Member } from "@open-workspace/core/organization";
 import { useEffect, useMemo, useState } from "react";
 import { MemberGrants, MemberSelector } from "./MemberGrants";
 import {
@@ -258,7 +256,9 @@ function RoleDirectory({ route, delegatedScopes, roleAssignments }: AdminPagePro
               )
             : !members.failure &&
               (members.answer ? (
-                <p role="status">{t("organization.grants.unavailable")}</p>
+                <p>
+                  <output>{t("organization.grants.unavailable")}</output>
+                </p>
               ) : (
                 <LoadingBar label={t("organization.loading")} />
               ))}
@@ -875,7 +875,7 @@ function CustomRoleDialog({
           </button>
         </legend>
         <div className="og-dept-checklist og-privileges">
-          {!grouped.length && <span role="status">{t("organization.adminroles.noPrivileges")}</span>}
+          {!grouped.length && <output>{t("organization.adminroles.noPrivileges")}</output>}
           {grouped.map(([mod, list]) => {
             const title = translateText(`organization.admin.privilegeModule.${mod}`, mod);
             const ids = list.map((priv) => priv.id);
@@ -887,7 +887,7 @@ function CustomRoleDialog({
             };
             const Icon = open ? ChevronDown : ChevronRight;
             return (
-              <div key={mod} className="og-privilege-group" role="group" aria-label={title}>
+              <fieldset key={mod} className="ow-group og-privilege-group" aria-label={title}>
                 <div className="og-privilege-heading">
                   <Checkbox
                     aria-label={t(
@@ -922,7 +922,7 @@ function CustomRoleDialog({
                     </label>
                   ))}
                 </div>
-              </div>
+              </fieldset>
             );
           })}
         </div>
@@ -1082,8 +1082,8 @@ function AssignAdminRoleDialog({
           (id) => id === adminPrivilegeIds.adminRolesManage || id === adminPrivilegeIds.adminScopesManage,
         )) && <p className="og-hint og-grant-notice">{t("organization.grants.includesDelegation")}</p>}
       {!available.length && (
-        <p role="status" className="og-hint">
-          {t("organization.grants.noRole")}
+        <p className="og-hint">
+          <output>{t("organization.grants.noRole")}</output>
         </p>
       )}
       {chosenRole && (
@@ -1294,7 +1294,7 @@ function AssignScopeDialog({
           {selected.includes(delegate) && <p className="og-hint">{t("organization.grants.delegateHint")}</p>}
           <details className="og-grant-label">
             <summary>{t("organization.grants.label")}</summary>
-            <label className="og-field">
+            <div className="og-field">
               <TextField
                 aria-label={t("organization.grants.label")}
                 value={role}
@@ -1302,7 +1302,7 @@ function AssignScopeDialog({
                 onChange={(event) => setRole(event.target.value)}
                 maxLength={80}
               />
-            </label>
+            </div>
           </details>
         </>
       )}

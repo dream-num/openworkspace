@@ -4,8 +4,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
-import { displayTimeZone } from "@open-workspace/client-core/localization";
-import { displayNumber } from "@open-workspace/client-core/localization";
+import { displayTimeZone, displayNumber } from "@open-workspace/client-core/localization";
 import { displayDateTime } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
@@ -14,14 +13,13 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import { groupBusinessEvents } from "@open-workspace/core/groups";
 import { conversationRoute } from "@open-workspace/core/navigation";
-import {
-  PROJECT_CAPABILITIES,
-  projectProgressFacts,
-  type ProjectGate,
-  type ProjectHealth,
-  type ProjectPreferences,
-  type ProjectUpdate,
-  type ProjectRecord,
+import { PROJECT_CAPABILITIES, projectProgressFacts } from "@open-workspace/core/projects";
+import type {
+  ProjectGate,
+  ProjectHealth,
+  ProjectPreferences,
+  ProjectUpdate,
+  ProjectRecord,
 } from "@open-workspace/core/projects";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { projectApi } from "./project-api";
@@ -554,6 +552,7 @@ export function ProgressSummary({ goal, reload, risk, ready }: Props & { risk?: 
               />
             </details>
             {warning && (
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The review warning combines the status title with a separate localized paragraph. Output only permits phrasing content.
               <div className="pc-warning" role="status">
                 <strong>{t("projects.collab.reviewRisk")}</strong>
                 <p dir="auto">{warning}</p>
@@ -590,12 +589,12 @@ export function ProgressSummary({ goal, reload, risk, ready }: Props & { risk?: 
               </button>
             </div>
             {stale && (
-              <div className="pc-stale" role="status">
+              <output className="pc-stale">
                 {t("projects.collab.changed")}
                 <button type="button" disabled={busy} onClick={edit}>
                   {t("projects.panel.refresh")}
                 </button>
-              </div>
+              </output>
             )}
             {error && <p role="alert">{error}</p>}
           </div>

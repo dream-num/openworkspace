@@ -8,12 +8,14 @@ import {
   MIN_WEBHOOK_MAX_BODY_BYTES,
   MIN_WEBHOOK_RATE_LIMIT_PER_MINUTE,
   payloadSchemaProblem,
-  type IncomingWebhookEncoding,
-  type IncomingWebhookHmacMode,
-  type IncomingWebhookRunAsKind,
-  type IncomingWebhookView,
-  type ProviderHmacConfig,
-  type ProviderTimestampFormat,
+} from "@open-workspace/automation-contracts/incoming-webhooks";
+import type {
+  IncomingWebhookEncoding,
+  IncomingWebhookHmacMode,
+  IncomingWebhookRunAsKind,
+  IncomingWebhookView,
+  ProviderHmacConfig,
+  ProviderTimestampFormat,
 } from "@open-workspace/automation-contracts/incoming-webhooks";
 import { useSession } from "@open-workspace/client-core/account";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -29,8 +31,9 @@ import {
   Trash2,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { api, useAutomationAdminPrivileges, useLoaded } from "./api";
 
 const DEFAULT_SCHEMA_TEXT = JSON.stringify({ type: "object", properties: {} }, null, 2);
@@ -92,8 +95,7 @@ export function IncomingWebhookPanel({
   const [problem, setProblem] = useState("");
   const [notice, setNotice] = useState("");
 
-  useEffect(() => {
-    if (!webhook) return;
+  if (useInputsChanged(webhook?.id, webhook?.updatedAt) && webhook) {
     setHmacMode(webhook.hmacMode);
     const cfg = webhook.hmacConfig as Partial<ProviderHmacConfig>;
     setSignatureHeader(cfg.signatureHeader ?? "X-Hub-Signature-256");
@@ -108,7 +110,7 @@ export function IncomingWebhookPanel({
     setRunAsKind(webhook.runAsKind);
     setRunAsId(webhook.runAsKind === "service_account" ? webhook.runAsId : "");
     setEnabled(webhook.enabled);
-  }, [webhook?.id, webhook?.updatedAt]);
+  }
 
   const parseSchema = (): { ok: true; schema: Record<string, unknown> } | { ok: false; message: string } => {
     const trimmed = schemaText.trim();
@@ -126,7 +128,7 @@ export function IncomingWebhookPanel({
   const schemaCheck = parseSchema();
 
   const syncDefinition = (savedWebhookId: string | undefined, payloadSchema: Record<string, unknown>) => {
-    const metadata = { ...(definition.document.metadata ?? {}) } as Record<string, unknown>;
+    const metadata = { ...definition.document.metadata } as Record<string, unknown>;
     metadata[INCOMING_WEBHOOK_STARTER_KEY] = savedWebhookId
       ? { enabled: true, webhookId: savedWebhookId }
       : { enabled: true };
@@ -289,12 +291,13 @@ export function IncomingWebhookPanel({
         </p>
       )}
       {notice && (
-        <p className="fl-field-hint" role="status">
-          {notice}
+        <p className="fl-field-hint">
+          <output>{notice}</output>
         </p>
       )}
 
       {oneTimeSecret && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The one-time secret panel includes instructions and copy controls. Output only permits phrasing content.
         <div className="fl-wh-secret-box" role="status" aria-label={t("flows.webhook.secretOnceTitle")}>
           <div className="fl-wh-secret-head">
             <strong>

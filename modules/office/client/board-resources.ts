@@ -1,4 +1,5 @@
-import { translate, type Locale } from "@open-workspace/client-core/i18n";
+import { translate } from "@open-workspace/client-core/i18n";
+import type { Locale } from "@open-workspace/client-core/i18n";
 import type {
   IResourceImagePayload,
   IResourceRegistrationInput,

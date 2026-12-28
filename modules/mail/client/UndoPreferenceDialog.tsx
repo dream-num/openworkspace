@@ -2,9 +2,11 @@ import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { mailUndoSeconds, type MailUndoPreference, type MailUndoSeconds } from "@open-workspace/mail-contracts";
+import { mailUndoSeconds } from "@open-workspace/mail-contracts";
+import type { MailUndoPreference, MailUndoSeconds } from "@open-workspace/mail-contracts";
 import { useEffect, useRef, useState } from "react";
 import { mailApi } from "./api";
 import "./vacation.css";
@@ -32,29 +34,33 @@ export default function UndoPreferenceDialog({
     element?.showModal();
     return () => element?.close();
   }, []);
-  useEffect(() => {
-    let active = true;
-    setSaved(undefined);
-    setError("");
-    setStale(false);
-    void mailApi.undoPreference().then(
-      (value) => {
-        if (!active) return;
-        if (value.workspace !== workspace || value.member !== member) {
-          setError(sessionChanged);
-          return;
-        }
-        setSaved(value);
-        setSeconds(value.lockedReason ? null : value.personalSeconds);
-      },
-      (failure) => {
-        if (active) setError(errorText(failure));
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [reload, workspace, member, sessionChanged]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setSaved(undefined);
+        setError("");
+        setStale(false);
+        void mailApi.undoPreference().then(
+          (value) => {
+            if (!active) return;
+            if (value.workspace !== workspace || value.member !== member) {
+              setError(sessionChanged);
+              return;
+            }
+            setSaved(value);
+            setSeconds(value.lockedReason ? null : value.personalSeconds);
+          },
+          (failure) => {
+            if (active) setError(errorText(failure));
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [reload, workspace, member, sessionChanged],
+  );
   async function save() {
     if (!saved || saving || saved.lockedReason || stale) return;
     setSaving(true);

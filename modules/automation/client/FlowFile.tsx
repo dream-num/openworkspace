@@ -1,5 +1,6 @@
 import { useSession } from "@open-workspace/client-core/account";
-import { appById, type FileViewProps } from "@open-workspace/client-core/apps";
+import { appById } from "@open-workspace/client-core/apps";
+import type { FileViewProps } from "@open-workspace/client-core/apps";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { FlowEditor } from "./Editor";
 import "./flows.css";

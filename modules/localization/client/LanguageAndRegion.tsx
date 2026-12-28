@@ -1,5 +1,6 @@
 import { useModelsConfigured, useSession } from "@open-workspace/client-core/account";
-import { appName, startPageApps, type AppPageProps } from "@open-workspace/client-core/apps";
+import { appName, startPageApps } from "@open-workspace/client-core/apps";
+import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { localeNames, useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -18,28 +19,18 @@ import { useOfferedApps } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
+import { useInputsChanged, scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Snackbar } from "@open-workspace/client-core/ui/Snackbar";
 import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning";
 import type { LearningEmployeeNotice, LearningErasureRecord } from "@open-workspace/core/learning";
-import {
-  localizationPreferencesCapabilities as capabilities,
-  type LocalizationPreferencesView,
-} from "@open-workspace/core/localization-settings";
+import { localizationPreferencesCapabilities as capabilities } from "@open-workspace/core/localization-settings";
+import type { LocalizationPreferencesView } from "@open-workspace/core/localization-settings";
 import { formatMoney, formatters } from "@open-workspace/intl/format";
 import { negotiate } from "@open-workspace/intl/negotiate";
-import {
-  startTransition,
-  useActionState,
-  useEffect,
-  useMemo,
-  useOptimistic,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { startTransition, useActionState, useEffect, useMemo, useOptimistic, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { FormatRegion, LanguageChooser } from "./PreferenceChoices";
 import "./settings.css";
 
@@ -147,21 +138,25 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
       saveStartPage({ next, request: ++latestStartPage.current });
     });
   }
-  useEffect(() => {
-    if (!modelsConfigured) {
-      setLearningNotice(undefined);
-      return;
-    }
-    let active = true;
-    void callCapability<LearningEmployeeNotice>("models.learning.notice.get", {})
-      .then((res) => {
-        if (active) setLearningNotice(res);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [modelsConfigured]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!modelsConfigured) {
+          setLearningNotice(undefined);
+          return;
+        }
+        let active = true;
+        void callCapability<LearningEmployeeNotice>("models.learning.notice.get", {})
+          .then((res) => {
+            if (active) setLearningNotice(res);
+          })
+          .catch(() => undefined);
+        return () => {
+          active = false;
+        };
+      }),
+    [modelsConfigured],
+  );
   async function updateLearningOptOut(patch: { structureOptOut?: boolean; contentOptOut?: boolean }) {
     const previous = learningNotice;
     if (learningNotice) {
@@ -262,13 +257,17 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
       setBusy(false);
     }
   };
-  useEffect(() => {
-    void command();
-  }, []);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void command();
+      }),
+    [],
+  );
   const editing = Object.keys(edits).length > 0;
-  useEffect(() => {
+  if (useInputsChanged(editing, initial)) {
     if (!editing && initial) setView(initial);
-  }, [editing, initial]);
+  }
 
   function edit<K extends Field>(field: K, value: Values[K]) {
     if (!prefs) return;
@@ -450,7 +449,9 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
                   />
                   <datalist id="workspace-time-zones">
                     {timeZones.map((zone) => (
-                      <option key={zone} value={zone} />
+                      <option key={zone} value={zone}>
+                        {zone}
+                      </option>
                     ))}
                   </datalist>
                 </>,
@@ -572,7 +573,11 @@ export default function LanguageAndRegion({ app }: AppPageProps) {
                 </Button>
               </div>
               {notice?.section === "learning" && <Snackbar className="lr-saved" message={notice.text} />}
-              {erasureResult && <p role="status">{erasureResult.adminNotice}</p>}
+              {erasureResult && (
+                <p>
+                  <output>{erasureResult.adminNotice}</output>
+                </p>
+              )}
             </section>
           )}
           {confirmErasure && (

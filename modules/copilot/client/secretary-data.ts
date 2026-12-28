@@ -9,13 +9,10 @@ import { displayLocalField, displayNumber } from "@open-workspace/client-core/lo
 import type { AgentStatus, RunView } from "@open-workspace/copilot-contracts";
 import type { ActivityTask } from "@open-workspace/core/agent-activity";
 import type { AttentionItemView } from "@open-workspace/core/attention";
-import {
-  pendingChangeCapabilities as changes,
-  pendingComparisonHref,
-  type DirectSecretaryEditView,
-  type PendingChangeView,
-} from "@open-workspace/core/pending-changes";
-import { requestOperations, type WorkspaceRequest } from "@open-workspace/core/request";
+import { pendingChangeCapabilities as changes, pendingComparisonHref } from "@open-workspace/core/pending-changes";
+import type { DirectSecretaryEditView, PendingChangeView } from "@open-workspace/core/pending-changes";
+import { requestOperations } from "@open-workspace/core/request";
+import type { WorkspaceRequest } from "@open-workspace/core/request";
 import { TASK_RESOURCE } from "@open-workspace/core/subscription";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { hrefOf } from "./work-store";
@@ -304,7 +301,7 @@ interface Snapshot {
 const paragraphs = (snapshot?: Snapshot) =>
   (snapshot?.body?.dataStream ?? "")
     .split("\r")
-    .map((line) => line.replace(/[\u0000-\u001f]/g, "").trim())
+    .map((line) => line.replace(/[^\x20-\uffff]/g, "").trim())
     .filter(Boolean);
 function table(snapshot?: Snapshot) {
   const sheet = snapshot?.sheets?.[snapshot.sheetOrder?.[0] ?? Object.keys(snapshot.sheets)[0]];

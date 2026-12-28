@@ -2,20 +2,22 @@ import { callCapability, capabilityAvailability } from "@open-workspace/client-c
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Plus, Search, Send, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import {
-  notebookBriefKinds,
-  type KnowledgePassage,
-  type KnowledgeSearchPage,
-  type NotebookAskResult,
-  type NotebookBriefKind,
-  type NotebookBriefResult,
-  type NotebookCitation,
-  type NotebookDetail,
-  type NotebookNoteKind,
-  type NotebookSummary,
+import { notebookBriefKinds } from "@open-workspace/core/knowledge";
+import type {
+  KnowledgePassage,
+  KnowledgeSearchPage,
+  NotebookAskResult,
+  NotebookBriefKind,
+  NotebookBriefResult,
+  NotebookCitation,
+  NotebookDetail,
+  NotebookNoteKind,
+  NotebookSummary,
 } from "@open-workspace/core/knowledge";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { ReadOnlyAnswer } from "./Answer";
 import "./notebooks.css";
 
@@ -110,36 +112,44 @@ export default function Notebooks({ initialId }: { initialId?: string }) {
     setSelectedSources(new Set(loaded.sources.filter((s) => s.readable !== false).map((s) => s.id)));
   }
 
-  useEffect(() => {
-    let live = true;
-    void refreshList(initialId).catch((err) => {
-      if (live) setError(errorText(err));
-    });
-    void capabilityAvailability("knowledge.notebook.ask")
-      .then((availability) => {
-        if (!live) return;
-        setModelStatus(
-          availability?.state === "ready" ? { ready: true } : { ready: false, reason: availability?.reason },
-        );
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, []);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        void refreshList(initialId).catch((err) => {
+          if (live) setError(errorText(err));
+        });
+        void capabilityAvailability("knowledge.notebook.ask")
+          .then((availability) => {
+            if (!live) return;
+            setModelStatus(
+              availability?.state === "ready" ? { ready: true } : { ready: false, reason: availability?.reason },
+            );
+          })
+          .catch(() => {});
+        return () => {
+          live = false;
+        };
+      }),
+    [],
+  );
 
-  useEffect(() => {
-    if (!activeId) return;
-    let live = true;
-    setTurns([]);
-    setHighlightedCitation(undefined);
-    void loadDetail(activeId).catch((err) => {
-      if (live) setError(errorText(err));
-    });
-    return () => {
-      live = false;
-    };
-  }, [activeId]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!activeId) return;
+        let live = true;
+        setTurns([]);
+        setHighlightedCitation(undefined);
+        void loadDetail(activeId).catch((err) => {
+          if (live) setError(errorText(err));
+        });
+        return () => {
+          live = false;
+        };
+      }),
+    [activeId],
+  );
 
   async function createNotebook(event: FormEvent) {
     event.preventDefault();
@@ -375,8 +385,8 @@ export default function Notebooks({ initialId }: { initialId?: string }) {
           </p>
         )}
         {aiDisabled && modelStatus.reason && (
-          <p className="nb-banner" role="status">
-            {t("copilot.notebooks.modelUnavailable", { reason: modelStatus.reason })}
+          <p className="nb-banner">
+            <output>{t("copilot.notebooks.modelUnavailable", { reason: modelStatus.reason })}</output>
           </p>
         )}
         {!detail ? (
@@ -542,8 +552,10 @@ export default function Notebooks({ initialId }: { initialId?: string }) {
                         <article key={turn.id} className="nb-qa-turn">
                           <p className="nb-qa-q">{turn.question}</p>
                           {turn.result.excludedSources > 0 && (
-                            <p className="nb-muted" role="status">
-                              {t("copilot.notebooks.excludedSources", { count: turn.result.excludedSources })}
+                            <p className="nb-muted">
+                              <output>
+                                {t("copilot.notebooks.excludedSources", { count: turn.result.excludedSources })}
+                              </output>
                             </p>
                           )}
                           {turn.result.found && turn.result.answer ? (
@@ -561,8 +573,8 @@ export default function Notebooks({ initialId }: { initialId?: string }) {
                     </div>
                   )}
                   {busy === "ask" && (
-                    <p className="nb-muted" role="status">
-                      {t("copilot.notebooks.asking")}
+                    <p className="nb-muted">
+                      <output>{t("copilot.notebooks.asking")}</output>
                     </p>
                   )}
                   <form className="nb-ask-form" onSubmit={askQuestion}>
@@ -609,8 +621,8 @@ export default function Notebooks({ initialId }: { initialId?: string }) {
                     ))}
                   </div>
                   {busy?.startsWith("brief:") && (
-                    <p className="nb-muted" role="status">
-                      {t("copilot.notebooks.briefGenerating")}
+                    <p className="nb-muted">
+                      <output>{t("copilot.notebooks.briefGenerating")}</output>
                     </p>
                   )}
                   {detail.notes.length === 0 ? (

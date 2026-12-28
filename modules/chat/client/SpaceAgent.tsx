@@ -1,15 +1,12 @@
-import {
-  spaceAgentDutiesBuilt,
-  type ConversationAgent,
-  type ConversationView,
-  type FaqEntry,
-} from "@open-workspace/chat-contracts";
+import { spaceAgentDutiesBuilt } from "@open-workspace/chat-contracts";
+import type { ConversationAgent, ConversationView, FaqEntry } from "@open-workspace/chat-contracts";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { appById } from "@open-workspace/client-core/apps";
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { displayDate, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { displayDate } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import {
   BookOpen,
@@ -26,25 +23,24 @@ import {
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import { firstFace, type AgentFace } from "@open-workspace/core/agent-face";
-import {
-  PLACE_MEMORY_TEXT_MAX,
-  type PlaceMemoryCategory,
-  type PlaceMemoryEntry,
-} from "@open-workspace/core/place-memory";
-import { ROLE_INSTRUCTIONS_LIMIT, type ActivitySkillRef } from "@open-workspace/core/skills";
-import {
-  SPACE_AGENT_SOURCES_MAX,
-  spaceAgentDuties,
-  spaceSourceTypes,
-  type SpaceAgentActRule,
-  type SpaceAgentActView,
-  type SpaceAgentContact,
-  type SpaceAgentDuty,
-  type SpaceAgentView,
+import { firstFace } from "@open-workspace/core/agent-face";
+import type { AgentFace } from "@open-workspace/core/agent-face";
+import { PLACE_MEMORY_TEXT_MAX } from "@open-workspace/core/place-memory";
+import type { PlaceMemoryCategory, PlaceMemoryEntry } from "@open-workspace/core/place-memory";
+import { ROLE_INSTRUCTIONS_LIMIT } from "@open-workspace/core/skills";
+import type { ActivitySkillRef } from "@open-workspace/core/skills";
+import { SPACE_AGENT_SOURCES_MAX, spaceAgentDuties, spaceSourceTypes } from "@open-workspace/core/space-agent";
+import type {
+  SpaceAgentActRule,
+  SpaceAgentActView,
+  SpaceAgentContact,
+  SpaceAgentDuty,
+  SpaceAgentView,
 } from "@open-workspace/core/space-agent";
-import { Suspense, useEffect, useId, useState, type ReactNode } from "react";
-import { chatApi, type SpaceAgentRead } from "./api";
+import { Suspense, useEffect, useId, useState } from "react";
+import type { ReactNode } from "react";
+import { chatApi } from "./api";
+import type { SpaceAgentRead } from "./api";
 import { ConfirmDialog, Dialog } from "./Dialogs";
 import { DigestSection } from "./Digest";
 import { agentPortrait, Avatar } from "./Message";
@@ -158,6 +154,7 @@ export function SpaceAgentDialog({
   onClose(): void;
   onChanged(): void;
 }) {
+  const controlId = useId();
   const t = useT();
   const locale = useLocale();
   const whose = useWhose();
@@ -977,10 +974,16 @@ export function SpaceAgentDialog({
               </div>
             )}
             {manages ? (
-              <label className="ch-check ch-agent-mode">
+              <label
+                aria-labelledby={`${controlId}-mode-label`}
+                htmlFor={`${controlId}-mode`}
+                className="ch-check ch-agent-mode"
+              >
                 <input
+                  id={`${controlId}-mode`}
                   type="checkbox"
                   role="switch"
+                  aria-checked={(mode ?? agent.mode) === "managed"}
                   checked={(mode ?? agent.mode) === "managed"}
                   disabled={busy}
                   onChange={(event) => {
@@ -991,7 +994,7 @@ export function SpaceAgentDialog({
                     });
                   }}
                 />
-                <span>
+                <span id={`${controlId}-mode-label`}>
                   <strong>{t("chat.spaceAgent.managed")}</strong>
                   <small>{t(`chat.spaceAgent.mode.${mode ?? agent.mode}Means`)}</small>
                 </span>

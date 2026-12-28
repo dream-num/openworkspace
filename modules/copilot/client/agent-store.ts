@@ -8,7 +8,8 @@ import {
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
-import { agentProfileChanged, type AgentChange, type AgentView, type RunView } from "@open-workspace/copilot-contracts";
+import { agentProfileChanged } from "@open-workspace/copilot-contracts";
+import type { AgentChange, AgentView, RunView } from "@open-workspace/copilot-contracts";
 import { agentArtworkSrc } from "@open-workspace/core/agent-face";
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { FaceState } from "./face";

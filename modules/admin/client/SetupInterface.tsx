@@ -69,17 +69,16 @@ export default function SetupInterface({ done, later, prepareLayout }: SetupStep
   useEffect(() => {
     if (prepareLayout) return;
     let live = true;
-    callCapability<AdminInterfaceView>("admin.interface.get").then(
-      (answer) => {
+    callCapability<AdminInterfaceView>("admin.interface.get")
+      .then((answer) => {
         if (!live) return;
         setView(answer);
         setSelectedPack(answer.parts.pack.value);
         setSelectedPalette(answer.parts.palette.value);
-      },
-      (refusal) => {
+      })
+      .catch((refusal) => {
         if (live) setError(errorText(refusal));
-      },
-    );
+      });
     return () => {
       live = false;
     };
@@ -148,6 +147,7 @@ export default function SetupInterface({ done, later, prepareLayout }: SetupStep
                 <button
                   key={pack.id}
                   type="button"
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Each radio is a selectable preview with a live mockup and current-pack badge.
                   role="radio"
                   aria-checked={isSelected}
                   data-testid={`setup-interface-pack-${pack.id}`}
@@ -191,6 +191,7 @@ export default function SetupInterface({ done, later, prepareLayout }: SetupStep
                     <button
                       key={palette.id}
                       type="button"
+                      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The radio keeps the palette swatch, name and selected indicator in the same focus target.
                       role="radio"
                       aria-checked={isSelected}
                       data-testid={`setup-interface-palette-${palette.id}`}

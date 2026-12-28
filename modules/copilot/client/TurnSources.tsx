@@ -6,7 +6,8 @@ import { ExternalLink, Layers, Link, Lock, X } from "@open-workspace/client-core
 import type { ProjectCitationItem, RunSourceCitation } from "@open-workspace/copilot-contracts";
 import { externalRecordLocator } from "@open-workspace/core/resource";
 import { useLayoutEffect, useRef } from "react";
-import { sourceKey, sourceName, type SourceOption, type useTurnSources } from "./turn-sources";
+import { sourceKey, sourceName } from "./turn-sources";
+import type { SourceOption, useTurnSources } from "./turn-sources";
 
 type Sources = ReturnType<typeof useTurnSources>;
 
@@ -18,14 +19,14 @@ export function SourceIcon({ option, size = 20 }: { option?: SourceOption; size?
 
 export function SelectedSources({ sources, disabled }: { sources: Sources; disabled: boolean }) {
   const t = useT();
-  const strip = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLFieldSetElement>(null);
   useLayoutEffect(() => {
     const row = strip.current;
     if (row && row.scrollHeight > row.clientHeight) row.scrollTop = row.scrollHeight;
   }, [sources.selected.length]);
   if (!sources.selected.length) return null;
   return (
-    <div ref={strip} className="cp-selected-sources" role="group" aria-label={t("copilot.source.selected")}>
+    <fieldset ref={strip} className="ow-group cp-selected-sources" aria-label={t("copilot.source.selected")}>
       {sources.selected.map((selection) => {
         const key = sourceKey(selection),
           option = sources.current(selection);
@@ -48,7 +49,7 @@ export function SelectedSources({ sources, disabled }: { sources: Sources; disab
           </button>
         );
       })}
-    </div>
+    </fieldset>
   );
 }
 

@@ -17,15 +17,13 @@ import {
   TabStopAlignment,
   TextDirection,
   WrapTextType,
-  type IDocDrawingBase,
-  type IDocumentData,
-  type IParagraphStyle,
-  type ITextStyle,
 } from "@univerjs/core";
+import type { IDocDrawingBase, IDocumentData, IParagraphStyle, ITextStyle } from "@univerjs/core";
 import { buildDocTransform, docDrawingPositionToTransform } from "@univerjs/docs";
 import { genTableSource, getTableColumn } from "@univerjs/docs-ui";
 import { ornament } from "./doc-banners";
-import { printedPhoto, type Photograph } from "./starter-photos";
+import { printedPhoto } from "./starter-photos";
+import type { Photograph } from "./starter-photos";
 
 interface TypeStyle {
   size?: number;

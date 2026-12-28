@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { turnOnWithDefaults } from "./support/features";
 import { firstDayInbox } from "./support/first-day-inbox";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
@@ -784,7 +785,9 @@ test("Admin review cards in the personal secretary lead to the approved page wit
       if (route.endsWith("console.apps")) await expect(focused).toHaveAttribute("data-review-control", "files");
       if (route.endsWith("featureSuites")) await expect(focused).toHaveAttribute("data-review-control", "ai");
       await page.goBack();
-      await expect(turn.locator(".cp-review [role=status]"), route).toHaveText("No change detected in the check.");
+      await expect(turn.locator(".cp-review").getByRole("status"), route).toHaveText(
+        "No change detected in the check.",
+      );
     }
     expect(await call("admin.setting.list", { scope: "organization" })).toEqual(before);
     expect(await call("notifications.notice.list")).toEqual(notices);
@@ -795,7 +798,7 @@ test("Admin review cards in the personal secretary lead to the approved page wit
     await expect(page.locator(".ad-main [data-review-focused]")).toBeFocused();
     await call("admin.setting.change", { key: "notifications.attention.p0DailyCap", value: 2, expectedVersion: 0 });
     await page.goBack();
-    const result = priorities.locator(".cp-review [role=status]");
+    const result = priorities.locator(".cp-review").getByRole("status");
     await expect(result).toHaveText("A change was detected. Verify the result in Admin.");
     await page.reload();
     await expect(result).toHaveText("A change was detected. Verify the result in Admin.");

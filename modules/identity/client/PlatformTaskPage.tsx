@@ -1,11 +1,14 @@
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
-import { appById, turnedOff, type AppManifest, type AppPageProps } from "@open-workspace/client-core/apps";
+import { appById, turnedOff } from "@open-workspace/client-core/apps";
+import type { AppManifest, AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { translateParts, useT } from "@open-workspace/client-core/i18n";
 import { WorkspaceMark } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { platformTaskCapabilities as ops, type PlatformTaskView } from "@open-workspace/core/chat-platform-runs";
+import { platformTaskCapabilities as ops } from "@open-workspace/core/chat-platform-runs";
+import type { PlatformTaskView } from "@open-workspace/core/chat-platform-runs";
 import { useEffect, useState } from "react";
 import { platformName } from "./chat-platform-name";
 
@@ -34,33 +37,37 @@ function Task({ id, agent }: { id?: string; agent?: AppManifest }) {
   // The page decides an approval once; a question without one is only shown.
   const asking = task?.state === "waiting_for_input" && task.ask !== undefined && task.ask !== answered;
 
-  useEffect(() => {
-    if (id === undefined) return;
-    if (!id) {
-      setError("missing");
-      return;
-    }
-    if (busy || ended) return;
-    let active = true;
-    let timer: number;
-    async function load() {
-      try {
-        const next = await callCapability<PlatformTaskView>(ops.get.id, { id });
-        if (!active) return;
-        setTask(next);
-        timer = window.setTimeout(load, 1000);
-      } catch (cause) {
-        if (!active) return;
-        setTask(undefined);
-        setError(cause instanceof CapabilityRefusal && cause.code === "not_found" ? "missing" : "loadFailed");
-      }
-    }
-    void load();
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
-  }, [id, busy, ended]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (id === undefined) return;
+        if (!id) {
+          setError("missing");
+          return;
+        }
+        if (busy || ended) return;
+        let active = true;
+        let timer: number;
+        async function load() {
+          try {
+            const next = await callCapability<PlatformTaskView>(ops.get.id, { id });
+            if (!active) return;
+            setTask(next);
+            timer = window.setTimeout(load, 1000);
+          } catch (cause) {
+            if (!active) return;
+            setTask(undefined);
+            setError(cause instanceof CapabilityRefusal && cause.code === "not_found" ? "missing" : "loadFailed");
+          }
+        }
+        void load();
+        return () => {
+          active = false;
+          window.clearTimeout(timer);
+        };
+      }),
+    [id, busy, ended],
+  );
 
   async function act(action: "allow" | "decline" | "cancel" | "post") {
     if (busy) return;
@@ -159,7 +166,9 @@ function Task({ id, agent }: { id?: string; agent?: AppManifest }) {
         <div className="sign-in-ways">
           {task ? (
             <>
-              <p role="status">{status(task)}</p>
+              <p>
+                <output>{status(task)}</output>
+              </p>
               {task.state === "waiting_for_input" && task.question && (
                 <div className="consent-notice">
                   <p>
@@ -182,7 +191,11 @@ function Task({ id, agent }: { id?: string; agent?: AppManifest }) {
                     <UserText>{task.answer}</UserText>
                   </p>
                   {task.post && !posted && <p role="note">{t("identity.platformTask.private")}</p>}
-                  {posted && !ended && <p role="status">{t("identity.platformTask.posted")}</p>}
+                  {posted && !ended && (
+                    <p>
+                      <output>{t("identity.platformTask.posted")}</output>
+                    </p>
+                  )}
                 </section>
               )}
               {!ended && (

@@ -3,17 +3,21 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { displayDate, displayDateTime } from "@open-workspace/client-core/model";
 import { ChevronDown } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { APPROVAL_REQUEST_RESOURCE, type ApprovalRequestDetail } from "@open-workspace/core/approvals";
+import { APPROVAL_REQUEST_RESOURCE } from "@open-workspace/core/approvals";
+import type { ApprovalRequestDetail } from "@open-workspace/core/approvals";
 import type { FactHistoryResult } from "@open-workspace/core/knowledge";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import type { EventTime } from "@open-workspace/intl/recurrence";
 import { calendarDays } from "@open-workspace/intl/time";
 import { useEffect, useState } from "react";
 import { projectApi } from "./project-api";
-import { eventDate, type ProjectItem, type ProjectRow } from "./project-sources";
-import { scheduleAt, scheduleEntries, scheduleKey, type Entry } from "./schedule-history";
+import { eventDate } from "./project-sources";
+import type { ProjectItem, ProjectRow } from "./project-sources";
+import { scheduleAt, scheduleEntries, scheduleKey } from "./schedule-history";
+import type { Entry } from "./schedule-history";
 
 type Moment = { at: number; title: string };
 type Event = { item: ProjectItem; linkedAt: number };
@@ -112,24 +116,32 @@ function Inspector({ goal, events }: { goal: ProjectRecord; events: Event[] }) {
   const [points, setPoints] = useState<Moment[]>([]);
   const [result, setResult] = useState<History | null>();
   const { item, linkedAt } = events.find((event) => event.item.id === id) ?? events[0];
-  useEffect(() => {
-    const controller = new AbortController();
-    setPoints([]);
-    void milestones(goal, controller.signal).then((list) => {
-      if (!controller.signal.aborted) setPoints(list);
-    });
-    return () => controller.abort();
-  }, [goal]);
-  useEffect(() => {
-    const controller = new AbortController();
-    setResult(undefined);
-    void history(goal, item.id, controller.signal)
-      .catch(() => null)
-      .then((found) => {
-        if (!controller.signal.aborted) setResult(found);
-      });
-    return () => controller.abort();
-  }, [goal, item, date, moment]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        setPoints([]);
+        void milestones(goal, controller.signal).then((list) => {
+          if (!controller.signal.aborted) setPoints(list);
+        });
+        return () => controller.abort();
+      }),
+    [goal],
+  );
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        setResult(undefined);
+        void history(goal, item.id, controller.signal)
+          .catch(() => null)
+          .then((found) => {
+            if (!controller.signal.aborted) setResult(found);
+          });
+        return () => controller.abort();
+      }),
+    [goal, item, date, moment],
+  );
   const at = moment ?? (date ? days.bounds(date)?.end : undefined);
   const cutoff = moment ?? (at !== undefined ? at - 1 : undefined);
   const then =

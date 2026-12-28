@@ -3,6 +3,7 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { displayMoney, displayNumber } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import { useInputsChanged, scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
@@ -10,15 +11,18 @@ import {
   approvalFormFieldsOf,
   convertCurrencyAmount,
   normalizeFieldOptions,
-  type ApprovalChainStopRule,
-  type ApprovalLimitProposal,
-  type ApprovalDesign,
-  type ApprovalDesignInput,
-  type ApprovalDesignReview,
-  type ApprovalFormField,
+} from "@open-workspace/core/approvals";
+import type {
+  ApprovalChainStopRule,
+  ApprovalLimitProposal,
+  ApprovalDesign,
+  ApprovalDesignInput,
+  ApprovalDesignReview,
+  ApprovalFormField,
 } from "@open-workspace/core/approvals";
 import { useEffect, useState } from "react";
-import { approvalsApi, type DepartmentOption, type OrgRoleOption } from "./api";
+import { approvalsApi } from "./api";
+import type { DepartmentOption, OrgRoleOption } from "./api";
 import { DraftLimits } from "./DraftLimits";
 import { SampleRequester, SimulationRoute } from "./Simulation";
 
@@ -69,37 +73,41 @@ export function AmountReview({
     window.addEventListener("focus", reload);
     return () => window.removeEventListener("focus", reload);
   }, []);
-  useEffect(() => {
+  if (useInputsChanged(input, requesterId, refresh)) {
     setResult(undefined);
-  }, [input, requesterId, refresh]);
-  useEffect(() => {
-    if (!fieldId) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    setBusy(true);
-    setError("");
-    const timer = window.setTimeout(async () => {
-      try {
-        const values = ready ? approvalAmountSample(schema, Number(amount), selected) : {};
-        const review = await approvalsApi.simulateDesign(
-          { ...input, requesterId, limitNodeId: nodeId, samples: [values] },
-          signal,
-        );
-        if (!signal.aborted) setResult(review);
-      } catch (reason) {
-        if (!signal.aborted) {
-          setResult(undefined);
-          setError(errorText(reason));
-        }
-      } finally {
-        if (!signal.aborted) setBusy(false);
-      }
-    }, 300);
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-    };
-  }, [input, requesterId, nodeId, amount, ready, fieldId, schema, selected, refresh]);
+  }
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!fieldId) return;
+        const controller = new AbortController();
+        const { signal } = controller;
+        setBusy(true);
+        setError("");
+        const timer = window.setTimeout(async () => {
+          try {
+            const values = ready ? approvalAmountSample(schema, Number(amount), selected) : {};
+            const review = await approvalsApi.simulateDesign(
+              { ...input, requesterId, limitNodeId: nodeId, samples: [values] },
+              signal,
+            );
+            if (!signal.aborted) setResult(review);
+          } catch (reason) {
+            if (!signal.aborted) {
+              setResult(undefined);
+              setError(errorText(reason));
+            }
+          } finally {
+            if (!signal.aborted) setBusy(false);
+          }
+        }, 300);
+        return () => {
+          window.clearTimeout(timer);
+          controller.abort();
+        };
+      }),
+    [input, requesterId, nodeId, amount, ready, fieldId, schema, selected, refresh],
+  );
 
   const limits = result?.effectiveLimits?.filter(
     (entry) => rule.source !== "role_holders" || !rule.roleIds?.length || rule.roleIds.includes(entry.roleId),

@@ -4,15 +4,12 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { focusAdminReview } from "@open-workspace/client-core/surface";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  scimCapabilities as ops,
-  scimSettingKeys,
-  type ScimTokenCreated,
-  type ScimTokenListView,
-  type ScimTokenSummary,
-} from "@open-workspace/core/scim";
-import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
+import { scimCapabilities as ops, scimSettingKeys } from "@open-workspace/core/scim";
+import type { ScimTokenCreated, ScimTokenListView, ScimTokenSummary } from "@open-workspace/core/scim";
+import { useCallback, useEffect, useId, useState } from "react";
+import type { FormEvent } from "react";
 import "./apps.css";
 
 interface AdminSettingRow {
@@ -126,6 +123,7 @@ export default function ScimProvisioning() {
             type="checkbox"
             role="switch"
             checked={ownsDeptTree}
+            aria-checked={ownsDeptTree}
             disabled={savingPolicy}
             onChange={(event) => void toggleOwnsDepartmentTree(event.target.checked)}
           />
@@ -272,7 +270,7 @@ function CreateTokenDialog({ onClose, onCreated }: { onClose(): void; onCreated(
           maxLength={100}
           placeholder={t("identity.scim.tokenNamePlaceholder")}
           onChange={(event) => setName(event.target.value)}
-          autoFocus
+          ref={focusOnMount}
           required
         />
         <label htmlFor={`${id}-days`}>{t("identity.scim.expiresDaysLabel")}</label>

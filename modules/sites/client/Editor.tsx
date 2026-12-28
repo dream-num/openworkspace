@@ -40,19 +40,16 @@ import {
   X,
   Video,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged, scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
-import {
-  CELL_ADDRESS,
-  isPage,
-  pageLanguage,
-  siteEventTypes,
-  type SiteNavigationItem,
-} from "@open-workspace/sites-contracts";
+import { CELL_ADDRESS, isPage, pageLanguage, siteEventTypes } from "@open-workspace/sites-contracts";
+import type { SiteNavigationItem } from "@open-workspace/sites-contracts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getProject, readFile, readPart, updateDraft, type Project } from "./api";
+import { getProject, readFile, readPart, updateDraft } from "./api";
+import type { Project } from "./api";
 import { BindingDialog, BindingsPanel } from "./Bindings";
 import {
   DriveMediaDialog,
@@ -188,13 +185,16 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
     pendingPick.current++;
     setSelection(undefined);
   }, []);
-  useEffect(() => {
+  if (useInputsChanged(site, page, project?.version, project?.access.canEdit, showingAssistant, resetPick)) {
     setPicking(false);
-    resetPick();
-    return () => {
+    setSelection(undefined);
+  }
+  useEffect(
+    () => () => {
       pendingPick.current++;
-    };
-  }, [site, page, project?.version, project?.access.canEdit, showingAssistant, resetPick]);
+    },
+    [site, page, project?.version, project?.access.canEdit, showingAssistant, resetPick],
+  );
 
   useEffect(() => {
     if (!picking) return;
@@ -223,10 +223,16 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
       return undefined;
     }
   }, [site]);
-  useEffect(() => {
-    void load();
-  }, [load]);
-  useEffect(() => setName(file.name), [file.name]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
+  if (useInputsChanged(file.name)) {
+    setName(file.name);
+  }
   // What an agent or another editor changes arrives over the live channel: the draft is read again.
   useLiveEvents(
     [...siteEventTypes],
@@ -299,9 +305,7 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
     () => project?.files.filter((entry) => isPage(entry.path)).map((entry) => entry.path) ?? [],
     [project],
   );
-  useEffect(() => {
-    if (pages.length && !pages.includes(page)) setPage(pages.includes("index.html") ? "index.html" : pages[0]);
-  }, [pages, page]);
+  if (pages.length && !pages.includes(page)) setPage(pages.includes("index.html") ? "index.html" : pages[0]);
 
   /** Saves a change as the draft's next version, based on the version this page read. */
   async function save(change: object, baseVersion = version.current) {
@@ -452,10 +456,10 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
               if (event.key === "Enter") (event.target as HTMLInputElement).blur();
             }}
           />
-          <span className="ss-status" role="status">
+          <output className="ss-status">
             {status === "saved" && <CloudCheck size={18} />}
             {statusText}
-          </span>
+          </output>
           <span className="ss-bar-gap" />
           {returnTo && (
             <Button icon={ArrowLeft} href={`#${returnTo.route}`}>
@@ -572,8 +576,8 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
           </span>
         </header>
         {notice && (
-          <p className="ss-toast" role="status">
-            {notice}
+          <p className="ss-toast">
+            <output>{notice}</output>
           </p>
         )}
 
@@ -691,8 +695,8 @@ export default function SiteEditor({ file, files, returnTo }: FileViewProps) {
               </Button>
             </div>
             {picking && (
-              <div className="ss-selection" role="status">
-                {t("sites.part.hint")}
+              <div className="ss-selection">
+                <output>{t("sites.part.hint")}</output>
               </div>
             )}
             {source !== undefined ? (

@@ -8,7 +8,8 @@ import { ChevronDown, ExternalLink, Globe } from "@open-workspace/client-core/ui
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { WorkspaceAddressStatus as Address } from "@open-workspace/core/api";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 const entries = (value: string) =>
   value
@@ -43,8 +44,8 @@ export function WorkspaceAddress() {
   useEffect(() => {
     let active = true;
     void callCapability<Address>("workspace.address.get", {}).then(
-      (next) => {
-        if (active) adopt(next);
+      (loaded) => {
+        if (active) adopt(loaded);
       },
       (error) => {
         if (active) setProblem(errorText(error));
@@ -229,7 +230,9 @@ export function WorkspaceAddress() {
               ) : (
                 !changed &&
                 (state.restartNeeded || saved) && (
-                  <p role="status">{t(state.restartNeeded ? "admin.address.restart" : "admin.address.saved")}</p>
+                  <p>
+                    <output>{t(state.restartNeeded ? "admin.address.restart" : "admin.address.saved")}</output>
+                  </p>
                 )
               )}
               {changed && (

@@ -1,4 +1,5 @@
-import { changeRich, type RichDraft } from "./rich-draft.ts";
+import { changeRich } from "./rich-draft.ts";
+import type { RichDraft } from "./rich-draft.ts";
 
 export type LineFormat = "bullet" | "number" | "quote" | "pre";
 

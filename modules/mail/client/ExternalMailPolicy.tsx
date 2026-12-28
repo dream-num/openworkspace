@@ -1,5 +1,6 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
@@ -9,12 +10,14 @@ import {
   groupReplyModes,
   mailDomainLimit,
   validMailDomain,
-  type ExternalMailMode,
-  type GroupMailOptions,
-  type GroupMailReview,
-  type MailPolicyQuery,
-  type MailPolicyTarget,
-  type MailPolicyView,
+} from "@open-workspace/mail-contracts";
+import type {
+  ExternalMailMode,
+  GroupMailOptions,
+  GroupMailReview,
+  MailPolicyQuery,
+  MailPolicyTarget,
+  MailPolicyView,
 } from "@open-workspace/mail-contracts";
 import { useEffect, useState } from "react";
 import { mailApi } from "./api";
@@ -62,27 +65,31 @@ export function ExternalMailPolicy() {
       setCopied("copyFailed");
     }
   }
-  useEffect(() => {
-    let current = true;
-    display(undefined);
-    setCopied(undefined);
-    fail("");
-    if (scope === "organization" || id)
-      void mailApi.externalRules(query).then(
-        (result) => {
-          if (current) {
-            display(result);
-            setTargets(result.targets ?? []);
-          }
-        },
-        (reason) => {
-          if (current) fail(errorText(reason));
-        },
-      );
-    return () => {
-      current = false;
-    };
-  }, [query, id, scope]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let current = true;
+        display(undefined);
+        setCopied(undefined);
+        fail("");
+        if (scope === "organization" || id)
+          void mailApi.externalRules(query).then(
+            (result) => {
+              if (current) {
+                display(result);
+                setTargets(result.targets ?? []);
+              }
+            },
+            (reason) => {
+              if (current) fail(errorText(reason));
+            },
+          );
+        return () => {
+          current = false;
+        };
+      }),
+    [query, id, scope],
+  );
 
   return (
     <div className="ml-routing">
@@ -97,11 +104,7 @@ export function ExternalMailPolicy() {
               <button type="button" className="ad-button" onClick={() => void copyRequest()}>
                 {label("copy")}
               </button>
-              {copied && (
-                <span className="ad-hint" role="status">
-                  {label(copied)}
-                </span>
-              )}
+              {copied && <output className="ad-hint">{label(copied)}</output>}
             </div>
           </>
         )}
@@ -515,11 +518,7 @@ function RuleEditor({
             </button>
           )
         )}
-        {notice && (
-          <span className="ad-hint" role="status">
-            {label("saved")}
-          </span>
-        )}
+        {notice && <output className="ad-hint">{label("saved")}</output>}
       </div>
     </form>
   );

@@ -1,11 +1,7 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import type { PinnedAnchor } from "@open-workspace/core/anchors";
-import {
-  DISCUSSION_EVENT,
-  projectForSchedule,
-  projectIncludesEvent,
-  type ProjectIdentitySnapshot,
-} from "@open-workspace/core/projects";
+import { DISCUSSION_EVENT, projectForSchedule, projectIncludesEvent } from "@open-workspace/core/projects";
+import type { ProjectIdentitySnapshot } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { instant } from "@open-workspace/intl/time";
 import { projectApi } from "./project-api";

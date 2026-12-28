@@ -1,22 +1,18 @@
 import { useFormFactor } from "@open-workspace/client-core/form-factor";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Mic, MicOff, PhoneOff, Video, VideoOff } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { API } from "@open-workspace/core/api";
-import { actionOfSource, type CallSnapshot, type JoinAnswer } from "@open-workspace/core/call";
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-  type FormEvent,
-} from "react";
+import { actionOfSource } from "@open-workspace/core/call";
+import type { CallSnapshot, JoinAnswer } from "@open-workspace/core/call";
+import { useLayoutEffect, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { CSSProperties, FormEvent } from "react";
 import { captureSource } from "./call/devices";
 import { createLocalMedia } from "./call/local";
 import { Track, useCallMedia } from "./CallMedia";
 import { Avatar } from "./common";
-import { RecordingPill, type RecordingNotice } from "./Recording";
+import { RecordingPill } from "./Recording";
+import type { RecordingNotice } from "./Recording";
 import "./meet.css";
 
 interface Seat {
@@ -123,8 +119,10 @@ function Visitor({ route }: { route: string }) {
         <label>
           {t("meet.guest.name")}
           <input
+            type="text"
             required
-            autoFocus
+            ref={focusOnMount}
+            // oxlint-disable-next-line jsx-a11y/autocomplete-valid -- The HTML autofill token nickname is valid on text inputs.
             autoComplete="nickname"
             maxLength={80}
             value={name}
@@ -171,7 +169,9 @@ function GuestCall({
   const waiting = join.admission.outcome === "wait";
   const busy = useRef(false);
   const finish = useRef(onEnd);
-  finish.current = onEnd;
+  useLayoutEffect(() => {
+    finish.current = onEnd;
+  });
   const refresh = useCallback(async () => {
     if (busy.current) return;
     busy.current = true;
@@ -187,11 +187,15 @@ function GuestCall({
       busy.current = false;
     }
   }, [token, waiting, onAdmitted]);
-  useEffect(() => {
-    void refresh();
-    const timer = window.setInterval(refresh, 3000);
-    return () => window.clearInterval(timer);
-  }, [refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void refresh();
+        const timer = window.setInterval(refresh, 3000);
+        return () => window.clearInterval(timer);
+      }),
+    [refresh],
+  );
   const rejoin = async () => {
     const { join } = await request<Seat>("resume", { token });
     return join.grant ? { grant: join.grant, mediaEpoch: join.call.mediaEpoch } : undefined;
@@ -206,7 +210,10 @@ function GuestCall({
     true,
   );
   const permissions = useRef(snapshot?.you.actions);
-  permissions.current = snapshot?.you.actions;
+  useLayoutEffect(() => {
+    permissions.current = snapshot?.you.actions;
+  });
+  // oxlint-disable-next-line react/refs -- The media engine checks the permission ref at capture time, after the guest joins.
   const [local] = useState(() =>
     createLocalMedia({
       capture: (source, choice) => captureSource(source, choice, phone),
@@ -288,8 +295,8 @@ function GuestCall({
     <section className="mc">
       <RecordingPill recording={snapshot?.call.recording} />
       {notice && (
-        <div className="mc-banner" role="status">
-          {t(notice)}
+        <div className="mc-banner">
+          <output>{t(notice)}</output>
         </div>
       )}
       {own.problem && (

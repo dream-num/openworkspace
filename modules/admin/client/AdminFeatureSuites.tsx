@@ -7,15 +7,18 @@ import { displayFormats } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { focusAdminReview } from "@open-workspace/client-core/surface";
 import { Lock } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import {
   FEATURE_SUITE_CAPABILITIES,
   FEATURE_SUITE_GROUPS,
   planFeatureSuiteToggle,
-  type FeatureSuiteGroup,
-  type FeatureSuiteId,
-  type ResolvedFeatureSuite,
-  type ResolvedFeatureSuitesState,
+} from "@open-workspace/core/feature-suites";
+import type {
+  FeatureSuiteGroup,
+  FeatureSuiteId,
+  ResolvedFeatureSuite,
+  ResolvedFeatureSuitesState,
 } from "@open-workspace/core/feature-suites";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ImpactDialog } from "./ImpactDialog";
@@ -59,9 +62,13 @@ export default function AdminFeatureSuites(_props: AdminPageProps) {
     }
   }, [t]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   const suiteLabel = useCallback(
     (suiteId: FeatureSuiteId, fallback?: string) => {
@@ -158,19 +165,19 @@ export default function AdminFeatureSuites(_props: AdminPageProps) {
       </header>
 
       {state && !state.modelsConfigured && (
-        <div className="fs-banner" role="status" data-testid="feature-suites-no-model-banner">
+        <output className="fs-banner" data-testid="feature-suites-no-model-banner">
           <span>
             <AgentEntryMark size={16} /> {t("admin.featureSuites.noModelBanner")}
           </span>
           <a className="ad-button" href="#/admin/p/models.ai/connections">
             {t("admin.noModelPage.action")}
           </a>
-        </div>
+        </output>
       )}
 
       {notice && (
-        <p ref={feedback} className="ad-message" role="status" data-testid="feature-suites-notice">
-          {notice}
+        <p ref={feedback} className="ad-message" data-testid="feature-suites-notice">
+          <output>{notice}</output>
         </p>
       )}
       {error && (
@@ -262,6 +269,7 @@ export default function AdminFeatureSuites(_props: AdminPageProps) {
                               suite: suiteLabel(suite.id, suite.name),
                             })}
                             checked={suite.enabled}
+                            aria-checked={suite.enabled}
                             disabled={suite.locked || loading || busyId !== undefined}
                             onChange={() => {
                               setNotice("");

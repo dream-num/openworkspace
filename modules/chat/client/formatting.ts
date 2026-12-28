@@ -1,11 +1,7 @@
-import {
-  hasInlineTag,
-  inlineDelimiters,
-  inlineTags,
-  MESSAGE_LIMIT,
-  type InlineMark,
-} from "@open-workspace/chat-contracts/text";
-import { replaceText, type ComposerDraft } from "./mentions.ts";
+import { hasInlineTag, inlineDelimiters, inlineTags, MESSAGE_LIMIT } from "@open-workspace/chat-contracts/text";
+import type { InlineMark } from "@open-workspace/chat-contracts/text";
+import { replaceText } from "./mentions.ts";
+import type { ComposerDraft } from "./mentions.ts";
 
 /** The selection may include one or both visible delimiters, particularly across lines. */
 function enclosed(text: string, start: number, end: number, mark: InlineMark, open: string, close: string) {

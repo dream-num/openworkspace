@@ -2,10 +2,12 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { rememberPick } from "@open-workspace/client-core/people/directory";
 import { MentionNotice, mentionMade } from "@open-workspace/client-core/people/MentionNotice";
-import { PeopleList, usePeopleSearch, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
+import { PeopleList, usePeopleSearch } from "@open-workspace/client-core/people/PeoplePicker";
+import type { PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { Bell, BellOff } from "@open-workspace/client-core/ui/icons";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
-import { mentionHoldCapabilities, type PendingMention, type PendingMentions } from "@open-workspace/core/mention";
+import { mentionHoldCapabilities } from "@open-workspace/core/mention";
+import type { PendingMention, PendingMentions } from "@open-workspace/core/mention";
 import { officeMentionAnchorOf } from "@open-workspace/core/office-mention";
 import {
   CommandType,
@@ -16,21 +18,19 @@ import {
   ICommandService,
   IUniverInstanceService,
   UniverInstanceType,
-  type DocumentDataModel,
-  type ICellData,
-  type IDisposable,
-  type Injector,
-  type Workbook,
 } from "@univerjs/core";
+import type { DocumentDataModel, ICellData, IDisposable, Injector, Workbook } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 import {
   DeleteTextCommand,
   DocSelectionManagerService,
   RichTextEditingMutation,
   SetTextSelectionsOperation,
-  type IDeleteTextCommandParams,
-  type IRichTextEditingMutationParams,
-  type ISetTextSelectionsOperationParams,
+} from "@univerjs/docs";
+import type {
+  IDeleteTextCommandParams,
+  IRichTextEditingMutationParams,
+  ISetTextSelectionsOperationParams,
 } from "@univerjs/docs";
 import {
   CutContentCommand,
@@ -40,21 +40,17 @@ import {
 } from "@univerjs/docs-ui";
 import { IShortcutService, KeyCode, MetaKeys } from "@univerjs/ui";
 import { useLayoutEffect, useId, useSyncExternalStore } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import { createRoot } from "react-dom/client";
+import type { Root } from "react-dom/client";
 import { commentMentionField } from "./comment-mention-field";
 import { mentionAccess } from "./mention-access";
 import { watchMentionCards } from "./mention-cards";
-import { watchMentionSetting, type MentionSetting } from "./mention-preference";
-import { isShapeEditor, type ShapeText } from "./mention-shapes";
-import {
-  mentionBody,
-  mentionQuery,
-  mentionSpans,
-  wholeMention,
-  withoutSpan,
-  writableName,
-  type MentionQuery,
-} from "./mention-text";
+import { watchMentionSetting } from "./mention-preference";
+import type { MentionSetting } from "./mention-preference";
+import { isShapeEditor } from "./mention-shapes";
+import type { ShapeText } from "./mention-shapes";
+import { mentionBody, mentionQuery, mentionSpans, wholeMention, withoutSpan, writableName } from "./mention-text";
+import type { MentionQuery } from "./mention-text";
 import "./mentions.css";
 
 /*
@@ -125,7 +121,7 @@ export function watchMentions(
   const listeners = new Set<() => void>();
   const set = (next: Partial<PanelState>) => {
     state = { ...state, ...next };
-    for (const listener of [...listeners]) listener();
+    for (const listener of Array.from(listeners)) listener();
   };
   const preference = watchMentionSetting(api, (setting) => set({ setting }));
   const subscribe = (listener: () => void) => {
@@ -379,6 +375,7 @@ export function watchMentions(
     const Icon = setting?.quiet ? BellOff : Bell;
     // The SDK's outside-click handler otherwise returns focus from the draft to its host editor after a mouse pick.
     return (
+      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Keep mention picks from reaching the editor outside-click handler.
       <div
         className="pp-popup office-mention-panel"
         data-testid="office-mention-panel"

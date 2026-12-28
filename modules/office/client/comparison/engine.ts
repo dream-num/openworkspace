@@ -6,10 +6,12 @@ import {
   createUnitComparisonEngine,
   UnitComparisonDetailLevel,
   UnitComparisonFidelity,
-  type IPreparedUnitComparison,
-  type IUnitComparisonItem,
-  type IUnitComparisonProductContext,
-  type IUnitComparisonResult,
+} from "@univerjs-pro/edit-history";
+import type {
+  IPreparedUnitComparison,
+  IUnitComparisonItem,
+  IUnitComparisonProductContext,
+  IUnitComparisonResult,
 } from "@univerjs-pro/edit-history";
 import { SheetsUnitComparisonAdapter } from "@univerjs-pro/sheets-history";
 import { SlidesUnitComparisonAdapter } from "@univerjs-pro/slides-history";
@@ -85,19 +87,14 @@ function boardLabel(data: IBoardData, item: IUnitComparisonItem) {
       : shape && typeof shape === "object" && "dataModel" in shape
         ? shape.dataModel?.doc?.body
         : undefined;
-  return (
-    body?.dataStream
-      ?.replace(/[\u001e\u001f]/g, "")
-      .trim()
-      .replace(/\s+/g, " ") || undefined
-  );
+  return body?.dataStream?.replaceAll("\u001e", "").replaceAll("\u001f", "").trim().replace(/\s+/g, " ") || undefined;
 }
 
 function completeComparisonResult(prepared: IPreparedUnitComparison) {
   const items: Array<IUnitComparisonItem & { readonly title: string; readonly details: readonly [] }> = [];
   let offset = 0;
   let first: IUnitComparisonResult | undefined;
-  do {
+  for (;;) {
     const page = comparisonEngine.query(prepared, {
       detail: UnitComparisonDetailLevel.FULL,
       offset,
@@ -116,7 +113,7 @@ function completeComparisonResult(prepared: IPreparedUnitComparison) {
     if (page.items.length === 0) {
       throw new Error("Unit comparison returned an incomplete page.");
     }
-  } while (true);
+  }
 
   if (!first) {
     throw new Error("Unit comparison did not return a result.");

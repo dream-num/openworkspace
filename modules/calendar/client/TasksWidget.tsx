@@ -13,13 +13,16 @@ import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { CalendarDays, Plus } from "@open-workspace/client-core/ui/icons";
-import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
+import { Menu } from "@open-workspace/client-core/ui/Menu";
+import type { MenuEntry } from "@open-workspace/client-core/ui/Menu";
 import { CheckButton, Figure, QuickField, Rings, Widget, WidgetEmpty } from "@open-workspace/client-core/widget-kit";
 import type { PlainDate } from "@open-workspace/core/localization";
 import { addDays, calendarDays, daysBetween, instant, weekDayOf } from "@open-workspace/intl/time";
-import { useCallback, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { dateText } from "./format";
-import { dueInput, todosApi, type Todo } from "./todos";
+import { dueInput, todosApi } from "./todos";
+import type { Todo } from "./todos";
 import "./tasks-widget.css";
 
 /** What the widget needs of a to-do, so that the examples in the gallery need no more either. */
@@ -316,6 +319,7 @@ export default function TasksWidget({ size, compact, preview }: WidgetProps) {
           {parts > 1 && (
             <span
               className="tw-parts"
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The progress diagram is drawn from separate CSS segments.
               role="img"
               aria-label={t("calendar.todoDesk.place", { place: done.length + 1, total: parts })}
             >

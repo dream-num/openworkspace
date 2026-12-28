@@ -2,6 +2,7 @@ import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { SenderSignature } from "@open-workspace/mail-contracts/signature";
 import { useEffect, useRef, useState } from "react";
@@ -22,26 +23,30 @@ export default function SignatureDialog({ mailbox, onClose }: { mailbox: string;
     element?.showModal();
     return () => element?.close();
   }, []);
-  useEffect(() => {
-    let active = true;
-    setSaved(undefined);
-    setError("");
-    setStale(false);
-    void mailApi.signature(mailbox).then(
-      (value) => {
-        if (active) {
-          setSaved(value);
-          setText(value.text);
-        }
-      },
-      (failure) => {
-        if (active) setError(errorText(failure));
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [mailbox, reload]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setSaved(undefined);
+        setError("");
+        setStale(false);
+        void mailApi.signature(mailbox).then(
+          (value) => {
+            if (active) {
+              setSaved(value);
+              setText(value.text);
+            }
+          },
+          (failure) => {
+            if (active) setError(errorText(failure));
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [mailbox, reload],
+  );
   async function save() {
     if (!saved || saving || stale) return;
     setSaving(true);

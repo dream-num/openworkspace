@@ -4,6 +4,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { usePersonActions } from "@open-workspace/client-core/people/PersonCard";
 import { CalendarDays, Mail, MessagesSquare, Video } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import type { Contact } from "@open-workspace/contacts-contracts";
 import type { AddressBookCard } from "@open-workspace/core/address-book";
 import { useEffect, useMemo, useState } from "react";
@@ -13,30 +14,34 @@ export function ContactActions({ person, onError }: { person: Contact; onError(e
     session = useSession();
   const [member, setMember] = useState<AddressBookCard>();
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    let live = true;
-    setMember(undefined);
-    if (person.emails.length)
-      void callCapability<{ entries: AddressBookCard[] }>("contacts.addressbook.resolve", {
-        emails: person.emails,
-      }).then(
-        ({ entries }) => {
-          if (live)
-            setMember(
-              entries.find(
-                (entry) =>
-                  entry.kind === "person" &&
-                  entry.source === "directory" &&
-                  (!entry.memberState || entry.memberState === "active"),
-              ),
-            );
-        },
-        () => undefined,
-      );
-    return () => {
-      live = false;
-    };
-  }, [person]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setMember(undefined);
+        if (person.emails.length)
+          void callCapability<{ entries: AddressBookCard[] }>("contacts.addressbook.resolve", {
+            emails: person.emails,
+          }).then(
+            ({ entries }) => {
+              if (live)
+                setMember(
+                  entries.find(
+                    (entry) =>
+                      entry.kind === "person" &&
+                      entry.source === "directory" &&
+                      (!entry.memberState || entry.memberState === "active"),
+                  ),
+                );
+            },
+            () => undefined,
+          );
+        return () => {
+          live = false;
+        };
+      }),
+    [person],
+  );
   const card = useMemo(
     () => ({ id: member?.id ?? person.id, kind: "person" as const, name: person.name.full, email: person.emails[0] }),
     [member, person],

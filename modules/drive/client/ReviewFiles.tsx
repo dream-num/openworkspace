@@ -13,6 +13,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { viewerFor } from "@open-workspace/client-core/uploads";
 import { useEffect, useId, useRef, useState } from "react";
 import { reviewPath } from "./review-content";
@@ -34,8 +35,8 @@ export function ReviewDeck({ files, current, mainId, revision, versions, onSelec
   const t = useT();
   const [zoom, setZoom] = useState(100);
   const selected = useRef<HTMLButtonElement>(null);
+  if (useInputsChanged(current.id)) setZoom(100);
   useEffect(() => {
-    setZoom(100);
     selected.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [current.id]);
   const index = files.findIndex((item) => item.id === current.id);
@@ -80,7 +81,11 @@ export function ReviewDeck({ files, current, mainId, revision, versions, onSelec
           ))}
         </div>
       )}
-      {versions && !version && <small role="status">{t("drive.review.unpinned")}</small>}
+      {versions && !version && (
+        <small>
+          <output>{t("drive.review.unpinned")}</output>
+        </small>
+      )}
       <div
         className="dr-review-canvas"
         data-version={version}
@@ -171,7 +176,9 @@ export default function ReviewFiles({
           mainId={mainId}
         />
       ) : (
-        <p role="status">{t("drive.noPreviewAvailable")}</p>
+        <p>
+          <output>{t("drive.noPreviewAvailable")}</output>
+        </p>
       )}
     </Modal>
   );

@@ -3,7 +3,8 @@ import { test } from "node:test";
 import { imageEmojiUrl } from "@open-workspace/chat-contracts";
 import { interfaceLanguages } from "@open-workspace/core/localization";
 import { text } from "@open-workspace/intl/text";
-import { emojiCatalog, findEmoji, imagePage, tones, withTone, type EmojiGroup } from "./emoji-catalog.ts";
+import { emojiCatalog, findEmoji, imagePage, tones, withTone } from "./emoji-catalog.ts";
+import type { EmojiGroup } from "./emoji-catalog.ts";
 import data from "./emoji-data.json" with { type: "json" };
 
 test("CHAT-010, CHAT-012: every keyboard entry and tone is one glyph within Chat's reaction limit", () => {

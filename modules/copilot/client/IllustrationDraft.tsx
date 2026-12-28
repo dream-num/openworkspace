@@ -6,8 +6,10 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { capability } from "./availability";
-import { docRevisionNow, type OpenDoc } from "./DocDraft";
-import { revisionNow, type OpenDeck } from "./PresentationPlan";
+import { docRevisionNow } from "./DocDraft";
+import type { OpenDoc } from "./DocDraft";
+import { revisionNow } from "./PresentationPlan";
+import type { OpenDeck } from "./PresentationPlan";
 
 /*
  * Illustrations in Slides and images in Docs (BP19; GEN-009, GEN-011, GEN-014; docs/ui/copilot.md): the person
@@ -150,7 +152,9 @@ export function IllustrationDraft({ target, onClose }: { target: IllustrationTar
     return (
       <section className="cp-plan" aria-label={t(titleKey)}>
         <h2 className="cp-plan-title">{t(titleKey)}</h2>
-        <p role="status">{t(isSlide ? "copilot.illustration.slide.inserted" : "copilot.illustration.doc.inserted")}</p>
+        <p>
+          <output>{t(isSlide ? "copilot.illustration.slide.inserted" : "copilot.illustration.doc.inserted")}</output>
+        </p>
         <AiFeedbackControls outputId={outputId} outputKind="generated_image" />
         <button type="button" className="cp-chip" onClick={onClose}>
           {t("copilot.deck.close")}
@@ -223,7 +227,9 @@ export function IllustrationDraft({ target, onClose }: { target: IllustrationTar
         </p>
       )}
       {busy && (
-        <p role="status">{t(busy === "drawing" ? "copilot.illustration.drawing" : "copilot.illustration.placing")}</p>
+        <p>
+          <output>{t(busy === "drawing" ? "copilot.illustration.drawing" : "copilot.illustration.placing")}</output>
+        </p>
       )}
       <div className="cp-plan-actions">
         <button

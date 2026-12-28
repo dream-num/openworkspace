@@ -1,11 +1,13 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { formatActivity, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { formatActivity } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { Eye, FactCheck, Globe, History } from "@open-workspace/client-core/ui/icons";
 import type { SiteProposal, SiteRelease, SiteVersion } from "@open-workspace/sites-contracts";
 import { useEffect, useId, useState } from "react";
-import { listProposals, listReleases, listVersions, restore, type Project } from "./api";
+import { listProposals, listReleases, listVersions, restore } from "./api";
+import type { Project } from "./api";
 
 /*
  * Version history, as Google Sites shows it from the editor: the published versions, newest first, each of which its

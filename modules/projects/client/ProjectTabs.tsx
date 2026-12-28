@@ -1,7 +1,8 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { Check, ChevronDown, Pin } from "@open-workspace/client-core/ui/icons";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
-import { projectOptionalTabs, type ProjectOptionalTab } from "@open-workspace/core/projects";
+import { projectOptionalTabs } from "@open-workspace/core/projects";
+import type { ProjectOptionalTab } from "@open-workspace/core/projects";
 import { useEffect, useRef, useState } from "react";
 import { useCurrentProjectPreferences } from "./use-project-preferences";
 

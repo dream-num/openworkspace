@@ -1,12 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  SIGNALING_PROTOCOL,
-  SIGNALING_ROUTE,
-  signalingProtocols,
-  type SignalingEvent,
-} from "@open-workspace/core/call-signaling";
-import { openSignaling, SignalingRefused, type SignalingSocket } from "./signaling.ts";
+import { SIGNALING_PROTOCOL, SIGNALING_ROUTE, signalingProtocols } from "@open-workspace/core/call-signaling";
+import type { SignalingEvent } from "@open-workspace/core/call-signaling";
+import { openSignaling, SignalingRefused } from "./signaling.ts";
+import type { SignalingSocket } from "./signaling.ts";
 
 /** A socket a test drives: what was sent on it, and the server's side of it. */
 function socket() {

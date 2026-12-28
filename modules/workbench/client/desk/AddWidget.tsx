@@ -1,10 +1,12 @@
-import { widgetSource, widgetText, type WidgetReport } from "@open-workspace/client-core/desk";
+import { widgetSource, widgetText } from "@open-workspace/client-core/desk";
+import type { WidgetReport } from "@open-workspace/client-core/desk";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { Check, EyeOff, Minus } from "@open-workspace/client-core/ui/icons";
 import type { DeskWidget, WidgetDeclaration, WidgetSize } from "@open-workspace/core/desk";
-import { useLayoutEffect, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import { spanOf } from "./layout";
 import { appColor, Shape, spanStyle, WidgetBody } from "./Tile";
 import type { Grid } from "./useDrag";
@@ -85,9 +87,7 @@ export function AddWidget({
         <>
           {hidden && (
             <>
-              <span className="wd-notice" role="status">
-                {t("workbench.desk.hidden", { widget: label })}
-              </span>
+              <output className="wd-notice">{t("workbench.desk.hidden", { widget: label })}</output>
               <Button variant="text" icon={Minus} onClick={() => remove(chosen.id)}>
                 {t("workbench.desk.remove")}
               </Button>
@@ -135,6 +135,7 @@ export function AddWidget({
         ref={setStage}
         className="wd-stage"
         data-compact={grid.compact || undefined}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The preview arranges live widget elements as one labeled visual sample.
         role="img"
         aria-label={t("workbench.desk.sample", { widget: label, size: t(`workbench.desk.size.${size}`) })}
       >

@@ -3,16 +3,14 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Lock, SlidersHorizontal, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { PROACTIVE_RULE, type AgentRule } from "@open-workspace/copilot-contracts";
+import { PROACTIVE_RULE } from "@open-workspace/copilot-contracts";
+import type { AgentRule } from "@open-workspace/copilot-contracts";
 import type { EffectiveSetting } from "@open-workspace/core/configuration";
 import { administers } from "@open-workspace/core/organization";
-import {
-  PERSONAL_SKILLS_SETTING,
-  skillCapabilities as skills,
-  type SkillTemplate,
-  type SkillView,
-} from "@open-workspace/core/skills";
+import { PERSONAL_SKILLS_SETTING, skillCapabilities as skills } from "@open-workspace/core/skills";
+import type { SkillTemplate, SkillView } from "@open-workspace/core/skills";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRuleLevel } from "./rule-level";
 import { loadSkills } from "./skill-store";
@@ -65,9 +63,13 @@ export function SetupPreferences({ agentId }: { agentId: string }) {
     if (personalSetting !== undefined) setPersonalSkills(personalSetting.effective.value !== false);
   }, [admin, modelsConfigured]);
 
-  useEffect(() => {
-    if (workspace) void read().catch((failure) => setError(errorText(failure)));
-  }, [read, workspace?.id, locale]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (workspace) void read().catch((failure) => setError(errorText(failure)));
+      }),
+    [read, workspace?.id, locale],
+  );
 
   async function runAction(action: () => Promise<void>) {
     setError("");
@@ -152,6 +154,7 @@ export function SetupPreferences({ agentId }: { agentId: string }) {
             <div className="cp-segmented" role="radiogroup" aria-label={t("copilot.setup.preferences.personal")}>
               <button
                 type="button"
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Activating an already selected default must still commit an explicit personal choice.
                 role="radio"
                 aria-checked={!effectiveOn}
                 disabled={busy || Boolean(rule.locked) || (offChoice !== undefined && !offChoice.available)}
@@ -162,6 +165,7 @@ export function SetupPreferences({ agentId }: { agentId: string }) {
               </button>
               <button
                 type="button"
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Activating an already selected default must still commit an explicit personal choice.
                 role="radio"
                 aria-checked={effectiveOn}
                 disabled={busy || Boolean(rule.locked) || (onChoice !== undefined && !onChoice.available)}

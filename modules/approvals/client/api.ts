@@ -1,7 +1,9 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import type { DepartmentChoice } from "@open-workspace/client-core/people/DepartmentPicker";
-import type { ApprovalCover, ApprovalDesignInput, ApprovalDesignReview } from "@open-workspace/core/approvals";
 import type {
+  ApprovalCover,
+  ApprovalDesignInput,
+  ApprovalDesignReview,
   ApprovalCatalog,
   ApprovalCategoryEdit,
   ApprovalReport,
@@ -31,7 +33,8 @@ import type {
   ApprovalTimeoutConfig,
   DepartmentRouteOverride,
 } from "@open-workspace/core/approvals";
-import { orgRoleCapabilities, type ApprovalLimit, type OrganizationRole } from "@open-workspace/core/org-roles";
+import { orgRoleCapabilities } from "@open-workspace/core/org-roles";
+import type { ApprovalLimit, OrganizationRole } from "@open-workspace/core/org-roles";
 
 export interface ApprovalSummaryResult {
   requestId: string;

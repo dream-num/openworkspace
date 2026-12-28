@@ -3,8 +3,10 @@ import { Modal } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { PlainDate } from "@open-workspace/core/localization";
-import { useEffect, useId, useState, type FormEvent } from "react";
-import { calendarApi, type BuildingView, type WorkLocationKind } from "./api";
+import { useEffect, useId, useState } from "react";
+import type { FormEvent } from "react";
+import { calendarApi } from "./api";
+import type { BuildingView, WorkLocationKind } from "./api";
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 
@@ -91,6 +93,7 @@ export function WorkLocationDialog({
           <div className="cal-segmented" role="radiogroup" aria-label={t("calendar.workloc.appliesTo")}>
             <button
               type="button"
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The segmented control uses styled buttons to expose a mutually exclusive schedule mode.
               role="radio"
               aria-checked={mode === "date"}
               className={mode === "date" ? "chosen" : ""}
@@ -100,6 +103,7 @@ export function WorkLocationDialog({
             </button>
             <button
               type="button"
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The segmented control uses styled buttons to expose a mutually exclusive schedule mode.
               role="radio"
               aria-checked={mode === "weekly"}
               className={mode === "weekly" ? "chosen" : ""}

@@ -1,4 +1,5 @@
-import { appName, type AppManifest } from "@open-workspace/client-core/apps";
+import { appName } from "@open-workspace/client-core/apps";
+import type { AppManifest } from "@open-workspace/client-core/apps";
 import { useBrand } from "@open-workspace/client-core/brand";
 import { useFormFactor } from "@open-workspace/client-core/form-factor";
 import type { AppShellProps } from "@open-workspace/client-core/frames/places";
@@ -14,8 +15,8 @@ import {
   useRailPinActions,
   useRailRecentItems,
   WorkspaceMark,
-  type LauncherEntry,
 } from "@open-workspace/client-core/shell";
+import type { LauncherEntry } from "@open-workspace/client-core/shell";
 import {
   AtSign,
   Building,
@@ -35,16 +36,8 @@ import {
   X,
 } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-  type MouseEvent,
-} from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import type { CSSProperties, MouseEvent } from "react";
 
 const narrow = typeof window !== "undefined" ? window.matchMedia("(max-width: 767px)") : undefined;
 function subscribeWidth(listener: () => void) {
@@ -244,9 +237,11 @@ function RailHoverFlyout({
     typeof window !== "undefined" ? Math.max(44, Math.min(top, window.innerHeight - (showRecent ? 320 : 180))) : top;
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Pointer enter and leave keep this flyout open while users move from the rail to its links.
     <div
       className="ow-slack-flyout"
       style={{ top: clampedTop } as CSSProperties}
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This rail flyout is positioned by its anchor and has a separate hover and focus lifecycle.
       role="dialog"
       aria-label={name}
       data-testid={`slack-rail-flyout-${app.id}`}
@@ -430,10 +425,11 @@ export function AppShell({
     return () => syncOuterFrameInsets({});
   }, [immersive, railHidden]);
 
+  if (!phone && drawerOpen) setDrawerOpen(false);
   useEffect(() => {
-    if (!phone) setDrawerOpen(false);
-    else closeFlyout();
-  }, [phone, closeFlyout]);
+    if (phone) clearFlyoutTimers();
+  }, [phone, clearFlyoutTimers]);
+  if (phone && flyout) setFlyout(null);
 
   // The Apps and Account menus navigate inside the persistent shell, including within the same app.
   useEffect(() => {

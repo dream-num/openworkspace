@@ -5,6 +5,7 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
@@ -13,8 +14,8 @@ import {
   sessionCapabilities as ops,
   sessionSettingKeys as keys,
   webSessionChoices,
-  type MemberSession,
 } from "@open-workspace/core/session-control";
+import type { MemberSession } from "@open-workspace/core/session-control";
 import { useCallback, useEffect, useId, useState } from "react";
 import "./apps.css";
 
@@ -77,16 +78,20 @@ export default function SessionControl() {
       ),
     );
   }, []);
-  useEffect(() => {
-    loadSettings().catch((error: unknown) => {
-      // A role such as Help desk ends sessions and does not set how long they last.
-      if (!(assigned && error instanceof CapabilityRefusal && error.code === "forbidden")) setFailure(errorText(error));
-    });
-    callCapability<Member[]>("organization.member.list").then(
-      (listed) => setMembers(listed.filter((entry) => entry.state === undefined || entry.state === "active")),
-      () => setMembers([]),
-    );
-  }, [loadSettings, assigned]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        loadSettings().catch((error: unknown) => {
+          // A role such as Help desk ends sessions and does not set how long they last.
+          if (!(assigned && error instanceof CapabilityRefusal && error.code === "forbidden"))
+            setFailure(errorText(error));
+        });
+        callCapability<Member[]>("organization.member.list")
+          .then((listed) => setMembers(listed.filter((entry) => entry.state === undefined || entry.state === "active")))
+          .catch(() => setMembers([]));
+      }),
+    [loadSettings, assigned],
+  );
 
   async function change(key: string, value: number | boolean | string) {
     setFailure("");
@@ -119,7 +124,7 @@ export default function SessionControl() {
       setListFailure(errorText(error));
     }
   }, []);
-  useEffect(() => void loadSessions(member), [member, loadSessions]);
+  useEffect(() => scheduleLoad(() => void loadSessions(member)), [member, loadSessions]);
 
   const chosen = members?.find((entry) => entry.userId === member);
   const deviceOf = (session: MemberSession) =>
@@ -202,8 +207,8 @@ export default function SessionControl() {
         </p>
       )}
       {saved && !failure && (
-        <p className="ad-message" role="status">
-          {saved}
+        <p className="ad-message">
+          <output>{saved}</output>
         </p>
       )}
       {(settings || !assigned) && (
@@ -246,6 +251,7 @@ export default function SessionControl() {
                   role="switch"
                   disabled={!exempt || Boolean(lockedAbove(keys.trustedExempt))}
                   checked={exempt?.effective.value === true}
+                  aria-checked={exempt?.effective.value === true}
                   onChange={(event) => void change(keys.trustedExempt, event.target.checked)}
                 />
                 <span>
@@ -283,8 +289,8 @@ export default function SessionControl() {
           </p>
         )}
         {ended && !listFailure && (
-          <p className="ad-message" role="status">
-            {ended}
+          <p className="ad-message">
+            <output>{ended}</output>
           </p>
         )}
         {chosen && !sessions && !listFailure && <LoadingBar />}

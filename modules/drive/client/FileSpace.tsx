@@ -2,8 +2,10 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { formatSize } from "@open-workspace/client-core/FileDetails";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { fileSpaceOperations, type FileSpace as Space, type FileSpaceFreed } from "@open-workspace/core/file-parts";
+import { fileSpaceOperations } from "@open-workspace/core/file-parts";
+import type { FileSpace as Space, FileSpaceFreed } from "@open-workspace/core/file-parts";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
@@ -33,9 +35,13 @@ export default function FileSpace({ id, onFreed }: { id: string; onFreed: () => 
       if (open.current) setError(errorText(reason));
     }
   }, [id]);
-  useEffect(() => {
-    void read();
-  }, [read]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void read();
+      }),
+    [read],
+  );
 
   async function free() {
     setBusy(true);
@@ -79,8 +85,8 @@ export default function FileSpace({ id, onFreed }: { id: string; onFreed: () => 
         <p className="dr-labels-empty">{t("drive.space.waiting", { size: formatSize(space!.waiting.bytes) })}</p>
       )}
       {status && (
-        <p className="dr-labels-status" role="status">
-          {status}
+        <p className="dr-labels-status">
+          <output>{status}</output>
         </p>
       )}
       {unused > 0 && (

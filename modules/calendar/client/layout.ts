@@ -1,5 +1,6 @@
 import type { Instant, LocalDateTime, PlainDate, TimeZoneId, WeekDay } from "@open-workspace/core/localization";
-import { formatRecurrence, parseRecurrence, type EventTime } from "@open-workspace/intl/recurrence";
+import { formatRecurrence, parseRecurrence } from "@open-workspace/intl/recurrence";
+import type { EventTime } from "@open-workspace/intl/recurrence";
 import {
   addDays,
   dateOf,
@@ -11,8 +12,8 @@ import {
   parsePlainDate,
   plainDate,
   weekDayOf,
-  type ITimeService,
 } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 
 /*
  * Where things go in the grid, worked out apart from drawing them so that it can be tested without a browser. Days are

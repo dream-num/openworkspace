@@ -1,4 +1,5 @@
-import { INTERFACE_CONTRACT, type InterfacePack } from "@open-workspace/client-core/interface";
+import { INTERFACE_CONTRACT } from "@open-workspace/client-core/interface";
+import type { InterfacePack } from "@open-workspace/client-core/interface";
 import { navigation } from "./arrange/navigation";
 import { AppShell } from "./frames/AppShell";
 import { EditorFrame } from "./frames/EditorFrame";

@@ -1,14 +1,18 @@
 import { useSession } from "@open-workspace/client-core/account";
 import { appName, apps, describe, kindById, startPageApps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { locales, localeNames, translate, useLocale, useT, type Locale } from "@open-workspace/client-core/i18n";
+import { locales, localeNames, translate, useLocale, useT } from "@open-workspace/client-core/i18n";
+import type { Locale } from "@open-workspace/client-core/i18n";
 import { launcherGroupOf } from "@open-workspace/client-core/shell";
-import { departmentCapabilities, departmentSettingKeys, type Department } from "@open-workspace/core/departments";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { departmentCapabilities, departmentSettingKeys } from "@open-workspace/core/departments";
+import type { Department } from "@open-workspace/core/departments";
 import { CREATION_KINDS, CREATION_KIND_LABELS } from "@open-workspace/core/document-management";
 import { localizationSettingKeys } from "@open-workspace/core/localization-settings";
 import type { Group } from "@open-workspace/core/organization";
 import { useEffect, useMemo, useState } from "react";
-import { visibleServices, type Listed } from "./console";
+import { visibleServices } from "./console";
+import type { Listed } from "./console";
 
 export function workspaceSettingKey(name: "startPage" | "servicesOff") {
   return `workspace.${name}`;
@@ -176,23 +180,27 @@ export function useSettingChoices(key: string, needed: boolean, group: boolean) 
   const [failed, setFailed] = useState(false);
   const [revision, setRevision] = useState(0);
   const directory = source === "languages" || source === "creationKinds" ? undefined : source;
-  useEffect(() => {
-    if (!directory || !needed) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    setFailed(false);
-    void loadOptions(directory, group, locale, signal).then(
-      (result) => {
-        if (!signal.aborted) setOptions(result);
-      },
-      () => {
-        if (signal.aborted) return;
-        setOptions(undefined);
-        setFailed(true);
-      },
-    );
-    return () => controller.abort();
-  }, [needed, directory, group, locale, revision]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!directory || !needed) return;
+        const controller = new AbortController();
+        const { signal } = controller;
+        setFailed(false);
+        void loadOptions(directory, group, locale, signal).then(
+          (result) => {
+            if (!signal.aborted) setOptions(result);
+          },
+          () => {
+            if (signal.aborted) return;
+            setOptions(undefined);
+            setFailed(true);
+          },
+        );
+        return () => controller.abort();
+      }),
+    [needed, directory, group, locale, revision],
+  );
 
   const choices = local ?? options;
   const groups = useMemo(() => {

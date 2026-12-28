@@ -32,36 +32,43 @@ import {
   normalizeSpecialCases,
   formQuestionTypes,
   normalizeFieldOptions,
-  type ApprovalChainNode,
-  type ApprovalSubmitterAudience,
-  type ApprovalFieldType,
-  type ApprovalDesignReview,
-  type ApprovalLimitProposal,
-  type ApprovalFormField,
-  type ApprovalFormSchema,
-  type ApprovalSpecialCasesConfig,
-  type ApprovalStarterTemplate,
-  type ApprovalStepSpec,
-  type ApprovalTargetSpec,
-  type ApprovalTemplateVersionView,
-  type ApprovalTemplateView,
-  type DepartmentRouteOverride,
-  type FormBranchTarget,
-  type FormChoiceOption,
-  type FormSection,
+} from "@open-workspace/core/approvals";
+import type {
+  ApprovalChainNode,
+  ApprovalSubmitterAudience,
+  ApprovalFieldType,
+  ApprovalDesignReview,
+  ApprovalLimitProposal,
+  ApprovalFormField,
+  ApprovalFormSchema,
+  ApprovalSpecialCasesConfig,
+  ApprovalStarterTemplate,
+  ApprovalStepSpec,
+  ApprovalTargetSpec,
+  ApprovalTemplateVersionView,
+  ApprovalTemplateView,
+  DepartmentRouteOverride,
+  FormBranchTarget,
+  FormChoiceOption,
+  FormSection,
+  ApprovalCategory,
 } from "@open-workspace/core/approvals";
 import { FALLBACK_CURRENCY } from "@open-workspace/core/localization";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { AmountReview } from "./AmountReview";
-import { approvalsApi, type DepartmentOption, type OrgRoleOption } from "./api";
-import { DesignTools, type Tool } from "./DesignTools";
+import { approvalsApi } from "./api";
+import type { DepartmentOption, OrgRoleOption } from "./api";
+import { DesignTools } from "./DesignTools";
+import type { Tool } from "./DesignTools";
 import { readDraft, useApprovalScope, writeDraft } from "./drafts";
-import { RouteCanvas, type ReviewerKind } from "./RouteCanvas";
+import { RouteCanvas } from "./RouteCanvas";
+import type { ReviewerKind } from "./RouteCanvas";
 import { Condition, incompleteRoute, RouteTest, VersionCompare } from "./RouteConditions";
 import { localizeStarter } from "./starters";
 
 interface TemplateDesignerProps {
-  categories: import("@open-workspace/core/approvals").ApprovalCategory[];
+  categories: ApprovalCategory[];
   templates: ApprovalTemplateView[];
   starters: ApprovalStarterTemplate[];
   canManage: boolean;
@@ -297,14 +304,15 @@ export function TemplateDesigner({
   const resumeKey = scope && draftSource && scope + ".template." + draftSource;
   const [draftError, setDraftError] = useState(false);
   const [restored, setRestored] = useState(false);
-  const baseline = useRef("");
+  const [baseline, setBaseline] = useState("");
   const [hadMoney, setHadMoney] = useState(false);
   function begin(from: typeof draft, source: string, detailed: boolean) {
     const original = inUsdWhenNew(from);
     const key = scope && scope + ".template." + source;
     const saved = readDraft<{ original: string; draft: typeof draft; advanced: boolean }>(key);
-    baseline.current = JSON.stringify(original);
-    const current = saved && originOf(saved.original) === originOf(baseline.current) ? saved : undefined;
+    const serialized = JSON.stringify(original);
+    setBaseline(serialized);
+    const current = saved && originOf(saved.original) === originOf(serialized) ? saved : undefined;
     const next = current ? inUsdWhenNew(current.draft) : original;
     setDraft(next);
     setHadMoney(asksForMoney(next.formSchema));
@@ -312,28 +320,26 @@ export function TemplateDesigner({
     setAdvanced(current?.advanced ?? detailed);
     setRestored(!!current);
     setDraftError(false);
-    routes.current.clear();
+    setRoutes(new Map());
     setSelectNew(0);
     setBeforePlan(undefined);
     setEditing(true);
   }
-  const changed = editing && JSON.stringify(draft) !== baseline.current;
+  const changed = editing && JSON.stringify(draft) !== baseline;
   // The first amount of a form starts in the organization's currency, however it got there: by hand or from a plan.
   const needsCurrency =
     editing && !hadMoney && draft.formSchema.defaultCurrency === undefined && asksForMoney(draft.formSchema);
-  useEffect(() => {
-    if (needsCurrency)
-      setDraft((prev) => ({ ...prev, formSchema: formInCurrency(prev.formSchema, defaultCurrency()) }));
-  }, [needsCurrency]);
+  if (needsCurrency) setDraft((prev) => ({ ...prev, formSchema: formInCurrency(prev.formSchema, defaultCurrency()) }));
   useEffect(() => {
     if (!editing) return;
     if (!changed) {
       writeDraft(resumeKey);
+      // oxlint-disable-next-line react/set-state-in-effect -- Resetting the draft also clears storage errors and updates the unload warning.
       setDraftError(false);
       return;
     }
     setNotice("");
-    const ok = writeDraft(resumeKey, { original: baseline.current, draft, advanced });
+    const ok = writeDraft(resumeKey, { original: baseline, draft, advanced });
     setDraftError(!ok);
     if (!ok) {
       const warn = (event: BeforeUnloadEvent) => {
@@ -343,7 +349,7 @@ export function TemplateDesigner({
       window.addEventListener("beforeunload", warn);
       return () => window.removeEventListener("beforeunload", warn);
     }
-  }, [editing, changed, draft, advanced, resumeKey]);
+  }, [editing, changed, draft, advanced, resumeKey, baseline]);
   const [openedStarter, setOpenedStarter] = useState("");
 
   useEffect(() => {
@@ -360,6 +366,7 @@ export function TemplateDesigner({
     if (!initialStarterSlug || !canManage || openedStarter === initialStarterSlug) return;
     const starter = starters.find((s) => s.slug === initialStarterSlug);
     if (!starter) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- Opening this routed starter restores browser storage once after permissions and templates load.
     setOpenedStarter(initialStarterSlug);
     customizeStarter(starter);
   }, [initialStarterSlug, canManage, starters, openedStarter]);
@@ -529,7 +536,7 @@ export function TemplateDesigner({
         setVersions(full.versions);
       }
       setBeforePlan(undefined);
-      baseline.current = JSON.stringify(next);
+      setBaseline(JSON.stringify(next));
       writeDraft(resumeKey);
       setDraftSource("edit." + next.id);
       setRestored(false);
@@ -822,10 +829,10 @@ export function TemplateDesigner({
       : single && ["manager", "department_head", "users", "department_heads", "amount"].includes(single)
         ? single
         : "custom";
-  const routes = useRef(new Map<string, ApprovalChainNode[]>());
+  const [routes, setRoutes] = useState(() => new Map<string, ApprovalChainNode[]>());
   function chooseRoute(key: string) {
-    routes.current.set(preset, draft.nodes);
-    const saved = routes.current.get(key);
+    setRoutes(new Map(routes).set(preset, draft.nodes));
+    const saved = key === preset ? draft.nodes : routes.get(key);
     if (saved) return setDraft({ ...draft, nodes: saved });
     const target: ApprovalTargetSpec =
       key === "amount"
@@ -1321,8 +1328,8 @@ export function TemplateDesigner({
         </p>
       )}
       {!editing && notice && (
-        <p className="ap-notice" role="status">
-          {notice}
+        <p className="ap-notice">
+          <output>{notice}</output>
         </p>
       )}
 
@@ -1948,7 +1955,7 @@ export function TemplateDesigner({
                   disabled={preset === "custom"}
                   onChange={(event) => chooseRoute(event.target.value)}
                 >
-                  {(preset === "custom" || routes.current.has("custom")) && (
+                  {(preset === "custom" || routes.has("custom")) && (
                     <option value="custom">{t("approvals.routing.custom")}</option>
                   )}
                   <option value="manager">{t("approvals.target.manager")}</option>
@@ -2274,8 +2281,8 @@ export function TemplateDesigner({
               </p>
             )}
             {notice && (
-              <p role="status" className="ap-notice">
-                {notice}
+              <p className="ap-notice">
+                <output>{notice}</output>
               </p>
             )}
             {changed && (

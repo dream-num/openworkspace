@@ -1,6 +1,7 @@
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
-import { useRef, type ReactNode } from "react";
+import { useRef } from "react";
+import type { ReactNode } from "react";
 
 /** Keep the live state unchanged while the administrator reviews an organization-wide action. */
 export function ImpactDialog({

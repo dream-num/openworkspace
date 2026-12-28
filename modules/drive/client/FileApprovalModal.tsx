@@ -7,7 +7,8 @@ import {
   needsAccessDialog,
 } from "@open-workspace/client-core/files/FileAccessDialog";
 import { useT } from "@open-workspace/client-core/i18n";
-import { activityCalendar, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { activityCalendar } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { ConfirmAction, errorText, Modal } from "@open-workspace/client-core/shell";
@@ -86,6 +87,7 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
   const [dueDate, setDueDate] = useState("");
   const Materials = appById("approvals")?.approvalMaterials;
   const [files, setFiles] = useState<ApprovalAttachment[]>([]);
+  const [error, setError] = useState("");
   const [categories, setCategories] = useState<ApprovalCategory[]>([]);
   const [categoryId, setCategoryId] = useState("");
   useEffect(() => {
@@ -106,7 +108,6 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
   const attachmentIds = files.map((file) => file.fileId);
   const [lockOnRequest, setLockOnRequest] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;

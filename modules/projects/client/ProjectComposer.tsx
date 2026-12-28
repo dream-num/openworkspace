@@ -7,13 +7,15 @@ import { Modal } from "@open-workspace/client-core/shell";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { DateRangeField } from "@open-workspace/client-core/ui/DateRangeField";
 import { CalendarDays, Check, ChevronDown, X } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import { addDays, addLocal, createTimeService, localMilliseconds } from "@open-workspace/intl/time";
 import { useId, useRef, useState } from "react";
 import { projectApi } from "./project-api";
 import { projectPeople } from "./project-groups";
-import { createProjectTask, type ProjectItem } from "./project-sources";
+import { createProjectTask } from "./project-sources";
+import type { ProjectItem } from "./project-sources";
 import { TaskExtras, invalidExtras, saveExtras, taskExtras } from "./TaskExtras";
 
 export type Draft = { title: string; first?: string; last?: string };
@@ -193,7 +195,13 @@ export function ProjectComposer({
         <fieldset disabled={busy || !!created} className="pt-fields">
           <label>
             {t("projects.panel.taskTitle")}
-            <input autoFocus required maxLength={1024} value={title} onChange={(e) => setTitle(e.target.value)} />
+            <input
+              ref={focusOnMount}
+              required
+              maxLength={1024}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
           </label>
           <div className="pt-choices pt-presets">
             {[today, addDays(today, 1)].map((date, i) => (
@@ -213,6 +221,7 @@ export function ProjectComposer({
           <TaskTimes times={times} zone={zone} disabled={busy || !!created} />
           {invalid && <p className="pp-alert">{t("projects.plan.rangeError")}</p>}
           <div className="pt-times">
+            {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape from an owner choice restores focus to the picker button. */}
             <div
               className="pt-owner"
               onKeyDown={(event) => {

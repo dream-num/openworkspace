@@ -6,8 +6,10 @@ import { Check, Hand, Play } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import { computeTimekeeping, type MeetingAgendaView } from "@open-workspace/core/call-agenda";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { computeTimekeeping } from "@open-workspace/core/call-agenda";
+import type { MeetingAgendaView } from "@open-workspace/core/call-agenda";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 /*
  * Meeting agenda pill and side panel (MA5; requirements-agent-host, AGH-140 to AGH-147, HAT-42 to HAT-46;
@@ -33,8 +35,8 @@ export function useCallAgenda(which: { call?: string; meeting?: string } | undef
   const read = useCallback(() => {
     if (!call && !meeting) return;
     void callCapability<MeetingAgendaView>("meet.agenda.get", call ? { call } : { meeting }).then(
-      (next) => {
-        setView(next);
+      (loaded) => {
+        setView(loaded);
         setNowMs(Date.now());
       },
       () => setView(undefined),
@@ -127,7 +129,7 @@ export function AgendaPanel({
   const actions = usePendingAction();
   const busy = !!actions.pending;
   const [problem, setProblem] = useState<string>();
-  const [goalDraft, setGoalDraft] = useState("");
+  const [goalDraft, setGoalDraft] = useState(view?.agenda.goal ?? "");
   const [itemTitle, setItemTitle] = useState("");
   const [itemMinutes, setItemMinutes] = useState("10");
   const [parkText, setParkText] = useState("");
@@ -137,9 +139,11 @@ export function AgendaPanel({
   const [decideConfirmed, setDecideConfirmed] = useState(true);
   const [instruction, setInstruction] = useState("");
 
-  useEffect(() => {
+  const [agendaGoal, setAgendaGoal] = useState(view?.agenda.goal);
+  if (agendaGoal !== view?.agenda.goal) {
+    setAgendaGoal(view?.agenda.goal);
     setGoalDraft(view?.agenda.goal ?? "");
-  }, [view?.agenda.goal]);
+  }
 
   const run = (work: () => Promise<unknown>, key = "agenda") =>
     actions.run(key, async () => {
@@ -282,13 +286,13 @@ export function AgendaPanel({
             <span style={{ width: `${pct}%` }} />
           </div>
           {tk.overrun && (
-            <p className="ma-alert-note" role="status">
-              {t("meet.agenda.overrunNotice")}
+            <p className="ma-alert-note">
+              <output>{t("meet.agenda.overrunNotice")}</output>
             </p>
           )}
           {!tk.overrun && tk.warningReached && (
-            <p className="ma-alert-note" role="status">
-              {t("meet.agenda.warningNotice")}
+            <p className="ma-alert-note">
+              <output>{t("meet.agenda.warningNotice")}</output>
             </p>
           )}
           {host && (

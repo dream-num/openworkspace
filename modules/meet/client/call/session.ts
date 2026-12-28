@@ -1,18 +1,12 @@
-import {
-  CALL_DEFAULTS,
-  kindOfSource,
-  type CallAction,
-  type IceServer,
-  type ProducerView,
-  type TrackSource,
-} from "@open-workspace/core/call";
+import { CALL_DEFAULTS, kindOfSource } from "@open-workspace/core/call";
+import type { CallAction, IceServer, ProducerView, TrackSource } from "@open-workspace/core/call";
 import type { CallLiveMessage } from "@open-workspace/core/call-agent";
-import {
-  supportedCodecs,
-  type ConsumerDescription,
-  type SignalingEvent,
-  type SignalingSnapshot,
-  type TransportDescription,
+import { supportedCodecs } from "@open-workspace/core/call-signaling";
+import type {
+  ConsumerDescription,
+  SignalingEvent,
+  SignalingSnapshot,
+  TransportDescription,
 } from "@open-workspace/core/call-signaling";
 import type {
   MediaDtlsParameters,
@@ -20,7 +14,8 @@ import type {
   MediaRtpCapabilities,
   MediaRtpParameters,
 } from "@open-workspace/core/media-service";
-import { openSignaling, SignalingRefused, type Signaling, type SignalingOptions } from "./signaling.ts";
+import { openSignaling, SignalingRefused } from "./signaling.ts";
+import type { Signaling, SignalingOptions } from "./signaling.ts";
 
 /*
  * A device's media in a call (RTC-030, RTC-031, RTC-034): what it publishes, what it receives, and the order both
@@ -220,7 +215,7 @@ export function startCallMedia(options: CallMediaOptions): CallMedia {
 
   const changed = () => {
     snapshotState = undefined;
-    for (const listener of [...listeners]) listener();
+    for (const listener of Array.from(listeners)) listener();
   };
   // Negotiation is one thing after another: a step that waits for the server holds the ones behind it.
   let steps: Promise<void> = Promise.resolve();
@@ -413,7 +408,7 @@ export function startCallMedia(options: CallMediaOptions): CallMedia {
     changed();
     for (const producer of snapshot.producers) await receive(producer, true);
     // What this device was publishing is published again, paused if it was: the tracks are still the page's.
-    for (const [source, local] of [...published]) {
+    for (const [source, local] of Array.from(published)) {
       published.delete(source);
       await produce(source, local.track, local.paused).catch(() => {
         stopped[source] = "failed";
@@ -546,7 +541,7 @@ export function startCallMedia(options: CallMediaOptions): CallMedia {
       changed();
       for (const producer of snapshot.producers) await receive(producer);
       // What failed while signaling was away is restarted now that the server can be asked.
-      for (const [id, state] of [...ice]) if (state !== "connected") renew(id);
+      for (const [id, state] of Array.from(ice)) if (state !== "connected") renew(id);
       return;
     }
     tearDown();

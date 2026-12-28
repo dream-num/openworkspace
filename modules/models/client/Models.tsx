@@ -7,33 +7,22 @@ import { displayDate } from "@open-workspace/client-core/model";
 import { ensurePanelOpen, useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { Pencil, Plus, RotateCw, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { adminPrivilegeIds, type AdminMeResult } from "@open-workspace/core/admin-roles";
+import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
+import type { AdminMeResult } from "@open-workspace/core/admin-roles";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import { administers } from "@open-workspace/core/organization";
 import { setupCapabilities } from "@open-workspace/core/setup";
-import {
-  Fragment,
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import LearningDataTab from "./LearningData";
 import { displayList, modelUseDescription, modelUseLabel, presetText } from "./model-text";
-import {
-  RecommendedFeatures,
-  modelSupportsReasoningEffort,
-  useMissingNote,
-  REASONING_EFFORT_LEVELS,
-  type ReasoningEffortLevel,
-} from "./Setup";
-import { isFeatureReady as ready, missingSelection, setupIssues, type SetupFeature } from "./setup-selection";
+import { RecommendedFeatures, modelSupportsReasoningEffort, useMissingNote, REASONING_EFFORT_LEVELS } from "./Setup";
+import type { ReasoningEffortLevel } from "./Setup";
+import { isFeatureReady as ready, missingSelection, setupIssues } from "./setup-selection";
+import type { SetupFeature } from "./setup-selection";
 import "./models.css";
 
 const ReleasesTab = lazy(() => import("./ReleasesTab"));
@@ -522,9 +511,11 @@ export default function AiModels({ route, settings }: AdminPageProps) {
   const blockedBySuite = !blockedByNoModel && !aiOperationsEnabled && aiOperationsTabs.has(tab);
   const setUp = reader.canSetUp && modelsConfigured && (tab === "roles" || tab === "features") && second === "setup";
   const [enabledCount, setEnabledCount] = useState<number>();
-  useEffect(() => {
+  const [noticeTab, setNoticeTab] = useState(tab);
+  if (noticeTab !== tab) {
+    setNoticeTab(tab);
     setEnabledCount(undefined);
-  }, [tab]);
+  }
   const openSetUp = (open: boolean, enabled?: number) => {
     setEnabledCount(enabled);
     location.hash = `#/admin/p/models.ai/${tab}${open ? "/setup" : ""}`;
@@ -549,6 +540,7 @@ export default function AiModels({ route, settings }: AdminPageProps) {
       </div>
       {reader.administers && reader.canManageFeatures && <NewFeatures />}
       {reader.administers && !setUp && enabledCount !== undefined && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The setup result groups a paragraph with separate navigation and action controls.
         <div className="md-notice md-offer" role="status">
           <p>{t("models.setup.enabled", { count: enabledCount })}</p>
           {assistant && (
@@ -565,8 +557,8 @@ export default function AiModels({ route, settings }: AdminPageProps) {
       {!reader.loading && !reader.administers && <p className="ad-message">{t("models.notAdministrator")}</p>}
       {reader.administers && blockedByNoModel && (
         <section className="ad-section" data-testid="models-tab-no-model">
-          <p className="ad-message" role="status">
-            {t("models.noModelTab.body")}
+          <p className="ad-message">
+            <output>{t("models.noModelTab.body")}</output>
           </p>
           <p>
             <a className="ad-button primary" href="#/admin/p/models.ai/connections">
@@ -577,8 +569,8 @@ export default function AiModels({ route, settings }: AdminPageProps) {
       )}
       {reader.administers && blockedBySuite && (
         <section className="ad-section" data-testid="models-tab-suite-disabled">
-          <p className="ad-message" role="status">
-            {t("models.suiteDisabledTab.body")}
+          <p className="ad-message">
+            <output>{t("models.suiteDisabledTab.body")}</output>
           </p>
           <p>
             <a className="ad-button primary" href="#/admin/p/workspace.featureSuites">
@@ -884,29 +876,33 @@ function EditRoleDialog({
   const options = usableModels(models, role.role, [], enabledConnections);
   const fallbackOptions = options.filter((entry) => keyOf(entry) !== modelKey);
 
-  useEffect(() => {
-    const version = ++pass.current;
-    setPreviewBusy(true);
-    setPreviewFailure("");
-    capability<RolePreview>("models.role.preview", {
-      role: role.role,
-      model: refOf(modelKey),
-      fallback: refOf(fallbackKey),
-    })
-      .then((value) => {
-        if (pass.current === version) {
-          setPreview(value);
-          setPreviewBusy(false);
-        }
-      })
-      .catch((error: unknown) => {
-        if (pass.current === version) {
-          setPreviewFailure(refusal(error));
-          setPreviewBusy(false);
-        }
-      });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [role.role, modelKey, fallbackKey]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const version = ++pass.current;
+        setPreviewBusy(true);
+        setPreviewFailure("");
+        capability<RolePreview>("models.role.preview", {
+          role: role.role,
+          model: refOf(modelKey),
+          fallback: refOf(fallbackKey),
+        })
+          .then((value) => {
+            if (pass.current === version) {
+              setPreview(value);
+              setPreviewBusy(false);
+            }
+          })
+          .catch((error: unknown) => {
+            if (pass.current === version) {
+              setPreviewFailure(refusal(error));
+              setPreviewBusy(false);
+            }
+          });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }),
+    [role.role, modelKey, fallbackKey],
+  );
 
   const selectedModel = refOf(modelKey);
   const selectedFallback = refOf(fallbackKey);
@@ -1052,7 +1048,7 @@ function EditRoleDialog({
             </SelectControl>
           </label>
         )}
-        <div className="md-impact" role="region" aria-label={t("models.roles.impactTitle")}>
+        <section className="md-impact" aria-label={t("models.roles.impactTitle")}>
           <h3>{t("models.roles.impactTitle")}</h3>
           {previewBusy && !preview && <LoadingBar label={t("models.roles.impactLoading")} />}
           {previewFailure && (
@@ -1098,7 +1094,7 @@ function EditRoleDialog({
                 ))}
             </>
           )}
-        </div>
+        </section>
         {actionFailure && (
           <p className="error" role="alert">
             {actionFailure}
@@ -1215,8 +1211,8 @@ function NetworkRoute({
           </SelectControl>
         </label>
       )}
-      <p className="md-hint" role="status">
-        {valid || !proxyAllowed ? hint : t("models.network.missing")}
+      <p className="md-hint">
+        <output>{valid || !proxyAllowed ? hint : t("models.network.missing")}</output>
       </p>
     </>
   );
@@ -1297,8 +1293,8 @@ function ConnectionsTab({ deployment, canSetUp }: { canSetUp: boolean; deploymen
       </div>
       <Failure text={connections.failure || presets.failure || failure} />
       {needsTest && (
-        <p className="md-notice" role="status">
-          {t("models.connections.testHint")}
+        <p className="md-notice">
+          <output>{t("models.connections.testHint")}</output>
         </p>
       )}
       {canSetUp &&
@@ -1719,7 +1715,13 @@ function EditConnection({
         {t("models.connections.private")}
       </label>
       <label className="md-check">
-        <input type="checkbox" role="switch" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} />
+        <input
+          type="checkbox"
+          role="switch"
+          checked={enabled}
+          aria-checked={enabled}
+          onChange={(event) => setEnabled(event.target.checked)}
+        />
         {t("models.connections.enabled")}
       </label>
     </FormDialog>
@@ -1734,7 +1736,11 @@ function ModelsTab({ deployment }: { deployment: boolean }) {
   const [editing, setEditing] = useState<Model>();
   const [failure, setFailure] = useState("");
   const [turning, setTurning] = useState<Record<string, boolean>>({});
-  useEffect(() => setTurning({}), [models.answer]);
+  const [modelList, setModelList] = useState(models.answer);
+  if (modelList !== models.answer) {
+    setModelList(models.answer);
+    setTurning({});
+  }
   const turn = (model: Model, enabled: boolean) => {
     setFailure("");
     setTurning((current) => ({ ...current, [keyOf(model)]: enabled }));
@@ -1810,6 +1816,7 @@ function ModelsTab({ deployment }: { deployment: boolean }) {
                           type="checkbox"
                           role="switch"
                           checked={turning[keyOf(model)] ?? model.enabled}
+                          aria-checked={turning[keyOf(model)] ?? model.enabled}
                           disabled={!deployment}
                           aria-label={t("models.models.turn", { name: model.name })}
                           onChange={(event) => turn(model, event.target.checked)}
@@ -1966,7 +1973,11 @@ function FeaturesTab({
   const [overriding, setOverriding] = useState<Record<string, { model: string; reason: string } | undefined>>({});
   // A switch shows its new position at once, until the server's answer is read again.
   const [turning, setTurning] = useState<Record<string, boolean>>({});
-  useEffect(() => setTurning({}), [features.answer]);
+  const [featureList, setFeatureList] = useState(features.answer);
+  if (featureList !== features.answer) {
+    setFeatureList(features.answer);
+    setTurning({});
+  }
   const enabledConnections = connections.answer
     ? new Set(connections.answer.filter((connection) => connection.enabled).map((connection) => connection.id))
     : undefined;
@@ -2029,8 +2040,8 @@ function FeaturesTab({
             <RecommendedFeatures features={list} busy={applying} onEnable={(ids) => void enableRecommended(ids)} />
           )}
           {applied && (
-            <p role="status" className="ad-message">
-              {t("models.setup.recommendations.done")}
+            <p className="ad-message">
+              <output>{t("models.setup.recommendations.done")}</output>
             </p>
           )}
           {modelsConfigured && (
@@ -2158,6 +2169,7 @@ function FeaturesTab({
                                     type="checkbox"
                                     role="switch"
                                     checked={on}
+                                    aria-checked={on}
                                     disabled={feature.withheld || turning[feature.id] !== undefined}
                                     aria-label={t("models.features.turn", { feature: name })}
                                     onChange={(event) => {
@@ -2190,7 +2202,7 @@ function FeaturesTab({
                                     className={`md-use-row${use.enabled ? "" : " md-off"}`}
                                     data-use={use.id}
                                   >
-                                    <td className="ad-record-title">
+                                    <td className="ad-record-title" aria-label={useName}>
                                       <span className="md-indent">
                                         <strong>{useName}</strong>
                                         <span className="md-sub">{modelUseDescription(use.id, use.description)}</span>
@@ -2360,7 +2372,7 @@ function FeaturesTab({
                                         />
                                       </div>
                                     </td>
-                                    <td />
+                                    <td aria-label={t("models.features.calls")} />
                                     <td data-label={t("models.uses.status")}>
                                       {use.availability.state === "ready" ? (
                                         <span className="ad-status">{t("models.features.ready")}</span>
@@ -2381,6 +2393,7 @@ function FeaturesTab({
                                           type="checkbox"
                                           role="switch"
                                           checked={use.enabled}
+                                          aria-checked={use.enabled}
                                           aria-label={t("models.uses.turn", { use: useName })}
                                           onChange={(event) => changeUse(use, { enabled: event.target.checked })}
                                         />
@@ -2555,15 +2568,14 @@ function QuickSetUp({ onClose }: { onClose: (enabled?: number) => void }) {
     connections.answer?.filter((connection) => connection.enabled).map((connection) => connection.id),
   );
 
-  useEffect(() => {
-    if (!roles.answer || !models.answer || !connections.answer || roleDraft) return;
+  if (roles.answer && models.answer && connections.answer && !roleDraft) {
     const draft: Record<string, string> = {};
     for (const entry of roles.answer.roles) {
       const choice = entry.model ?? entry.suggestion;
       draft[entry.role] = choice ? keyOf(choice) : "";
     }
     setRoleDraft(draft);
-  }, [roles.answer, models.answer, connections.answer, roleDraft]);
+  }
 
   const label = (ref: Ref) => modelLabel(models.answer, ref);
 
@@ -2753,8 +2765,8 @@ function QuickSetUp({ onClose }: { onClose: (enabled?: number) => void }) {
             </div>
           )}
           {roleDraft && !hasChoice && (
-            <p className="md-hint" role="status">
-              {t(guided ? "models.setup.chooseMain" : "models.setup.chooseRole")}
+            <p className="md-hint">
+              <output>{t(guided ? "models.setup.chooseMain" : "models.setup.chooseRole")}</output>
             </p>
           )}
           <div className="dialog-actions">
@@ -2784,8 +2796,8 @@ function QuickSetUp({ onClose }: { onClose: (enabled?: number) => void }) {
           {choosable.length === 0 && <p className="md-hint">{t("models.setup.allOn")}</p>}
           {!review &&
             setupIssues(unavailable).map((issue) => (
-              <p key={issue} className="md-optional-callout" role="status">
-                {issue}
+              <p key={issue} className="md-optional-callout">
+                <output>{issue}</output>
               </p>
             ))}
           {review && (
@@ -2924,7 +2936,9 @@ function QuickSetUp({ onClose }: { onClose: (enabled?: number) => void }) {
               {t("models.setup.backRoles")}
             </button>
             {!review && missing && (
-              <p role="status">{t("models.setup.features.alsoSelect", { feature: text.name(missing) })}</p>
+              <p>
+                <output>{t("models.setup.features.alsoSelect", { feature: text.name(missing) })}</output>
+              </p>
             )}
             {review ? (
               <button
@@ -2961,6 +2975,7 @@ function NewFeatures() {
   const fresh = (features.answer?.features ?? []).filter((feature) => feature.new);
   if (gone || fresh.length === 0) return null;
   return (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The setup result groups a paragraph with separate navigation and action controls.
     <div className="md-notice" role="status">
       <p>
         {t("models.features.arrived", {
@@ -3079,12 +3094,16 @@ function UsageTab() {
     },
     [outcome, meter],
   );
-  useEffect(() => {
-    void load();
-    return () => {
-      pass.current++;
-    };
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+        return () => {
+          pass.current++;
+        };
+      }),
+    [load],
+  );
   const when = (at: number) => displayDate(at, locale, { dateStyle: "medium", timeStyle: "medium" });
   const number = (value: number | undefined) => (value === undefined ? "—" : displayNumber(value));
   const cost = (micros: number | undefined) =>
@@ -3364,13 +3383,13 @@ function MemberPolicy({
           </label>
           {!everyone && <MemberGroups checked={checked} />}
           {mode === "custom" && (
-            <div role="group" aria-label={t("models.keys.sources")}>
+            <fieldset className="ow-group" aria-label={t("models.keys.sources")}>
               <h3>{t("models.keys.sources")}</h3>
               {checked("source:drive", t("models.keys.drive"))}
               {checked("source:calendar", t("models.keys.calendar"))}
               {checked("source:mail", t("models.keys.mail"))}
               {checked("source:chat", t("models.keys.chat"))}
-            </div>
+            </fieldset>
           )}
           <h3>{t("models.keys.providers")}</h3>
           {providers.map((item) => checked("provider:" + item.id, presetText(item, "name")))}
@@ -3397,13 +3416,13 @@ function MemberGroups({ checked }: { checked(id: string, label: string): ReactNo
   const t = useT();
   const groups = useAnswer<{ id: string; name: string; departmentId?: string }[]>("organization.group.list");
   return (
-    <div role="group" aria-label={t("models.keys.scope")}>
+    <fieldset className="ow-group" aria-label={t("models.keys.scope")}>
       <p className="md-hint">{t("models.keys.scope")}</p>
       <Failure text={groups.failure} />
       {groups.answer?.map((group) =>
         checked(group.departmentId ? "department:" + group.departmentId : "group:" + group.id, group.name),
       )}
-    </div>
+    </fieldset>
   );
 }
 
@@ -3418,7 +3437,9 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
   const [allowances, setAllowances] = useState<Record<string, string>>({});
   const [traceRetentionDays, setTraceRetentionDays] = useState("");
   const setting = (name: string) => read.answer?.settings.find((entry) => entry.key.endsWith(`.${name}`));
-  useEffect(() => {
+  const [loadedPolicy, setLoadedPolicy] = useState(read.answer);
+  if (loadedPolicy !== read.answer) {
+    setLoadedPolicy(read.answer);
     const value = (name: string) => {
       const found = read.answer?.settings.find((entry) => entry.key.endsWith(`.${name}`))?.value;
       return found === undefined ? "" : String(found);
@@ -3430,7 +3451,7 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
     });
     setAllowances(Object.fromEntries(allowanceFields.map(([name]) => [name, value(name)])));
     setTraceRetentionDays(value(policy.traceRetention));
-  }, [read.answer]);
+  }
   /** Saves settings one after the other, each against the version read; then reads the policy again. */
   async function save(changes: { key: string; value: unknown }[]) {
     setBusy(true);
@@ -3455,7 +3476,7 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
   const month = (at: number) =>
     new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(at);
   const locked = (key: string) => setting(key)?.locked;
-  const Lock = ({ name }: { name: string }) => {
+  const lockNotice = (name: string) => {
     const lock = locked(name);
     return lock ? <p className="md-hint">{t("models.policies.locked", { reason: lock.reason })}</p> : null;
   };
@@ -3484,6 +3505,7 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
             type="checkbox"
             role="switch"
             checked={limited}
+            aria-checked={limited}
             disabled={!canEdit || busy || Boolean(locked(policy.allowed))}
             onChange={(event) =>
               void save([{ key: policy.allowed, value: event.target.checked ? models.map(keyOf) : undefined }])
@@ -3491,7 +3513,7 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
           />
           {t("models.policies.limitModels")}
         </label>
-        <Lock name={policy.allowed} />
+        {lockNotice(policy.allowed)}
         {models.length === 0 ? (
           <p className="ad-message">{t("models.models.none")}</p>
         ) : (
@@ -3522,6 +3544,7 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
                           type="checkbox"
                           role="switch"
                           checked={allowed.has(keyOf(model))}
+                          aria-checked={allowed.has(keyOf(model))}
                           disabled={!canEdit || busy || !limited || Boolean(locked(policy.allowed))}
                           aria-label={t("models.policies.allow", {
                             name: model.name,
@@ -3552,13 +3575,14 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
             type="checkbox"
             role="switch"
             checked={personal}
+            aria-checked={personal}
             disabled={!canEdit || busy || Boolean(locked(policy.personal))}
             onChange={(event) => void save([{ key: policy.personal, value: event.target.checked }])}
           />
           {t("models.policies.personal")}
         </label>
         <p className="md-hint">{t("models.policies.personalLead")}</p>
-        <Lock name={policy.personal} />
+        {lockNotice(policy.personal)}
       </div>
       <div className="ad-section">
         <h2>{t("models.keys.title")}</h2>
@@ -3570,7 +3594,7 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
           save={(value) => void save([{ key: policy.keys, value }])}
         />
         {limited && <p className="md-hint">{t("models.keys.limited")}</p>}
-        <Lock name={policy.keys} />
+        {lockNotice(policy.keys)}
       </div>
 
       <div className="ad-section">
@@ -3593,25 +3617,27 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
             </label>
           ))}
         </fieldset>
-        <Lock name={policy.privateData} />
+        {lockNotice(policy.privateData)}
         <p className="md-hint">{t("models.policies.regions")}</p>
       </div>
 
       <div className="ad-section">
         <h2>{t("models.policies.budget")}</h2>
-        <p className="ad-message" role="status">
-          {spent.limitMicros === undefined
-            ? t("models.policies.spentNoLimit", { spent: money(spent.spentMicros), month: month(spent.month) })
-            : t("models.policies.spent", {
-                spent: money(spent.spentMicros),
-                limit: money(spent.limitMicros),
-                month: month(spent.month),
-              })}
-          {spent.state !== "ok" && (
-            <span className={`ad-status ${spent.state === "reached" ? "refused" : "task-waiting"} md-state`}>
-              {t(`models.policies.state.${spent.state}`)}
-            </span>
-          )}
+        <p className="ad-message">
+          <output>
+            {spent.limitMicros === undefined
+              ? t("models.policies.spentNoLimit", { spent: money(spent.spentMicros), month: month(spent.month) })
+              : t("models.policies.spent", {
+                  spent: money(spent.spentMicros),
+                  limit: money(spent.limitMicros),
+                  month: month(spent.month),
+                })}
+            {spent.state !== "ok" && (
+              <span className={`ad-status ${spent.state === "reached" ? "refused" : "task-waiting"} md-state`}>
+                {t(`models.policies.state.${spent.state}`)}
+              </span>
+            )}
+          </output>
         </p>
         {/* The inside agents' lines apart from the workspace's services; every line counts against the budget (AGP-073). */}
         <table className="ad-table md-table md-meters" aria-label={t("models.policies.byMeter")}>
@@ -3652,7 +3678,7 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
                   placeholder={t("models.policies.none")}
                   onChange={(event) => setBudget((current) => ({ ...current, [name]: event.target.value }))}
                 />
-                <Lock name={name} />
+                {lockNotice(name)}
               </label>
             ))}
             <label className="md-field">
@@ -3689,7 +3715,7 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
                   value={traceRetentionDays}
                   onChange={(event) => setTraceRetentionDays(event.target.value)}
                 />
-                <Lock name={policy.traceRetention} />
+                {lockNotice(policy.traceRetention)}
               </label>
             )}
           </div>
@@ -3710,7 +3736,7 @@ function PoliciesTab({ canEdit }: { canEdit: boolean }) {
                   value={allowances[name] ?? ""}
                   onChange={(event) => setAllowances((current) => ({ ...current, [name]: event.target.value }))}
                 />
-                <Lock name={name} />
+                {lockNotice(name)}
               </label>
             ))}
           </div>

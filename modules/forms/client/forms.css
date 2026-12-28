@@ -1454,7 +1454,7 @@ video.fm-media {
   flex: 1;
 }
 
-.fm-ai-inline:not(:has(.fm-ai-list, [role="alert"], [role="status"])) {
+.fm-ai-inline:not(:has(.fm-ai-list, [role="alert"], [role="status"], output)) {
   border-radius: var(--ow-radius-pill);
 }
 
@@ -1515,8 +1515,8 @@ video.fm-media {
   justify-content: flex-end;
 }
 
-.fm-ai-inline [role="status"],
-.fm-draft-dialog [role="status"] {
+.fm-ai-inline :is([role="status"], output),
+.fm-draft-dialog :is([role="status"], output) {
   padding: 12px;
   color: var(--ow-color-primary);
 }

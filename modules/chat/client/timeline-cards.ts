@@ -1,6 +1,7 @@
 import type { ChatMessage } from "@open-workspace/chat-contracts";
 import { errorText } from "@open-workspace/client-core/shell";
-import { useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { Dispatch, RefObject, SetStateAction } from "react";
 import { chatApi } from "./api";
 
 // One observer for the timeline. A batch finishing triggers another visibility check, including

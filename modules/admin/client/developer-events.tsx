@@ -3,7 +3,8 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { developerCapabilities, type CatalogEvent } from "@open-workspace/core/developer";
+import { developerCapabilities } from "@open-workspace/core/developer";
+import type { CatalogEvent } from "@open-workspace/core/developer";
 import { useEffect, useState } from "react";
 
 export function DeveloperEvents() {
@@ -81,6 +82,7 @@ export function DeveloperEvents() {
                             <p>{t("admin.developer.eventVersion", { module: event.module, version: event.version })}</p>
                             {event.resource && <p>{t("admin.developer.resource", { resource: event.resource })}</p>}
                             <h3>{t("admin.developer.eventSchema")}</h3>
+                            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The schema scrolls horizontally and must be reachable by keyboard. */}
                             <pre tabIndex={0} aria-label={t("admin.developer.eventSchema")}>
                               {JSON.stringify(event.data, null, 2)}
                             </pre>

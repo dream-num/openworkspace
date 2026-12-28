@@ -8,10 +8,12 @@ import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Check, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { Tabs } from "@open-workspace/client-core/ui/Tabs";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 import { chatApi, openRecipient } from "./api";
 import { External, personCardOf } from "./PersonLabel";
 
@@ -111,6 +113,7 @@ export function VisibleReceipts({
       }
       schedule(150);
     });
+    // oxlint-disable-next-line react/set-state-in-effect -- Publish the live IntersectionObserver subscription to receipt markers and disconnect it on cleanup.
     setObserve(() => (element: HTMLElement) => {
       watch.observe(element);
       return () => {
@@ -173,6 +176,7 @@ export function MessageReceipt({ message, direct }: { message: ChatMessage; dire
   const t = useT();
   const { observe, counts, disabled } = useContext(Receipts);
   const [placement, setPlacement] = useState<ReceiptPlacement>();
+  if (disabled && placement) setPlacement(undefined);
   const open = !!placement;
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -182,10 +186,7 @@ export function MessageReceipt({ message, direct }: { message: ChatMessage; dire
   useEffect(() => {
     const target = ref.current;
     if (!open || !target) return;
-    if (disabled) {
-      setPlacement(undefined);
-      return;
-    }
+    if (disabled) return;
     const position = () => {
       const next = receiptPlacement(target);
       setPlacement((previous) => {
@@ -240,7 +241,8 @@ export function MessageReceipt({ message, direct }: { message: ChatMessage; dire
     >
       {!disabled &&
         (direct ? (
-          <span className="ch-receipt-ring" role="img" aria-label={label} title={label}>
+          <span className="ch-receipt-ring" title={label}>
+            <span className="sr-only">{label}</span>
             {!!count && <Check size={14} />}
           </span>
         ) : (
@@ -418,33 +420,37 @@ function ReaderList({
   const [next, setNext] = useState<string>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
-  useEffect(() => {
-    let active = true;
-    setBusy(true);
-    setError("");
-    void chatApi
-      .receipts(conversation, [message], { status, after: request.after })
-      .then((result) => {
-        if (!active) return;
-        if (result.disabled) {
-          onDisabled(true);
-          return;
-        }
-        if (!request.after) onTotals(result.totals);
-        const page = status === "read" ? result.readers : (result.unread ?? []);
-        setMembers((previous) => (request.after ? [...previous, ...page] : page));
-        setNext(result.next);
-      })
-      .catch((failure) => {
-        if (active) setError(errorText(failure));
-      })
-      .finally(() => {
-        if (active) setBusy(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [conversation, message, status, request, onTotals, onDisabled]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setBusy(true);
+        setError("");
+        void chatApi
+          .receipts(conversation, [message], { status, after: request.after })
+          .then((result) => {
+            if (!active) return;
+            if (result.disabled) {
+              onDisabled(true);
+              return;
+            }
+            if (!request.after) onTotals(result.totals);
+            const page = status === "read" ? result.readers : (result.unread ?? []);
+            setMembers((previous) => (request.after ? [...previous, ...page] : page));
+            setNext(result.next);
+          })
+          .catch((failure) => {
+            if (active) setError(errorText(failure));
+          })
+          .finally(() => {
+            if (active) setBusy(false);
+          });
+        return () => {
+          active = false;
+        };
+      }),
+    [conversation, message, status, request, onTotals, onDisabled],
+  );
   return (
     <div
       className="ch-readers-list"
@@ -500,7 +506,9 @@ function ReaderList({
         </div>
       ) : (
         !members.length && (
-          <p role="status">{t(status === "read" ? "chat.receipts.empty" : "chat.receipts.emptyUnread")}</p>
+          <p>
+            <output>{t(status === "read" ? "chat.receipts.empty" : "chat.receipts.emptyUnread")}</output>
+          </p>
         )
       )}
     </div>

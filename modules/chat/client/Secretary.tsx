@@ -1,12 +1,6 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
-import {
-  MESSAGE,
-  SECRETARY_TASK,
-  type ChatMessage,
-  type ChatPost,
-  type ConversationView,
-  type Mention,
-} from "@open-workspace/chat-contracts";
+import { MESSAGE, SECRETARY_TASK } from "@open-workspace/chat-contracts";
+import type { ChatMessage, ChatPost, ConversationView, Mention } from "@open-workspace/chat-contracts";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -15,19 +9,11 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { ListChecks } from "@open-workspace/client-core/ui/icons";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
-import { requestOperations, type WorkspaceRequest } from "@open-workspace/core/request";
+import { requestOperations } from "@open-workspace/core/request";
+import type { WorkspaceRequest } from "@open-workspace/core/request";
 import type { ParsedPollRequest } from "@open-workspace/core/space-async";
-import {
-  createContext,
-  lazy,
-  Suspense,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { chatApi } from "./api";
 import { conversationHref, useHomePane } from "./home-pane";
 
@@ -104,7 +90,7 @@ export function SecretaryInbox({ me, enabled, children }: { me: string; enabled:
     }).then(
       (requests) => {
         if (version !== current.current) return;
-        const next: Drafts = new Map();
+        const loaded: Drafts = new Map();
         for (const request of requests) {
           const input = request.input;
           if (request.action !== SECRETARY_TASK || !request.mayDecide || !input || input.owner !== me) continue;
@@ -116,7 +102,7 @@ export function SecretaryInbox({ me, enabled, children }: { me: string; enabled:
             continue;
           const text = input.survey ? input.preview : input.text;
           if (typeof text !== "string" || !text.trim()) continue;
-          const room = next.get(input.conversation) ?? new Map<string, Review>();
+          const room = loaded.get(input.conversation) ?? new Map<string, Review>();
           room.set(input.message, {
             request,
             id: request.id,
@@ -129,9 +115,9 @@ export function SecretaryInbox({ me, enabled, children }: { me: string; enabled:
             poll: input.poll as ParsedPollRequest | undefined,
             post: input.post as ChatPost | undefined,
           });
-          next.set(input.conversation, room);
+          loaded.set(input.conversation, room);
         }
-        setDrafts(next);
+        setDrafts(loaded);
       },
       () => {
         if (version === current.current) setDrafts(new Map());

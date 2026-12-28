@@ -3,6 +3,7 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { passkeysHere } from "@open-workspace/client-core/own-account";
 import { Monitor } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import type { BrowserView } from "@open-workspace/core/protection";
 import { useCallback, useEffect, useState } from "react";
 import { BrowserActionError } from "./browser-error";
@@ -38,9 +39,13 @@ export function BrowsersSection() {
       setBrowsers(null);
     }
   }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
   const date = (value: number) => displayDate(value, locale, { dateStyle: "medium", timeStyle: "short" });
   async function attempt(work: () => Promise<unknown>, success: string) {
     setFailure("");
@@ -82,8 +87,8 @@ export function BrowsersSection() {
         </p>
       )}
       {done && (
-        <p className="ca-row" role="status">
-          {t(done)}
+        <p className="ca-row">
+          <output>{t(done)}</output>
         </p>
       )}
       {asked.length > 0 && (

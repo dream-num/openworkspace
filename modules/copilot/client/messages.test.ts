@@ -21,13 +21,8 @@ import { notebookNoteKinds } from "@open-workspace/core/knowledge";
 import { interfaceLanguages } from "@open-workspace/core/localization";
 import { evaluateDetailReviewGate } from "@open-workspace/core/pending-changes";
 import { requestStates } from "@open-workspace/core/request";
-import {
-  readSkillMarkdown,
-  SKILL_LIMITS,
-  skillProblem,
-  skillTemplateCategories,
-  type SkillProblemMessage,
-} from "@open-workspace/core/skills";
+import { readSkillMarkdown, SKILL_LIMITS, skillProblem, skillTemplateCategories } from "@open-workspace/core/skills";
+import type { SkillProblemMessage } from "@open-workspace/core/skills";
 import { taskStates } from "@open-workspace/core/task";
 import { argumentsOf, compareCatalogs, formatMessage, loadMessageRuntime } from "@open-workspace/intl/messages";
 import english from "./messages.ts";

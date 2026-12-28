@@ -5,7 +5,8 @@ import { FileText, Lock, Mail, MessageSquare, Users, Video } from "@open-workspa
 import { spaceIdOfTodoList } from "@open-workspace/core/space-todos";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { useEffect, useRef, useState } from "react";
-import { MAILBOX_SOURCE_TYPE, sourceLink, type Todo } from "./todos";
+import { MAILBOX_SOURCE_TYPE, sourceLink } from "./todos";
+import type { Todo } from "./todos";
 
 type Source = NonNullable<Todo["source"]>;
 type Label = { name?: string; group?: boolean };
@@ -128,6 +129,7 @@ function SourceChip({
       data-source={type}
       title={name}
       aria-label={detail ? t("calendar.tasks.openNamedSource", { name }) : name}
+      // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- ARIA description is global and describes the source kind separately from the link name.
       aria-description={kind}
     >
       <Icon size={16} aria-hidden />

@@ -723,6 +723,18 @@ body.panel-expanded .ml-composer {
 .ml-composer-bar button:hover {
   background: var(--ow-color-state-hover-variant);
 }
+.ml-composer-bar .ml-restore-title {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+  color: inherit;
+  font: inherit;
+  border-radius: 0;
+}
 .ml-compose-fields {
   display: flex;
   flex-direction: column;

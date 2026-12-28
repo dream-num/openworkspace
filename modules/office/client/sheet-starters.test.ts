@@ -4,7 +4,8 @@ import { interfaceLanguages } from "@open-workspace/core/localization";
 import { deriveContext } from "@open-workspace/intl/context";
 import { formatters } from "@open-workspace/intl/format";
 import { sheetStarter } from "./sheet-starters.ts";
-import { loadSheetTexts, type SheetTexts } from "./sheet-texts.ts";
+import { loadSheetTexts } from "./sheet-texts.ts";
+import type { SheetTexts } from "./sheet-texts.ts";
 import { starterTexts } from "./starter-texts.ts";
 import { officeStarters } from "./templates.ts";
 

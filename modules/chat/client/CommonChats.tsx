@@ -3,6 +3,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { conversationRoute } from "@open-workspace/core/navigation";
 import type { DirectoryCard } from "@open-workspace/core/people";
@@ -15,24 +16,28 @@ export default function CommonChats({ card }: { card: DirectoryCard }) {
   const [after, setAfter] = useState<CommonConversations["next"]>();
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    setStatus("loading");
-    void callCapability<CommonConversations>("chat.conversation.common", { user: card.id, after }, { signal }).then(
-      (result) => {
-        if (signal.aborted) return;
-        setPage((previous) =>
-          after && previous ? { ...result, items: [...previous.items, ...result.items] } : result,
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        setStatus("loading");
+        void callCapability<CommonConversations>("chat.conversation.common", { user: card.id, after }, { signal }).then(
+          (result) => {
+            if (signal.aborted) return;
+            setPage((previous) =>
+              after && previous ? { ...result, items: [...previous.items, ...result.items] } : result,
+            );
+            setStatus("ready");
+          },
+          () => {
+            if (!signal.aborted) setStatus("error");
+          },
         );
-        setStatus("ready");
-      },
-      () => {
-        if (!signal.aborted) setStatus("error");
-      },
-    );
-    return () => controller.abort();
-  }, [card.id, after, attempt]);
+        return () => controller.abort();
+      }),
+    [card.id, after, attempt],
+  );
 
   return (
     <>

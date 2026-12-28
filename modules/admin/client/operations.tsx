@@ -8,9 +8,11 @@ import {
   useT,
 } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { SettingTranslation } from "@open-workspace/core/configuration";
-import { FALLBACK_LANGUAGE, type TranslationState } from "@open-workspace/core/localization";
+import { FALLBACK_LANGUAGE } from "@open-workspace/core/localization";
+import type { TranslationState } from "@open-workspace/core/localization";
 import { useEffect, useState } from "react";
 import { providerName } from "./provider-name";
 import "./regions.css";
@@ -125,21 +127,24 @@ export default function Operations() {
   const locale = useLocale();
   const [report, setReport] = useState<Report>();
   const [failure, setFailure] = useState("");
-  useEffect(() => {
-    let active = true;
-    setFailure("");
-    capability<Report>("region.operations.get").then(
-      (answer) => {
-        if (active) setReport(answer);
-      },
-      (error: unknown) => {
-        if (active) setFailure(errorText(error));
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [locale]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setFailure("");
+        capability<Report>("region.operations.get")
+          .then((answer) => {
+            if (active) setReport(answer);
+          })
+          .catch((error: unknown) => {
+            if (active) setFailure(errorText(error));
+          });
+        return () => {
+          active = false;
+        };
+      }),
+    [locale],
+  );
 
   return (
     <>

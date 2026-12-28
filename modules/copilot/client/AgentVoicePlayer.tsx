@@ -47,6 +47,7 @@ export function AgentVoicePlayer({ run }: { run: RunView }) {
           {t("copilot.voiceMessage.play")}
         </button>
       )}
+      {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- The synthesized agent reply is generated from the conversation text without timed cues. */}
       <audio ref={player} controls hidden={!loaded} aria-label={t("copilot.voiceMessage.play")} />
       {failed && <span role="alert">{t("copilot.voiceMessage.failed")}</span>}
     </div>

@@ -7,12 +7,11 @@ import {
   PdfEditability,
   PdfObjectOrigin,
   ptToEmu,
-  type IPdfUnitData,
-  type PdfObject,
-  type PdfRect,
 } from "@univerjs-pro/pdfs";
+import type { IPdfUnitData, PdfObject, PdfRect } from "@univerjs-pro/pdfs";
 import { generateRandomId, ImageSourceType } from "@univerjs/core";
-import { printedPhoto, type Photograph } from "./starter-photos";
+import { printedPhoto } from "./starter-photos";
+import type { Photograph } from "./starter-photos";
 
 export const dark = "#192434";
 export const white = "#ffffff";

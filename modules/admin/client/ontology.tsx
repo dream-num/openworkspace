@@ -1,6 +1,7 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type {
@@ -24,49 +25,57 @@ function Examples({ entry }: { entry: DescribedType | DescribedRelation }) {
   const [entity, setEntity] = useState("");
   const [related, setRelated] = useState<EntityNeighbourhood>();
   const [failure, setFailure] = useState("");
-  useEffect(() => {
-    let current = true;
-    setSample(undefined);
-    setRelated(undefined);
-    setEntity("");
-    setFailure("");
-    if (search)
-      void callCapability<EntitySearchResult>("knowledge.entity.search", {
-        query: search.query,
-        limit: 8,
-        ...("resources" in entry ? { type: entry.id } : {}),
-      }).then(
-        (value) => {
-          if (current) setSample(value);
-        },
-        (error) => {
-          if (current) setFailure(errorText(error));
-        },
-      );
-    return () => {
-      current = false;
-    };
-  }, [entry, search]);
-  useEffect(() => {
-    let current = true;
-    setRelated(undefined);
-    if (entity)
-      void callCapability<EntityNeighbourhood>("knowledge.entity.related", {
-        id: entity,
-        limit: 10,
-        ...("events" in entry ? { relations: [entry.id] } : {}),
-      }).then(
-        (value) => {
-          if (current) setRelated(value);
-        },
-        (error) => {
-          if (current) setFailure(errorText(error));
-        },
-      );
-    return () => {
-      current = false;
-    };
-  }, [entry, entity]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let current = true;
+        setSample(undefined);
+        setRelated(undefined);
+        setEntity("");
+        setFailure("");
+        if (search)
+          void callCapability<EntitySearchResult>("knowledge.entity.search", {
+            query: search.query,
+            limit: 8,
+            ...("resources" in entry ? { type: entry.id } : {}),
+          }).then(
+            (value) => {
+              if (current) setSample(value);
+            },
+            (error) => {
+              if (current) setFailure(errorText(error));
+            },
+          );
+        return () => {
+          current = false;
+        };
+      }),
+    [entry, search],
+  );
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let current = true;
+        setRelated(undefined);
+        if (entity)
+          void callCapability<EntityNeighbourhood>("knowledge.entity.related", {
+            id: entity,
+            limit: 10,
+            ...("events" in entry ? { relations: [entry.id] } : {}),
+          }).then(
+            (value) => {
+              if (current) setRelated(value);
+            },
+            (error) => {
+              if (current) setFailure(errorText(error));
+            },
+          );
+        return () => {
+          current = false;
+        };
+      }),
+    [entry, entity],
+  );
   return (
     <>
       <form
@@ -110,7 +119,9 @@ function Examples({ entry }: { entry: DescribedType | DescribedRelation }) {
             </SelectControl>
           </label>
         ) : (
-          <p role="status">{t("admin.ontology.empty")}</p>
+          <p>
+            <output>{t("admin.ontology.empty")}</output>
+          </p>
         ))}
       {related &&
         (related.relations.length ? (
@@ -176,7 +187,9 @@ function Examples({ entry }: { entry: DescribedType | DescribedRelation }) {
             })}
           </ul>
         ) : (
-          <p role="status">{t("admin.ontology.noRelations")}</p>
+          <p>
+            <output>{t("admin.ontology.noRelations")}</output>
+          </p>
         ))}
     </>
   );

@@ -10,13 +10,8 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import {
-  dailyReportFrequencies,
-  dailyReportSources,
-  type DailyReportFrequency,
-  type DailyReportSource,
-  type DailyReportView,
-} from "@open-workspace/copilot-contracts";
+import { dailyReportFrequencies, dailyReportSources } from "@open-workspace/copilot-contracts";
+import type { DailyReportFrequency, DailyReportSource, DailyReportView } from "@open-workspace/copilot-contracts";
 import { isTimeZone } from "@open-workspace/intl/context";
 import { calendarDays, intlZoneRules } from "@open-workspace/intl/time";
 import { useEffect, useId, useState } from "react";
@@ -110,7 +105,7 @@ export function DailyReport() {
   const editing = mode === "edit";
   const validZone = editing && isTimeZone(zone);
   return (
-    <section className="ag-setting ag-daily" role="group" aria-labelledby={id}>
+    <fieldset className="ow-group ag-setting ag-daily" aria-labelledby={id}>
       <div className="ag-setting-row">
         <div>
           <h3 id={id}>
@@ -275,7 +270,9 @@ export function DailyReport() {
             </div>
             <datalist id={id + "-zones"}>
               {zones.map((value) => (
-                <option key={value} value={value} />
+                <option key={value} value={value}>
+                  {value}
+                </option>
               ))}
             </datalist>
           </form>
@@ -307,6 +304,6 @@ export function DailyReport() {
           )
         )}
       </Dialog>
-    </section>
+    </fieldset>
   );
 }

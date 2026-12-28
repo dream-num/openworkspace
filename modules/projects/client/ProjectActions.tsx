@@ -18,11 +18,13 @@ import {
   Users,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { Role, Subject } from "@open-workspace/core/access";
 import type { GoalReportFormat, GoalShareGrantView, ProjectRecord } from "@open-workspace/core/projects";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { projectApi } from "./project-api";
 import { projectRetention } from "./project-sources";
 import { SourceLink } from "./ProjectLinks";
@@ -270,7 +272,7 @@ export function ShareGoalModal({
           </p>
         )}
         <div className="dg-modal-footer">
-          <button className="text-button" type="button" disabled={busy} autoFocus onClick={cancel}>
+          <button className="text-button" type="button" disabled={busy} ref={focusOnMount} onClick={cancel}>
             {t(role ? "workspace.cancel" : "projects.head.maintain")}
           </button>
           <button
@@ -438,8 +440,8 @@ export function ShareGoalModal({
         </p>
       )}
       {feedback && (
-        <p className="prj-action-feedback" role="status">
-          {feedback}
+        <p className="prj-action-feedback">
+          <output>{feedback}</output>
         </p>
       )}
       {copyFailed && (
@@ -646,6 +648,7 @@ export function GenerateBriefingModal({
     >
       {result ? (
         <>
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The export status includes a title and the report source paragraph. Output only permits phrasing content. */}
           <div role="status" className="prj-action-result">
             <ReportFormatIcon format={result.format} />
             <bdi>{result.title}</bdi>
@@ -689,7 +692,7 @@ export function GenerateBriefingModal({
             <strong>{t("projects.head.progressQuestion")}</strong>
             {t("projects.workspace.reportsLead")}
           </p>
-          <div className="prj-action-formats" role="group" aria-label={t("projects.head.format")}>
+          <fieldset className="ow-group prj-action-formats" aria-label={t("projects.head.format")}>
             {formats.map((option) => (
               <button
                 type="button"
@@ -705,7 +708,7 @@ export function GenerateBriefingModal({
                 {format === option.id && <Check size={16} aria-hidden />}
               </button>
             ))}
-          </div>
+          </fieldset>
           <label className="dc-field">
             <span>{t("projects.workspace.reportAudienceLabel")}</span>
             <input

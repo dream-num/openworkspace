@@ -1,4 +1,5 @@
-import { isSuiteEnabled, type useSession } from "@open-workspace/client-core/account";
+import { isSuiteEnabled } from "@open-workspace/client-core/account";
+import type { useSession } from "@open-workspace/client-core/account";
 import { appById, turnedOff } from "@open-workspace/client-core/apps";
 
 /** Whether this person's organization has the app on. */

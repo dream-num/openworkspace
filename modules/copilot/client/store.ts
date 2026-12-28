@@ -1,11 +1,7 @@
 import { currentSession, session as whoIsHere } from "@open-workspace/client-core/account";
 import { callCapability, capabilityLabelKey, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
-import {
-  describeSurface,
-  surfaceDraftTarget,
-  surfaceGeneration,
-  type SurfaceDescription,
-} from "@open-workspace/client-core/surface";
+import { describeSurface, surfaceDraftTarget, surfaceGeneration } from "@open-workspace/client-core/surface";
+import type { SurfaceDescription } from "@open-workspace/client-core/surface";
 import {
   IDENTITY_CONTEXT,
   SETUP_CONTEXT,
@@ -16,25 +12,29 @@ import {
   slideTextBox,
   slideTitle,
   surfaceAction,
-  type SurfaceAction,
-  type DocumentPassage,
-  type PromptInput,
-  type RunAsk,
-  type RunAttachment,
-  type RunSourceSelection,
-  type RunEvent,
-  type RunStep,
-  type RunView,
-  type SessionView,
+} from "@open-workspace/copilot-contracts";
+import type {
+  SurfaceAction,
+  DocumentPassage,
+  PromptInput,
+  RunAsk,
+  RunAttachment,
+  RunSourceSelection,
+  RunEvent,
+  RunStep,
+  RunView,
+  SessionView,
 } from "@open-workspace/copilot-contracts";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
 import { PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
 import { requestOperations } from "@open-workspace/core/request";
-import { CONTEXT_PROTOCOL, type ContextEnvelope } from "@open-workspace/core/surface";
+import { CONTEXT_PROTOCOL } from "@open-workspace/core/surface";
+import type { ContextEnvelope } from "@open-workspace/core/surface";
 import { useSyncExternalStore } from "react";
 import type { PendingAttachment } from "./AttachmentCards";
 import { capability } from "./availability";
-import { historyBinding, matchesPage, rememberPin, summarySession, type Binding } from "./conversation-context";
+import { historyBinding, matchesPage, rememberPin, summarySession } from "./conversation-context";
+import type { Binding } from "./conversation-context";
 import type { PromptToken } from "./project-references";
 import { answered, recheckSpokenSource, stopReading } from "./speech";
 import { visibleAnswers } from "./visible-answers";
@@ -609,8 +609,18 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
   return {
     personal: !!personal,
     voiceOwner,
-    draft,
-    exitedProject,
+    get draft() {
+      return draft.current;
+    },
+    saveDraft(value: typeof draft.current) {
+      draft.current = value;
+    },
+    get exitedProject() {
+      return exitedProject.current;
+    },
+    exitProject(after: string | undefined) {
+      exitedProject.current = after;
+    },
     get generation() {
       return generation;
     },

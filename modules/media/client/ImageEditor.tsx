@@ -10,18 +10,10 @@ import {
   shrunk,
   toPicture,
   turnedSize,
-  type ImageFrame,
-  type ImageSize,
-  type ImageTransform,
 } from "@open-workspace/media-contracts/image";
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
+import type { ImageFrame, ImageSize, ImageTransform } from "@open-workspace/media-contracts/image";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
 import { AreaFrame, drawArea } from "./AreaFrame";
 import { ChangeBar } from "./ChangeBar";
 import type { ImageStore } from "./store";
@@ -310,7 +302,7 @@ export function ImageEditor({ store, name }: { store: ImageStore; name: string }
         <header className="mi-head">
           <h2>{t("images.transform.title")}</h2>
           <p>{t("images.transform.subtitle")}</p>
-          <div className="mi-ratios" role="group" aria-label={t("images.transform.ratios")}>
+          <fieldset className="mi-ratios ow-group" aria-label={t("images.transform.ratios")}>
             {RATIOS.map(chip)}
             <button
               type="button"
@@ -333,9 +325,9 @@ export function ImageEditor({ store, name }: { store: ImageStore; name: string }
             >
               {ratio === undefined ? <LockOpen size={20} /> : <Lock size={20} />}
             </button>
-          </div>
+          </fieldset>
           {more && (
-            <div className="mi-ratios" role="group" aria-label={t("images.transform.moreRatios")}>
+            <fieldset className="mi-ratios ow-group" aria-label={t("images.transform.moreRatios")}>
               <button
                 type="button"
                 className="mi-chip"
@@ -353,7 +345,7 @@ export function ImageEditor({ store, name }: { store: ImageStore; name: string }
                 {t("images.transform.original")}
               </button>
               {MORE.map(chip)}
-            </div>
+            </fieldset>
           )}
         </header>
       )}
@@ -361,6 +353,7 @@ export function ImageEditor({ store, name }: { store: ImageStore; name: string }
         <div className="mi-sheet" data-area={store.area ? "" : undefined}>
           <canvas
             ref={canvas}
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The image is drawn and transformed directly on this canvas.
             role="img"
             aria-label={t("images.picture", { name })}
             data-testid="image-canvas"
@@ -372,11 +365,10 @@ export function ImageEditor({ store, name }: { store: ImageStore; name: string }
         </div>
         {placed && (
           <>
-            <div
+            <button
+              type="button"
               className="mi-frame"
               style={{ left: placed.left, top: placed.top, width: placed.width, height: placed.height }}
-              tabIndex={0}
-              role="group"
               aria-label={t("images.transform.frame")}
               data-testid="image-frame"
               onPointerDown={drag("move")}

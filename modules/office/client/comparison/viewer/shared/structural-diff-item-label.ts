@@ -1,4 +1,5 @@
-import { defaultUnitComparisonViewerMessages, type IUnitComparisonViewerMessages } from "../i18n/messages.js";
+import { defaultUnitComparisonViewerMessages } from "../i18n/messages.js";
+import type { IUnitComparisonViewerMessages } from "../i18n/messages.js";
 import type { UnitStructuralDiffItem } from "./structural-diff.js";
 
 const STRUCTURED_CONTENT_CATEGORIES = new Set([

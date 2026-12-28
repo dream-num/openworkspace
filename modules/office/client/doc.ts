@@ -21,11 +21,8 @@ import {
   NamedStyleType,
   resolveDocumentParagraphBullet,
   SpacingRule,
-  type DocumentDataModel,
-  type IDocumentData,
-  type Injector,
-  type ITableCell,
 } from "@univerjs/core";
+import type { DocumentDataModel, IDocumentData, Injector, ITableCell } from "@univerjs/core";
 import {
   DocSelectionManagerService,
   DocSkeletonManagerService,
@@ -58,23 +55,26 @@ import { directionOf, editorLocale, markContentLanguage } from "./locale";
 import { focusMentionShape, shapeTexts } from "./mention-shapes";
 import { watchPermissionAlerts } from "./permission-alerts";
 import { phoneFor, pluginsForPhone, presetsForPhone } from "./phone";
-import { DocProofreadPanel, type ProofreadControls } from "./ProofreadPanel";
+import { DocProofreadPanel } from "./ProofreadPanel";
+import type { ProofreadControls } from "./ProofreadPanel";
 import {
   inlineTextFormat,
   paragraphAlignment,
   selectionTextStyle,
   selectionTools,
   shapeFormatTabs,
-  type SelectionTools,
 } from "./SelectionMenu";
+import type { SelectionTools } from "./SelectionMenu";
 import type { EditorSession, MountEditor, SelectionFormat } from "./session";
 import { focusedObject, focusedShape, formatShapeText, releaseShapeToolbarHover } from "./shapes";
 import { rebindSnapshotUnitId } from "./snapshot-unit";
 import { prepareStarter, starterLocale } from "./starter-locale";
 import { localTemplate } from "./templates";
 import { editorTheme, syncEditorTheme } from "./theme";
-import { countText, type TextCounts } from "./word-count";
-import { DocWordCountOverlay, type WordCountControls } from "./WordCountDialog";
+import { countText } from "./word-count";
+import type { TextCounts } from "./word-count";
+import { DocWordCountOverlay } from "./WordCountDialog";
+import type { WordCountControls } from "./WordCountDialog";
 
 export { menus, toolbar } from "./doc.menus";
 /** Documents have the switch between editing, suggesting and viewing at the end of the toolbar. */
@@ -464,7 +464,7 @@ export const createMount =
             }
           }
           const line = body?.dataStream.slice(anchor.start).split(/[\r\n]/u, 1)[0];
-          if (!line || line.replace(/[\u0000-\u0008\u000b-\u001f]/gu, " ").trim() !== text) return false;
+          if (!line || line.replace(/[^\t\n\x20-\u{10ffff}]/gu, " ").trim() !== text) return false;
           const end = anchor.start + line.length;
           if (anchor.segmentId)
             selections.replaceDocRanges([{ startOffset: anchor.start, endOffset: end, segmentId: anchor.segmentId }], {
@@ -609,7 +609,7 @@ export const createMount =
             .getBody()
             .dataStream.slice(0, 500)
             .replace(/\r/g, "\n")
-            .replace(/[\u0000-\u0008\u000b-\u001f]/g, "")
+            .replace(/[^\t\n\x20-\uffff]/g, "")
             .split("\n")
             .map((line) => line.trim())
             .filter(Boolean)

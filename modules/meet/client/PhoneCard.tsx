@@ -6,7 +6,8 @@ import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { DirectoryCard } from "@open-workspace/core/people";
 import { useSyncExternalStore } from "react";
 import { keptCall } from "./call/kept";
-import { connectPhone, usePhone, type ExtensionRequest } from "./call/phone";
+import { connectPhone, usePhone } from "./call/phone";
+import type { ExtensionRequest } from "./call/phone";
 import { CALLS_SERVICE } from "./common";
 
 // Both parts follow the same live directory as Calls, including temporary teams.
@@ -80,6 +81,7 @@ function CallButton({ recipient, number, from, inactive }: ExtensionRequest & { 
       data-action-id="phone-extension"
       aria-label={label}
       title={reason ?? label}
+      // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- ARIA description is global and describes why the call button is unavailable.
       aria-description={reason}
       {...pendingButton(pending, !!reason || phone.busy, t("meet.phone.calling"))}
       onClick={() => void connectPhone({ recipient, number, from })}

@@ -1,4 +1,5 @@
-import { createInternalEditorID, type IDocumentData, type RichTextValue } from "@univerjs/core";
+import { createInternalEditorID } from "@univerjs/core";
+import type { IDocumentData, RichTextValue } from "@univerjs/core";
 import type { IDrawingManagerService } from "@univerjs/drawing";
 
 /*

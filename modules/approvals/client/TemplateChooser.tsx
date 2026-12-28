@@ -88,7 +88,11 @@ export function TemplateChooser({
           </SelectControl>
         </label>
       )}
-      {!entries.length && <p role="status">{t("approvals.chooser.noMatch")}</p>}
+      {!entries.length && (
+        <p>
+          <output>{t("approvals.chooser.noMatch")}</output>
+        </p>
+      )}
       {sections
         .filter((section) => section.rows.length)
         .map((section) => (

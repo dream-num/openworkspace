@@ -12,10 +12,8 @@ import {
   normalizeTeamDriveGovernance,
   teamDriveGovernanceOperations,
   teamDriveOperations,
-  type DrivePublishSubmission,
-  type TeamDrive,
-  type TeamDriveGovernance,
 } from "@open-workspace/core/team-drives";
+import type { DrivePublishSubmission, TeamDrive, TeamDriveGovernance } from "@open-workspace/core/team-drives";
 import { useEffect, useState } from "react";
 
 export interface PublishToDriveModalProps {
@@ -147,6 +145,7 @@ export default function PublishToDriveModal({ file, onClose, onSubmitted }: Publ
       )}
 
       {submitted ? (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The submission status groups the approval count and target drive details. Output only permits phrasing content.
         <div className="dr-publish-success" role="status">
           <div className="dr-publish-success-head">
             <CircleCheck size={20} />

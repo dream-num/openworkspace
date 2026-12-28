@@ -3,7 +3,9 @@ import { appById, turnedOff } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { FolderKanban } from "@open-workspace/client-core/ui/icons";
-import { PROJECT_CAPABILITIES, PROJECT_EVENTS, type ProjectSuggestion } from "@open-workspace/core/projects";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { PROJECT_CAPABILITIES, PROJECT_EVENTS } from "@open-workspace/core/projects";
+import type { ProjectSuggestion } from "@open-workspace/core/projects";
 import { useEffect, useRef, useState } from "react";
 
 const changes = [
@@ -84,51 +86,55 @@ export function useMatchingProjects(query: string | undefined, scope: string | u
   });
   const term = query?.trim();
   const key = JSON.stringify([scope, term, version, preview]);
-  useEffect(() => {
-    if (!enabled || !scope) {
-      setData(undefined);
-      return;
-    }
-    const controller = new AbortController();
-    const recentIds = term ? [] : recent(scope);
-    const limit = preview ? 2 : 20;
-    let cursor: Page["nextCursor"];
-    let pending = false;
-    const matches = new Map<string, ProjectSuggestion>();
-    const fetchPage = async () => {
-      if (pending || controller.signal.aborted) return;
-      pending = true;
-      setData({ key, rows: [...matches.values()], loading: true });
-      try {
-        const page = await callCapability<Page>(
-          PROJECT_CAPABILITIES.goalList,
-          { suggest: true, query: term, limit, recentIds, suggestionCursor: cursor },
-          { signal: controller.signal },
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!enabled || !scope) {
+          setData(undefined);
+          return;
+        }
+        const controller = new AbortController();
+        const recentIds = term ? [] : recent(scope);
+        const limit = preview ? 2 : 20;
+        let cursor: Page["nextCursor"];
+        let pending = false;
+        const matches = new Map<string, ProjectSuggestion>();
+        const fetchPage = async () => {
+          if (pending || controller.signal.aborted) return;
+          pending = true;
+          setData({ key, rows: [...matches.values()], loading: true });
+          try {
+            const page = await callCapability<Page>(
+              PROJECT_CAPABILITIES.goalList,
+              { suggest: true, query: term, limit, recentIds, suggestionCursor: cursor },
+              { signal: controller.signal },
+            );
+            if (controller.signal.aborted) return;
+            for (const project of page.suggestions) matches.set(project.id, project);
+            cursor = page.nextCursor;
+            if (!cursor) load.current = undefined;
+            setData({ key, rows: [...matches.values()], more: Boolean(cursor) });
+          } catch {
+            if (!controller.signal.aborted) setData({ key, rows: [...matches.values()], failed: true });
+          } finally {
+            pending = false;
+          }
+        };
+        const timer = window.setTimeout(
+          () => {
+            load.current = fetchPage;
+            void fetchPage();
+          },
+          term ? 140 : 0,
         );
-        if (controller.signal.aborted) return;
-        for (const project of page.suggestions) matches.set(project.id, project);
-        cursor = page.nextCursor;
-        if (!cursor) load.current = undefined;
-        setData({ key, rows: [...matches.values()], more: Boolean(cursor) });
-      } catch {
-        if (!controller.signal.aborted) setData({ key, rows: [...matches.values()], failed: true });
-      } finally {
-        pending = false;
-      }
-    };
-    const timer = window.setTimeout(
-      () => {
-        load.current = fetchPage;
-        void fetchPage();
-      },
-      term ? 140 : 0,
-    );
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-      load.current = undefined;
-    };
-  }, [enabled, key, scope, term, preview]);
+        return () => {
+          clearTimeout(timer);
+          controller.abort();
+          load.current = undefined;
+        };
+      }),
+    [enabled, key, scope, term, preview],
+  );
   const page = enabled && data?.key === key ? data : undefined;
   const next = () => load.current?.();
   return {

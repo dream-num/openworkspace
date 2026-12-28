@@ -1,10 +1,5 @@
-import {
-  chatRoute,
-  DEFAULT_QUICK_REACTIONS,
-  type ChatAuthor,
-  type ChatMessage,
-  type ConversationView,
-} from "@open-workspace/chat-contracts";
+import { chatRoute, DEFAULT_QUICK_REACTIONS } from "@open-workspace/chat-contracts";
+import type { ChatAuthor, ChatMessage, ConversationView } from "@open-workspace/chat-contracts";
 import { snippet } from "@open-workspace/chat-contracts/text";
 import { useSession } from "@open-workspace/client-core/account";
 import type { WidgetProps } from "@open-workspace/client-core/apps";
@@ -22,19 +17,13 @@ import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { MarkChatRead, Users, X } from "@open-workspace/client-core/ui/icons";
 import { Figure, QuickField, Widget, WidgetEmpty } from "@open-workspace/client-core/widget-kit";
 import type { ResolvedCardOk } from "@open-workspace/core/resource-links";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
-import { chatApi, type Page } from "./api";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { chatApi } from "./api";
+import type { Page } from "./api";
 import { nameOf } from "./conversation-name";
-import { ConversationAvatar, type GroupAvatarSource } from "./GroupAvatar";
+import { ConversationAvatar } from "./GroupAvatar";
+import type { GroupAvatarSource } from "./GroupAvatar";
 import "./messages-widget.css";
 
 const EVENTS = ["chat.message.*", "chat.read.*", "chat.conversation.*", "chat.reaction.*"];
@@ -84,6 +73,7 @@ interface Line {
 }
 /** What this person just answered, and the conversation as it was when they did. */
 interface Said {
+  at?: number;
   talk: Talk;
   id?: string;
   text?: string;
@@ -320,7 +310,7 @@ function Exchange({
     if (!told.length)
       told.push({ id: talk.last, text: talk.text, mine: talk.mine, at: talk.at, by: talk.by, files: [], emojis: [] });
     if (said?.text && !told.some((line) => line.id === said.id))
-      told.push({ id: said.id!, text: said.text, mine: true, at: Date.now(), files: [], emojis: [] });
+      told.push({ id: said.id!, text: said.text, mine: true, at: said.at ?? talk.at, files: [], emojis: [] });
     return told;
   }, [preview, id, known, data, me, t, talk, said]);
   const list = useWhole(lines);
@@ -515,7 +505,7 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
       "reply",
       async () => {
         hold(talk);
-        setSaid({ talk, id, text });
+        setSaid({ talk, id, text, at: Date.now() });
         try {
           const message = await chatApi.send(talk.id, { text, id }, workspace, me);
           settle(talk, {
@@ -776,6 +766,7 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
             )}
           </div>
           <div className="cm-foot">
+            {/* oxlint-disable-next-line react/refs -- The quick field receives a cancellation callback that reads refs only on dismissal. */}
             {field(held, true, () => leave(held))}
             {!own && acts(held)}
             <IconButton icon={X} label={t("chat.desk.back")} size="sm" className="cm-act" onClick={() => leave(held)} />
@@ -808,7 +799,12 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
                 )}
                 <div className="cm-under">
                   <Face talk={each} size={compact ? 38 : 46} speaker still={preview}>
-                    {each.waiting && <i className="cm-dot" role="img" aria-label={t("chat.desk.unread")} />}
+                    {each.waiting && (
+                      <>
+                        <i className="cm-dot" aria-hidden />
+                        <span className="sr-only">{t("chat.desk.unread")}</span>
+                      </>
+                    )}
                   </Face>
                   <a {...open(each)}>
                     <b>
@@ -864,7 +860,10 @@ export default function MessagesWidget({ size, columns, compact, preview }: Widg
                     <small>{words(each)}</small>
                   </span>
                   {each.waiting ? (
-                    <i className="cm-dot" role="img" aria-label={t("chat.desk.unread")} />
+                    <>
+                      <i className="cm-dot" aria-hidden />
+                      <span className="sr-only">{t("chat.desk.unread")}</span>
+                    </>
                   ) : (
                     <time>{time(each.at)}</time>
                   )}

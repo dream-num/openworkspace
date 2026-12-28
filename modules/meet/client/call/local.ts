@@ -1,4 +1,5 @@
-import { actionOfSource, type TrackSource } from "@open-workspace/core/call";
+import { actionOfSource } from "@open-workspace/core/call";
+import type { TrackSource } from "@open-workspace/core/call";
 import type { DeviceProblem } from "./devices.ts";
 import type { ReplaceMicrophone } from "./noise.ts";
 import type { CallMedia } from "./session.ts";
@@ -139,7 +140,7 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
   let snapshot: LocalMediaState | undefined;
   const changed = () => {
     snapshot = undefined;
-    for (const listener of [...listeners]) listener();
+    for (const listener of Array.from(listeners)) listener();
   };
 
   /** Stops capturing what a control stands for. */

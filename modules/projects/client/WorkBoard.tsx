@@ -16,11 +16,14 @@ import {
   Plus,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
-import { workColors, type WorkOption } from "@open-workspace/core/projects";
+import { workColors } from "@open-workspace/core/projects";
+import type { WorkOption } from "@open-workspace/core/projects";
 import { addDays, calendarDays } from "@open-workspace/intl/time";
-import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
+import type { DragEvent, KeyboardEvent } from "react";
 import type { ProjectItem } from "./project-sources";
 import { stateOf } from "./ProjectMonth";
 import { RulesDialog } from "./ProjectProgress";
@@ -106,6 +109,9 @@ function QuickTask({
       input.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
     });
   }
+  useLayoutEffect(() => {
+    if (adding) input.current?.focus();
+  }, [adding]);
   return adding ? (
     <form
       className="pw-new"
@@ -116,7 +122,6 @@ function QuickTask({
     >
       <input
         ref={input}
-        autoFocus
         value={title}
         placeholder={w.label("title")}
         aria-label={w.label("title")}
@@ -232,7 +237,7 @@ export function Rename({
       }}
     >
       <input
-        autoFocus
+        ref={focusOnMount}
         aria-label={label}
         value={value}
         readOnly={w.busy}
@@ -278,13 +283,13 @@ export function WorkBoard({
   const [stage, setStage] = useState<string>();
   const [creating, create] = useState<string>();
   const [adding, add] = useState<string>();
-  useEffect(() => {
+  if (useInputsChanged(group, view.id)) {
     setStage(undefined);
     rename("");
     show("");
     add(undefined);
     create(undefined);
-  }, [group, view.id]);
+  }
   const edge = useRef<{ lane: HTMLElement; x: number; y: number }>(undefined);
   useEffect(() => {
     if (!drag.length) return;
@@ -447,6 +452,7 @@ export function WorkBoard({
         const limit = limits.get(id) ?? 50;
         const active = target?.column === id;
         return (
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- This lane accepts drop events. Card controls also support keyboard moves.
           <section
             className="pw-lane"
             key={id}
@@ -597,6 +603,7 @@ export function WorkBoard({
                     );
                   const chosen = selected.includes(item.id);
                   return (
+                    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- The title button handles opening and selection by keyboard. The card adds drag and pointer shortcuts.
                     <article
                       key={item.id}
                       className="pw-card"

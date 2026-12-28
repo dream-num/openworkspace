@@ -209,7 +209,13 @@ function AudienceDialog({
         {t("organization.audiences.entireOrg")}
       </label>
       <label className="og-check">
-        <input type="checkbox" role="switch" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} />
+        <input
+          type="checkbox"
+          role="switch"
+          checked={isDefault}
+          aria-checked={isDefault}
+          onChange={(e) => setIsDefault(e.target.checked)}
+        />
         {t("organization.audiences.recommendPreset")}
       </label>
       {groups.length > 0 && (

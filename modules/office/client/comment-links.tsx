@@ -3,18 +3,16 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { DRIVE_FOLDER_TYPE, isDriveFileCardType, parseResourceLink } from "@open-workspace/client-core/resource-links";
 import { fileAsNow } from "@open-workspace/client-core/storage";
 import { ExternalLink, Link, Lock } from "@open-workspace/client-core/ui/icons";
-import {
-  CustomRangeType,
-  generateRandomId,
-  type IDocumentBody,
-  type Injector,
-  type ICustomRange,
-} from "@univerjs/core";
+import { CustomRangeType, generateRandomId } from "@univerjs/core";
+import type { IDocumentBody, Injector, ICustomRange } from "@univerjs/core";
 import { DOC_INTERCEPTOR_POINT, DocInterceptorService, DocSkeletonManagerService } from "@univerjs/docs";
 import { DocCanvasPopManagerService, IDocClipboardService } from "@univerjs/docs-ui";
-import { IRenderManagerService, type IRender } from "@univerjs/engine-render";
-import { findCommentLinks, type IThreadCommentLinkProps } from "@univerjs/thread-comment-ui";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { IRenderManagerService } from "@univerjs/engine-render";
+import type { IRender } from "@univerjs/engine-render";
+import { findCommentLinks } from "@univerjs/thread-comment-ui";
+import type { IThreadCommentLinkProps } from "@univerjs/thread-comment-ui";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { CommentFileIcon } from "./comment-file-icon";
 
 /** The visible title belongs to the reader. Copy, undo and storage all use the original address. */
@@ -75,8 +73,8 @@ function LinkLabel({ url, measure }: { url: string; measure?: Measure }) {
           .finally(() => pending.delete(url));
         pending.set(url, request);
       }
-      void request.then((next) => {
-        if (live) setValue(next);
+      void request.then((result) => {
+        if (live) setValue(result);
       });
     };
     load();
@@ -163,6 +161,7 @@ export function CommentLinkDraft({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const measure = useRef<Measure>(() => {});
+  const measureLink = useCallback<Measure>((url, width) => measure.current(url, width), []);
   const [links, setLinks] = useState<PlacedLink[]>([]);
   useLayoutEffect(() => {
     const root = host.current!;
@@ -279,7 +278,7 @@ export function CommentLinkDraft({
       {children}
       {links.map(({ key, url, ...position }) => (
         <span className="office-comment-draft-link" key={key} style={position}>
-          <LinkLabel url={url} measure={measure.current} />
+          <LinkLabel url={url} measure={measureLink} />
         </span>
       ))}
     </div>

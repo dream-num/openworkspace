@@ -85,6 +85,7 @@ export function MailCutover({ domains }: { domains: string[] }) {
         </p>
       )}
       {mx && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The DNS result announces the observed records and guidance in separate paragraphs.
         <div role="status">
           <p>{t("mail.services.observed", { records: mx.observed?.join(", ") || t("mail.admin.none") })}</p>
           <p>

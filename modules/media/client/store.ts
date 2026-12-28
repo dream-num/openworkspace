@@ -9,9 +9,8 @@ import {
   resetDocument,
   turned,
   upgraded,
-  type ImageContent,
-  type ImageTransform,
 } from "@open-workspace/media-contracts/image";
+import type { ImageContent, ImageTransform } from "@open-workspace/media-contracts/image";
 import type { Change } from "./changes";
 import { decoded, exported, sourceBlob, thumbnail } from "./render";
 

@@ -32,7 +32,7 @@ export function templateFor(plan: ProjectPlan, end: string): ProjectPlan {
       stages: work.stages,
       defaultView: work.defaultView,
       rows: [],
-      fields: work.fields.map(({ defaults, required, ...field }) => field),
+      fields: work.fields.map(({ defaults: _defaults, required: _required, ...field }) => field),
       views: work.views.map((view) => ({ ...view, filters: [], query: "", hidden: [] })),
     },
   };

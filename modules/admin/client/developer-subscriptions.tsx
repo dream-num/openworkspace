@@ -5,7 +5,8 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { DeliveryView, SubscriptionView } from "@open-workspace/core/subscription";
-import { finished, type TaskView } from "@open-workspace/core/task";
+import { finished } from "@open-workspace/core/task";
+import type { TaskView } from "@open-workspace/core/task";
 import { useCallback, useEffect, useState } from "react";
 
 const limit = 50;
@@ -271,9 +272,11 @@ function SubscriptionDetail({ id }: { id: string }) {
           </p>
         )}
         {task && (
-          <p className="ad-message" role="status">
-            {t(testMessage)}
-            {task.error && <> {task.error.message}</>}
+          <p className="ad-message">
+            <output>
+              {t(testMessage)}
+              {task.error && <> {task.error.message}</>}
+            </output>
           </p>
         )}
       </section>

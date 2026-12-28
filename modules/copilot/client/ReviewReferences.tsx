@@ -3,10 +3,12 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { ExternalLink, Lock } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import { reviewReferenceIds, type ReviewReferencesView } from "@open-workspace/copilot-contracts";
+import { reviewReferenceIds } from "@open-workspace/copilot-contracts";
+import type { ReviewReferencesView } from "@open-workspace/copilot-contracts";
 import { useEffect, useState } from "react";
 
 /** On a review card show eligible evidence. In personal settings show only saved links, including removal after access loss. */
@@ -19,21 +21,28 @@ export function ReviewReferences({ id }: { id?: string }) {
   const [status, setStatus] = useState("");
   const [revision, setRevision] = useState(0);
 
-  useEffect(() => {
-    let active = true;
-    setFailed(false);
-    void callCapability<ReviewReferencesView>(reviewReferenceIds.list, { id, projectId: projectId || undefined }).then(
-      (result) => {
-        if (active) setView(result);
-      },
-      () => {
-        if (active) setFailed(true);
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [id, projectId, revision]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setFailed(false);
+        void callCapability<ReviewReferencesView>(reviewReferenceIds.list, {
+          id,
+          projectId: projectId || undefined,
+        }).then(
+          (result) => {
+            if (active) setView(result);
+          },
+          () => {
+            if (active) setFailed(true);
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [id, projectId, revision],
+  );
 
   function reload(project: string) {
     setProjectId(project);
@@ -132,6 +141,7 @@ export function ReviewReferences({ id }: { id?: string }) {
                 href={item.href}
                 target="_blank"
                 rel="noopener noreferrer"
+                // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
                 aria-description={item.title}
               >
                 {t(item.kind === "approval" ? "copilot.reference.approval" : "copilot.reference.excerpt")}
@@ -168,8 +178,8 @@ export function ReviewReferences({ id }: { id?: string }) {
         </div>
       ))}
       {status && (
-        <span role="status" className="ag-detail">
-          {status}
+        <span className="ag-detail">
+          <output>{status}</output>
         </span>
       )}
     </section>

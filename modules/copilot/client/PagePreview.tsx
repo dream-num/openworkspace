@@ -115,8 +115,8 @@ export default function PagePreview({ html }: { html: string }) {
         )}
       </div>
       {failed && (
-        <p className="cp-error" role="status">
-          {t(editing === undefined ? "copilot.visual.saveFailed" : "copilot.visual.invalid")}
+        <p className="cp-error">
+          <output>{t(editing === undefined ? "copilot.visual.saveFailed" : "copilot.visual.invalid")}</output>
         </p>
       )}
     </>

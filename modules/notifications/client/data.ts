@@ -9,33 +9,32 @@ import {
 } from "@open-workspace/client-core/attention";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { translate, useLocale } from "@open-workspace/client-core/i18n";
-import {
-  ATTENTION_LIVE_EVENTS,
-  safeAttentionHref,
-  type AttentionAction,
-  type AttentionDaySummary,
-  type AttentionDecidedVia,
-  type AttentionItemView,
-  type AttentionKindDeclaration,
-  type AttentionLevel,
-  type AttentionMetricsResponse,
-  type AttentionNextCardResponse,
-  type AttentionResumeWindow,
-  type AttentionP0CapAlertView,
-  type AttentionPreferencesView,
+import { ATTENTION_LIVE_EVENTS, safeAttentionHref } from "@open-workspace/core/attention";
+import type {
+  AttentionAction,
+  AttentionDaySummary,
+  AttentionDecidedVia,
+  AttentionItemView,
+  AttentionKindDeclaration,
+  AttentionLevel,
+  AttentionMetricsResponse,
+  AttentionNextCardResponse,
+  AttentionResumeWindow,
+  AttentionP0CapAlertView,
+  AttentionPreferencesView,
 } from "@open-workspace/core/attention";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
-import type { NotificationSource } from "@open-workspace/core/notification";
-import {
-  notificationAlert,
-  type CommentNotificationLevel,
-  type DeviceView,
-  type EditNotificationLevel,
-  type NotificationPage,
-  type NotificationPreferences,
-  type NotificationView,
-  type ResourceNotificationSubscription,
+import type {
+  NotificationSource,
+  CommentNotificationLevel,
+  DeviceView,
+  EditNotificationLevel,
+  NotificationPage,
+  NotificationPreferences,
+  NotificationView,
+  ResourceNotificationSubscription,
 } from "@open-workspace/core/notification";
+import { notificationAlert } from "@open-workspace/core/notification";
 import { pendingChangeCapabilities } from "@open-workspace/core/pending-changes";
 import { useSyncExternalStore } from "react";
 

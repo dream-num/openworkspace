@@ -5,9 +5,11 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { Pencil, Video } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Switch } from "@open-workspace/client-core/ui/Switch";
-import { recordingQualities, type RecordingQuality } from "@open-workspace/core/call-artifacts";
+import { recordingQualities } from "@open-workspace/core/call-artifacts";
+import type { RecordingQuality } from "@open-workspace/core/call-artifacts";
 import { useEffect, useState } from "react";
-import { Avatar, type MeetingView } from "./common";
+import { Avatar } from "./common";
+import type { MeetingView } from "./common";
 
 export function LobbyPeople({ meeting }: { meeting: MeetingView }) {
   const t = useT(),
@@ -133,7 +135,11 @@ export function ScheduledNotes({
             )}
           </>
         )}
-        {!available && <p role="status">{t(video ? "meet.green.scheduledVideo" : "meet.green.scheduledAudio")}</p>}
+        {!available && (
+          <p>
+            <output>{t(video ? "meet.green.scheduledVideo" : "meet.green.scheduledAudio")}</output>
+          </p>
+        )}
         {(!available || (!notes && video)) && (
           <div className="mn-existing">
             {available && <p>{t("meet.green.legacyVideo")}</p>}

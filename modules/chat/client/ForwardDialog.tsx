@@ -84,7 +84,9 @@ export function ForwardDialog({ message, onClose }: { message: ChatMessage; onCl
           <section key={JSON.stringify(dest.recipient)} aria-label={dest.name}>
             <h3>{dest.name}</h3>
             {receipt ? (
-              <p role="status">{t(`chat.forward.${receipt.deliveries[index].state}`)}</p>
+              <p>
+                <output>{t(`chat.forward.${receipt.deliveries[index].state}`)}</output>
+              </p>
             ) : (
               <>
                 {dest.originalAuthor && (
@@ -131,7 +133,7 @@ export function ForwardDialog({ message, onClose }: { message: ChatMessage; onCl
       ) : (
         <>
           <RecipientPicker
-            autoFocus
+            initialFocus
             label={t("chat.forward.recipients")}
             chosen={chosen}
             purpose="forward"

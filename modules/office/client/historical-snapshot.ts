@@ -1,6 +1,7 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { formFactor } from "@open-workspace/client-core/form-factor";
-import { translate, type Locale } from "@open-workspace/client-core/i18n";
+import { translate } from "@open-workspace/client-core/i18n";
+import type { Locale } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { createLoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { FileVersionApprovalStamp } from "@open-workspace/core/drive-approvals";

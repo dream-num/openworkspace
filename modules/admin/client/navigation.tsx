@@ -1,5 +1,6 @@
 import { switchWorkspace, useSession } from "@open-workspace/client-core/account";
-import { adminPages, adminSections, type AdminSection } from "@open-workspace/client-core/admin";
+import { adminPages, adminSections } from "@open-workspace/client-core/admin";
+import type { AdminSection } from "@open-workspace/client-core/admin";
 import { useT } from "@open-workspace/client-core/i18n";
 import {
   Building,
@@ -16,8 +17,10 @@ import {
 } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { administers } from "@open-workspace/core/organization";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { sectionName, type Entry } from "./console";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { sectionName } from "./console";
+import type { Entry } from "./console";
 
 const icons = {
   directory: Users,
@@ -101,7 +104,7 @@ export function OrganizationSwitcher() {
         <span className="sr-only">{t("workspace.switchOrganization")}</span>
         <ChevronDown size={18} />
       </summary>
-      <div className="ad-org-choices" role="group" aria-label={t("workspace.switchOrganization")}>
+      <fieldset className="ow-group ad-org-choices" aria-label={t("workspace.switchOrganization")}>
         {pending && <LoadingBar label={t("admin.loading")} />}
         {others.map((org) => (
           <button key={org.id} type="button" disabled={!!pending} onClick={() => void change(org.id)}>
@@ -115,7 +118,7 @@ export function OrganizationSwitcher() {
           </p>
         )}
         {manage && <a href={organizationsLink}>{t("admin.scope.manage")}</a>}
-      </div>
+      </fieldset>
     </details>
   );
 }

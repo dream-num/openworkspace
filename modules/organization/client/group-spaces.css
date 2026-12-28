@@ -183,7 +183,7 @@
 .og-spaces p[role="alert"] {
   color: var(--ow-color-error);
 }
-.og-spaces p[role="status"] {
+.og-spaces p:has(> output) {
   color: var(--ow-color-primary);
 }
 .ow-slack-root .og-spaces {

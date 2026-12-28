@@ -1,5 +1,6 @@
 import type { types } from "mediasoup-client";
-import { feedbackInterval, type Feedback } from "./camera-feedback.ts";
+import { feedbackInterval } from "./camera-feedback.ts";
+import type { Feedback } from "./camera-feedback.ts";
 
 interface Layer {
   id: string;

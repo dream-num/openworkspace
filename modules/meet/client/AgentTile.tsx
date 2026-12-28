@@ -18,7 +18,8 @@ import {
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { pendingButton, usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { AgentDelegation, DelegationLists, ListedRuling } from "@open-workspace/core/agent-delegation";
-import { firstFace, type AgentFace, type AgentOwnerBadge, type FaceState } from "@open-workspace/core/agent-face";
+import { firstFace } from "@open-workspace/core/agent-face";
+import type { AgentFace, AgentOwnerBadge, FaceState } from "@open-workspace/core/agent-face";
 import type { ListeningState, ParticipantView } from "@open-workspace/core/call";
 import type {
   AgentState,
@@ -31,14 +32,14 @@ import type {
   CallPendingConfirmation,
   MayAppoint,
 } from "@open-workspace/core/call-agent";
-import {
-  PLACE_MEMORY_TEXT_MAX,
-  type PlaceMemoryCategory,
-  type PlaceMemoryEntry,
-} from "@open-workspace/core/place-memory";
-import { ROLE_INSTRUCTIONS_LIMIT, type ActivitySkillRef, type RoleSkillSummary } from "@open-workspace/core/skills";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { Avatar, MEET_EVENTS, type MeetingView } from "./common";
+import { PLACE_MEMORY_TEXT_MAX } from "@open-workspace/core/place-memory";
+import type { PlaceMemoryCategory, PlaceMemoryEntry } from "@open-workspace/core/place-memory";
+import { ROLE_INSTRUCTIONS_LIMIT } from "@open-workspace/core/skills";
+import type { ActivitySkillRef, RoleSkillSummary } from "@open-workspace/core/skills";
+import { useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent } from "react";
+import { Avatar, MEET_EVENTS } from "./common";
+import type { MeetingView } from "./common";
 
 /*
  * The agent that hosts a meeting, as the page shows it (MA1; requirements-agent-host, AGH-100 to AGH-105, AGH-175,
@@ -287,9 +288,9 @@ export function AgentTile({ person, state, phone }: { person: ParticipantView; s
         <AgentFaceOf person={person} size={phone ? 64 : 96} state={state} still={reconnecting} />
         <StageOwnerBadge person={person} phone={phone} />
       </div>
-      <span className="mc-agent-state" role="status" aria-live="polite">
+      <output className="mc-agent-state" aria-live="polite">
         {said(state, reconnecting)}
-      </span>
+      </output>
       {agentRole === "attending" && person.agent?.forName && (
         <span className="mc-agent-for" data-testid="attending-badge">
           {t("meet.hosting.attendingFor", { name: person.agent.forName })}
@@ -387,10 +388,10 @@ export function AgentPill({ agent }: { agent?: HostingAgent }) {
   const t = useT();
   if (!agent?.participant || !agent.delegation || agent.state === "held") return null;
   return (
-    <div className="mc-agent-pill" role="status">
+    <output className="mc-agent-pill">
       <AgentMark />
       {t("meet.hosting.pill", { name: agent.participant.user.name })}
-    </div>
+    </output>
   );
 }
 
@@ -417,13 +418,11 @@ export function ListeningPill({
           ? t(entry.notes ? "meet.hosting.listeningNotes" : "meet.hosting.listening", { name })
           : t(entry.notes ? "meet.hosting.listeningNotesDefault" : "meet.hosting.listeningDefault");
         return (
-          <div
+          <output
             key={entry.participant}
             className="mc-listening-pill"
             data-testid="listening-notice"
             data-notes={entry.notes ? "true" : "false"}
-            role="status"
-            aria-live="polite"
           >
             {person?.agent ? (
               <AgentFaceOf person={person} size={24} state="listening" />
@@ -438,7 +437,7 @@ export function ListeningPill({
             )}
             <AgentMark />
             <span>{text}</span>
-          </div>
+          </output>
         );
       })}
     </>
@@ -488,7 +487,7 @@ export function PendingHostConfirmations({ agent, refresh }: { agent?: HostingAg
     }
   };
   return (
-    <div className="mc-confirm-stack" role="region" aria-label={t("meet.hosting.confirmRegion")}>
+    <section className="mc-confirm-stack" aria-label={t("meet.hosting.confirmRegion")}>
       {pending.map((item) => (
         <div key={item.id} className="mc-confirm-card" data-testid="agent-confirmation-card" data-request={item.id}>
           <div className="mc-confirm-head">
@@ -521,7 +520,7 @@ export function PendingHostConfirmations({ agent, refresh }: { agent?: HostingAg
           {problem}
         </p>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -535,19 +534,13 @@ export function AgentHostActBanner({ activity, me }: { activity?: readonly CallH
   const latest = activity?.at(-1);
   if (!latest || latest.id === dismissed) return null;
   return (
-    <div
-      className="mc-banner mc-act-notice"
-      data-testid="agent-act-notice"
-      data-action={latest.action}
-      role="status"
-      aria-live="polite"
-    >
+    <output className="mc-banner mc-act-notice" data-testid="agent-act-notice" data-action={latest.action}>
       <AgentMark />
       <span>{formatHostAct(t, latest, me)}</span>
       <button type="button" className="mc-act-dismiss" onClick={() => setDismissed(latest.id)}>
         {t("meet.hosting.dismiss")}
       </button>
-    </div>
+    </output>
   );
 }
 
@@ -633,7 +626,7 @@ function SeriesMemorySection({ meeting, canManage }: { meeting: string; canManag
     });
 
   return (
-    <div className="mh-memory" role="region" aria-label={t("meet.seriesMemory.title")}>
+    <section className="mh-memory" aria-label={t("meet.seriesMemory.title")}>
       <h4>{t("meet.seriesMemory.title")}</h4>
       <p className="mh-hint">{t("meet.seriesMemory.intro")}</p>
       {entries.length ? (
@@ -792,7 +785,7 @@ function SeriesMemorySection({ meeting, canManage }: { meeting: string; canManag
           {problem}
         </p>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -817,24 +810,28 @@ export function HostingAgentControls({
 }) {
   const t = useT();
   const tRef = useRef(t);
-  tRef.current = t;
+  useLayoutEffect(() => {
+    tRef.current = t;
+  });
   const said = useAgentStateText();
   const refusal = useRefusal();
   const [problem, setProblem] = useState<string>();
   const actions = usePendingAction();
   const busy = !!actions.pending;
   const [hearWhy, setHearWhy] = useState<string>();
-  const [chosenSkill, setChosenSkill] = useState("");
-  const [extraInstructions, setExtraInstructions] = useState("");
+  const [chosenSkill, setChosenSkill] = useState(agent?.settings?.skill ?? "");
+  const [extraInstructions, setExtraInstructions] = useState(agent?.settings?.instructions ?? "");
   const [skillSaved, setSkillSaved] = useState(false);
   // Read afresh whenever the controls open: what the organization allows changes without the call changing.
   useEffect(() => {
     refresh();
   }, [refresh]);
-  useEffect(() => {
+  const [agentSettings, setAgentSettings] = useState([agent?.settings?.skill, agent?.settings?.instructions] as const);
+  if (agentSettings[0] !== agent?.settings?.skill || agentSettings[1] !== agent?.settings?.instructions) {
+    setAgentSettings([agent?.settings?.skill, agent?.settings?.instructions] as const);
     setChosenSkill(agent?.settings?.skill ?? "");
     setExtraInstructions(agent?.settings?.instructions ?? "");
-  }, [agent?.settings?.skill, agent?.settings?.instructions]);
+  }
   useEffect(() => {
     let active = true;
     void listeningAvailability().then(
@@ -918,6 +915,7 @@ export function HostingAgentControls({
                   type="checkbox"
                   role="switch"
                   checked={isListening}
+                  aria-checked={isListening}
                   disabled={busy || !!listenDisabledReason}
                   aria-label={t("meet.hosting.hearLabel")}
                   onChange={(event) =>
@@ -934,6 +932,7 @@ export function HostingAgentControls({
                   type="checkbox"
                   role="switch"
                   checked={notesOn}
+                  aria-checked={notesOn}
                   disabled={busy || !!notAppointer}
                   aria-label={t("meet.hosting.notesLabel")}
                   onChange={(event) =>
@@ -1053,8 +1052,8 @@ export function HostingAgentControls({
                     {t("meet.hosting.skillSave")}
                   </button>
                   {skillSaved && (
-                    <p className="mh-hint" role="status">
-                      {t("meet.hosting.skillSaved")}
+                    <p className="mh-hint">
+                      <output>{t("meet.hosting.skillSaved")}</output>
                     </p>
                   )}
                 </>
@@ -1103,6 +1102,7 @@ export function HostingAgentControls({
                 type="checkbox"
                 role="switch"
                 checked={admitRule.invited !== false}
+                aria-checked={admitRule.invited !== false}
                 disabled={busy || !!notAppointer}
                 aria-label={t("meet.hosting.admitInvited")}
                 onChange={(event) => updateAdmitRule({ invited: event.target.checked })}
@@ -1114,6 +1114,7 @@ export function HostingAgentControls({
                 type="checkbox"
                 role="switch"
                 checked={admitRule.organization !== false}
+                aria-checked={admitRule.organization !== false}
                 disabled={busy || !!notAppointer}
                 aria-label={t("meet.hosting.admitOrg")}
                 onChange={(event) => updateAdmitRule({ organization: event.target.checked })}
@@ -1125,6 +1126,7 @@ export function HostingAgentControls({
                 type="checkbox"
                 role="switch"
                 checked={attendanceOn}
+                aria-checked={attendanceOn}
                 disabled={busy || !!notAppointer}
                 aria-label={t("meet.hosting.attendanceLabel")}
                 onChange={(event) =>
@@ -1212,12 +1214,11 @@ export function LobbyListening({ agent, listening }: { agent?: HostingAgent; lis
           : t(entry.notes ? "meet.hosting.listeningNotesDefault" : "meet.hosting.listeningDefault");
         const participant = agent?.participant?.id === entry.participant ? agent.participant : undefined;
         return (
-          <div
+          <output
             key={entry.participant}
             className="mg-listening"
             data-testid="lobby-listening-notice"
             data-notes={entry.notes ? "true" : "false"}
-            role="status"
           >
             {participant?.agent ? (
               <AgentFaceOf person={participant} size={24} state="listening" />
@@ -1232,7 +1233,7 @@ export function LobbyListening({ agent, listening }: { agent?: HostingAgent; lis
             )}
             <AgentMark />
             <span>{text}</span>
-          </div>
+          </output>
         );
       })}
     </>
@@ -1259,13 +1260,15 @@ export function LobbyAgent({
   const isGuest = session?.principal?.workspace?.role === "guest";
   const [problem, setProblem] = useState<string>();
   const actions = usePendingAction();
-  const busy = !!actions.pending;
+
   const myPlan = meetingView.attendingAgents?.find((entry) => entry.person === me && entry.enabled);
   const [updateText, setUpdateText] = useState(myPlan?.update ?? "");
   const [editingUpdate, setEditingUpdate] = useState(Boolean(myPlan?.update));
-  useEffect(() => {
+  const [planUpdate, setPlanUpdate] = useState(myPlan?.update);
+  if (planUpdate !== myPlan?.update) {
+    setPlanUpdate(myPlan?.update);
     if (myPlan?.update !== undefined) setUpdateText(myPlan.update);
-  }, [myPlan?.update]);
+  }
   useLiveEvents([MEET_EVENTS.attendeeAgentChanged], () => {
     refresh();
     refreshMeeting?.();
@@ -1406,7 +1409,7 @@ export function LobbyAgent({
     const name = agent.participant?.user.name;
     return (
       <>
-        <div className="mg-agent" role="status">
+        <output className="mg-agent">
           <AgentMark />
           <span>
             {name ? t("meet.hosting.lobbyHosting", { name }) : t("meet.hosting.lobbyWaiting", { host: host.name })}
@@ -1422,7 +1425,7 @@ export function LobbyAgent({
             </button>
           )}
           {problem && <span role="alert">{problem}</span>}
-        </div>
+        </output>
         {plannedNotice}
         {attendCard}
       </>

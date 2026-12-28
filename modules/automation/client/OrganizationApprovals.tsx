@@ -6,7 +6,8 @@ import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { Member } from "@open-workspace/core/organization";
-import { serviceAccountCapabilities, type ServiceAccount } from "@open-workspace/core/service-account";
+import { serviceAccountCapabilities } from "@open-workspace/core/service-account";
+import type { ServiceAccount } from "@open-workspace/core/service-account";
 import { useState } from "react";
 import { api, useLoaded } from "./api";
 

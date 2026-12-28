@@ -6,10 +6,12 @@ import { Modal, errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Pencil, Plus, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { ApprovalLimitCatalog } from "@open-workspace/core/approvals";
-import { CURRENCY_CODE_PATTERN, type ApprovalLimit, type OrganizationRole } from "@open-workspace/core/org-roles";
+import { CURRENCY_CODE_PATTERN } from "@open-workspace/core/org-roles";
+import type { ApprovalLimit, OrganizationRole } from "@open-workspace/core/org-roles";
 import { useEffect, useId, useMemo, useState } from "react";
 import { approvalsApi } from "./api";
 import { SampleRequester } from "./Simulation";
@@ -110,7 +112,7 @@ export function ApprovalLimits() {
             const { role, template, limit } = entry;
             const name = template ? role.name + " · " + template.name : role.name;
             return (
-              <div key={role.id + "/" + (template?.id ?? "")} className="ap-category" role="group" aria-label={name}>
+              <fieldset key={role.id + "/" + (template?.id ?? "")} className="ow-group ap-category" aria-label={name}>
                 <div className="ap-category-name">
                   <strong>{role.name}</strong>
                   <small>
@@ -125,7 +127,7 @@ export function ApprovalLimits() {
                 <Button icon={Trash2} onClick={() => setEditor({ entry, remove: true })}>
                   {t("approvals.action.remove")}
                 </Button>
-              </div>
+              </fieldset>
             );
           })}
         </div>
@@ -168,39 +170,43 @@ function LimitImpact({
   const template = templates.find((item) => item.id === selected) ?? templates[0];
   const value = limit?.amount;
   const currency = limit?.currency;
-  useEffect(() => {
-    setImpact(undefined);
-    setError("");
-    setBusy(false);
-    if (!open || !template || !amount || !Number.isFinite(Number(amount)) || Number(amount) < 0) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    setBusy(true);
-    const timer = window.setTimeout(async () => {
-      try {
-        const result = await approvalsApi.compareLimit(
-          {
-            templateId: template.id,
-            roleId: role.id,
-            general,
-            requesterId,
-            amount: Number(amount),
-            approvalLimit: value !== undefined && currency ? { amount: value, currency } : null,
-          },
-          signal,
-        );
-        if (!signal.aborted) setImpact(result.impact);
-      } catch (cause) {
-        if (!signal.aborted) setError(errorText(cause));
-      } finally {
-        if (!signal.aborted) setBusy(false);
-      }
-    }, 300);
-    return () => {
-      controller.abort();
-      window.clearTimeout(timer);
-    };
-  }, [open, template, amount, role.id, general, requesterId, value, currency]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setImpact(undefined);
+        setError("");
+        setBusy(false);
+        if (!open || !template || !amount || !Number.isFinite(Number(amount)) || Number(amount) < 0) return;
+        const controller = new AbortController();
+        const { signal } = controller;
+        setBusy(true);
+        const timer = window.setTimeout(async () => {
+          try {
+            const result = await approvalsApi.compareLimit(
+              {
+                templateId: template.id,
+                roleId: role.id,
+                general,
+                requesterId,
+                amount: Number(amount),
+                approvalLimit: value !== undefined && currency ? { amount: value, currency } : null,
+              },
+              signal,
+            );
+            if (!signal.aborted) setImpact(result.impact);
+          } catch (cause) {
+            if (!signal.aborted) setError(errorText(cause));
+          } finally {
+            if (!signal.aborted) setBusy(false);
+          }
+        }, 300);
+        return () => {
+          controller.abort();
+          window.clearTimeout(timer);
+        };
+      }),
+    [open, template, amount, role.id, general, requesterId, value, currency],
+  );
   return (
     <details className="ap-limit-impact" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>{t("approvals.author.simulation")}</summary>

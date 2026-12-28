@@ -10,8 +10,8 @@ import {
   IUndoRedoService,
   mergeLocales,
   Univer,
-  type ILocales,
 } from "@univerjs/core";
+import type { ILocales } from "@univerjs/core";
 import { FUniver } from "@univerjs/core/facade";
 import "@univerjs/design/lib/index.css";
 import "@univerjs/ui/lib/index.css";
@@ -22,7 +22,8 @@ import { UniverRenderEnginePlugin } from "@univerjs/engine-render";
 import { univerLocale } from "./commands";
 import { resolveLicense } from "./license";
 import { editorLocale } from "./locale";
-import { registerForPhone, type PhonePlugins } from "./phone";
+import { registerForPhone } from "./phone";
+import type { PhonePlugins } from "./phone";
 import { editorTheme } from "./theme";
 
 type LocalePack = { default: ILocales[string] };

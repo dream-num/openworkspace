@@ -18,14 +18,10 @@ import {
   Undo2,
   Users,
 } from "@open-workspace/client-core/ui/icons";
-import {
-  approvalAmountFields,
-  approvalAmountRule,
-  type ApprovalChainNode,
-  type ApprovalFormField,
-  type ApprovalTargetSpec,
-} from "@open-workspace/core/approvals";
-import { Fragment, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { approvalAmountFields, approvalAmountRule } from "@open-workspace/core/approvals";
+import type { ApprovalChainNode, ApprovalFormField, ApprovalTargetSpec } from "@open-workspace/core/approvals";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import type { DepartmentOption } from "./api";
 import "./workflow.css";
 
@@ -194,7 +190,7 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
       return t("approvals.author.level", { level: target.level! });
     return t(`approvals.target.${target.kind}`);
   }
-  let inspector: ReactNode;
+  const inspector: ReactNode[] = [];
   function draw(path: Path, key: string, update: (next: Path) => void, depth: number): ReactNode {
     function move(from: number, to: number) {
       if (from === to) return;
@@ -218,7 +214,7 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
           "role",
           "template_admins",
         ] as const;
-        inspector = (
+        inspector.push(
           <>
             <h3>{t("approvals.designer.addStep")}</h3>
             <p className="ap-muted">
@@ -262,7 +258,7 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
                 );
               })}
             </div>
-          </>
+          </>,
         );
       }
       return (
@@ -287,7 +283,7 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
           }
           const active = current === node.id;
           if (active)
-            inspector = (
+            inspector.push(
               <>
                 <div className="ap-step-head">
                   <span className="ap-pill">{t("approvals.routing.count", { index: index + 1 })}</span>
@@ -326,7 +322,7 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
                   </div>
                 </div>
                 {edit(node, replace)}
-              </>
+              </>,
             );
           const hidden = folded.includes(node.id);
           return (
@@ -425,13 +421,15 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
       </div>
     );
   }
+  // oxlint-disable-next-line react/refs -- Drawing only captures the focus and drag handlers. They read refs when an event fires.
   const path = draw(nodes, "root", commit, 0);
   const modifier = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
   const screenLabel = fullscreen ? t("approvals.author.exitFullscreen") : t("approvals.author.enterFullscreen");
   return (
     <div className="ap-route-frame" ref={frame} data-fullscreen={fullscreen || undefined}>
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Undo shortcuts apply to the entire canvas including focused nested commands. */}
       <div className="ap-builder" data-detail={detail || undefined} onKeyDown={shortcut}>
-        <div role="group" aria-label={t("approvals.designer.nav.chain")} className="ap-command ap-route-tools">
+        <fieldset aria-label={t("approvals.designer.nav.chain")} className="ow-group ap-command ap-route-tools">
           <IconButton
             icon={Undo2}
             disabled={!history.length}
@@ -482,7 +480,7 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
             title={fullscreen ? screenLabel + " (Esc)" : screenLabel}
             onClick={() => setFullscreen(!fullscreen)}
           />
-        </div>
+        </fieldset>
         <div className="ap-map" ref={chart} tabIndex={-1}>
           <div className="ap-marker">
             <Send size={16} />
@@ -494,6 +492,7 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
             {t("approvals.author.end")}
           </div>
         </div>
+        {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Leaving the inspector closes the current undo group for the edited field. */}
         <aside
           className="ap-inspect"
           ref={panel}
@@ -513,7 +512,7 @@ export function RouteCanvas({ simulate, defaultLast, nodes, fields, departments,
             <ArrowLeft size={20} />
             {t("approvals.author.back")}
           </button>
-          {inspector ?? <p>{t("approvals.author.guide")}</p>}
+          {inspector.at(-1) ?? <p>{t("approvals.author.guide")}</p>}
         </aside>
       </div>
     </div>

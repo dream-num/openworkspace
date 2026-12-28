@@ -53,7 +53,7 @@ export function SchedulingSuggestion({
       >
         {t("calendar.suggestTime")}
       </button>
-      <div role="status" aria-live="polite">
+      <output style={{ display: "block" }}>
         {busy && t("calendar.checkingTime")}
         {error}
         {result?.state === "suggested" && (
@@ -69,7 +69,7 @@ export function SchedulingSuggestion({
         )}
         {result?.state === "unavailable" && t("calendar.noAvailability")}
         {result?.state === "noCommonTime" && t("calendar.noJointOpening")}
-      </div>
+      </output>
     </div>
   );
 }

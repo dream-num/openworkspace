@@ -9,15 +9,19 @@ import {
   chatTargetCapabilities as ops,
   targetAudiences,
   WEBHOOK_ADDRESS,
-  type AdministeredTarget,
-  type SourceAccess,
-  type TargetAudience,
-  type TargetAudienceKind,
-  type TargetSent,
-  type TargetTest,
 } from "@open-workspace/core/chat-platform-targets";
-import { targetAbilities, targetName, type TargetAbility } from "@open-workspace/core/recipient";
-import { useEffect, useState, type FormEvent } from "react";
+import type {
+  AdministeredTarget,
+  SourceAccess,
+  TargetAudience,
+  TargetAudienceKind,
+  TargetSent,
+  TargetTest,
+} from "@open-workspace/core/chat-platform-targets";
+import { targetAbilities, targetName } from "@open-workspace/core/recipient";
+import type { TargetAbility } from "@open-workspace/core/recipient";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 /*
  * Chat targets in Admin › Connections › Chat platforms (BRG-001 to BRG-006): webhooks beside the conversations installed
@@ -107,12 +111,11 @@ function useGroups() {
   useEffect(() => {
     let current = true;
     // Without the organization module there are no groups to choose, and a target is for everyone or for rules.
-    callCapability<Group[]>("organization.group.list").then(
-      (found) => {
+    callCapability<Group[]>("organization.group.list")
+      .then((found) => {
         if (current) setGroups(found);
-      },
-      () => {},
-    );
+      })
+      .catch(() => {});
     return () => {
       current = false;
     };
@@ -215,9 +218,8 @@ function AudienceFields({
         ))}
       {/* For rules, the groups say who may make a rule to it; with none chosen, every member who manages a space may. */}
       {value.who !== "everyone" && groups.length > 0 && (
-        <div
-          className="id-groups"
-          role="group"
+        <fieldset
+          className="ow-group id-groups"
           aria-label={t(
             value.who === "groups"
               ? "identity.platformTarget.audience.groups"
@@ -242,7 +244,7 @@ function AudienceFields({
               {group.name}
             </label>
           ))}
-        </div>
+        </fieldset>
       )}
       <small>{t("identity.platformTarget.guestsNever")}</small>
     </fieldset>
@@ -468,47 +470,46 @@ export function NewAppTarget({
           </button>
         </div>
       </form>
-      <form
-        className="ad-card id-form"
-        onSubmit={search}
-        role="search"
-        aria-label={t("identity.platformTarget.byName")}
-      >
-        <h2>{t("identity.platformTarget.byName")}</h2>
-        <label htmlFor="target-query">{t("identity.platformTarget.query")}</label>
-        <input id="target-query" name="query" maxLength={80} disabled={busy} />
-        <div>
-          <button className="ad-button" disabled={busy || !chosen}>
-            {t("identity.platformTarget.search")}
-          </button>
-        </div>
-        {found &&
-          (!found.length ? (
-            <p role="status">{t("identity.platformTarget.noneFound")}</p>
-          ) : (
-            <ul className="id-found" aria-label={t("identity.platformTarget.found")}>
-              {found.map((item) => (
-                <li key={item.id}>
-                  <span>{item.name}</span>
-                  <button
-                    type="button"
-                    className="ad-button"
-                    disabled={busy}
-                    aria-label={t("identity.platformTarget.addNamed", { name: item.name })}
-                    onClick={() =>
-                      void create(
-                        { conversationId: item.id },
-                        workspaceOf(document.getElementById("target-app") as HTMLFormElement | null),
-                      )
-                    }
-                  >
-                    {t("identity.platformTarget.add")}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ))}
-      </form>
+      <search aria-label={t("identity.platformTarget.byName")}>
+        <form className="ad-card id-form" onSubmit={search}>
+          <h2>{t("identity.platformTarget.byName")}</h2>
+          <label htmlFor="target-query">{t("identity.platformTarget.query")}</label>
+          <input id="target-query" name="query" maxLength={80} disabled={busy} />
+          <div>
+            <button className="ad-button" disabled={busy || !chosen}>
+              {t("identity.platformTarget.search")}
+            </button>
+          </div>
+          {found &&
+            (!found.length ? (
+              <p>
+                <output>{t("identity.platformTarget.noneFound")}</output>
+              </p>
+            ) : (
+              <ul className="id-found" aria-label={t("identity.platformTarget.found")}>
+                {found.map((item) => (
+                  <li key={item.id}>
+                    <span>{item.name}</span>
+                    <button
+                      type="button"
+                      className="ad-button"
+                      disabled={busy}
+                      aria-label={t("identity.platformTarget.addNamed", { name: item.name })}
+                      onClick={() =>
+                        void create(
+                          { conversationId: item.id },
+                          workspaceOf(document.getElementById("target-app") as HTMLFormElement | null),
+                        )
+                      }
+                    >
+                      {t("identity.platformTarget.add")}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ))}
+        </form>
+      </search>
       {error && (
         <p className="ad-error" role="alert">
           {t(error)}
@@ -630,8 +631,10 @@ export function TargetDetail({
       {target.writeStatus && (
         <section className="ad-card">
           <h2>{t("identity.platformTarget.writeTitle")}</h2>
-          <p role="status">
-            {t(`identity.platformTarget.write.${target.writeStatus.state}`, { platform: target.display.platform })}
+          <p>
+            <output>
+              {t(`identity.platformTarget.write.${target.writeStatus.state}`, { platform: target.display.platform })}
+            </output>
           </p>
           {target.writeStatus.challenge && (
             <p>
@@ -685,14 +688,16 @@ export function TargetDetail({
           </ul>
           {scopeNote && t(scopeNote) !== scopeNote && <p>{t(scopeNote)}</p>}
           {source && (
-            <p role="status">
-              {source.ready
-                ? t("identity.platformTarget.sourceReady")
-                : t(
-                    source.why === "not_allowed" || source.why === "unknown"
-                      ? `identity.platformTarget.sourceWhy.${source.why}`
-                      : `identity.platformTarget.why.${source.why}`,
-                  )}
+            <p>
+              <output>
+                {source.ready
+                  ? t("identity.platformTarget.sourceReady")
+                  : t(
+                      source.why === "not_allowed" || source.why === "unknown"
+                        ? `identity.platformTarget.sourceWhy.${source.why}`
+                        : `identity.platformTarget.why.${source.why}`,
+                    )}
+              </output>
             </p>
           )}
         </section>
@@ -707,18 +712,20 @@ export function TargetDetail({
             </button>
           </div>
           <p>{t("identity.platformTarget.testNote")}</p>
-          <div role="status" className="id-test-result">
-            {result ? (
-              result.sent ? (
-                t("identity.platformTarget.sent")
+          <div className="id-test-result">
+            <output>
+              {result ? (
+                result.sent ? (
+                  t("identity.platformTarget.sent")
+                ) : (
+                  <span className="ad-error">
+                    {t("identity.platformTarget.notSent", { reason: t(`identity.platformTarget.why.${result.why}`) })}
+                  </span>
+                )
               ) : (
-                <span className="ad-error">
-                  {t("identity.platformTarget.notSent", { reason: t(`identity.platformTarget.why.${result.why}`) })}
-                </span>
-              )
-            ) : (
-              <TestLine tested={target.tested} />
-            )}
+                <TestLine tested={target.tested} />
+              )}
+            </output>
           </div>
         </section>
       )}

@@ -7,22 +7,14 @@ import {
   PRESENTATION_OPERATIONS,
   orderedPresentationOperations,
   validatePresentationOperation,
-  type PresentableKind,
-  type PresentationViewOperation,
 } from "@open-workspace/core/call-presentation";
+import type { PresentableKind, PresentationViewOperation } from "@open-workspace/core/call-presentation";
 import { CollaborationEvent } from "@univerjs-pro/collaboration";
-import { CollaborationSessionService, type CollaborationSession } from "@univerjs-pro/collaboration-client";
+import { CollaborationSessionService } from "@univerjs-pro/collaboration-client";
+import type { CollaborationSession } from "@univerjs-pro/collaboration-client";
 import type { PdfDocumentModel } from "@univerjs-pro/pdfs";
-import {
-  CommandType,
-  ICommandService,
-  IUniverInstanceService,
-  ThemeService,
-  UniverInstanceType,
-  type ICommandInfo,
-  type IExecutionOptions,
-  type Univer,
-} from "@univerjs/core";
+import { CommandType, ICommandService, IUniverInstanceService, ThemeService, UniverInstanceType } from "@univerjs/core";
+import type { ICommandInfo, IExecutionOptions, Univer } from "@univerjs/core";
 import { IRenderManagerService } from "@univerjs/engine-render";
 import type { ILiveShareOperation } from "@univerjs/protocol";
 

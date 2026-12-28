@@ -1,6 +1,7 @@
 import { useSession } from "@open-workspace/client-core/account";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { appById, appName, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
+import { appById, appName, turnedOff } from "@open-workspace/client-core/apps";
+import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { takeFileDraft } from "@open-workspace/client-core/files/draft";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
@@ -58,6 +59,7 @@ import {
   UserMinus,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import type { AnchorResolutionResult } from "@open-workspace/core/anchors";
@@ -91,16 +93,21 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type FormEvent,
 } from "react";
+import type { FormEvent } from "react";
 import { AddMailbox } from "./AddMailbox";
-import { canAddMailbox, mailApi, blobOf, PAGE_SIZE, type MailPageAnswer, type ThreadAnswer } from "./api";
-import AttachmentPreview, { type AttachmentTarget } from "./AttachmentPreview";
-import { Composer, driveCard, type ComposerHandle } from "./Composer";
-import { addressList, attachmentSize, draftsOf, reopenDraftBody, type Draft } from "./drafts";
+import { canAddMailbox, mailApi, blobOf, PAGE_SIZE } from "./api";
+import type { MailPageAnswer, ThreadAnswer } from "./api";
+import AttachmentPreview from "./AttachmentPreview";
+import type { AttachmentTarget } from "./AttachmentPreview";
+import { Composer, driveCard } from "./Composer";
+import type { ComposerHandle } from "./Composer";
+import { addressList, attachmentSize, draftsOf, reopenDraftBody } from "./drafts";
+import type { Draft } from "./drafts";
 import { buildMailParagraphEvidenceTarget } from "./evidence-anchor";
 import { parseMailPartAnchorQuery, resolveMailPartTarget } from "./knowledge-navigation";
-import { ListActions, rowActions, type ListAction } from "./ListActions";
+import { ListActions, rowActions } from "./ListActions";
+import type { ListAction } from "./ListActions";
 import { ListFiles } from "./ListFiles";
 import { MailAiContent, MailAiPanel } from "./MailAiPanel";
 import { ThreadAiTools } from "./MailAiWidgets";
@@ -116,12 +123,14 @@ import {
   MessageBody,
   MessagePreview,
   Original,
-  type MailAnchorHighlight,
 } from "./Reading";
+import type { MailAnchorHighlight } from "./Reading";
 import { mailboxAnswers } from "./scope";
-import { asksSomething, parseSearch, searchText, type SearchQuery } from "./search";
+import { asksSomething, parseSearch, searchText } from "./search";
+import type { SearchQuery } from "./search";
 import { takeSharedMail } from "./sharedMail";
-import { UndoSend, pendingSends, type PendingSend } from "./UndoSend";
+import { UndoSend, pendingSends } from "./UndoSend";
+import type { PendingSend } from "./UndoSend";
 import { fullTime, sentText, whenText } from "./when";
 import "./mail.css";
 import "./list.css";
@@ -508,6 +517,7 @@ function SearchOptions({
   };
   const attachmentWhy = unavailable("hasAttachment");
   return (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The anchored search options must retain native form submission and field validation.
     <form className="ml-options" role="dialog" aria-label={t("mail.web.searchOptions")} onSubmit={submit}>
       {field("from", t("mail.web.from"))}
       {field("to", t("mail.web.to"))}
@@ -1131,11 +1141,11 @@ function Conversation({
       {anchorBanner && (
         <p
           className={`ml-anchor-banner ${anchorBanner.kind}`}
-          role="status"
+
           data-anchor-status={anchorBanner.kind}
           data-anchor-reason={anchorBanner.reason}
         >
-          {anchorBanner.text}
+          <output>{anchorBanner.text}</output>
         </p>
       )}
       {last && assistant?.state === "ready" && (
@@ -1227,11 +1237,11 @@ function Conversation({
           {message.calendarInvite && <CalendarInviteCard mailbox={mailbox.address} invite={message.calendarInvite} />}
           <MessageBody mailbox={mailbox.address} message={message} anchorHighlight={anchorHighlight} />
           {message.cards?.length ? (
-            <div className="ml-cards" role="group" aria-label={t("mail.card.files")}>
+            <fieldset className="ml-cards ow-group" aria-label={t("mail.card.files")}>
               {message.cards.map((card) => (
                 <FileCard key={card.file} card={card} />
               ))}
-            </div>
+            </fieldset>
           ) : null}
           {message.folders.includes("sent") && <Delivery mailbox={mailbox.address} message={message.id} />}
           {message.attachments.some((file) => !shownInline(message, file)) && (
@@ -1369,7 +1379,7 @@ export default function WebMail({ app, route }: AppPageProps) {
   const [anchorResolution, setAnchorResolution] = useState<{ key: string; result?: AnchorResolutionResult }>();
   const [typed, setTyped] = useState(place.view === "search" ? place.query : "");
   const [options, setOptions] = useState(false);
-  const searchPlace = useRef<HTMLDivElement>(null);
+  const searchPlace = useRef<HTMLElement>(null);
   const optionsButton = useRef<HTMLButtonElement>(null);
   const closeOptions = () => {
     setOptions(false);
@@ -1409,6 +1419,7 @@ export default function WebMail({ app, route }: AppPageProps) {
   // Restore the folded width before the first paint, including on return from Chat.
   useLayoutEffect(() => {
     if (inline && foldKey && !window.matchMedia(PHONE_DRAWER).matches)
+      // oxlint-disable-next-line react/set-state-in-effect -- Restore the session drawer width before paint when entering the embedded mailbox.
       setDrawer(sessionStorage.getItem(foldKey) !== "true");
   }, [inline, foldKey]);
   function toggleMenu() {
@@ -1432,15 +1443,18 @@ export default function WebMail({ app, route }: AppPageProps) {
   const openedPanel = useOpenPanel();
   const [aiHost, setAiHost] = useState<{ host: "mail" | "copilot"; target: string; question?: string }>();
   const [draft, setDraft] = useState<Draft>();
-  const [pending, setPending] = useState<PendingSend[]>([]);
-  const [undoId, setUndoId] = useState<string>();
+
   const [restored, setRestored] = useState<{ send: string; error?: string }>();
   const outboxOwner = JSON.stringify([who?.principal?.workspace?.id ?? DEFAULT_WORKSPACE, me]);
   const savedReceipts = useMemo(() => pendingSends(localStorage, outboxOwner), [outboxOwner]);
-  useEffect(() => {
+  const [pending, setPending] = useState<PendingSend[]>(() => savedReceipts.read());
+  const [undoId, setUndoId] = useState<string>();
+  const [pendingOwner, setPendingOwner] = useState(outboxOwner);
+  if (pendingOwner !== outboxOwner) {
+    setPendingOwner(outboxOwner);
     setPending(savedReceipts.read());
     setUndoId(undefined);
-  }, [savedReceipts]);
+  }
   const openingDraft = useRef(0);
   const composer = useRef<ComposerHandle>(null);
   const [notice, setNotice] = useState("");
@@ -1465,7 +1479,7 @@ export default function WebMail({ app, route }: AppPageProps) {
   const drafts = useMemo(() => draftsOf(sessionStorage, me), [me]);
   // E2: the folders' and labels' counts, and the label dialog (made new, or one renamed).
   const [folders, setFolders] = useState<MailFolderList & { mailbox: string }>();
-  const [naming, setNaming] = useState<{ label?: MailLabel; then?: (label: MailLabel) => void }>();
+  const [naming, setNaming] = useState<{ label?: MailLabel; onCreated?: (label: MailLabel) => void }>();
 
   const loadMailboxes = useCallback(() => {
     setProblem("");
@@ -1477,7 +1491,7 @@ export default function WebMail({ app, route }: AppPageProps) {
       (failure) => setProblem(errorText(failure)),
     );
   }, []);
-  useEffect(loadMailboxes, [loadMailboxes]);
+  useEffect(() => scheduleLoad(loadMailboxes), [loadMailboxes]);
 
   // The mailbox in use: the one the address names, else the last one used, else the first. One the person may not
   // use is still asked for, so that the server's refusal is what they see (MAT-02).
@@ -1497,6 +1511,7 @@ export default function WebMail({ app, route }: AppPageProps) {
     new URLSearchParams(splitRouteQuery(route)[1]).get("import") ?? "",
   );
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- The provider redirect must reopen the import dialog after its mailbox loads.
     if (returnedImport && current?.address) setSettingsDialog({ type: "import", mailbox: current.address });
   }, [returnedImport, current?.address]);
   const draftMailbox = draft && mailboxes?.find((entry) => entry.address === draft.from);
@@ -1532,31 +1547,31 @@ export default function WebMail({ app, route }: AppPageProps) {
     },
     [address],
   );
-  useEffect(() => {
-    if (!place.mailbox && address && mailboxes) {
-      const file = takeFileDraft("/mail");
-      if (file && current?.rights.sendAs) void composeRef.current({ subject: file.name, cards: [driveCard(file)] });
-      else if (file) setNotice(t("mail.web.readOnly"));
-      const rawQuery = file ? "" : splitRouteQuery(route)[1];
-      const suffix = rawQuery ? `?${rawQuery}` : "";
-      location.replace(`${routeOf({ ...place, mailbox: address })}${suffix}`);
+
+  const [locationState, setLocationState] = useState({
+    address,
+    view: place.view,
+    query: place.query,
+    label: place.label,
+  });
+  const mailboxChanged = locationState.address !== address;
+  const searchChanged = locationState.view !== place.view || locationState.query !== place.query;
+  const labelChanged = locationState.label !== place.label;
+  if (mailboxChanged || searchChanged || labelChanged) {
+    setLocationState({ address, view: place.view, query: place.query, label: place.label });
+    if (mailboxChanged && address) {
+      setList(undefined);
+      setThread(undefined);
+      setAnchorResolution(undefined);
     }
-  }, [place.mailbox, address, mailboxes, route]);
+    if (mailboxChanged || searchChanged) setTyped(place.view === "search" ? place.query : "");
+    if ((mailboxChanged && address) || searchChanged || labelChanged) setPosition(0);
+  }
   useEffect(() => {
     if (!address) return;
     answers.switchTo(address);
     if (current) localStorage.setItem(`${LAST_MAILBOX}.${me}`, address);
-    setList(undefined);
-    setThread(undefined);
-    setAnchorResolution(undefined);
-    setPosition(0);
   }, [address]);
-  useEffect(() => {
-    setTyped(place.view === "search" ? place.query : "");
-  }, [address, place.view, place.query]);
-  useEffect(() => {
-    setPosition(0);
-  }, [place.view, place.query, place.label]);
 
   const loadList = useCallback(() => {
     if (!address || !mailboxes) return;
@@ -1614,9 +1629,13 @@ export default function WebMail({ app, route }: AppPageProps) {
       );
   }, [address, mailboxes, query, position]);
   // Returning from a conversation reads the current folder even when its live update was missed.
-  useEffect(() => {
-    if (!place.message) loadList();
-  }, [loadList, place.message, folderVersion]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!place.message) loadList();
+      }),
+    [loadList, place.message, folderVersion],
+  );
 
   // E2: each folder's and label's counts, where the provider counts; kept to the mailbox that asked.
   const loadFolders = useCallback(() => {
@@ -1637,7 +1656,7 @@ export default function WebMail({ app, route }: AppPageProps) {
         () => setFolders(undefined),
       );
   }, [address, mailboxes]);
-  useEffect(loadFolders, [loadFolders, folderVersion]);
+  useEffect(() => scheduleLoad(loadFolders), [loadFolders, folderVersion]);
 
   // E2: the mailbox in use is kept watched for new mail while the page is open, and what the live channel tells of
   // it is read again: new mail, and changes made elsewhere, in another tab or by a program.
@@ -1678,7 +1697,7 @@ export default function WebMail({ app, route }: AppPageProps) {
         setFolderVersion((version) => version + 1);
         const visible = placeOf(location.hash);
         if (
-          /\.arrived$/.test(event.type) &&
+          event.type.endsWith(".arrived") &&
           visible.mailbox === address &&
           visible.view === "inbox" &&
           !visible.message
@@ -1689,22 +1708,26 @@ export default function WebMail({ app, route }: AppPageProps) {
     () => setFolderVersion((version) => version + 1),
   );
 
-  useEffect(() => {
-    if (!address || !place.message || !mailboxes) {
-      setThread(undefined);
-      return;
-    }
-    setListProblem("");
-    void answers
-      .ask("thread", address, () => mailApi.thread(address, place.message!))
-      .then(
-        (answer) => {
-          if (!answer) return;
-          setThread(answer.value);
-        },
-        (failure) => setListProblem(errorText(failure)),
-      );
-  }, [address, place.message, mailboxes, threadVersion]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!address || !place.message || !mailboxes) {
+          setThread(undefined);
+          return;
+        }
+        setListProblem("");
+        void answers
+          .ask("thread", address, () => mailApi.thread(address, place.message!))
+          .then(
+            (answer) => {
+              if (!answer) return;
+              setThread(answer.value);
+            },
+            (failure) => setListProblem(errorText(failure)),
+          );
+      }),
+    [address, place.message, mailboxes, threadVersion],
+  );
 
   // Only the conversation the provider returned for this route may describe what is open.
   // Its body and attachments stay in Mail until a reader invokes the authorized thread query.
@@ -1719,48 +1742,52 @@ export default function WebMail({ app, route }: AppPageProps) {
       place.anchorPassageId ?? "",
     ]);
   }, [address, place.message, place.anchor, place.anchorRevision, place.anchorPassageId]);
-  useEffect(() => {
-    if (!anchorRequestKey || !place.message || !mailboxes) {
-      setAnchorResolution(undefined);
-      return;
-    }
-    setAnchorResolution((prev) =>
-      prev?.result &&
-      (prev.result.status === "exact" || prev.result.status === "moved") &&
-      prev.result.resolvedAnchor?.kind === "mailPart" &&
-      prev.result.resolvedAnchor.mailboxId === address &&
-      prev.result.resolvedAnchor.messageId === place.message
-        ? prev
-        : undefined,
-    );
-    let active = true;
-    void resolveMailPartTarget({
-      anchor: place.anchor,
-      revision: place.anchorRevision,
-      passageId: place.anchorPassageId,
-      fallbackMailbox: address,
-      workspace: organization,
-    }).then(
-      (result) => {
-        if (active) setAnchorResolution({ key: anchorRequestKey, result });
-      },
-      () => {
-        if (active) setAnchorResolution({ key: anchorRequestKey, result: undefined });
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [
-    anchorRequestKey,
-    place.message,
-    mailboxes,
-    place.anchor,
-    place.anchorRevision,
-    place.anchorPassageId,
-    address,
-    organization,
-  ]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!anchorRequestKey || !place.message || !mailboxes) {
+          setAnchorResolution(undefined);
+          return;
+        }
+        setAnchorResolution((prev) =>
+          prev?.result &&
+          (prev.result.status === "exact" || prev.result.status === "moved") &&
+          prev.result.resolvedAnchor?.kind === "mailPart" &&
+          prev.result.resolvedAnchor.mailboxId === address &&
+          prev.result.resolvedAnchor.messageId === place.message
+            ? prev
+            : undefined,
+        );
+        let active = true;
+        void resolveMailPartTarget({
+          anchor: place.anchor,
+          revision: place.anchorRevision,
+          passageId: place.anchorPassageId,
+          fallbackMailbox: address,
+          workspace: organization,
+        }).then(
+          (result) => {
+            if (active) setAnchorResolution({ key: anchorRequestKey, result });
+          },
+          () => {
+            if (active) setAnchorResolution({ key: anchorRequestKey, result: undefined });
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [
+      anchorRequestKey,
+      place.message,
+      mailboxes,
+      place.anchor,
+      place.anchorRevision,
+      place.anchorPassageId,
+      address,
+      organization,
+    ],
+  );
 
   const activeAnchorResolution =
     place.message && anchorRequestKey && anchorResolution?.key === anchorRequestKey
@@ -1858,9 +1885,9 @@ export default function WebMail({ app, route }: AppPageProps) {
   const aiPanel = workspaceAssistant
     ? aiHost?.host === "copilot" && openedPanel === "copilot"
     : aiHost?.host === "mail";
-  useEffect(() => {
-    if (!canAsk || !aiPanel) setAiHost(undefined);
-  }, [canAsk, aiPanel]);
+
+  if (aiHost && (!canAsk || !aiPanel)) setAiHost(undefined);
+
   const setMailTool = useCallback(
     (active: boolean, question?: string) => {
       if (!active) {
@@ -1968,6 +1995,7 @@ export default function WebMail({ app, route }: AppPageProps) {
   useEffect(() => {
     const [path, search] = splitRouteQuery(route);
     if (!canAdd || new URLSearchParams(search).get("setup") !== "1") return;
+    // oxlint-disable-next-line react/set-state-in-effect -- Consume the setup deep link before removing it from the browser history.
     setAdding({});
     window.history.replaceState(null, "", "#" + path);
   }, [route, canAdd]);
@@ -2039,7 +2067,20 @@ export default function WebMail({ app, route }: AppPageProps) {
     if (request === openingDraft.current) setDraft(fresh);
   };
   const composeRef = useRef(compose);
-  composeRef.current = compose;
+  useLayoutEffect(() => {
+    composeRef.current = compose;
+  });
+  useEffect(() => {
+    if (!place.mailbox && address && mailboxes) {
+      const file = takeFileDraft("/mail");
+      if (file && current?.rights.sendAs) void composeRef.current({ subject: file.name, cards: [driveCard(file)] });
+      // oxlint-disable-next-line react/set-state-in-effect -- A pending Drive attachment is consumed once on navigation and may require a read-only notice.
+      else if (file) setNotice(t("mail.web.readOnly"));
+      const rawQuery = file ? "" : splitRouteQuery(route)[1];
+      const suffix = rawQuery ? `?${rawQuery}` : "";
+      location.replace(`${routeOf({ ...place, mailbox: address })}${suffix}`);
+    }
+  }, [place.mailbox, address, mailboxes, route]);
   useEffect(() => {
     if ((!composeTo && !composeBlank && !shared) || !current || !current.rights.sendAs) return;
     if (shared) {
@@ -2367,7 +2408,8 @@ export default function WebMail({ app, route }: AppPageProps) {
       </button>
     ),
     barSearch: (
-      <div
+      // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape dismisses search options from both the search box and option controls.
+      <search
         className="ml-search-place"
         ref={searchPlace}
         onKeyDown={(event) => {
@@ -2380,7 +2422,6 @@ export default function WebMail({ app, route }: AppPageProps) {
       >
         <form
           className="ml-search"
-          role="search"
           onSubmit={(event) => {
             event.preventDefault();
             search(parseSearch(typed, readerZone));
@@ -2440,7 +2481,7 @@ export default function WebMail({ app, route }: AppPageProps) {
             onClose={closeOptions}
           />
         )}
-      </div>
+      </search>
     ),
     barActions: (
       <>
@@ -2528,13 +2569,31 @@ export default function WebMail({ app, route }: AppPageProps) {
   const [previewFile, setPreviewFile] = useState<AttachmentTarget>();
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const [acting, setActing] = useState(false);
-  useEffect(() => {
+  const [selectionScope, setSelectionScope] = useState({
+    address,
+    organization,
+    me,
+    message: place.message,
+    query,
+    position,
+  });
+  if (
+    selectionScope.address !== address ||
+    selectionScope.organization !== organization ||
+    selectionScope.me !== me ||
+    selectionScope.message !== place.message ||
+    selectionScope.query !== query ||
+    selectionScope.position !== position
+  ) {
+    setSelectionScope({ address, organization, me, message: place.message, query, position });
     setSelectedRows([]);
     setPreviewFile(undefined);
-  }, [address, organization, me, place.message, query, position]);
+  }
   const listScope = JSON.stringify([organization, me, address, route, position]);
   const activeScope = useRef(listScope);
-  activeScope.current = listScope;
+  useLayoutEffect(() => {
+    activeScope.current = listScope;
+  });
   if (problem)
     return (
       <PageSurface {...mailSurface} className="ml-page" chrome={mailChrome}>
@@ -3077,7 +3136,7 @@ export default function WebMail({ app, route }: AppPageProps) {
                 const made = naming.label
                   ? (await mailApi.renameLabel(address, naming.label.id, name)).label
                   : (await mailApi.createLabel(address, name)).label;
-                naming.then?.(made);
+                naming.onCreated?.(made);
                 loadFolders();
               }}
             />
@@ -3103,12 +3162,12 @@ export default function WebMail({ app, route }: AppPageProps) {
             </div>
           )}
           {notice && (
-            <p className="ml-notice" role="status">
+            <output className="ml-notice">
               {notice}{" "}
               <button type="button" className="ml-text-button" onClick={() => setNotice("")}>
                 {t("mail.web.dismiss")}
               </button>
-            </p>
+            </output>
           )}
           {anchorBanner && !visibleThread && (
             <p
@@ -3157,7 +3216,7 @@ export default function WebMail({ app, route }: AppPageProps) {
               labels={counted?.labels}
               onMove={move}
               onLabel={labelThread}
-              onCreateLabel={() => setNaming({ then: (label) => labelThread(label.id, true) })}
+              onCreateLabel={() => setNaming({ onCreated: (label) => labelThread(label.id, true) })}
             />
           )}
           {!listProblem && !place.message && (

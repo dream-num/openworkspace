@@ -91,12 +91,13 @@ export default function OfficePreview({
         <LoadingBar placement="overlay" label={t("drive.review.loading")} />
       )}
       {passageStatus === "unavailable" && (
-        <p role="status" className="dv-note">
-          {t("drive.citationChanged")}
+        <p className="dv-note">
+          <output>{t("drive.citationChanged")}</output>
         </p>
       )}
       {state === "error" && (
         <div className="dv-card dv-office-error" role="alert" data-testid="drive-office-preview-error">
+          {/* oxlint-disable-next-line react/static-components -- The existing attachment family icon is selected by file type. */}
           <Icon size={48} aria-hidden />
           <strong>{t("drive.preview.officeUnavailable")}</strong>
           <span>

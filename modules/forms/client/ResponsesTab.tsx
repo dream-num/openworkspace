@@ -19,6 +19,7 @@ import {
   Table,
   Trash2,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged, scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type {
@@ -289,7 +290,8 @@ function SummaryPieChart({
   const r = 82;
 
   let accAngle = -Math.PI / 2;
-  const slices = nonZero.map((item) => {
+  const slices: Array<(typeof nonZero)[number] & { frac: number; d: string; lx: number; ly: number }> = [];
+  for (const item of nonZero) {
     const frac = total > 0 ? item.count / total : 0;
     const startAngle = accAngle;
     const sweep = frac * Math.PI * 2;
@@ -304,8 +306,8 @@ function SummaryPieChart({
     const d = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
     const lx = cx + r * 0.62 * Math.cos(midAngle);
     const ly = cy + r * 0.62 * Math.sin(midAngle);
-    return { ...item, frac, d, lx, ly };
-  });
+    slices.push({ ...item, frac, d, lx, ly });
+  }
 
   return (
     <div className="fm-pie-layout">
@@ -406,29 +408,33 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
     }
   };
 
-  useEffect(() => {
-    void loadData();
-  }, [form.id]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadData();
+      }),
+    [form.id],
+  );
 
   const current = responses[selectedIdx];
   const currentQuestion = form.questions[selectedQIdx];
 
-  useEffect(() => {
+  if (useInputsChanged(current?.id, form.questions)) {
     if (!current) {
       setGradeDrafts({});
-      return;
+    } else {
+      const next: Record<string, { points: number; feedback: string }> = {};
+      for (const q of form.questions) {
+        const manual = current.manualGrades?.[q.id];
+        const existing = current.questionGrades?.find((g) => g.questionId === q.id);
+        next[q.id] = {
+          points: manual?.points ?? existing?.pointsEarned ?? 0,
+          feedback: manual?.feedback ?? existing?.feedback ?? "",
+        };
+      }
+      setGradeDrafts(next);
     }
-    const next: Record<string, { points: number; feedback: string }> = {};
-    for (const q of form.questions) {
-      const manual = current.manualGrades?.[q.id];
-      const existing = current.questionGrades?.find((g) => g.questionId === q.id);
-      next[q.id] = {
-        points: manual?.points ?? existing?.pointsEarned ?? 0,
-        feedback: manual?.feedback ?? existing?.feedback ?? "",
-      };
-    }
-    setGradeDrafts(next);
-  }, [current?.id, form.questions]);
+  }
 
   const respondentLabel = (resp: FormResponseView): string => {
     if (resp.respondentName && resp.respondentEmail) return `${resp.respondentName} (${resp.respondentEmail})`;
@@ -656,6 +662,7 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
                   type="checkbox"
                   role="switch"
                   checked={form.publishing.acceptingResponses}
+                  aria-checked={form.publishing.acceptingResponses}
                   disabled={busy}
                   onChange={() => void handleToggleAccepting()}
                 />
@@ -668,11 +675,7 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
           <Info size={16} /> <span>{t("forms.responses.smartTableOneWayHint")}</span>
         </div>
 
-        {notice && (
-          <div className="fm-banner fm-banner-success" role="status">
-            {notice}
-          </div>
-        )}
+        {notice && <output className="fm-banner fm-banner-success">{notice}</output>}
         {error && (
           <div className="fm-banner fm-banner-error" role="alert">
             {error}

@@ -1,6 +1,7 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { UserText } from "@open-workspace/client-core/text";
-import { meetingHighlightsPreview, personalReplyPreview, type WorkspaceRequest } from "@open-workspace/core/request";
+import { meetingHighlightsPreview, personalReplyPreview } from "@open-workspace/core/request";
+import type { WorkspaceRequest } from "@open-workspace/core/request";
 
 export { meetingHighlightsPreview, personalReplyPreview };
 

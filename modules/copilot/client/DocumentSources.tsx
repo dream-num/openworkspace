@@ -1,6 +1,8 @@
 import { useT } from "@open-workspace/client-core/i18n";
-import { isTrashed, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { isTrashed } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { listFiles } from "@open-workspace/client-core/storage";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
 import { useEffect, useState } from "react";
@@ -19,29 +21,33 @@ export function DocumentSources({
   const [files, setFiles] = useState<WorkspaceFile[]>();
   const [error, setError] = useState(false);
   const [query, setQuery] = useState("");
-  useEffect(() => {
-    if (!open) return;
-    let live = true;
-    setError(false);
-    setFiles(undefined);
-    void listFiles().then(
-      (all) => {
-        if (live)
-          setFiles(
-            all.filter(
-              (file) =>
-                file.id !== current && (file.kind === "doc" || file.kind === "smartdoc") && !isTrashed(all, file),
-            ),
-          );
-      },
-      () => {
-        if (live) setError(true);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [open, current]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!open) return;
+        let live = true;
+        setError(false);
+        setFiles(undefined);
+        void listFiles().then(
+          (all) => {
+            if (live)
+              setFiles(
+                all.filter(
+                  (file) =>
+                    file.id !== current && (file.kind === "doc" || file.kind === "smartdoc") && !isTrashed(all, file),
+                ),
+              );
+          },
+          () => {
+            if (live) setError(true);
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [open, current],
+  );
   const shown = files?.filter((file) => file.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   return (
     <details className="cp-doc-sources" onToggle={(event) => setOpen(event.currentTarget.open)}>
@@ -62,7 +68,11 @@ export function DocumentSources({
           ) : !shown ? (
             <LoadingBar label={t("copilot.loading")} />
           ) : (
-            !shown.length && <p role="status">{t("copilot.sources.empty")}</p>
+            !shown.length && (
+              <p>
+                <output>{t("copilot.sources.empty")}</output>
+              </p>
+            )
           )}
           {shown?.map((file) => (
             <label key={file.id}>

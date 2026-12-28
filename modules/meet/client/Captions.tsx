@@ -3,11 +3,13 @@ import { CapabilityRefusal, callCapability, capabilityAvailability } from "@open
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { ClosedCaption, Globe, Volume2, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { ParticipantView } from "@open-workspace/core/call";
 import type { CallLiveMessage, Caption, SpokenInterpretation } from "@open-workspace/core/call-agent";
-import { LIVE_TRANSLATION_LANGUAGES, type CallTranslationState } from "@open-workspace/core/call-translation";
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { LIVE_TRANSLATION_LANGUAGES } from "@open-workspace/core/call-translation";
+import type { CallTranslationState } from "@open-workspace/core/call-translation";
+import { useLayoutEffect, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { AgentFaceOf } from "./AgentTile";
 import { createCaptionStore } from "./call/captions";
 import { Avatar } from "./common";
@@ -94,7 +96,9 @@ export function useCallCaptions(
 ): CallCaptions {
   const t = useT();
   const tRef = useRef(t);
-  tRef.current = t;
+  useLayoutEffect(() => {
+    tRef.current = t;
+  });
   const [store] = useState(() => createCaptionStore());
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -105,9 +109,13 @@ export function useCallCaptions(
   const [interpretationPlaying, setInterpretationPlaying] = useState(false);
 
   const reading = useRef(false);
-  reading.current = on;
+  useLayoutEffect(() => {
+    reading.current = on;
+  });
   const interpreting = useRef(false);
-  interpreting.current = Boolean(translation?.interpretation);
+  useLayoutEffect(() => {
+    interpreting.current = Boolean(translation?.interpretation);
+  });
   const lastPosition = useRef(0);
 
   // Sequential private audio player for machine spoken interpretation (AGH-196).
@@ -126,7 +134,7 @@ export function useCallCaptions(
     setInterpretationPlaying(false);
   }, []);
 
-  const playNext = useCallback(() => {
+  const playNext = useCallback(function playNext() {
     if (activeAudio.current || !interpreting.current) return;
     const next = audioQueue.current.shift();
     if (!next) {
@@ -163,26 +171,30 @@ export function useCallCaptions(
     }
   }, [call, stopAudio]);
 
-  useEffect(() => {
-    if (!call) {
-      setTranslation(undefined);
-      lastPosition.current = 0;
-      playedIds.current.clear();
-      stopAudio();
-      return;
-    }
-    let active = true;
-    void captionsAvailability().then(
-      (reason) => {
-        if (active) setWhy(reason === undefined ? undefined : tRef.current(reason));
-      },
-      () => undefined,
-    );
-    void refreshTranslation();
-    return () => {
-      active = false;
-    };
-  }, [call, refreshTranslation, stopAudio]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!call) {
+          setTranslation(undefined);
+          lastPosition.current = 0;
+          playedIds.current.clear();
+          stopAudio();
+          return;
+        }
+        let active = true;
+        void captionsAvailability().then(
+          (reason) => {
+            if (active) setWhy(reason === undefined ? undefined : tRef.current(reason));
+          },
+          () => undefined,
+        );
+        void refreshTranslation();
+        return () => {
+          active = false;
+        };
+      }),
+    [call, refreshTranslation, stopAudio],
+  );
 
   // A line that was final a while ago goes, as in Google Meet's band.
   useEffect(() => {
@@ -455,6 +467,7 @@ export function CaptionTranslationControl({
         <div
           className="mc-translation-popover"
           id={id}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The caption popover is anchored to the control and its expanded state.
           role="dialog"
           aria-label={t("meet.translation.title")}
           data-testid="caption-translation-popover"
@@ -476,7 +489,7 @@ export function CaptionTranslationControl({
             className="mc-caption-toggle"
             aria-pressed={captions.on}
             disabled={!!why || captions.busy}
-            aria-description={why}
+            aria-describedby={why ? id + "-reason" : undefined}
             onClick={() => {
               void captions.toggle();
               close(true);
@@ -485,7 +498,11 @@ export function CaptionTranslationControl({
             <ClosedCaption size={20} filled={captions.on} />
             {toggleLabel}
           </button>
-          {why && <p className="mc-translation-hint">{why}</p>}
+          {why && (
+            <p id={id + "-reason"} className="mc-translation-hint">
+              {why}
+            </p>
+          )}
           <div className="mc-translation-field">
             <label htmlFor="mc-translation-select">{t("meet.translation.targetLanguage")}</label>
             <SelectControl
@@ -507,8 +524,8 @@ export function CaptionTranslationControl({
               ))}
             </SelectControl>
             {translatorReason && (
-              <p className="mc-translation-why" role="status" data-testid="caption-translation-why">
-                {translatorReason}
+              <p className="mc-translation-why" data-testid="caption-translation-why">
+                <output>{translatorReason}</output>
               </p>
             )}
           </div>
@@ -524,6 +541,7 @@ export function CaptionTranslationControl({
                 data-testid="spoken-interpretation-toggle"
                 aria-label={t("meet.translation.interpretation")}
                 checked={captions.interpretation}
+                aria-checked={captions.interpretation}
                 disabled={
                   captions.translationBusy || (!captions.interpretation && (!speechReady || !captions.language))
                 }
@@ -593,16 +611,16 @@ export function CaptionBand({
             </button>
           )}
           {interpretation && (
-            <span
+            <output
               className="mc-interpretation-badge"
-              role="status"
+
               data-testid="machine-interpretation-badge"
               data-count={interpretationCount ?? 0}
               data-playing={interpretationPlaying ? "true" : "false"}
             >
               <Volume2 size={14} />
               <span>{t("meet.translation.machineBadge")}</span>
-            </span>
+            </output>
           )}
         </div>
       )}

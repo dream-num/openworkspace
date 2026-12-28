@@ -6,7 +6,8 @@ import { displayDate } from "@open-workspace/client-core/model";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Figure, Widget } from "@open-workspace/client-core/widget-kit";
 import { addDays, calendarDays, weekDayOf } from "@open-workspace/intl/time";
-import { agendaDays, gaps, WORKDAY, type AgendaDay, type Gap } from "./agenda";
+import { agendaDays, gaps, WORKDAY } from "./agenda";
+import type { AgendaDay, Gap } from "./agenda";
 import { clock, useAgenda, useAgendaActions, useSampleAgenda } from "./agenda-desk";
 import "./agenda-widget.css";
 

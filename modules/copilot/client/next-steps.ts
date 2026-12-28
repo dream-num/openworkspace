@@ -1,4 +1,5 @@
-import { noticeSteps, stepOperations, type AgentNotice, type NoticeStep } from "@open-workspace/copilot-contracts";
+import { noticeSteps, stepOperations } from "@open-workspace/copilot-contracts";
+import type { AgentNotice, NoticeStep } from "@open-workspace/copilot-contracts";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 

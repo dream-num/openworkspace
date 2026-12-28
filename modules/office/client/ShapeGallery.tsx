@@ -1,5 +1,6 @@
 import type { ShapeTypeEnum } from "@univerjs-pro/engine-shape";
-import { ShapePickerPanel, shapeTypeOptions, type ShapeGroupEnum } from "@univerjs-pro/shape-editor-ui";
+import { ShapePickerPanel, shapeTypeOptions } from "@univerjs-pro/shape-editor-ui";
+import type { ShapeGroupEnum } from "@univerjs-pro/shape-editor-ui";
 import type { Injector } from "@univerjs/core";
 import { connectInjector } from "@univerjs/ui";
 import { useMemo } from "react";
@@ -34,7 +35,9 @@ export function ShapeGallery({
 }) {
   const ConnectedPanel = useMemo(() => connectInjector(ShapePickerPanel, injector), [injector]);
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Keep pointer presses inside the SDK picker from closing its parent menu.
     <div className="office-shape-gallery" onMouseDown={(event) => event.stopPropagation()}>
+      {/* oxlint-disable-next-line react/static-components -- The SDK binds this panel once per injector and useMemo retains its identity. */}
       <ConnectedPanel
         excludeGroups={excludeGroups}
         options={excludeTextBoxes ? nonTextBoxOptions : undefined}

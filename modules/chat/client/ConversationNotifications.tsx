@@ -1,15 +1,12 @@
-import {
-  DEFAULT_NOTIFICATION_PAUSE_MINUTES,
-  notifyLevels,
-  type ConversationView,
-} from "@open-workspace/chat-contracts";
+import { DEFAULT_NOTIFICATION_PAUSE_MINUTES, notifyLevels } from "@open-workspace/chat-contracts";
+import type { ConversationView } from "@open-workspace/chat-contracts";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Bell, BellOff, Clock3 } from "@open-workspace/client-core/ui/icons";
 import { useId, useState } from "react";
 import { chatApi } from "./api";
-import { notificationResumeTime, useNotificationPause } from "./useNotificationPause";
+import { notificationResumeTime, useBeforeDeadline } from "./useNotificationPause";
 
 type Changes = Partial<Pick<ConversationView, "notify" | "muted" | "conversationPausedUntil">>;
 
@@ -36,7 +33,7 @@ export function ConversationNotifications({
   const levels = direct ? (["all", "none"] as const) : notifyLevels;
   const selected = direct && notify === "default" ? "all" : notify;
   const ignoreLabel = t(muted ? "chat.sections.unmute" : "chat.sections.mute");
-  const paused = useNotificationPause(until);
+  const paused = useBeforeDeadline(until);
   const resumeTime = paused && until && !muted ? notificationResumeTime(until, locale) : undefined;
 
   async function save(changes: Changes) {
@@ -59,7 +56,7 @@ export function ConversationNotifications({
   }
 
   const settings = (
-    <div className="ch-notify" role="group" aria-label={t("chat.notifications")} aria-busy={!!pending}>
+    <fieldset className="ow-group ch-notify" aria-label={t("chat.notifications")} aria-busy={!!pending}>
       <div className="ch-notify-line">
         {!menu && (
           <>
@@ -76,6 +73,7 @@ export function ConversationNotifications({
                 value={value}
                 disabled={muted || !!pending}
                 checked={selected === value}
+                // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
                 aria-description={t(`chat.notify.${value}Means`)}
                 onChange={() => void save({ notify: value })}
               />
@@ -88,7 +86,9 @@ export function ConversationNotifications({
       {resumeTime && !menu ? (
         <div className="ch-notify-line ch-notify-pause">
           <Clock3 size={18} />
-          <span role="status">{t("chat.pausedThrough", { time: resumeTime })}</span>
+          <span>
+            <output>{t("chat.pausedThrough", { time: resumeTime })}</output>
+          </span>
           <button
             type="button"
             disabled={!!pending}
@@ -105,6 +105,7 @@ export function ConversationNotifications({
           type="button"
           className="ch-notify-mute"
           aria-label={ignoreLabel}
+          // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
           aria-description={muted ? undefined : t("chat.notify.ignoreHint")}
           disabled={!!pending}
           onClick={(event) => {
@@ -124,7 +125,7 @@ export function ConversationNotifications({
           {error}
         </p>
       )}
-    </div>
+    </fieldset>
   );
   if (!menu) return settings;
   return (

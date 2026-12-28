@@ -3,14 +3,11 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  passwordPolicyKeys,
-  passwordReport,
-  type PasswordPolicy,
-  type PasswordReportRow,
-} from "@open-workspace/core/accounts";
+import { passwordPolicyKeys, passwordReport } from "@open-workspace/core/accounts";
+import type { PasswordPolicy, PasswordReportRow } from "@open-workspace/core/accounts";
 import { useCallback, useEffect, useId, useState } from "react";
 import "./apps.css";
 
@@ -69,9 +66,13 @@ export default function Passwords() {
     });
     setReport(await callCapability(passwordReport.id, {}));
   }, []);
-  useEffect(() => {
-    load().catch((error: unknown) => setFailure(errorText(error)));
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        load().catch((error: unknown) => setFailure(errorText(error)));
+      }),
+    [load],
+  );
 
   async function change(key: string, value: number | boolean) {
     setFailure("");
@@ -116,8 +117,8 @@ export default function Passwords() {
         </p>
       )}
       {saved && !failure && (
-        <p className="ad-message" role="status">
-          {saved}
+        <p className="ad-message">
+          <output>{saved}</output>
         </p>
       )}
       <section className="ad-section" aria-labelledby={`${id}-policy`}>
@@ -175,6 +176,7 @@ export default function Passwords() {
               role="switch"
               disabled={!settings || Boolean(lockedAbove(passwordKeys.strong))}
               checked={settings?.[passwordKeys.strong]?.effective.value !== false}
+              aria-checked={settings?.[passwordKeys.strong]?.effective.value !== false}
               onChange={(event) => void change(passwordKeys.strong, event.target.checked)}
             />
             <span>
@@ -188,6 +190,7 @@ export default function Passwords() {
               role="switch"
               disabled={!settings || Boolean(lockedAbove(passwordKeys.reuse))}
               checked={settings?.[passwordKeys.reuse]?.effective.value === true}
+              aria-checked={settings?.[passwordKeys.reuse]?.effective.value === true}
               onChange={(event) => void change(passwordKeys.reuse, event.target.checked)}
             />
             <span>
@@ -243,6 +246,7 @@ export default function Passwords() {
               role="switch"
               disabled={!settings || Boolean(lockedAbove(passwordKeys.enforceAtNextSignIn))}
               checked={settings?.[passwordKeys.enforceAtNextSignIn]?.effective.value === true}
+              aria-checked={settings?.[passwordKeys.enforceAtNextSignIn]?.effective.value === true}
               onChange={(event) => void change(passwordKeys.enforceAtNextSignIn, event.target.checked)}
             />
             <span>
@@ -268,7 +272,11 @@ export default function Passwords() {
             {page.controls}
           </div>
         )}
-        {term && !page.rows.length && <p role="status">{t("workspace.admin.noMatches")}</p>}
+        {term && !page.rows.length && (
+          <p>
+            <output>{t("workspace.admin.noMatches")}</output>
+          </p>
+        )}
         {report && !report.accounts.length && <p className="ad-message">{t("identity.passwords.none")}</p>}
         {!!page.rows.length && (
           <div className="id-scroll">

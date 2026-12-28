@@ -610,7 +610,7 @@
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
 }
-.ad-choices [role="status"] {
+.ad-choices :is([role="status"], output) {
   display: block;
   padding: 16px 8px;
   text-align: center;

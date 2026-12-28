@@ -33,15 +33,13 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { passageAnchorHref } from "@open-workspace/core/anchors";
 import { groupBusinessEvents } from "@open-workspace/core/groups";
-import {
-  PROJECT_CAPABILITIES,
-  PROJECT_EVENTS,
-  PROJECT_RESOURCE_TYPE,
-  type ProjectRecord,
-  type GoalAdvisorFinding,
-  type GoalReportArtifact,
-  type GoalShareGrantView,
-  type GoalWatch,
+import { PROJECT_CAPABILITIES, PROJECT_EVENTS, PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
+import type {
+  ProjectRecord,
+  GoalAdvisorFinding,
+  GoalReportArtifact,
+  GoalShareGrantView,
+  GoalWatch,
 } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -607,6 +605,7 @@ export function ProjectDashboard({
                 </>
               }
             >
+              {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- The container closes the menu when a child action is activated with mouse or keyboard. */}
               <div className="prj-menu" onClick={() => setActionsOpen(false)}>
                 {actions}
               </div>
@@ -618,12 +617,12 @@ export function ProjectDashboard({
       </header>
 
       {notice && (
-        <p className="dc-status" role="status" data-testid="goal-dashboard-notice" style={{ margin: 0 }}>
+        <output className="dc-status" data-testid="goal-dashboard-notice" style={{ margin: 0 }}>
           {notice}
           <button type="button" aria-label={t("projects.head.dismiss")} onClick={() => setNotice("")}>
             <X size={16} />
           </button>
-        </p>
+        </output>
       )}
       {error && (
         <p className="dc-error" role="alert" data-testid="goal-dashboard-error" style={{ margin: 0 }}>
@@ -632,11 +631,11 @@ export function ProjectDashboard({
       )}
       <CurrentProjectPreferences.Provider value={preferences}>
         <ProjectTabs key={goal.id} title={goal.title} section={section} select={setSection} />
-        <div
+        <section
           className="prj-body"
           key={section}
-          role="region"
           aria-label={goal.title + " · " + t(`projects.nav.${section}`)}
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The project pane must be focusable so keyboard users can scroll its content.
           tabIndex={0}
         >
           {section === "related" && (
@@ -917,7 +916,7 @@ export function ProjectDashboard({
               reload={loadAll}
             />
           )}
-        </div>
+        </section>
       </CurrentProjectPreferences.Provider>
       {editing && (
         <ProjectForm

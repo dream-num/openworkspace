@@ -24,37 +24,32 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { CALL_DEFAULTS } from "@open-workspace/core/call";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import { addDays } from "@open-workspace/intl/time";
-import {
-  Suspense,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
-import { calendarApi, type CalendarView, type EventKind, type TimeInput } from "./api";
+import { Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent, PointerEvent as ReactPointerEvent } from "react";
+import { calendarApi } from "./api";
+import type { CalendarView, EventKind, TimeInput } from "./api";
 import { clock, minuteOf } from "./availability";
 import { createEventMeeting } from "./event-meeting";
 import type { EventSlot } from "./EventAvailability";
 import { EventAvailability } from "./EventAvailability";
 import type { Draft } from "./EventDialog";
-import { EventTimes, GuestList, InviteGroup, invalidMeeting, MeetingLimit } from "./EventFields";
 import {
+  EventTimes,
+  GuestList,
+  InviteGroup,
+  invalidMeeting,
+  MeetingLimit,
   AttachmentField,
   EventSettings,
   eventTimeZones,
-  type EventServices,
-  type EventFiles,
-  type EventOptions,
 } from "./EventFields";
+import type { EventServices, EventFiles, EventOptions } from "./EventFields";
 import { datesText, dateText, wallClockText } from "./format";
-import { anchoredPopoverPosition, quickCreateWidth, repeatChoices, type AnchorRect } from "./layout";
+import { anchoredPopoverPosition, quickCreateWidth, repeatChoices } from "./layout";
+import type { AnchorRect } from "./layout";
 import { AvailabilitySummary, useAvailability } from "./MeetingLanes";
-import { todosApi, type TodoList } from "./todos";
+import { todosApi } from "./todos";
+import type { TodoList } from "./todos";
 
 /*
  * Floating Google Calendar quick-create popover anchored next to the dragged time slot or multi-day selection
@@ -224,6 +219,9 @@ export function QuickCreatePopover({
     };
   }, [floating, anchor]);
 
+  useLayoutEffect(() => {
+    if (floating) titleField.current?.focus();
+  }, [floating]);
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     const node = popoverRef.current;
     if (!node || event.button !== 0 || !event.isPrimary || event.target !== event.currentTarget) return;
@@ -415,7 +413,7 @@ export function QuickCreatePopover({
           className="cal-title-field"
           aria-label={t("calendar.addTitle")}
           placeholder={t("calendar.addTitle")}
-          autoFocus
+
           value={title}
           onChange={(ev) => onTitleChange(ev.target.value)}
         />
@@ -729,6 +727,7 @@ export function QuickCreatePopover({
         <div className="cal-event-dialog cal-quick-popover">{content}</div>
         {Card ? (
           <Suspense fallback={<LoadingBar />}>
+            {/* oxlint-disable-next-line react/static-components -- The availability registry returns the existing module component. */}
             <Card slot={slot} zone={timeZone} guests={guests} select={selectSlot} />
           </Suspense>
         ) : (
@@ -749,6 +748,7 @@ export function QuickCreatePopover({
     return (
       <div
         ref={popoverRef}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The calendar positions and drags this popover relative to its time slot.
         role="dialog"
         aria-labelledby={heading}
         className="cal-floating-popover cal-event-dialog cal-quick-popover"
@@ -764,7 +764,7 @@ export function QuickCreatePopover({
     );
   }
   return (
-    <Modal className="cal-event-dialog cal-quick-popover" labelledBy={heading} onClose={onClose}>
+    <Modal className="cal-event-dialog cal-quick-popover" labelledBy={heading} onClose={onClose} focus={titleField}>
       {content}
     </Modal>
   );

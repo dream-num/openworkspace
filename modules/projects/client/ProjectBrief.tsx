@@ -7,12 +7,8 @@ import { formatWhen } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { ChevronDown, CircleCheck, MessagesSquare, TriangleAlert } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  PROJECT_CAPABILITIES,
-  type ProjectDigest,
-  type ProjectRecord,
-  type ProjectSignal,
-} from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import type { ProjectDigest, ProjectRecord, ProjectSignal } from "@open-workspace/core/projects";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ProjectQuestions } from "./ProjectGraph";
 import "./project-brief.css";

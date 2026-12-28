@@ -78,7 +78,7 @@ function DatePicker({
   const [cursor, setCursor] = useState(date);
   const start = weekStart(cursor.slice(0, 8) + "01", firstDay);
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
-  const grid = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLFieldSetElement>(null);
   useEffect(() => {
     const outside = (e: PointerEvent) => {
       if (!grid.current?.contains(e.target as Node)) close();
@@ -92,10 +92,10 @@ function DatePicker({
     grid.current?.scrollIntoView({ block: "nearest" });
   }, [cursor]);
   return (
-    <div
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Arrow navigation is delegated to the day buttons with a roving tab stop.
+    <fieldset
       ref={grid}
-      className="cs-picker"
-      role="group"
+      className="cs-picker ow-group"
       aria-label={t("calendar.schedule.adjusted")}
       onKeyDown={(event) => {
         const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: 7, ArrowUp: -7 };
@@ -142,7 +142,7 @@ function DatePicker({
           {dateText(day, locale, { day: "numeric" })}
         </Button>
       ))}
-    </div>
+    </fieldset>
   );
 }
 
@@ -214,10 +214,9 @@ export function AdjustedHours({
           />
         );
         return (
-          <div
+          <fieldset
             key={row.date}
-            className="cs-adjustment"
-            role="group"
+            className="cs-adjustment ow-group"
             aria-label={dateText(row.date, locale, { dateStyle: "full" })}
           >
             <div>
@@ -266,7 +265,7 @@ export function AdjustedHours({
                 )
               }
             />
-          </div>
+          </fieldset>
         );
       })}
       <Button

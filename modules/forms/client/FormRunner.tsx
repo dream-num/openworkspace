@@ -14,6 +14,7 @@ import {
   Upload,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   acceptAttributeForExtensions,
@@ -22,19 +23,23 @@ import {
   orderedSectionsOf,
   parsePrefillQuery,
   selectedUploadCategories,
-  type CurrencyAnswer,
-  type FileUploadAnswerItem,
-  type FormAnswers,
-  type FormAnswerValue,
-  type FormQuestion,
-  type FormUploadFileCategoryId,
-  type LineItemsAnswer,
-  type PublicChallengePayload,
-  type PublicChallengeSubmission,
-  type RespondentFormView,
 } from "@open-workspace/forms-contracts";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { formsApi, type FormDepartmentOption, type SubmitResult } from "./api";
+import type {
+  CurrencyAnswer,
+  FileUploadAnswerItem,
+  FormAnswers,
+  FormAnswerValue,
+  FormQuestion,
+  FormUploadFileCategoryId,
+  LineItemsAnswer,
+  PublicChallengePayload,
+  PublicChallengeSubmission,
+  RespondentFormView,
+} from "@open-workspace/forms-contracts";
+import { useEffect, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
+import { formsApi } from "./api";
+import type { FormDepartmentOption, SubmitResult } from "./api";
 import { FormArtwork } from "./FormHeader";
 import { Attachments, Picture, FormMedia, sectionItems } from "./FormMedia";
 import { FormText } from "./FormText";
@@ -117,13 +122,13 @@ export function FormRunner({
   const [challengeAnswer, setChallengeAnswer] = useState("");
   const [submitted, setSubmitted] = useState<SubmitResult | null>(null);
 
-  useEffect(() => {
+  if (useInputsChanged(form.challenge)) {
     setChallenge(form.challenge);
-  }, [form.challenge]);
+  }
 
-  useEffect(() => {
+  if (useInputsChanged(existingResponseId)) {
     setActiveResponseId(existingResponseId);
-  }, [existingResponseId]);
+  }
 
   useEffect(() => {
     if (publicToken) return;
@@ -280,9 +285,9 @@ export function FormRunner({
             <h1 style={{ margin: 0, fontSize: 24 }}>
               <FormText text={form.title} format={form.theme.header?.titleFormat} />
             </h1>
-            <div className="fm-banner fm-banner-success" role="status">
+            <output className="fm-banner fm-banner-success">
               <Check size={16} /> {submitted.confirmationMessage}
-            </div>
+            </output>
             {showGrade && (
               <div className="fm-card" style={{ background: "var(--ow-color-surface-tonal)" }}>
                 <strong>
@@ -981,7 +986,7 @@ function QuestionInputCard({
         <table className="fm-grid-table">
           <thead>
             <tr>
-              <th />
+              <th scope="col" aria-label={q.title} />
               {(q.gridColumns ?? []).map((c) => (
                 <th key={c.id}>{c.label}</th>
               ))}
@@ -999,6 +1004,7 @@ function QuestionInputCard({
                   {(q.gridColumns ?? []).map((c) => (
                     <td key={c.id} style={{ textAlign: "center" }}>
                       <input
+                        aria-label={r.label + " · " + c.label}
                         type="radio"
                         name={`${inputId}-${r.id}`}
                         checked={map[r.label] === c.label}
@@ -1017,7 +1023,7 @@ function QuestionInputCard({
         <table className="fm-grid-table">
           <thead>
             <tr>
-              <th />
+              <th scope="col" aria-label={q.title} />
               {(q.gridColumns ?? []).map((c) => (
                 <th key={c.id}>{c.label}</th>
               ))}
@@ -1038,6 +1044,7 @@ function QuestionInputCard({
                     return (
                       <td key={c.id} style={{ textAlign: "center" }}>
                         <input
+                          aria-label={r.label + " · " + c.label}
                           type="checkbox"
                           checked={checked}
                           onChange={() => {
@@ -1165,7 +1172,7 @@ function LineItemsEditor({
                 </th>
               ))}
             <th style={{ width: "14%", textAlign: "end" }}>{t("forms.lineItems.amount")}</th>
-            <th style={{ width: "40px" }} />
+            <th scope="col" aria-label={t("forms.builder.removeGridRow")} style={{ width: "40px" }} />
           </tr>
         </thead>
         <tbody>
@@ -1176,6 +1183,7 @@ function LineItemsEditor({
                 .map((c) => (
                   <td key={c.id}>
                     <input
+                      aria-label={c.label + " · " + String(idx + 1)}
                       className="fm-input"
                       type={c.type === "text" ? "text" : "number"}
                       value={row[c.id] ?? ""}

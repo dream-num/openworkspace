@@ -8,23 +8,11 @@ import {
   resolveShapeTextHyperLinkObject,
 } from "@univerjs-pro/shape-editor-ui";
 import type { SlideTableObject } from "@univerjs-pro/slides-table-ui";
-import {
-  DocumentDataModel,
-  type IDocumentData,
-  type LocaleService,
-  type HorizontalAlign,
-  type VerticalAlign,
-  type WrapStrategy,
-} from "@univerjs/core";
+import { DocumentDataModel } from "@univerjs/core";
+import type { IDocumentData, LocaleService, HorizontalAlign, VerticalAlign, WrapStrategy } from "@univerjs/core";
 import { findDocRangeNodePositions, getLineBounding, NodePositionConvertToCursor } from "@univerjs/docs-ui";
-import {
-  BaseObject,
-  DocumentSkeleton,
-  DocumentViewModel,
-  Transform,
-  type Scene,
-  type Vector2,
-} from "@univerjs/engine-render";
+import { BaseObject, DocumentSkeleton, DocumentViewModel, Transform } from "@univerjs/engine-render";
+import type { Scene, Vector2 } from "@univerjs/engine-render";
 import { isMentionField } from "./mention-text";
 
 interface ShapeText {

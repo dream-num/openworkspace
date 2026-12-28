@@ -3,7 +3,8 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { ArrowRight, ChevronDown, Link, Plus, Tag, Trash2 } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { mappedKnowledgeFields, type OntologyMapping } from "@open-workspace/core/knowledge";
+import { mappedKnowledgeFields } from "@open-workspace/core/knowledge";
+import type { OntologyMapping } from "@open-workspace/core/knowledge";
 import { useEffect, useId, useState } from "react";
 import { PersonFilter } from "./person-filter";
 
@@ -140,6 +141,7 @@ function Vocabulary({ item, update }: EditProps) {
                 type="checkbox"
                 role="switch"
                 checked={Boolean(item.outside)}
+                aria-checked={Boolean(item.outside)}
                 onChange={(event) =>
                   update({ outside: event.target.checked ? { connectionId: "", recordType: "" } : undefined })
                 }

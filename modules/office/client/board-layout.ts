@@ -8,10 +8,8 @@ import {
   createBoardShapeElement,
   createBoardStickyElement,
   createBoardTextBoxShapeElement,
-  type IBoardConnectorEndpoint,
-  type IBoardData,
-  type IBoardPageElement,
 } from "@univerjs-pro/boards";
+import type { IBoardConnectorEndpoint, IBoardData, IBoardPageElement } from "@univerjs-pro/boards";
 import {
   applyShapeTextStyle,
   applyTextToShapeText,
@@ -21,7 +19,8 @@ import {
 import { BooleanNumber, HorizontalAlign, ImageSourceType, VerticalAlign } from "@univerjs/core";
 import { ink } from "./board-surface.ts";
 import { directionOf } from "./locale";
-import { printedPhoto, type Photograph } from "./starter-photos";
+import { printedPhoto } from "./starter-photos";
+import type { Photograph } from "./starter-photos";
 
 type Side = keyof typeof BoardConnectorSiteBySide;
 

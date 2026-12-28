@@ -3,8 +3,10 @@ import { callCapability as capability } from "@open-workspace/client-core/capabi
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
-import { PeoplePicker, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
+import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
+import type { PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText } from "@open-workspace/client-core/shell";
+import { useInputsChanged, scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
@@ -13,12 +15,14 @@ import {
   retentionApps,
   retentionCapabilities,
   retentionCheckApps,
-  type LegalHold,
-  type RetentionAction,
-  type RetentionApp,
-  type RetentionCheckApp,
-  type RetentionDecision,
-  type RetentionRule,
+} from "@open-workspace/core/retention";
+import type {
+  LegalHold,
+  RetentionAction,
+  RetentionApp,
+  RetentionCheckApp,
+  RetentionDecision,
+  RetentionRule,
 } from "@open-workspace/core/retention";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { PersonFilter } from "./person-filter";
@@ -71,11 +75,25 @@ export default function Retention() {
   const checkRequest = useRef<AbortController | undefined>(undefined);
 
   // A verdict only applies to the inputs, rules and holds used for that request.
-  useEffect(() => {
+  if (
+    useInputsChanged(
+      checkApp,
+      checkResourceId,
+      checkContainerId,
+      checkUserId,
+      checkAgeDays,
+      findingMember,
+      rules,
+      holds,
+    )
+  ) {
     setDecision(undefined);
     setChecking(false);
-    return () => checkRequest.current?.abort();
-  }, [checkApp, checkResourceId, checkContainerId, checkUserId, checkAgeDays, findingMember, rules, holds]);
+  }
+  useEffect(
+    () => () => checkRequest.current?.abort(),
+    [checkApp, checkResourceId, checkContainerId, checkUserId, checkAgeDays, findingMember, rules, holds],
+  );
 
   const formatDate = useCallback(
     (time: number | undefined) => (time ? displayDate(time, locale, { dateStyle: "medium", timeStyle: "short" }) : "—"),
@@ -96,9 +114,13 @@ export default function Retention() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   async function toggleRuleEnabled(rule: RetentionRule) {
     setBusy(true);
@@ -216,8 +238,8 @@ export default function Retention() {
         </p>
       )}
       {notice && !failure && (
-        <p className="ad-message" role="status">
-          {notice}
+        <p className="ad-message">
+          <output>{notice}</output>
         </p>
       )}
 
@@ -263,7 +285,7 @@ export default function Retention() {
                         {rule.enabled ? t("admin.retention.enabled") : t("admin.retention.disabled")}
                       </span>
                     </td>
-                    <td>
+                    <td aria-label={t("admin.retention.col.actions")}>
                       <div className="ret-row-actions">
                         <button
                           type="button"
@@ -442,6 +464,7 @@ export default function Retention() {
             </button>
           </div>
           {decision && (
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The retention verdict groups several paragraphs and applicable rules. Output only permits phrasing content.
             <div className={`ret-verdict ${decision.allowed ? "allowed" : "blocked"}`} role="status">
               <div className="ret-verdict-title">
                 {decision.allowed
@@ -655,6 +678,7 @@ function RuleDialog({
             type="checkbox"
             role="switch"
             checked={enabled}
+            aria-checked={enabled}
             disabled={busy}
             onChange={(event) => setEnabled(event.target.checked)}
           />

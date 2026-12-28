@@ -48,15 +48,19 @@ export function YearGrid({
             aria-label={dateText(first, locale, { month: "long", year: "numeric" })}
           >
             <h2>{dateText(first, locale, { month: "long" })}</h2>
+            {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The calendar partitions its ARIA grid by month outside a native table. */}
             <div className="cal-mini-grid" role="rowgroup">
+              {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This row belongs to the calendar layout grid and cannot be a standalone tr. */}
               <div role="row" className="cal-mini-row">
                 {weekDays.map((day) => (
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The calendar labels its grid columns without a native table.
                   <span role="columnheader" key={day}>
                     {dateText(day, locale, { weekday: "narrow" })}
                   </span>
                 ))}
               </div>
               {Array.from({ length: cells.length / 7 }, (_, week) => (
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This row belongs to the calendar layout grid and cannot be a standalone tr.
                 <div role="row" key={week} className="cal-mini-row">
                   {cells.slice(week * 7, week * 7 + 7).map((day) => {
                     const parsed = parsePlainDate(day);
@@ -65,6 +69,7 @@ export function YearGrid({
                     return (
                       <button
                         key={day}
+                        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The focusable day button is itself a cell of the interactive calendar grid.
                         role="gridcell"
                         type="button"
                         className={`${day === today ? "today" : ""} ${outside ? "outside" : ""} ${hasEvent ? "has-event" : ""}`}
@@ -126,12 +131,12 @@ export function ScheduleView({
   }
 
   return (
-    <div className="cal-schedule" role="list" aria-label={t("calendar.view.schedule")}>
+    <ul className="cal-schedule" aria-label={t("calendar.view.schedule")}>
       {groups.map(({ day, items }) => {
         const parsed = parsePlainDate(day);
         const isToday = day === today;
         return (
-          <section key={day} className="cal-schedule-day" role="listitem">
+          <li key={day} className="cal-schedule-day">
             <div className={`cal-schedule-date ${isToday ? "today" : ""}`}>
               <button
                 type="button"
@@ -166,9 +171,9 @@ export function ScheduleView({
                 );
               })}
             </div>
-          </section>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }

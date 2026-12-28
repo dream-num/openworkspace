@@ -6,7 +6,8 @@ import { Check, Send, Sparkles } from "@open-workspace/client-core/ui/icons";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { AgentPersona } from "@open-workspace/copilot-contracts";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { changeAgent, loadAgent } from "./agent-store";
 import { Answer } from "./Answer";
 import { createConversationStore, running } from "./store";
@@ -118,8 +119,8 @@ export function FirstIdentityConversation({
         ))}
       </div>
       {working && (
-        <p className="cp-thinking" role="status">
-          {t("copilot.thinking")}
+        <p className="cp-thinking">
+          <output>{t("copilot.thinking")}</output>
         </p>
       )}
       {last && !saved && (

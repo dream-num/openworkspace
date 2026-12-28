@@ -1,11 +1,5 @@
-import {
-  CommandType,
-  ICommandService,
-  IUniverInstanceService,
-  UniverInstanceType,
-  type DocumentDataModel,
-  type Injector,
-} from "@univerjs/core";
+import { CommandType, ICommandService, IUniverInstanceService, UniverInstanceType } from "@univerjs/core";
+import type { DocumentDataModel, Injector } from "@univerjs/core";
 import { DocSkeletonManagerService } from "@univerjs/docs";
 import {
   DocBackScrollRenderController,
@@ -13,9 +7,10 @@ import {
   TEXT_RANGE_LAYER_INDEX,
   findDocRangeNodePositions,
   getTextRangeFromCharIndex,
-  type TextRange,
 } from "@univerjs/docs-ui";
-import { IRenderManagerService, Path, type Documents } from "@univerjs/engine-render";
+import type { TextRange } from "@univerjs/docs-ui";
+import { IRenderManagerService, Path } from "@univerjs/engine-render";
+import type { Documents } from "@univerjs/engine-render";
 
 export type ProofreadCategory = "grammar" | "spelling" | "punctuation" | "clarity";
 

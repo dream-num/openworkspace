@@ -26,9 +26,8 @@ import {
   HorizontalAlign,
   IContextService,
   VerticalAlign,
-  type Injector,
-  type Univer,
 } from "@univerjs/core";
+import type { Injector, Univer } from "@univerjs/core";
 import {
   AlignCenterCommand,
   AlignLeftCommand,
@@ -44,7 +43,8 @@ import {
 import { IDrawingManagerService } from "@univerjs/drawing";
 import { IRenderManagerService } from "@univerjs/engine-render";
 import { ICanvasPopupService } from "@univerjs/ui";
-import { blocksText, formatTarget, type FormatKey, type FormatTarget } from "./formatting";
+import { blocksText, formatTarget } from "./formatting";
+import type { FormatKey, FormatTarget } from "./formatting";
 import { lineTools } from "./line-tools";
 import { colorEntry } from "./NativeMenu";
 import type { EditorContext, EditorSession, SelectionFormat } from "./session";

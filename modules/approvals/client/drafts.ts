@@ -1,6 +1,7 @@
 import { currentSession, useSession } from "@open-workspace/client-core/account";
 import { defaultCurrency } from "@open-workspace/client-core/localization";
-import { startCurrency, type ApprovalTemplateView } from "@open-workspace/core/approvals";
+import { startCurrency } from "@open-workspace/core/approvals";
+import type { ApprovalTemplateView } from "@open-workspace/core/approvals";
 
 /** The currency a template's new requests start in, as the server worked it out for this person. */
 export const startOf = (template: ApprovalTemplateView) =>

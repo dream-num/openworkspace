@@ -4,7 +4,8 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { NewMark } from "@open-workspace/client-core/shell";
 import type { StarterGallery } from "@open-workspace/core/document-management";
 import { FORM_KIND, localizeStarter, starterCatalog, templateById } from "@open-workspace/forms-contracts";
-import { use, type CSSProperties } from "react";
+import { use } from "react";
+import type { CSSProperties } from "react";
 import { TemplatePreview } from "./TemplatePreview";
 
 export function TemplateGallery({

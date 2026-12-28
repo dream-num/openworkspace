@@ -1,11 +1,13 @@
-import { appName, notificationFeeds, notificationStream, type AppManifest } from "@open-workspace/client-core/apps";
+import { appName, notificationFeeds, notificationStream } from "@open-workspace/client-core/apps";
+import type { AppManifest } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { ChevronDown, ChevronRight } from "@open-workspace/client-core/ui/icons";
 import { ATTENTION_LIVE_EVENTS } from "@open-workspace/core/attention";
-import { matchesNotification, type NotificationBucket } from "@open-workspace/core/notification";
+import { matchesNotification } from "@open-workspace/core/notification";
+import type { NotificationBucket } from "@open-workspace/core/notification";
 import { useEffect, useState } from "react";
 
 export const notificationEvent = (event: "created" | "read") => `notifications.notification.${event}`;

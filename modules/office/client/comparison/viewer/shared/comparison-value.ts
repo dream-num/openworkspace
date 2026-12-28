@@ -1,5 +1,6 @@
 import type { IUnitComparisonChange } from "../comparison-types.js";
-import { defaultUnitComparisonViewerMessages, type IUnitComparisonViewerMessages } from "../i18n/messages.js";
+import { defaultUnitComparisonViewerMessages } from "../i18n/messages.js";
+import type { IUnitComparisonViewerMessages } from "../i18n/messages.js";
 
 /** Human-readable values shared by the comparison sidebar's change descriptions. */
 export function formatComparisonValue(

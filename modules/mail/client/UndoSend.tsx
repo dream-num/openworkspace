@@ -2,7 +2,7 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
 import type { HeldSend, SendOutcome } from "@open-workspace/mail-contracts";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import { mailApi } from "./api";
 import type { Draft } from "./drafts";
 
@@ -71,9 +71,11 @@ export function UndoSend({
   const [busy, setBusy] = useState(false);
   const [uncertain, setUncertain] = useState(false);
   const actions = useRef({ dismiss, restored, ended, problem });
-  actions.current = { dismiss, restored, ended, problem };
+  useLayoutEffect(() => {
+    actions.current = { dismiss, restored, ended, problem };
+  });
   const { mailbox, receipt } = pending;
-  const expires = useRef(performance.now() + receipt.remainingMs);
+  const [expires] = useState(() => performance.now() + receipt.remainingMs);
   useEffect(() => {
     if (!visible) return;
     function outside(event: Event) {
@@ -86,7 +88,7 @@ export function UndoSend({
     document.addEventListener("click", outside, true);
     document.addEventListener("keydown", key, true);
     window.addEventListener("hashchange", dismiss);
-    const timer = window.setTimeout(() => actions.current.dismiss(), Math.max(0, expires.current - performance.now()));
+    const timer = window.setTimeout(() => actions.current.dismiss(), Math.max(0, expires - performance.now()));
     return () => {
       clearTimeout(timer);
       document.removeEventListener("click", outside, true);
@@ -124,7 +126,7 @@ export function UndoSend({
       }
       if (active) timer = window.setTimeout(check, 1500);
     };
-    timer = window.setTimeout(check, Math.max(0, expires.current - performance.now()));
+    timer = window.setTimeout(check, Math.max(0, expires - performance.now()));
     return () => {
       active = false;
       clearTimeout(timer);
@@ -155,7 +157,7 @@ export function UndoSend({
   if (uncertain && inMailbox)
     return (
       <div className="ml-notice">
-        <span role="status">{t("mail.web.checkDelivery")}</span>
+        <output>{t("mail.web.checkDelivery")}</output>
         <button
           type="button"
           className="ml-text-button"
@@ -179,7 +181,7 @@ export function UndoSend({
   if (!visible) return null;
   return (
     <div className="ml-send-snackbar" ref={bar}>
-      <span role="status">{t("mail.web.sent")}</span>
+      <output>{t("mail.web.sent")}</output>
       <button type="button" className="ml-snackbar-action" onClick={() => void undo()} disabled={busy}>
         {t("mail.web.undo")}
       </button>

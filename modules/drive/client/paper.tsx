@@ -6,7 +6,8 @@ import { ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { uploadIcon, viewerFor } from "@open-workspace/client-core/uploads";
 import { fileTypeOf } from "@open-workspace/core/file-query";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
+import type { ReactNode } from "react";
 
 /*
  * A file as a sheet of paper, for the desk. Its real cover when it has one; otherwise a drawing made from the lines of
@@ -505,6 +506,7 @@ function Drawing({ file, paper }: { file: WorkspaceFile; paper: string }) {
   if (paper === "doc" || paper === "smartdoc" || paper === "pdf")
     return <Prose file={file} tone={tone} callout={paper === "smartdoc"} />;
   const Icon = file.kind === "upload" ? uploadIcon(file) : undefined;
+  // oxlint-disable-next-line react/static-components -- The document cover looks up the static icon for the upload family.
   return <span className="dw-mark">{Icon ? <Icon size={52} /> : <ProductIcon kind={file.kind} size={52} />}</span>;
 }
 

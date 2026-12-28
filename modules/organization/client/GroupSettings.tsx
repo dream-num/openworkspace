@@ -12,10 +12,10 @@ import {
   groupJoinPolicies,
   groupModerationPolicies,
   groupPostPolicies,
-  type GroupDetail,
-  type GroupSettingsValues,
 } from "@open-workspace/core/groups";
-import { useRef, useState, type FormEvent } from "react";
+import type { GroupDetail, GroupSettingsValues } from "@open-workspace/core/groups";
+import { useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { GroupError } from "./GroupActions";
 import { useGroupCard } from "./GroupRoster";
 

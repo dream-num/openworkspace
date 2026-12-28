@@ -1,5 +1,6 @@
 import { useSession } from "@open-workspace/client-core/account";
-import { appById, type AppIdentity, type AppMarkProps } from "@open-workspace/client-core/apps";
+import { appById } from "@open-workspace/client-core/apps";
+import type { AppIdentity, AppMarkProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { WorkspaceSearch } from "@open-workspace/client-core/knowledge";
@@ -8,11 +9,14 @@ import { ChevronDown, Mic, MicOff, Search } from "@open-workspace/client-core/ui
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { listen } from "@open-workspace/client-core/voice";
 import { lectureFileTitle } from "@open-workspace/core/call-presentation";
-import { COPILOT_VOICE_USE, type VoiceState } from "@open-workspace/core/voice";
-import { useCallback, useLayoutEffect, useRef, useState, type ComponentType } from "react";
+import { COPILOT_VOICE_USE } from "@open-workspace/core/voice";
+import type { VoiceState } from "@open-workspace/core/voice";
+import { useCallback, useLayoutEffect, useRef, useState, useId } from "react";
+import type { ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { listenForWakeName } from "./call/wake-name";
-import { MeetingAgentReply, type MeetingRun } from "./MeetingAgentReply";
+import { MeetingAgentReply } from "./MeetingAgentReply";
+import type { MeetingRun } from "./MeetingAgentReply";
 
 type Phase = "off" | "starting" | "listening" | "transcribing";
 
@@ -45,6 +49,7 @@ function Listener({
   const t = useT(),
     session = useSession();
   const workspace = session?.principal?.workspace?.id;
+  const description = useId();
   const [toolsOpen, setToolsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [phase, setPhase] = useState<Phase>("off");
@@ -55,7 +60,9 @@ function Listener({
   const [sending, setSending] = useState(false);
   const [submitted, setSubmitted] = useState<MeetingRun>();
   const picker = useRef(onLectureFile);
-  picker.current = onLectureFile;
+  useLayoutEffect(() => {
+    picker.current = onLectureFile;
+  });
   const latestTurn = useRef(0);
   const forget = useCallback(() => setSubmitted(undefined), []);
   const lease = useRef(0);
@@ -71,9 +78,11 @@ function Listener({
       track.removeEventListener("mute", stop);
     };
   }, [track]);
-  useLayoutEffect(() => {
+  const [toolsAnchor, setToolsAnchor] = useState(anchor);
+  if (toolsAnchor !== anchor) {
+    setToolsAnchor(anchor);
     setToolsOpen(false);
-  }, [anchor]);
+  }
   function stop() {
     ++lease.current;
     listeningName.current = undefined;
@@ -215,7 +224,7 @@ function Listener({
           type="button"
           aria-pressed={enabled}
           disabled={!!hint}
-          aria-description={disclosure}
+          aria-describedby={description}
           onClick={() => {
             setToolsOpen(false);
             if (enabled) stop();
@@ -225,7 +234,7 @@ function Listener({
           {enabled ? <MicOff size={20} /> : <Mic size={20} />}
           {action}
         </button>
-        <p>{hint ?? disclosure}</p>
+        <p id={description}>{hint ?? disclosure}</p>
       </Popover>
       {searchOpen && workspace && identity?.active && (
         <WorkspaceSearch
@@ -239,7 +248,9 @@ function Listener({
         <div className="mc-agent-status" hidden={toolsOpen || searchOpen}>
           {enabled && (
             <>
-              <span role="status">{status}</span>
+              <span>
+                <output>{status}</output>
+              </span>
               <button type="button" className="mc-agent-disclosure" aria-label={action} onClick={stop}>
                 {t("meet.agent.stopNow")}
               </button>

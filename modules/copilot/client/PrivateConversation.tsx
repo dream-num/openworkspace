@@ -5,14 +5,10 @@ import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { Mic, Trash2 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  conversationChanged,
-  copilotSessionRemoved,
-  COPILOT_VOICE_USE,
-  type AgentConversation,
-  type RunSourceSelection,
-} from "@open-workspace/copilot-contracts";
+import { conversationChanged, copilotSessionRemoved, COPILOT_VOICE_USE } from "@open-workspace/copilot-contracts";
+import type { AgentConversation, RunSourceSelection } from "@open-workspace/copilot-contracts";
 import type { VoiceState } from "@open-workspace/core/voice";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useAgent } from "./agent-store";
@@ -159,12 +155,16 @@ export default function PrivateConversation() {
       }
     }
   }, []);
-  useEffect(() => {
-    void load();
-    return () => {
-      ++request.current;
-    };
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+        return () => {
+          ++request.current;
+        };
+      }),
+    [load],
+  );
   useLiveEvents(
     [conversationChanged, copilotSessionRemoved],
     (event) => {

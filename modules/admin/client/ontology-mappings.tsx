@@ -4,12 +4,12 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { BookOpen, Check, History, Layers, Link, Plus, Search } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  type MappingPreview,
-  type OntologyDescription,
-  type OntologyMapping,
-  type OntologyMappingInput,
-  type OntologyMappingState,
+import type {
+  MappingPreview,
+  OntologyDescription,
+  OntologyMapping,
+  OntologyMappingInput,
+  OntologyMappingState,
 } from "@open-workspace/core/knowledge";
 import { useEffect, useRef, useState } from "react";
 import OntologyFields from "./ontology-fields";
@@ -93,25 +93,25 @@ export default function OntologyMappings({
     target.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
     setFocusPending(false);
   }, [focusPending, busy, item]);
-  const handled = useRef<number | undefined>(undefined);
-  useEffect(() => {
-    if (!focusRequest || !state || handled.current === focusRequest.seq) return;
+  const [handled, setHandled] = useState<number>();
+  if (focusRequest && state && handled !== focusRequest.seq) {
     const { createFromSource, kind } = focusRequest;
     const base = createFromSource?.replace(/[^A-Za-z0-9]/g, "") || "custom";
     const id = createFromSource
       ? "org." + (kind === "type" ? base[0].toUpperCase() : base[0].toLowerCase()) + base.slice(1)
       : focusRequest.termId;
     const index = mappings.findIndex((entry) => entry.id === id);
-    if (index < 0 && !createFromSource) return;
-    handled.current = focusRequest.seq;
-    if (index < 0 && createFromSource) {
-      setMappings([...mappings, { id, kind, source: createFromSource, description: "" }]);
-      setReview(undefined);
+    if (index >= 0 || createFromSource) {
+      setHandled(focusRequest.seq);
+      if (index < 0 && createFromSource) {
+        setMappings([...mappings, { id, kind, source: createFromSource, description: "" }]);
+        setReview(undefined);
+      }
+      setSelected(index < 0 ? mappings.length : index);
+      setFilter("");
+      setFocusPending(true);
     }
-    setSelected(index < 0 ? mappings.length : index);
-    setFilter("");
-    setFocusPending(true);
-  }, [focusRequest, state, mappings]);
+  }
   useEffect(() => {
     if (review) reviewRef.current?.focus();
   }, [review]);
@@ -260,7 +260,7 @@ export default function OntologyMappings({
       {state && catalog && (
         <fieldset className="ad-map-frame" disabled={busy}>
           <div className="ad-map-row ad-map-bar">
-            <div className="ad-map-version" role="status">
+            <output className="ad-map-version">
               <span className={pending ? "pending" : state.published ? "" : "empty"}>
                 {!pending && !!state.published && <Check size={16} />}
                 {t(
@@ -274,7 +274,7 @@ export default function OntologyMappings({
                 )}
               </span>
               {t("admin.mappings.revisions", { draft: state.revision, active: state.published })}
-            </div>
+            </output>
             {(item || state.revision || dirty) && (
               <div className="ad-map-tools">
                 <button
@@ -317,7 +317,7 @@ export default function OntologyMappings({
                         type="button"
                         key={index}
                         aria-pressed={index === active}
-                        aria-invalid={invalidStates(entry)}
+                        data-invalid={invalidStates(entry)}
                         onClick={() => setSelected(index)}
                       >
                         <Icon size={18} />
@@ -332,8 +332,8 @@ export default function OntologyMappings({
                     );
                   })}
                   {!visible.length && (
-                    <p className="ad-map-note" role="status">
-                      {t("admin.mappings.noResults")}
+                    <p className="ad-map-note">
+                      <output>{t("admin.mappings.noResults")}</output>
                     </p>
                   )}
                 </div>

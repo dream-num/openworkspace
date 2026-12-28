@@ -1,14 +1,17 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   MAIL_IMPORT_MAX_MAILBOXES,
   MAIL_IMPORT_PRESET_SERVERS,
   parseMailboxMappingCsv,
-  type MailImportJobView,
-  type MailImportProviderPreset,
-  type MailOverview,
-  type MailSecurity,
+} from "@open-workspace/mail-contracts";
+import type {
+  MailImportJobView,
+  MailImportProviderPreset,
+  MailOverview,
+  MailSecurity,
 } from "@open-workspace/mail-contracts";
 import { useCallback, useEffect, useState } from "react";
 import { mailApi } from "./api";
@@ -67,9 +70,13 @@ export function MailImportWizard({ overview }: { overview: MailOverview }) {
     }
   }, []);
 
-  useEffect(() => {
-    void loadJobs();
-  }, [loadJobs]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadJobs();
+      }),
+    [loadJobs],
+  );
 
   function onProviderChange(next: MailImportProviderPreset) {
     setProvider(next);
@@ -344,7 +351,9 @@ export function MailImportWizard({ overview }: { overview: MailOverview }) {
           ))}
           <datalist id="mail-wizard-targets">
             {targets.map((address) => (
-              <option key={address} value={address} />
+              <option key={address} value={address}>
+                {address}
+              </option>
             ))}
           </datalist>
         </div>
@@ -376,8 +385,8 @@ export function MailImportWizard({ overview }: { overview: MailOverview }) {
       </form>
 
       {notice && (
-        <p role="status" className="mail-wizard-notice">
-          {notice}
+        <p className="mail-wizard-notice">
+          <output>{notice}</output>
         </p>
       )}
       {error && (

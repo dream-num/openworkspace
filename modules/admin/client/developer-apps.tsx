@@ -4,12 +4,10 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  developerCapabilities,
-  type OrganizationAppGrant,
-  type OrganizationGrantPage,
-} from "@open-workspace/core/developer";
+import { developerCapabilities } from "@open-workspace/core/developer";
+import type { OrganizationAppGrant, OrganizationGrantPage } from "@open-workspace/core/developer";
 import { useEffect, useState } from "react";
 
 interface Client {
@@ -31,26 +29,33 @@ function AppGrants({ client, workspace, refresh }: { client: Client; workspace: 
   const [busy, setBusy] = useState(true);
   const [failure, setFailure] = useState<string>();
   const [confirm, setConfirm] = useState<OrganizationAppGrant>();
-  useEffect(() => {
-    let current = true;
-    setBusy(true);
-    setFailure(undefined);
-    void callCapability<OrganizationGrantPage>(developerCapabilities.grants.id, { app: client.id, after: page.after })
-      .then((answer) => {
-        if (!current) return;
-        setRows((shown) => (page.after ? [...(shown ?? []), ...answer.grants] : answer.grants));
-        setMore(answer.nextCursor);
-      })
-      .catch((error) => {
-        if (current) setFailure(errorText(error));
-      })
-      .finally(() => {
-        if (current) setBusy(false);
-      });
-    return () => {
-      current = false;
-    };
-  }, [client.id, page]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let current = true;
+        setBusy(true);
+        setFailure(undefined);
+        void callCapability<OrganizationGrantPage>(developerCapabilities.grants.id, {
+          app: client.id,
+          after: page.after,
+        })
+          .then((answer) => {
+            if (!current) return;
+            setRows((shown) => (page.after ? [...(shown ?? []), ...answer.grants] : answer.grants));
+            setMore(answer.nextCursor);
+          })
+          .catch((error) => {
+            if (current) setFailure(errorText(error));
+          })
+          .finally(() => {
+            if (current) setBusy(false);
+          });
+        return () => {
+          current = false;
+        };
+      }),
+    [client.id, page],
+  );
   async function revoke(grant: OrganizationAppGrant) {
     setBusy(true);
     setFailure(undefined);

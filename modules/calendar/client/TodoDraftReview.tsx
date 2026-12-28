@@ -5,7 +5,8 @@ import { workspaceLink } from "@open-workspace/client-core/server";
 import type { PendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { requestPage } from "@open-workspace/core/request";
 import { useEffect, useState } from "react";
-import { todosApi, type Todo } from "./todos";
+import { todosApi } from "./todos";
+import type { Todo } from "./todos";
 
 export function TodoDraftReview({
   todo,
@@ -73,7 +74,11 @@ export function TodoDraftReview({
   const canAsk = todo.canDelegate && expanded;
   return (
     <>
-      {work && <p role="status">{t(`calendar.tasks.draft.${work.state}`)}</p>}
+      {work && (
+        <p>
+          <output>{t(`calendar.tasks.draft.${work.state}`)}</output>
+        </p>
+      )}
       {work?.file && (
         <p>
           <a href={`#/file/${encodeURIComponent(work.file)}`}>{t("calendar.tasks.draft.open")}</a>

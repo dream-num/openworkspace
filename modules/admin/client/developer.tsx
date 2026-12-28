@@ -1,5 +1,6 @@
 import { useSession } from "@open-workspace/client-core/account";
-import { useAdminList, type AdminPageProps } from "@open-workspace/client-core/admin";
+import { useAdminList } from "@open-workspace/client-core/admin";
+import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
@@ -32,10 +33,12 @@ function CapabilityDetails({ entry }: { entry: CatalogEntry }) {
         ))}
       </ul>
       <h3>{t("admin.developer.input")}</h3>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Keyboard users need to scroll the input schema. */}
       <pre tabIndex={0} aria-label={t("admin.developer.input")}>
         {JSON.stringify(entry.input, null, 2)}
       </pre>
       <h3>{t("admin.developer.output")}</h3>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Keyboard users need to scroll the output schema. */}
       <pre tabIndex={0} aria-label={t("admin.developer.output")}>
         {JSON.stringify(entry.output, null, 2)}
       </pre>

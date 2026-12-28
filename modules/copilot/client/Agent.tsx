@@ -11,11 +11,8 @@ import {
   AGENT_NOTE_MAX,
   MEMORY_RULE,
   PROACTIVE_RULE,
-  type AgentFace,
-  type AgentNote,
-  type AgentPersona,
-  type AgentRule,
 } from "@open-workspace/copilot-contracts";
+import type { AgentFace, AgentNote, AgentPersona, AgentRule } from "@open-workspace/copilot-contracts";
 import { useEffect, useState } from "react";
 import { changeAgent, useAgent } from "./agent-store";
 import { AgentFaceView } from "./face";
@@ -45,13 +42,17 @@ export function AgentProfile() {
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
   const fail = (failure: unknown) => setError(failure instanceof Error ? failure.message : String(failure));
-  useEffect(() => {
-    if (agent && !draft) setDraft({ name: agent.name, persona: agent.persona, face: agent.face });
-  }, [agent, draft]);
+  if (agent && !draft) setDraft({ name: agent.name, persona: agent.persona, face: agent.face });
   if (!agent || !draft)
     return (
       <div className="cp-agent">
-        {unread ? <p role="status">{unread}</p> : <LoadingBar label={t("copilot.loading")} />}
+        {unread ? (
+          <p>
+            <output>{unread}</output>
+          </p>
+        ) : (
+          <LoadingBar label={t("copilot.loading")} />
+        )}
       </div>
     );
 
@@ -121,8 +122,8 @@ export function AgentProfile() {
         </div>
         <FaceControls face={draft.face} first={agent.firstFace} onChange={(face) => setDraft({ ...draft, face })} />
         {status && (
-          <p className="cp-outcome" role="status">
-            {status}
+          <p className="cp-outcome">
+            <output>{status}</output>
           </p>
         )}
         <div className="cp-profile-actions">
@@ -177,10 +178,9 @@ export function AgentPolicy({ section }: { section: "permissions" | "background"
     }
   };
   const renderRule = (rule: AgentRule) => (
-    <div
+    <fieldset
       key={rule.key}
-      className="cp-rule"
-      role="group"
+      className="ow-group cp-rule"
       aria-label={t(`copilot.rule.${ruleName(rule.key)}`)}
       data-rule={rule.key}
     >
@@ -219,7 +219,7 @@ export function AgentPolicy({ section }: { section: "permissions" | "background"
           </span>
         )}
       </p>
-    </div>
+    </fieldset>
   );
 
   const proactive = rules?.find((rule) => rule.key === PROACTIVE_RULE);
@@ -263,7 +263,11 @@ export function AgentPolicy({ section }: { section: "permissions" | "background"
                 if (event.key === "Escape") setFilter("");
               }}
             />
-            {query && permissions?.length === 0 && <p role="status">{t("copilot.rules.noMatches")}</p>}
+            {query && permissions?.length === 0 && (
+              <p>
+                <output>{t("copilot.rules.noMatches")}</output>
+              </p>
+            )}
             {permissions?.map(renderRule)}
           </section>
         </>

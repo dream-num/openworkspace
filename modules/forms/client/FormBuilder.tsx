@@ -56,17 +56,20 @@ import {
   questionTypesForField,
   selectedUploadCategories,
   toggleUploadCategory,
-  type EffectiveFormsPolicy,
-  type FormBranchTarget,
-  type FormDefinition,
-  type FormLayoutBlock,
-  type FormQuestion,
-  type FormQuestionType,
-  type FormSection,
-  type FormTheme,
-  type FormUploadFileCategoryId,
 } from "@open-workspace/forms-contracts";
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
+import type {
+  EffectiveFormsPolicy,
+  FormBranchTarget,
+  FormDefinition,
+  FormLayoutBlock,
+  FormQuestion,
+  FormQuestionType,
+  FormSection,
+  FormTheme,
+  FormUploadFileCategoryId,
+} from "@open-workspace/forms-contracts";
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import type { Ref } from "react";
 import { formsApi } from "./api";
 import { artwork } from "./artwork";
 import { ImportDialog, MediaDialog, useQuestionTypeLabel } from "./BuilderDialogs";
@@ -161,10 +164,6 @@ export function FormBuilder({
   const [title, setTitle] = useState(form.title);
   const [description, setDescription] = useState(form.description);
   const header = liveTheme.header;
-  const changeHeader = (patch: FormTheme["header"]) => {
-    onThemeChange({ ...liveTheme, header: { ...header, ...patch } });
-    markDirty();
-  };
   const [sections, setSections] = useState<FormSection[]>(form.sections);
   const [questions, setQuestions] = useState<FormQuestion[]>(form.questions);
   const [activeId, setActive] = useState<string | null>(form.questions[0]?.id ?? null);
@@ -201,6 +200,12 @@ export function FormBuilder({
   const saveInFlightRef = useRef<Promise<boolean> | null>(null);
   const lastSavedThemeRef = useRef(JSON.stringify(form.theme));
 
+  const markDirty = () => {
+    editSeqRef.current += 1;
+    setDirty(true);
+    setError(null);
+    setNotice(null);
+  };
   const orderedSections = [...sections].sort((a, b) => a.order - b.order);
   const column = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLElement>(null);
@@ -260,11 +265,9 @@ export function FormBuilder({
     onDirtyChange?.(dirty, busy);
   }, [dirty, busy, onDirtyChange]);
 
-  const markDirty = () => {
-    editSeqRef.current += 1;
-    setDirty(true);
-    setError(null);
-    setNotice(null);
+  const changeHeader = (patch: FormTheme["header"]) => {
+    onThemeChange({ ...liveTheme, header: { ...header, ...patch } });
+    markDirty();
   };
 
   // Detect live Theme Drawer edits so auto-save persists theme changes automatically.
@@ -672,11 +675,7 @@ export function FormBuilder({
             </div>
           )}
 
-          {notice && (
-            <div className="fm-banner fm-banner-success" role="status">
-              {notice}
-            </div>
-          )}
+          {notice && <output className="fm-banner fm-banner-success">{notice}</output>}
           {error && (
             <div className="fm-banner fm-banner-error" role="alert">
               {error}
@@ -689,6 +688,7 @@ export function FormBuilder({
           const items = itemsBySection[sIdx];
           return (
             <div key={sec.id} className="fm-col" data-section-id={sec.id}>
+              {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Focus on a section field and clicks on its surrounding card both select the section. */}
               <div
                 hidden={activeId !== sec.id && !showSection(sec, orderedSections.length)}
                 onFocus={() => setActiveId(sec.id)}
@@ -811,6 +811,7 @@ export function FormBuilder({
                   if ("kind" in item) {
                     const blk = item;
                     return (
+                      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Focused child controls select the same block as clicks on the card background.
                       <div
                         key={blk.id}
                         className={cardClass}
@@ -1068,12 +1069,13 @@ export function FormBuilder({
                                   role="switch"
                                   disabled={!canEdit}
                                   checked={restrictOn}
+                                  aria-checked={restrictOn}
                                   onChange={(e) => {
                                     const checked = e.target.checked;
                                     setRestrictUploadTypes((prev) => ({ ...prev, [q.id]: checked }));
                                     if (!checked) {
                                       updateQuestion(q.id, {
-                                        validation: { ...(q.validation ?? {}), allowedExtensions: undefined },
+                                        validation: { ...q.validation, allowedExtensions: undefined },
                                       });
                                     }
                                   }}
@@ -1092,7 +1094,7 @@ export function FormBuilder({
                                           onChange={(e) =>
                                             updateQuestion(q.id, {
                                               validation: {
-                                                ...(q.validation ?? {}),
+                                                ...q.validation,
                                                 allowedExtensions: toggleUploadCategory(
                                                   q.validation?.allowedExtensions,
                                                   cat.id,
@@ -1117,7 +1119,7 @@ export function FormBuilder({
                                   value={String(maxFiles)}
                                   onChange={(e) =>
                                     updateQuestion(q.id, {
-                                      validation: { ...(q.validation ?? {}), maxFiles: Number(e.target.value) },
+                                      validation: { ...q.validation, maxFiles: Number(e.target.value) },
                                     })
                                   }
                                 >
@@ -1137,7 +1139,7 @@ export function FormBuilder({
                                   value={String(maxFileSizeMb)}
                                   onChange={(e) =>
                                     updateQuestion(q.id, {
-                                      validation: { ...(q.validation ?? {}), maxFileSizeMb: Number(e.target.value) },
+                                      validation: { ...q.validation, maxFileSizeMb: Number(e.target.value) },
                                     })
                                   }
                                 >
@@ -1436,9 +1438,10 @@ export function FormBuilder({
                                 type="checkbox"
                                 role="switch"
                                 checked={Boolean(q.validation?.requireOnePerRow)}
+                                aria-checked={Boolean(q.validation?.requireOnePerRow)}
                                 onChange={(e) =>
                                   updateQuestion(q.id, {
-                                    validation: { ...(q.validation ?? {}), requireOnePerRow: e.target.checked },
+                                    validation: { ...q.validation, requireOnePerRow: e.target.checked },
                                   })
                                 }
                               />
@@ -1642,7 +1645,7 @@ export function FormBuilder({
                                     onChange={(e) =>
                                       updateQuestion(q.id, {
                                         validation: {
-                                          ...(q.validation ?? {}),
+                                          ...q.validation,
                                           minLength: e.target.value === "" ? undefined : Number(e.target.value),
                                         },
                                       })
@@ -1659,7 +1662,7 @@ export function FormBuilder({
                                     onChange={(e) =>
                                       updateQuestion(q.id, {
                                         validation: {
-                                          ...(q.validation ?? {}),
+                                          ...q.validation,
                                           maxLength: e.target.value === "" ? undefined : Number(e.target.value),
                                         },
                                       })
@@ -1675,7 +1678,7 @@ export function FormBuilder({
                                     onChange={(e) =>
                                       updateQuestion(q.id, {
                                         validation: {
-                                          ...(q.validation ?? {}),
+                                          ...q.validation,
                                           format: (e.target.value || undefined) as "email" | "url" | undefined,
                                         },
                                       })
@@ -1695,7 +1698,7 @@ export function FormBuilder({
                                     value={q.validation?.pattern ?? ""}
                                     onChange={(e) =>
                                       updateQuestion(q.id, {
-                                        validation: { ...(q.validation ?? {}), pattern: e.target.value || undefined },
+                                        validation: { ...q.validation, pattern: e.target.value || undefined },
                                       })
                                     }
                                   />
@@ -1709,7 +1712,7 @@ export function FormBuilder({
                                     onChange={(e) =>
                                       updateQuestion(q.id, {
                                         validation: {
-                                          ...(q.validation ?? {}),
+                                          ...q.validation,
                                           patternMessage: e.target.value || undefined,
                                         },
                                       })
@@ -1729,7 +1732,7 @@ export function FormBuilder({
                                     onChange={(e) =>
                                       updateQuestion(q.id, {
                                         validation: {
-                                          ...(q.validation ?? {}),
+                                          ...q.validation,
                                           min: e.target.value === "" ? undefined : Number(e.target.value),
                                         },
                                       })
@@ -1745,7 +1748,7 @@ export function FormBuilder({
                                     onChange={(e) =>
                                       updateQuestion(q.id, {
                                         validation: {
-                                          ...(q.validation ?? {}),
+                                          ...q.validation,
                                           max: e.target.value === "" ? undefined : Number(e.target.value),
                                         },
                                       })
@@ -1766,7 +1769,7 @@ export function FormBuilder({
                                     onChange={(e) =>
                                       updateQuestion(q.id, {
                                         validation: {
-                                          ...(q.validation ?? {}),
+                                          ...q.validation,
                                           minSelected: e.target.value === "" ? undefined : Number(e.target.value),
                                         },
                                       })
@@ -1783,7 +1786,7 @@ export function FormBuilder({
                                     onChange={(e) =>
                                       updateQuestion(q.id, {
                                         validation: {
-                                          ...(q.validation ?? {}),
+                                          ...q.validation,
                                           maxSelected: e.target.value === "" ? undefined : Number(e.target.value),
                                         },
                                       })
@@ -1804,7 +1807,7 @@ export function FormBuilder({
                                     onChange={(e) =>
                                       updateQuestion(q.id, {
                                         validation: {
-                                          ...(q.validation ?? {}),
+                                          ...q.validation,
                                           minRows: e.target.value === "" ? undefined : Number(e.target.value),
                                         },
                                       })
@@ -1821,7 +1824,7 @@ export function FormBuilder({
                                     onChange={(e) =>
                                       updateQuestion(q.id, {
                                         validation: {
-                                          ...(q.validation ?? {}),
+                                          ...q.validation,
                                           maxRows: e.target.value === "" ? undefined : Number(e.target.value),
                                         },
                                       })
@@ -1841,7 +1844,7 @@ export function FormBuilder({
                                     value={q.validation?.pattern ?? ""}
                                     onChange={(e) =>
                                       updateQuestion(q.id, {
-                                        validation: { ...(q.validation ?? {}), pattern: e.target.value || undefined },
+                                        validation: { ...q.validation, pattern: e.target.value || undefined },
                                       })
                                     }
                                   />
@@ -1855,7 +1858,7 @@ export function FormBuilder({
                                     onChange={(e) =>
                                       updateQuestion(q.id, {
                                         validation: {
-                                          ...(q.validation ?? {}),
+                                          ...q.validation,
                                           patternMessage: e.target.value || undefined,
                                         },
                                       })
@@ -1918,6 +1921,7 @@ export function FormBuilder({
                                 role="switch"
                                 disabled={!canEdit}
                                 checked={Boolean(q.quiz?.manualGrading)}
+                                aria-checked={Boolean(q.quiz?.manualGrading)}
                                 onChange={(e) =>
                                   updateQuestion(q.id, {
                                     quiz: { ...(q.quiz ?? { points: 0 }), manualGrading: e.target.checked },
@@ -2005,6 +2009,7 @@ export function FormBuilder({
                                 type="checkbox"
                                 role="switch"
                                 checked={q.required}
+                                aria-checked={q.required}
                                 onChange={(e) => updateQuestion(q.id, { required: e.target.checked })}
                               />
                             </label>
@@ -2023,6 +2028,7 @@ export function FormBuilder({
                                   type="checkbox"
                                   role="switch"
                                   checked={showDescription}
+                                  aria-checked={showDescription}
                                   onChange={() => setDescriptions((prev) => ({ ...prev, [q.id]: !showDescription }))}
                                 />
                               </label>
@@ -2033,6 +2039,7 @@ export function FormBuilder({
                                     type="checkbox"
                                     role="switch"
                                     checked={valOpen}
+                                    aria-checked={valOpen}
                                     onChange={() => setOpenValidation((prev) => ({ ...prev, [q.id]: !valOpen }))}
                                   />
                                 </label>
@@ -2044,6 +2051,7 @@ export function FormBuilder({
                                     type="checkbox"
                                     role="switch"
                                     checked={showBranches}
+                                    aria-checked={showBranches}
                                     onChange={() => setBranches((prev) => ({ ...prev, [q.id]: !showBranches }))}
                                   />
                                 </label>
@@ -2055,6 +2063,7 @@ export function FormBuilder({
                                     type="checkbox"
                                     role="switch"
                                     checked={Boolean(q.includeTime)}
+                                    aria-checked={Boolean(q.includeTime)}
                                     onChange={(e) => updateQuestion(q.id, { includeTime: e.target.checked })}
                                   />
                                 </label>
@@ -2066,6 +2075,7 @@ export function FormBuilder({
                                     type="checkbox"
                                     role="switch"
                                     checked={Boolean(q.shuffleOptions)}
+                                    aria-checked={Boolean(q.shuffleOptions)}
                                     onChange={(e) => updateQuestion(q.id, { shuffleOptions: e.target.checked })}
                                   />
                                 </label>

@@ -4,17 +4,10 @@ import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { ArrowLeft, Check, ChevronDown, ShieldCheck, Users } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  adminPrivilegeIds,
-  type AdminRoleAssignment,
-  type AdminPrivilegeDefinition,
-} from "@open-workspace/core/admin-roles";
-import {
-  delegatableAdminPrivileges,
-  DEFAULT_DEPARTMENT_ADMIN_ROLE,
-  type AdminScope,
-  type Department,
-} from "@open-workspace/core/departments";
+import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
+import type { AdminRoleAssignment, AdminPrivilegeDefinition } from "@open-workspace/core/admin-roles";
+import { delegatableAdminPrivileges, DEFAULT_DEPARTMENT_ADMIN_ROLE } from "@open-workspace/core/departments";
+import type { AdminScope, Department } from "@open-workspace/core/departments";
 import type { Member } from "@open-workspace/core/organization";
 import { useHandover } from "./FormerMembers";
 import { adminRoleText, privilegeName, useDate, useReader, useRoleName } from "./shared";

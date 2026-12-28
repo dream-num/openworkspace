@@ -2,10 +2,11 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import type { EditorEvents, EditorModule } from "@open-workspace/client-core/editor/session";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { isPresentableKind } from "@open-workspace/core/call-presentation";
-import { officeReviewCapabilities, type DocumentReviewSetting } from "@open-workspace/core/office-review";
+import { officeReviewCapabilities } from "@open-workspace/core/office-review";
+import type { DocumentReviewSetting } from "@open-workspace/core/office-review";
 import { CommandType } from "@univerjs/core";
 import { DISABLE_AUTO_FOCUS_KEY } from "@univerjs/ui";
-import { createElement, Fragment, useEffect, useRef } from "react";
+import { useLayoutEffect, createElement, Fragment, useEffect, useRef } from "react";
 import { agentApp } from "./agent-page";
 import { watchCommentMenus } from "./comment-menus";
 import { comparisonOf } from "./compare";
@@ -20,7 +21,9 @@ import "./review.css";
 // Only the live editor consumes review links. Previews also mount editors, including the merge preview itself.
 function ComparisonLink({ file, openDialog }: Parameters<NonNullable<EditorSession["overlay"]>>[0]) {
   const open = useRef(openDialog);
-  open.current = openDialog;
+  useLayoutEffect(() => {
+    open.current = openDialog;
+  });
   useEffect(() => {
     let alive = true;
     const show = async () => {

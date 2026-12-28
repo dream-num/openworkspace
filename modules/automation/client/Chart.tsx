@@ -17,22 +17,16 @@ import {
   DATA_SYNC_STEP,
 } from "@open-workspace/automation-contracts/data-sync";
 import { decisionSteps, durationParts, waitUntilStep } from "@open-workspace/automation-contracts/durable";
-import { isExpression, piecesOf, type Reference } from "@open-workspace/automation-contracts/expression";
+import { isExpression, piecesOf } from "@open-workspace/automation-contracts/expression";
+import type { Reference } from "@open-workspace/automation-contracts/expression";
 import {
   INCOMING_WEBHOOK_STARTER_KEY,
   startsOnIncomingWebhook,
 } from "@open-workspace/automation-contracts/incoming-webhooks";
 import { AGENT_STEP, agentStarterOf } from "@open-workspace/automation-contracts/judgment";
 import { ADD_RECORD, tableSteps } from "@open-workspace/automation-contracts/tables";
-import {
-  escapePointer,
-  listFilterOf,
-  readFlow,
-  slotOf,
-  walk,
-  type FlowNode,
-  type Slot,
-} from "@open-workspace/automation-contracts/tree";
+import { escapePointer, listFilterOf, readFlow, slotOf, walk } from "@open-workspace/automation-contracts/tree";
+import type { FlowNode, Slot } from "@open-workspace/automation-contracts/tree";
 import { appName } from "@open-workspace/client-core/apps";
 import { capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -56,14 +50,18 @@ import {
   Repeat,
   ShieldCheck,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { officeJobCapabilities } from "@open-workspace/core/office-jobs";
 import { chatFlowSend } from "@open-workspace/core/recipient";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { api, sharedSqlTargets, useLoaded } from "./api";
-import { operatorLabels, readCondition, readRules, type Condition, type RuleGroup } from "./conditions";
+import { operatorLabels, readCondition, readRules } from "./conditions";
+import type { Condition, RuleGroup } from "./conditions";
 import { driveAttachments, driveLabel, driveTarget } from "./drive-fields";
 import { callMark, MarkIcon, moduleLabel, starterMark } from "./FlowMarks";
-import { displayProperties, eventName, inputChoices, inputOption, inputText, type InputSchema } from "./labels";
+import { displayProperties, eventName, inputChoices, inputOption, inputText } from "./labels";
+import type { InputSchema } from "./labels";
 
 /*
  * The flowchart (FLW-011, decision 0034): drawn from the definition's tree, top to bottom, the starter first, each step
@@ -356,7 +354,7 @@ export function Chart(props: ChartProps) {
   const selected = props.selected;
   const highlighted = props.inserting ? undefined : selected;
   const running = Boolean(props.steps);
-  useEffect(() => {
+  if (useInputsChanged(selected, running)) {
     if (running) {
       setFocus(undefined);
       setFolded(new Set());
@@ -365,7 +363,7 @@ export function Chart(props: ChartProps) {
         if (!current.size) return current;
         return new Set([...current].filter((pointer) => !selected.startsWith(pointer + "/")));
       });
-  }, [selected, running]);
+  }
   const requested = branches.find((branch) => branch.pointer === focus);
   const parents = selected ? trail(selected) : [];
   const active = requested && (!selected || prefixOf(requested.pointer, selected)) ? requested : undefined;
@@ -751,9 +749,8 @@ export function Chart(props: ChartProps) {
                 <ChevronRight size={16} />
               </button>
             ) : open ? (
-              <div
-                className={`fl-paths${multiple ? " multiple" : ""}${nested ? " nested" : ""}`}
-                role="group"
+              <fieldset
+                className={`ow-group fl-paths${multiple ? " multiple" : ""}${nested ? " nested" : ""}`}
                 aria-label={t("flows.chart.paths")}
               >
                 {node.paths.map((path, index) => (
@@ -776,7 +773,7 @@ export function Chart(props: ChartProps) {
                     <ol className="fl-seq">{sequence(path.steps, path.sequence)}</ol>
                   </section>
                 ))}
-              </div>
+              </fieldset>
             ) : (
               <p className="fl-folded">
                 {t("flows.chart.folded", { count: node.paths.reduce((sum, path) => sum + path.steps.length, 0) })}
@@ -918,6 +915,7 @@ export function Chart(props: ChartProps) {
             ))}
           </nav>
         </li>
+        {/* oxlint-disable-next-line react/refs -- The branch renderer passes navigation callbacks that focus the chart only on activation. */}
         <li className="fl-node fl-branch">{draw(focused)}</li>
       </ol>
     );

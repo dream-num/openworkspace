@@ -1,5 +1,7 @@
-import { EVERYONE, type Mention } from "@open-workspace/chat-contracts/text";
-import { isMentionRef, type MentionRef } from "@open-workspace/core/mention";
+import { EVERYONE } from "@open-workspace/chat-contracts/text";
+import type { Mention } from "@open-workspace/chat-contracts/text";
+import { isMentionRef } from "@open-workspace/core/mention";
+import type { MentionRef } from "@open-workspace/core/mention";
 
 /** A missing reference identifies an explicit choice of Everyone. Positions are textarea (UTF-16) offsets. */
 export interface PickedMention {

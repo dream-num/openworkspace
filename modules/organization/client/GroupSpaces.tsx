@@ -228,7 +228,13 @@ function SpaceLinks({ group, initial }: { group: Group; initial?: string }) {
           </button>
         )}
       </div>
-      {notice ? <p role="status">{notice}</p> : !rooms && !error && <LoadingBar label={t("organization.loading")} />}
+      {notice ? (
+        <p>
+          <output>{notice}</output>
+        </p>
+      ) : (
+        !rooms && !error && <LoadingBar label={t("organization.loading")} />
+      )}
       {!plan &&
         rooms
           ?.filter((room) => room.link)

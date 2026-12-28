@@ -1,11 +1,14 @@
 import { gridTarget, PickerCard, PickerSearch, PickerTypes } from "@open-workspace/client-core/files/PickerControls";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import { displayDateFormatter, formatWhen, trashedIds, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { displayDateFormatter, formatWhen, trashedIds } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { routes } from "@open-workspace/core/api";
-import { isPresentableKind, presentableKinds, type PresentableKind } from "@open-workspace/core/call-presentation";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { isPresentableKind, presentableKinds } from "@open-workspace/core/call-presentation";
+import type { PresentableKind } from "@open-workspace/core/call-presentation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent, RefObject } from "react";
 import { matchingFiles } from "./presentation-helpers";
 
 const FILES_PER_BATCH = 24;
@@ -44,9 +47,13 @@ export function PresentationFiles({ search, initialTitle, selected, disabled, on
     }
     return repeated;
   }, [matches]);
+  const [cursorMatches, setCursorMatches] = useState(matches);
+  if (cursorMatches !== matches) {
+    setCursorMatches(matches);
+    setCursor(undefined);
+  }
   useEffect(() => {
     if (list.current) list.current.scrollTop = 0;
-    setCursor(undefined);
   }, [matches]);
   useEffect(() => {
     if (selected && !matches?.some((file) => file.id === selected)) onSelect(undefined);
@@ -117,13 +124,15 @@ export function PresentationFiles({ search, initialTitle, selected, disabled, on
       )}
       {!files && !failed && <LoadingBar label={t("meet.present.loadingFiles")} />}
       {files && files.length === 0 && (
-        <p className="mc-present-dialog-empty" role="status">
-          {t("meet.present.noFiles")}
+        <p className="mc-present-dialog-empty">
+          <output>{t("meet.present.noFiles")}</output>
         </p>
       )}
       {!!files?.length && !matches?.length && (
         <div className="mc-present-dialog-empty">
-          <p role="status">{t("meet.present.noMatch")}</p>
+          <p>
+            <output>{t("meet.present.noMatch")}</output>
+          </p>
           <Button
             onClick={() => {
               setQuery("");

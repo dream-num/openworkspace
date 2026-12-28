@@ -1,5 +1,6 @@
 import { useSession } from "@open-workspace/client-core/account";
-import { describe, kindById, type WidgetProps } from "@open-workspace/client-core/apps";
+import { describe, kindById } from "@open-workspace/client-core/apps";
+import type { WidgetProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import {
   useMinute,
@@ -9,16 +10,8 @@ import {
   WidgetWaiting,
 } from "@open-workspace/client-core/desk";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
-import {
-  can,
-  formatWhen,
-  isContainer,
-  isDocument,
-  isMine,
-  trashedIds,
-  type Kind,
-  type WorkspaceFile,
-} from "@open-workspace/client-core/model";
+import { can, formatWhen, isContainer, isDocument, isMine, trashedIds } from "@open-workspace/client-core/model";
+import type { Kind, WorkspaceFile } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { filePath, ProductIcon } from "@open-workspace/client-core/shell";
 import { createFile, listFiles, markFreshFile, updateFile } from "@open-workspace/client-core/storage";
@@ -28,7 +21,8 @@ import { Pencil, ProgressActivity, Star, StarFilled } from "@open-workspace/clie
 import { EditableText, Widget } from "@open-workspace/client-core/widget-kit";
 import type { CreationPolicy } from "@open-workspace/core/document-management";
 import type { FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
-import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { fileLabel } from "./FileName";
 import { Paper, paperHue, paperOf } from "./paper";
 import "./recent-widget.css";
@@ -48,7 +42,7 @@ const touched = (file: WorkspaceFile) => Math.max(file.openedAt ?? 0, isMine(fil
 const HOUR = 3600000;
 const lines = (...text: string[]) => text.join("\n");
 
-function useSample(preview?: true): Recent | undefined {
+function useSample(clock: number, preview?: true): Recent | undefined {
   const t = useT();
   return useMemo(() => {
     if (!preview) return;
@@ -65,14 +59,14 @@ function useSample(preview?: true): Recent | undefined {
       name,
       parentId: null,
       createdAt: 0,
-      modifiedAt: Date.now() - hours * HOUR,
+      modifiedAt: clock - hours * HOUR,
       preview: text && lines(name, text),
       ...more,
     });
     const row = (...cells: (string | number)[]) => cells.join("\t");
     return {
       kinds: NEW,
-      changed: { id: "sample-person", name: t("drive.desk.sample.person"), at: Date.now() - HOUR },
+      changed: { id: "sample-person", name: t("drive.desk.sample.person"), at: clock - HOUR },
       files: [
         file("sample-a", "doc", t("drive.desk.sample.scope"), 1, t("drive.desk.sample.scopeText")),
         file(
@@ -98,7 +92,7 @@ function useSample(preview?: true): Recent | undefined {
         file("sample-f", "base", t("drive.desk.sample.suppliers"), 40),
       ],
     };
-  }, [preview, t]);
+  }, [clock, preview, t]);
 }
 
 /** The files a person last worked on, as the papers they are. */
@@ -106,8 +100,8 @@ export default function RecentWidget({ size, compact, preview }: WidgetProps) {
   const t = useT();
   const locale = useLocale();
   const me = useSession()?.principal?.user.id;
-  useMinute();
-  const sample = useSample(preview);
+  const clock = useMinute();
+  const sample = useSample(clock, preview);
   // A star or a new name counts as a change, and would send the page away from under the hand. It stays until a file is opened.
   const held = useRef<{ ids: string[]; at: number }>(undefined);
   const load = useCallback(
@@ -209,9 +203,10 @@ export default function RecentWidget({ size, compact, preview }: WidgetProps) {
           <a
             className="dw-open"
             {...to(file)}
-            {...(bare
-              ? { tabIndex: -1, "aria-hidden": true }
-              : { "aria-label": t("drive.desk.open", { name: label }), title: label })}
+            tabIndex={bare ? -1 : undefined}
+            aria-hidden={bare || undefined}
+            aria-label={bare ? undefined : t("drive.desk.open", { name: label })}
+            title={bare ? undefined : label}
           />
         )}
         {!bare && (
@@ -303,7 +298,7 @@ export default function RecentWidget({ size, compact, preview }: WidgetProps) {
         <div className="dw-wall" data-count={shown.length}>
           {shown.map((file, index) => page(file, { read: !index && !compact ? 3 : undefined, tools: true }))}
           {data.kinds.length > 0 && (
-            <div className="dw-new" role="group" aria-label={t("drive.desk.make")}>
+            <fieldset className="ow-group dw-new" aria-label={t("drive.desk.make")}>
               <span className="wk-note" aria-hidden>
                 {t("drive.new")}
               </span>
@@ -323,7 +318,7 @@ export default function RecentWidget({ size, compact, preview }: WidgetProps) {
                   <span className="wk-text">{describe(kind).label}</span>
                 </button>
               ))}
-            </div>
+            </fieldset>
           )}
         </div>
       </Widget>

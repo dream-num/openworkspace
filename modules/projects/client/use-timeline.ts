@@ -3,7 +3,8 @@ import type { ProjectRecord } from "@open-workspace/core/projects";
 import { addDays, calendarDays, daysBetween } from "@open-workspace/intl/time";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { projectTimeline, timelineWindow } from "./project-month";
-import { scheduledItems, timelineOccurrences, type ProjectItem, type ProjectRow } from "./project-sources";
+import { scheduledItems, timelineOccurrences } from "./project-sources";
+import type { ProjectItem, ProjectRow } from "./project-sources";
 
 export const rowHeight = 46;
 export const columnWidths = [26, 36, 55, 86];

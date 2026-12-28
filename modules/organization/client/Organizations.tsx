@@ -69,8 +69,8 @@ export default function Organizations() {
         </div>
       )}
       {organizations.answer && !page.rows.length && term && (
-        <p className="ad-message" role="status">
-          {t("workspace.admin.noMatches")}
+        <p className="ad-message">
+          <output>{t("workspace.admin.noMatches")}</output>
         </p>
       )}
       {organizations.answer && page.rows.length > 0 && (

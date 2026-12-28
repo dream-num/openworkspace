@@ -10,7 +10,8 @@ import { FALLBACK_LANGUAGE } from "@open-workspace/core/localization";
 import { useState } from "react";
 import { api, useLoaded } from "./api";
 import { CapabilityPicker, useShortcuts } from "./CapabilityPicker";
-import { describeFlow, taskFor, types, type Entry } from "./discovery";
+import { describeFlow, taskFor, types } from "./discovery";
+import type { Entry } from "./discovery";
 import { emptyFlow, open } from "./Home";
 import { actionDescription, availabilityHint, eventDetails } from "./labels";
 

@@ -6,8 +6,10 @@ import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { ArrowLeft, ExternalLink, Lock, X } from "@open-workspace/client-core/ui/icons";
-import { useRef, useState, type ReactNode } from "react";
-import { FileApprovalsPanel, type FileApprovalsPanelProps } from "./FileApprovalsPanel";
+import { useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { FileApprovalsPanel } from "./FileApprovalsPanel";
+import type { FileApprovalsPanelProps } from "./FileApprovalsPanel";
 import { reviewPath } from "./review-content";
 import ReviewFiles, { ReviewDeck } from "./ReviewFiles";
 

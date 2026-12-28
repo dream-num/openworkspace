@@ -1,9 +1,5 @@
-import {
-  NAVIGATION_SEPARATOR,
-  type NavigationArrangement,
-  type NavigationEntry,
-  type NavigationPlace,
-} from "@open-workspace/client-core/navigation";
+import { NAVIGATION_SEPARATOR } from "@open-workspace/client-core/navigation";
+import type { NavigationArrangement, NavigationEntry, NavigationPlace } from "@open-workspace/client-core/navigation";
 
 /** Joins non-empty groups of ids with a separator between each pair. */
 const separated = (groups: readonly (readonly string[])[]): NavigationArrangement =>

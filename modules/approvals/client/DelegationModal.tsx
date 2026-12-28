@@ -7,15 +7,16 @@ import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { savedStarterText } from "@open-workspace/core/approval-starters";
-import type { ApprovalCover } from "@open-workspace/core/approvals";
-import {
-  limitCurrency,
-  type ApprovalAgentDelegationView,
-  type ApprovalDelegateView,
-  type ApprovalTemplateView,
+import type {
+  ApprovalCover,
+  ApprovalAgentDelegationView,
+  ApprovalDelegateView,
+  ApprovalTemplateView,
 } from "@open-workspace/core/approvals";
+import { limitCurrency } from "@open-workspace/core/approvals";
 import { addDays, createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
 import { useEffect, useId, useState } from "react";
 import { approvalsApi } from "./api";
@@ -80,9 +81,13 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
     }
   }
 
-  useEffect(() => {
-    void load();
-  }, []);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [],
+  );
 
   async function saveAway() {
     if (!delegatePick) return;

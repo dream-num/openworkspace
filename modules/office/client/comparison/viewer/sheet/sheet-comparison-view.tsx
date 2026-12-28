@@ -2,23 +2,27 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { BookOpen, ChevronRight, Sigma as FunctionSquare, Table as Table2 } from "@open-workspace/client-core/ui/icons";
 import type { IWorkbookData } from "@univerjs/core";
 // Adapted for Open Workspace to use the installed Material Symbols.
-import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { useMemo, useState } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { structuralDiffItemsFromContext } from "../comparison-presentation.js";
-import type { IUnitComparisonResult as UnitComparisonContext } from "../comparison-types.js";
-import type { UnitComparisonUniverFactory } from "../comparison-types.js";
-import { useUnitComparisonViewerMessages, type IUnitComparisonViewerMessages } from "../i18n/messages.js";
+import type {
+  IUnitComparisonResult as UnitComparisonContext,
+  UnitComparisonUniverFactory,
+} from "../comparison-types.js";
+import { useUnitComparisonViewerMessages } from "../i18n/messages.js";
+import type { IUnitComparisonViewerMessages } from "../i18n/messages.js";
 import { formatComparisonValue } from "../shared/comparison-value.js";
 import { DiffSidebarCollapseButton, DiffSidebarRail } from "../shared/diff-sidebar-rail.js";
 import { ComparisonPageTabs } from "../shared/scope-tabs.js";
 import { shouldClearDiffSidebarSelection } from "../shared/sidebar-selection.js";
 import { useEnsureSelectedDiffVisible } from "../shared/use-ensure-selected-diff-visible.js";
 import { cn } from "../ui/cn.js";
-import {
-  ReadonlyUniverWorkbookView,
-  type ReadonlyWorkbookControlledScroll,
-  type ReadonlyWorkbookControlledSelection,
-  type ReadonlyWorkbookScrollPayload,
-  type ReadonlyWorkbookSelectionPayload,
+import { ReadonlyUniverWorkbookView } from "./readonly-workbook-pane.js";
+import type {
+  ReadonlyWorkbookControlledScroll,
+  ReadonlyWorkbookControlledSelection,
+  ReadonlyWorkbookScrollPayload,
+  ReadonlyWorkbookSelectionPayload,
 } from "./readonly-workbook-pane.js";
 import {
   isWorkbookCompareDetailVisible,
@@ -32,20 +36,22 @@ import {
   mapScrollTargetAcrossPanes,
   mapSelectionTargetAcrossPanes,
   WorkbookCompareTitleCode,
-  type WorkbookCompareCategory,
-  type WorkbookCompareFxDiffPane,
-  type WorkbookCompareItem,
-  type WorkbookCompareMode,
-  type WorkbookCompareModel,
-  type WorkbookComparePaneFxState,
-  type WorkbookComparePaneFxStates,
-  type WorkbookComparePaneRole,
-  type WorkbookCompareRangeTarget,
-  type WorkbookCompareScrollTarget,
-  type WorkbookCompareSheetGapConfig,
-  type WorkbookCompareRangeHighlight,
-  type WorkbookCompareSidebarTreeLabels,
-  type WorkbookCompareSidebarTreeNode,
+} from "./workbook-comparison-model.js";
+import type {
+  WorkbookCompareCategory,
+  WorkbookCompareFxDiffPane,
+  WorkbookCompareItem,
+  WorkbookCompareMode,
+  WorkbookCompareModel,
+  WorkbookComparePaneFxState,
+  WorkbookComparePaneFxStates,
+  WorkbookComparePaneRole,
+  WorkbookCompareRangeTarget,
+  WorkbookCompareScrollTarget,
+  WorkbookCompareSheetGapConfig,
+  WorkbookCompareRangeHighlight,
+  WorkbookCompareSidebarTreeLabels,
+  WorkbookCompareSidebarTreeNode,
 } from "./workbook-comparison-model.js";
 import { WorkbookDiffFxStrip } from "./workbook-fx-strip.js";
 
@@ -210,15 +216,19 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
     [fxByPane, input.compare.context, selectedSheetId],
   );
 
-  useEffect(() => {
+  const [selectionSheet, setSelectionSheet] = useState(selectedItem?.sheetId);
+  if (selectionSheet !== selectedItem?.sheetId) {
+    setSelectionSheet(selectedItem?.sheetId);
     if (selectedItem?.sheetId !== undefined && selectedItem.sheetId !== null) {
       setActiveSheetId(selectedItem.sheetId);
     }
-  }, [selectedItem?.sheetId]);
+  }
 
-  useEffect(() => {
+  const [selectionFx, setSelectionFx] = useState<WorkbookComparePaneFxStates>();
+  if (selectionFx !== selectedFxByPane) {
+    setSelectionFx(selectedFxByPane);
     setFxByPane(selectedFxByPane);
-  }, [selectedFxByPane]);
+  }
 
   const handlePaneSelectionChange = (
     role: WorkbookComparePaneRole,
@@ -365,6 +375,7 @@ function WorkbookDiffViewerContent(input: WorkbookDiffViewerProps): ReactElement
             onExpand={() => setSidebarCollapsed(false)}
           />
         ) : (
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- Only clicks on sidebar whitespace clear the selection. Nested diff controls handle activation.
           <aside
             className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] bg-[color-mix(in_srgb,var(--color-muted)_52%,var(--color-card))]"
             onClick={(event) => {

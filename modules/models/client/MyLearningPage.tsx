@@ -9,13 +9,15 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import type { FeedbackRecord, FeedbackUserPreferences } from "@open-workspace/core/ai-feedback";
 import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning";
 import type { LearningCapturePolicy, LearningErasureRecord } from "@open-workspace/core/learning";
 import type { LearningProposalRecord } from "@open-workspace/core/process-ops";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import "./models.css";
 
 interface MineResponse {
@@ -105,23 +107,27 @@ export default function MyLearningPage({ app }: AppPageProps) {
     }
   }, [loadPreferences]);
 
-  useEffect(() => {
-    const seq = ++feedbackSeqRef.current;
-    if (!modelsConfigured || !feedbackAvailable) {
-      setMyFeedback([]);
-      return;
-    }
-    void Promise.all([
-      callCapability<FeedbackUserPreferences>("copilot.feedback.preferences.get", {}).catch(() => undefined),
-      callCapability<{ items: FeedbackRecord[] }>("copilot.feedback.list", { limit: 100 }).catch(() => ({
-        items: [] as FeedbackRecord[],
-      })),
-    ]).then(([fbPrefs, fbList]) => {
-      if (!mountedRef.current || feedbackSeqRef.current !== seq) return;
-      if (fbPrefs) setFeedbackRequestsEnabled(Boolean(fbPrefs.requestsEnabled));
-      setMyFeedback(fbList.items ?? []);
-    });
-  }, [modelsConfigured, feedbackAvailable]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const seq = ++feedbackSeqRef.current;
+        if (!modelsConfigured || !feedbackAvailable) {
+          setMyFeedback([]);
+          return;
+        }
+        void Promise.all([
+          callCapability<FeedbackUserPreferences>("copilot.feedback.preferences.get", {}).catch(() => undefined),
+          callCapability<{ items: FeedbackRecord[] }>("copilot.feedback.list", { limit: 100 }).catch(() => ({
+            items: [] as FeedbackRecord[],
+          })),
+        ]).then(([fbPrefs, fbList]) => {
+          if (!mountedRef.current || feedbackSeqRef.current !== seq) return;
+          if (fbPrefs) setFeedbackRequestsEnabled(Boolean(fbPrefs.requestsEnabled));
+          setMyFeedback(fbList.items ?? []);
+        });
+      }),
+    [modelsConfigured, feedbackAvailable],
+  );
 
   async function toggleFeedbackRequests(next: boolean) {
     setFeedbackRequestsEnabled(next);
@@ -179,11 +185,15 @@ export default function MyLearningPage({ app }: AppPageProps) {
     }
   }
 
-  useEffect(() => {
-    if (who === undefined) return;
-    if (modelsConfigured) void load();
-    else void loadPreferences();
-  }, [who, modelsConfigured, load, loadPreferences]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (who === undefined) return;
+        if (modelsConfigured) void load();
+        else void loadPreferences();
+      }),
+    [who, modelsConfigured, load, loadPreferences],
+  );
 
   async function saveOptOut(event: FormEvent) {
     event.preventDefault();
@@ -206,9 +216,10 @@ export default function MyLearningPage({ app }: AppPageProps) {
     setFailure("");
     setStatusNote("");
     try {
-      const res = await callCapability<LearningErasureRecord>("models.learning.erasure.request", {
-        ...(erasureReason.trim() ? { reason: erasureReason.trim() } : {}),
-      });
+      const res = await callCapability<LearningErasureRecord>(
+        "models.learning.erasure.request",
+        erasureReason.trim() ? { reason: erasureReason.trim() } : {},
+      );
       setErasureReason("");
       setStatusNote(
         t("models.mine.erasureRequested", {
@@ -268,8 +279,8 @@ export default function MyLearningPage({ app }: AppPageProps) {
         {who !== undefined && !modelsConfigured && (
           <section className="ad-card md-learning-card" data-testid="my-learning-no-model">
             <h2>{t("models.mine.noModelTitle")}</h2>
-            <p className="md-hint" role="status">
-              {t("models.mine.noModelBody")}
+            <p className="md-hint">
+              <output>{t("models.mine.noModelBody")}</output>
             </p>
           </section>
         )}
@@ -279,8 +290,8 @@ export default function MyLearningPage({ app }: AppPageProps) {
           </p>
         )}
         {statusNote && (
-          <p className="md-notice" role="status">
-            {statusNote}
+          <p className="md-notice">
+            <output>{statusNote}</output>
           </p>
         )}
 
@@ -382,8 +393,8 @@ export default function MyLearningPage({ app }: AppPageProps) {
               <h2>{t("models.mine.erasureTitle")}</h2>
               <p className="md-hint">{t("models.mine.erasureLead")}</p>
               {data.erased && (
-                <p className="md-notice" role="status">
-                  {t("models.mine.erasedActive")}
+                <p className="md-notice">
+                  <output>{t("models.mine.erasedActive")}</output>
                 </p>
               )}
               <form
@@ -471,7 +482,8 @@ export default function MyLearningPage({ app }: AppPageProps) {
                   acceptedOutcome.draftedFlow ||
                   acceptedOutcome.createdSkillId ||
                   acceptedOutcome.draftedSkill) && (
-                  <div className="md-impact" role="status" data-accepted-proposal="true">
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The proposal outcome includes separate headings, guidance and links.
+                  <div className="md-impact" data-accepted-proposal="true" role="status">
                     {(acceptedOutcome.flowId || acceptedOutcome.draftedFlow) && (
                       <>
                         <h3>{t("models.mine.flowDraftCreated")}</h3>
@@ -528,8 +540,9 @@ export default function MyLearningPage({ app }: AppPageProps) {
           >
             <h2>{t("models.disclosure.ownViewTitle")}</h2>
             <p className="md-sub">{t("models.disclosure.ownViewLead")}</p>
-            <label className="md-disclosure-toggle">
+            <label htmlFor="md-hide-badges" className="md-disclosure-toggle">
               <Checkbox
+                id="md-hide-badges"
                 data-testid="ai-disclosure-hide-own-view"
                 checked={hideBadgesOwnView}
                 disabled={busy}
@@ -552,8 +565,9 @@ export default function MyLearningPage({ app }: AppPageProps) {
             >
               <h2>{t("models.mine.feedbackPrefsTitle")}</h2>
               <p className="md-sub">{t("models.mine.feedbackPrefsLead")}</p>
-              <label className="md-disclosure-toggle">
+              <label htmlFor="md-feedback-requests" className="md-disclosure-toggle">
                 <Checkbox
+                  id="md-feedback-requests"
                   data-testid="my-feedback-requests-toggle"
                   checked={feedbackRequestsEnabled}
                   disabled={busy}

@@ -1,14 +1,14 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  BRANDING_FONTS,
-  SLIDE_THEMES,
-  type BrandingDefaultsSettings,
-  type BrandingFontChoice,
-  type SlideThemeChoice,
+import { BRANDING_FONTS, SLIDE_THEMES } from "@open-workspace/core/document-management";
+import type {
+  BrandingDefaultsSettings,
+  BrandingFontChoice,
+  SlideThemeChoice,
 } from "@open-workspace/core/document-management";
 import { useEffect, useState } from "react";
 import "./admin-doc-mgmt.css";
@@ -43,9 +43,13 @@ export default function AdminDocumentBranding() {
     }
   }
 
-  useEffect(() => {
-    void loadBranding();
-  }, []);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadBranding();
+      }),
+    [],
+  );
 
   async function saveBranding(event: React.FormEvent) {
     event.preventDefault();
@@ -81,15 +85,21 @@ export default function AdminDocumentBranding() {
         </p>
       )}
       {brandingNotice && (
-        <p className="ad-message" role="status">
-          {brandingNotice}
+        <p className="ad-message">
+          <output>{brandingNotice}</output>
         </p>
       )}
       {!branding && !brandingError && <LoadingBar />}
       {branding && (
         <form className="odm-card" onSubmit={saveBranding}>
           <label className="ad-switch">
-            <input type="checkbox" role="switch" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+            <input
+              type="checkbox"
+              role="switch"
+              checked={enabled}
+              aria-checked={enabled}
+              onChange={(e) => setEnabled(e.target.checked)}
+            />
             <span>{t("office.admin.docMgmt.enableBranding")}</span>
           </label>
           <label className="ad-switch">
@@ -97,6 +107,7 @@ export default function AdminDocumentBranding() {
               type="checkbox"
               role="switch"
               checked={useOrgBrand}
+              aria-checked={useOrgBrand}
               onChange={(e) => setUseOrgBrand(e.target.checked)}
             />
             <span>{t("office.admin.docMgmt.useOrgBrand")}</span>
@@ -165,6 +176,7 @@ export default function AdminDocumentBranding() {
               type="checkbox"
               role="switch"
               checked={sheetHeaderStyle}
+              aria-checked={sheetHeaderStyle}
               onChange={(e) => setSheetHeaderStyle(e.target.checked)}
             />
             <span>{t("office.admin.docMgmt.sheetHeaderStyle")}</span>

@@ -1,11 +1,6 @@
 import type { Formatters } from "@open-workspace/intl/format";
-import {
-  HorizontalAlign,
-  mergeWorksheetSnapshotWithDefault,
-  VerticalAlign,
-  type IStyleData,
-  type IWorkbookData,
-} from "@univerjs/core";
+import { HorizontalAlign, mergeWorksheetSnapshotWithDefault, VerticalAlign } from "@univerjs/core";
+import type { IStyleData, IWorkbookData } from "@univerjs/core";
 import type { SheetSession } from "./sheet";
 
 type Sheet = ReturnType<SheetSession["workbook"]["getActiveSheet"]>;

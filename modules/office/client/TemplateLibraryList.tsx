@@ -20,14 +20,14 @@ import {
   X,
 } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  STARTER_KINDS,
-  type HiddenStarter,
-  type LibraryManagement,
-  type LibraryType,
-  type StarterKind,
-  type OrgTemplateSummary,
-  type TemplateCover,
+import { STARTER_KINDS } from "@open-workspace/core/document-management";
+import type {
+  HiddenStarter,
+  LibraryManagement,
+  LibraryType,
+  StarterKind,
+  OrgTemplateSummary,
+  TemplateCover,
 } from "@open-workspace/core/document-management";
 import { useState } from "react";
 import { useDestinations } from "./TemplateTypes";

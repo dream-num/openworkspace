@@ -173,7 +173,7 @@
     white-space: nowrap;
     font-size: var(--ow-font-size-16);
   }
-  .emb-editor header span[role="status"] {
+  .emb-editor header span:has(> output) {
     color: var(--ow-color-on-surface-variant);
   }
   .emb-editor header .emb-back {

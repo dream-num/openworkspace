@@ -13,7 +13,8 @@ import {
   Mail,
 } from "@open-workspace/client-core/ui/icons";
 import type { RequestEventTime, WorkspaceRequest } from "@open-workspace/core/request";
-import { Suspense, type ReactNode } from "react";
+import { Suspense } from "react";
+import type { ReactNode } from "react";
 import { ReplyBody } from "./RequestReply";
 
 const previewTypes = {
@@ -94,7 +95,8 @@ function MailPreview({ request, mail }: { request: WorkspaceRequest; mail: NonNu
   const t = useT();
   const rows: [string, ReactNode][] = [];
   const sender = request.resource?.id ?? mail.mailbox;
-  if (typeof sender === "string" && sender) rows.push([t("identity.request.mail.from"), <UserText>{sender}</UserText>]);
+  if (typeof sender === "string" && sender)
+    rows.push([t("identity.request.mail.from"), <UserText key="from">{sender}</UserText>]);
   const recipients = request.shown?.recipients ?? [];
   const remaining = new Set(recipients);
   for (const header of ["to", "cc", "bcc"] as const) {
@@ -105,10 +107,14 @@ function MailPreview({ request, mail }: { request: WorkspaceRequest; mail: NonNu
     );
     const confirmed = recipients.filter((entry) => addresses.has(entry.trim().toLowerCase()));
     if (!confirmed.length) continue;
-    rows.push([t(`identity.request.mail.${header}`), <Addresses addresses={confirmed} />]);
+    rows.push([t(`identity.request.mail.${header}`), <Addresses key={header} addresses={confirmed} />]);
     for (const address of confirmed) remaining.delete(address);
   }
-  if (remaining.size) rows.push([t("identity.request.mail.otherRecipients"), <Addresses addresses={[...remaining]} />]);
+  if (remaining.size)
+    rows.push([
+      t("identity.request.mail.otherRecipients"),
+      <Addresses key="otherRecipients" addresses={[...remaining]} />,
+    ]);
   const subject = (typeof mail.subject === "string" && mail.subject.trim()) || t("identity.request.mail.noSubject");
   return (
     <>
@@ -142,7 +148,7 @@ function PlanActs({ request }: { request: WorkspaceRequest }) {
       {request.plan.acts.map((act, index) => (
         <li key={index} data-capability={act.capability}>
           <details>
-            <summary>
+            <summary aria-label={capabilityLabel(t, act.capability, act)}>
               <strong>
                 <UserText>{capabilityLabel(t, act.capability, act)}</UserText>
               </strong>
@@ -190,7 +196,7 @@ export function RequestPreview({
       ? capabilityLabel(t, request.capability, { input: request.input })
       : request.description;
   const access = request.kind === "access";
-  const calendar = /^calendar\.event\./.test(request.capability ?? "");
+  const calendar = (request.capability ?? "").startsWith("calendar.event.");
   const publication = shown?.site;
   const { icon: Icon, label } = calendar
     ? { icon: CalendarDays, label: "identity.request.type.calendar" }
@@ -201,20 +207,26 @@ export function RequestPreview({
         : previewTypes[request.kind];
   const rows: [string, ReactNode][] = [];
   if (!mail && resource && !access && !fileReview && resource.id !== shown?.calendar?.id)
-    rows.push([t("identity.request.fact.resource"), <UserText>{resource.name ?? resource.id}</UserText>]);
+    rows.push([
+      t("identity.request.fact.resource"),
+      <UserText key="resource">{resource.name ?? resource.id}</UserText>,
+    ]);
   if (!mail && shown?.recipients?.length)
-    rows.push([t("identity.request.fact.recipients"), <UserText>{shown.recipients.join(", ")}</UserText>]);
+    rows.push([
+      t("identity.request.fact.recipients"),
+      <UserText key="recipients">{shown.recipients.join(", ")}</UserText>,
+    ]);
   if (shown?.guests?.length)
-    rows.push([t("identity.request.fact.guests"), <UserText>{shown.guests.join(", ")}</UserText>]);
+    rows.push([t("identity.request.fact.guests"), <UserText key="guests">{shown.guests.join(", ")}</UserText>]);
   if (shown?.calendar) {
     const schedule = shown.calendar;
     if (schedule.title && !action)
-      rows.push([t("identity.request.calendar.event"), <UserText>{schedule.title}</UserText>]);
+      rows.push([t("identity.request.calendar.event"), <UserText key="event">{schedule.title}</UserText>]);
     if (schedule.previous)
-      rows.push([t("identity.request.calendar.current"), <CalendarTime value={schedule.previous} />]);
+      rows.push([t("identity.request.calendar.current"), <CalendarTime key="current" value={schedule.previous} />]);
     if (schedule.proposed)
-      rows.push([t("identity.request.calendar.proposed"), <CalendarTime value={schedule.proposed} />]);
-    rows.push([t("identity.request.calendar.name"), <UserText>{schedule.name}</UserText>]);
+      rows.push([t("identity.request.calendar.proposed"), <CalendarTime key="proposed" value={schedule.proposed} />]);
+    rows.push([t("identity.request.calendar.name"), <UserText key="name">{schedule.name}</UserText>]);
     const scope = request.input?.scope;
     if (action && (scope === "this" || scope === "following" || scope === "all"))
       rows.push([t("identity.request.calendar.scope"), t("identity.request.calendar.scopeValue", { scope })]);
@@ -222,7 +234,7 @@ export function RequestPreview({
   if (!Materials && shown?.attachments?.length)
     rows.push([
       t(publication ? "identity.request.site.media" : "identity.request.fact.attachments"),
-      <UserText>
+      <UserText key="attachments">
         {shown.attachments
           .map((file) =>
             file.version
@@ -232,9 +244,10 @@ export function RequestPreview({
           .join(", ")}
       </UserText>,
     ]);
-  if (shown?.audience) rows.push([t("identity.request.fact.audience"), <UserText>{shown.audience}</UserText>]);
+  if (shown?.audience)
+    rows.push([t("identity.request.fact.audience"), <UserText key="audience">{shown.audience}</UserText>]);
   if (publication) {
-    rows.push([t("identity.request.site.address"), <UserText>{publication.address}</UserText>]);
+    rows.push([t("identity.request.site.address"), <UserText key="address">{publication.address}</UserText>]);
     const audience = publication.audience.map((subject) =>
       subject.kind === "members"
         ? t("identity.request.site.members")
@@ -245,18 +258,20 @@ export function RequestPreview({
     if (publication.inherited) audience.push(t("identity.request.site.inherited"));
     rows.push([
       t("identity.request.fact.audience"),
-      <UserText>{audience.join(", ") || t("identity.request.site.restricted")}</UserText>,
+      <UserText key="audience">{audience.join(", ") || t("identity.request.site.restricted")}</UserText>,
     ]);
   }
   if (shown?.targetVersion)
     rows.push([
       t(fileReview ? "identity.request.file.version" : "identity.request.fact.targetVersion"),
-      <UserText>{shown.targetVersion}</UserText>,
+      <UserText key="version">{shown.targetVersion}</UserText>,
     ]);
   if (due !== undefined && Number.isFinite(due))
     rows.push([
       t("identity.request.file.due"),
-      <time dateTime={shown?.dueAt}>{displayDate(due, locale, { dateStyle: "medium", timeStyle: "short" })}</time>,
+      <time key="due" dateTime={shown?.dueAt}>
+        {displayDate(due, locale, { dateStyle: "medium", timeStyle: "short" })}
+      </time>,
     ]);
   return (
     <section className="rq-preview">

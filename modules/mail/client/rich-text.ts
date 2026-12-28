@@ -216,7 +216,7 @@ function decodeEntities(value: string): string {
 export function safeHref(raw: string): string | undefined {
   // eslint-disable-next-line no-control-regex
   const cleaned = decodeEntities(raw)
-    .replace(/[\u0000-\u001f\u007f-\u009f]/g, "")
+    .replace(/\p{Cc}/gu, "")
     .trim();
   if (!cleaned) return undefined;
   if (/^mailto:/i.test(cleaned)) {

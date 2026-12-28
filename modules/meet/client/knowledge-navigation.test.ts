@@ -10,8 +10,8 @@ import {
   resolveTranscriptSegmentInTranscript,
   transcriptSegmentHref,
   URL_QUOTE_EXACT_MAX_CHARS,
-  type TranscriptSegmentAnchor,
 } from "./knowledge-navigation.ts";
+import type { TranscriptSegmentAnchor } from "./knowledge-navigation.ts";
 
 const seg = (id: string, startMs: number, endMs: number, text: string): TranscriptSegment => ({
   segmentId: id,

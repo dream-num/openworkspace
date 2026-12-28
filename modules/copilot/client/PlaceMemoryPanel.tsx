@@ -1,15 +1,12 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import {
-  PLACE_MEMORY_TEXT_MAX,
-  type PlaceMemoryCategory,
-  type PlaceMemoryEntry,
-  type PlaceMemoryKind,
-} from "@open-workspace/core/place-memory";
+import { PLACE_MEMORY_TEXT_MAX } from "@open-workspace/core/place-memory";
+import type { PlaceMemoryCategory, PlaceMemoryEntry, PlaceMemoryKind } from "@open-workspace/core/place-memory";
 import { useCallback, useEffect, useState } from "react";
 
 /*
@@ -48,43 +45,51 @@ export function PlaceMemoryPanel() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    setCategory(categoriesByKind[kind][0]);
-    setEditing(undefined);
-    setEntries([]);
-    setCanManage(false);
-    setError("");
-    let active = true;
-    setLoading(true);
-    const loadPlaces =
-      kind === "space"
-        ? callCapability<{ id: string; name?: string }[]>("chat.conversation.list", { kind: "space" }).then((rows) =>
-            rows.map((row) => ({ id: row.id, label: row.name?.trim() || row.id })),
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setCategory(categoriesByKind[kind][0]);
+        setEditing(undefined);
+        setEntries([]);
+        setCanManage(false);
+        setError("");
+        let active = true;
+        setLoading(true);
+        const loadPlaces =
+          kind === "space"
+            ? callCapability<{ id: string; name?: string }[]>("chat.conversation.list", { kind: "space" }).then(
+                (rows) => rows.map((row) => ({ id: row.id, label: row.name?.trim() || row.id })),
+              )
+            : callCapability<{ meetings: { id: string; title?: string; code?: string }[] }>(
+                "meet.meeting.list",
+                {},
+              ).then((found) =>
+                (found.meetings ?? []).map((row) => ({ id: row.id, label: row.title?.trim() || row.code || row.id })),
+              );
+        void loadPlaces
+          .then(
+            (options) => {
+              if (!active) return;
+              setPlaces(options);
+              setPlaceId((current) =>
+                options.some((entry) => entry.id === current) ? current : (options[0]?.id ?? ""),
+              );
+            },
+            () => {
+              if (!active) return;
+              setPlaces([]);
+              setPlaceId("");
+            },
           )
-        : callCapability<{ meetings: { id: string; title?: string; code?: string }[] }>("meet.meeting.list", {}).then(
-            (found) =>
-              (found.meetings ?? []).map((row) => ({ id: row.id, label: row.title?.trim() || row.code || row.id })),
-          );
-    void loadPlaces
-      .then(
-        (options) => {
-          if (!active) return;
-          setPlaces(options);
-          setPlaceId((current) => (options.some((entry) => entry.id === current) ? current : (options[0]?.id ?? "")));
-        },
-        () => {
-          if (!active) return;
-          setPlaces([]);
-          setPlaceId("");
-        },
-      )
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [kind]);
+          .finally(() => {
+            if (active) setLoading(false);
+          });
+        return () => {
+          active = false;
+        };
+      }),
+    [kind],
+  );
 
   const loadEntries = useCallback(() => {
     if (!placeId) {
@@ -109,7 +114,7 @@ export function PlaceMemoryPanel() {
     );
   }, [kind, placeId]);
 
-  useEffect(loadEntries, [loadEntries]);
+  useEffect(() => scheduleLoad(loadEntries), [loadEntries]);
 
   const run = (key: string, work: () => Promise<unknown>) =>
     actions.run(key, async () => {

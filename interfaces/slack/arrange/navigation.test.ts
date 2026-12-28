@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  NAVIGATION_SEPARATOR,
-  navigationGroups,
-  placeNavigation,
-  type NavigationEntry,
-} from "@open-workspace/client-core/navigation";
+import { NAVIGATION_SEPARATOR, navigationGroups, placeNavigation } from "@open-workspace/client-core/navigation";
+import type { NavigationEntry } from "@open-workspace/client-core/navigation";
 import { navigation } from "./navigation.ts";
 
 test("Slack rail starts with Chat Home, Files, Mail, Calendar, Meet, Flows, Forms, Sites, Contacts (omitting Admin & Office docs)", () => {

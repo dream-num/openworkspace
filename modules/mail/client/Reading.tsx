@@ -20,14 +20,18 @@ import {
   MAIL_PLAIN_MIME_PART,
   normalizeMailBodyText,
   splitMailParagraphs,
-  type MailAttachment,
-  type MailCalendarInvite,
-  type MailCard,
-  type MailMessage,
-  type MailPreview,
 } from "@open-workspace/mail-contracts";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { blobOf, mailApi, type DeliveryAnswer, type RemoteImage } from "./api";
+import type {
+  MailAttachment,
+  MailCalendarInvite,
+  MailCard,
+  MailMessage,
+  MailPreview,
+} from "@open-workspace/mail-contracts";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { blobOf, mailApi } from "./api";
+import type { DeliveryAnswer, RemoteImage } from "./api";
 import { cardIcon } from "./cards";
 import { deliveryDetail } from "./delivery";
 import { stripTrailingCardLinksHtml } from "./rich-text";
@@ -41,6 +45,7 @@ export function MailAttachmentName({ file }: { file: Pick<MailAttachment, "name"
   const format = !extension(file.name) && uploadFormatLabel(upload);
   return (
     <>
+      {/* oxlint-disable-next-line react/static-components -- The file type lookup selects a predeclared icon component. */}
       <Icon size={20} aria-hidden />
       <span className="ml-file-name" title={file.name}>
         {file.name}
@@ -104,16 +109,14 @@ export function filled(html: string, inline: Record<string, string>, remote: Rec
 }
 
 function clearHtmlHighlight(doc: Document) {
-  for (const mark of [
-    ...doc.querySelectorAll('mark[data-anchor-highlight="true"], mark[data-anchor-generated="true"]'),
-  ]) {
+  for (const mark of doc.querySelectorAll('mark[data-anchor-highlight="true"], mark[data-anchor-generated="true"]')) {
     const parent = mark.parentNode;
     if (!parent) continue;
     while (mark.firstChild) parent.insertBefore(mark.firstChild, mark);
     parent.removeChild(mark);
     parent.normalize();
   }
-  for (const el of [...doc.querySelectorAll('[data-anchor-highlight="true"]')]) {
+  for (const el of doc.querySelectorAll('[data-anchor-highlight="true"]')) {
     el.removeAttribute("data-anchor-highlight");
     el.removeAttribute("data-anchor-part");
     el.removeAttribute("data-anchor-offset");
@@ -370,12 +373,12 @@ export function HtmlBody({
   return (
     <div className="ml-html">
       {remote > 0 && !pictures && (
-        <div className="ml-images-bar" role="status">
+        <output className="ml-images-bar">
           <span>{t("mail.read.imagesBlocked")}</span>
           <button type="button" className="ml-text-button" disabled={loading} onClick={() => void show()}>
             {t(loading ? "mail.read.imagesLoading" : "mail.read.showImages")}
           </button>
-        </div>
+        </output>
       )}
       {problem && (
         <p className="ml-why" role="alert">
@@ -595,6 +598,8 @@ export function FileCard({ card }: { card: MailCard }) {
   const kind = file?.kind ?? card.kind;
   const Icon = cardIcon(kind, name, file?.mediaType);
   const color = kind ? describe(kind).color : undefined;
+  // oxlint-disable-next-line react/static-components -- The file type lookup selects a predeclared icon component.
+  const coverIcon = <Icon size={40} style={{ color }} />;
   return (
     <a
       ref={link}
@@ -607,15 +612,10 @@ export function FileCard({ card }: { card: MailCard }) {
       data-kind={kind}
     >
       <span className="ml-card-cover" aria-hidden="true">
-        {file ? (
-          <Cover file={file}>
-            <Icon size={40} style={{ color }} />
-          </Cover>
-        ) : (
-          <Icon size={40} style={{ color }} />
-        )}
+        {file ? <Cover file={file}>{coverIcon}</Cover> : coverIcon}
       </span>
       <span className="ml-card-name">
+        {/* oxlint-disable-next-line react/static-components -- The file type lookup selects a predeclared icon component. */}
         <Icon size={16} aria-hidden="true" style={{ color }} />
         <span>{name}</span>
         {(card.aiDisclosure?.containsAiGenerated || file?.aiDisclosure?.containsAiGenerated) && (
@@ -697,12 +697,14 @@ function Dialog({
     return () => document.removeEventListener("keydown", escape);
   }, [onClose]);
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Only a direct press on the backdrop dismisses the dialog.
     <div
       className="ml-scrim"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This embedded panel uses the mail scrim and its own focus management. */}
       <section className={`ml-dialog ${wide ? "wide" : ""}`} role="dialog" aria-modal="true" aria-label={label}>
         <header>
           <h2>{label}</h2>
@@ -920,7 +922,7 @@ export function CalendarInviteCard({ mailbox, invite }: { mailbox: string; invit
           {t("mail.invite.openCalendar")}
         </a>
       </header>
-      <div className="ml-invite-actions" role="group" aria-label={t("mail.invite.rsvp")}>
+      <fieldset className="ml-invite-actions ow-group" aria-label={t("mail.invite.rsvp")}>
         {(["ACCEPTED", "TENTATIVE", "DECLINED"] as const).map((choice) => (
           <button
             key={choice}
@@ -933,17 +935,13 @@ export function CalendarInviteCard({ mailbox, invite }: { mailbox: string; invit
             {t(`mail.invite.${choice.toLowerCase()}`)}
           </button>
         ))}
-        {status && (
-          <span className="ml-muted" role="status">
-            {status}
-          </span>
-        )}
+        {status && <output className="ml-muted">{status}</output>}
         {problem && (
           <span className="ml-why" role="alert">
             {problem}
           </span>
         )}
-      </div>
+      </fieldset>
     </section>
   );
 }

@@ -61,6 +61,7 @@
   color: var(--ow-color-on-primary-container);
 }
 .ct-nav-divider {
+  border: 0;
   height: 1px;
   background: var(--ow-color-outline-variant);
   margin: 6px 12px;

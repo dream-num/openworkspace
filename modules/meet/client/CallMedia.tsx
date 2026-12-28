@@ -1,9 +1,11 @@
 import type { JoinAnswer } from "@open-workspace/core/call";
 import type { CallLiveMessage } from "@open-workspace/core/call-agent";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useLayoutEffect, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 import { loadMediaDevice } from "./call/device";
 import { routeSpeaker } from "./call/devices";
-import { startCallMedia, type CallMedia, type CallMediaState } from "./call/session";
+import { startCallMedia } from "./call/session";
+import type { CallMedia, CallMediaState } from "./call/session";
 import { openSignaling } from "./call/signaling";
 
 /**
@@ -21,16 +23,22 @@ export function useCallMedia(
 ) {
   const [session, setSession] = useState<CallMedia>();
   const latest = useRef({ rejoin, onCallChanged, onLive, onIceFallback });
-  latest.current = { rejoin, onCallChanged, onLive, onIceFallback };
+  useLayoutEffect(() => {
+    latest.current = { rejoin, onCallChanged, onLive, onIceFallback };
+  });
   const call = joined?.call.id,
     endpoint = joined?.endpoint,
     grant = joined?.media.state === "ready" ? joined.grant : undefined,
     mediaEpoch = joined?.call.mediaEpoch;
   const meeting = joined?.call.mode === "meeting";
   const iceServers = useRef(joined?.iceServers);
-  iceServers.current = joined?.iceServers;
+  useLayoutEffect(() => {
+    iceServers.current = joined?.iceServers;
+  });
   const initialPolicy = useRef(iceTransportPolicy);
-  initialPolicy.current = iceTransportPolicy;
+  useLayoutEffect(() => {
+    initialPolicy.current = iceTransportPolicy;
+  });
   useEffect(() => {
     if (!call || !endpoint || !grant || mediaEpoch === undefined) return;
     let active = true;
@@ -131,7 +139,9 @@ export function Track({
     };
   }, [track, remoteCamera]);
   const blocked = useRef(onBlocked);
-  blocked.current = onBlocked;
+  useLayoutEffect(() => {
+    blocked.current = onBlocked;
+  });
   useEffect(() => {
     const current = element.current;
     if (!current) return;
@@ -170,6 +180,7 @@ export function Track({
       active = false;
     };
   }, [kind, track, attempt, sink, onOutputError]);
+  // oxlint-disable-next-line jsx-a11y/media-has-caption -- This is a live MediaStream sink. The call caption band receives text separately.
   if (kind === "audio") return <audio ref={element} />;
   const hidden = remoteCamera && interrupted === track;
   return (

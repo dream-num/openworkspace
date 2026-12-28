@@ -3,6 +3,7 @@ import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useFormatLocale, deviceTimeZone, useLocalizationPreferences } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { CallView } from "@open-workspace/core/call";
 import type { AttendanceReport } from "@open-workspace/core/call-attendance";
@@ -65,6 +66,7 @@ export function AttendanceControl({ meeting, call }: { meeting: string; call: st
           role="switch"
           disabled={!report || busy}
           checked={report?.enabled ?? false}
+          aria-checked={report?.enabled ?? false}
           onChange={(event) => void change(event.target.checked)}
         />
       </label>
@@ -81,27 +83,31 @@ export function AttendanceReports({ meeting }: { meeting: string }) {
   const [calls, setCalls] = useState<CallView[]>();
   const [selected, setSelected] = useState("");
   const [error, setError] = useState<string>();
-  useEffect(() => {
-    if (!open) return;
-    let active = true;
-    setCalls(undefined);
-    setError(undefined);
-    setSelected("");
-    void callCapability<{ calls: CallView[] }>("meet.session.list", { meeting, limit: 100 }).then(
-      (answer) => {
-        if (active) {
-          setCalls(answer.calls);
-          setSelected(answer.calls[0]?.id ?? "");
-        }
-      },
-      (err) => {
-        if (active) setError(errorText(err));
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [meeting, open]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!open) return;
+        let active = true;
+        setCalls(undefined);
+        setError(undefined);
+        setSelected("");
+        void callCapability<{ calls: CallView[] }>("meet.session.list", { meeting, limit: 100 }).then(
+          (answer) => {
+            if (active) {
+              setCalls(answer.calls);
+              setSelected(answer.calls[0]?.id ?? "");
+            }
+          },
+          (err) => {
+            if (active) setError(errorText(err));
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [meeting, open],
+  );
   const timestamp = (ms: number) =>
     new Intl.DateTimeFormat(locale, { timeZone: zone, dateStyle: "medium", timeStyle: "medium" }).format(ms);
   return (

@@ -9,23 +9,25 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { ChevronDown } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged, scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  auditFamilies,
+import type {
   mailDeliveryStatuses,
   takeoutAuditStages,
   takeoutScopes,
-  type AuditFamily,
-  type AuditGroupChangeOperation,
-  type AuditMailOperation,
-  type AuditProfileChangeOperation,
-  type AuditRuleExecutionOperation,
-  type AuditSearchOperation,
-  type AuditTakeoutOperation,
+  AuditFamily,
+  AuditGroupChangeOperation,
+  AuditMailOperation,
+  AuditProfileChangeOperation,
+  AuditRuleExecutionOperation,
+  AuditSearchOperation,
+  AuditTakeoutOperation,
 } from "@open-workspace/core/audit-families";
-import { finished, type TaskView } from "@open-workspace/core/task";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { auditFamilies } from "@open-workspace/core/audit-families";
+import { finished } from "@open-workspace/core/task";
+import type { TaskView } from "@open-workspace/core/task";
+import { useId, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PersonFilter } from "./person-filter";
 
 /*
@@ -376,6 +378,7 @@ function keep(name: string, mediaType: string, content: string) {
  * person or a file, by a kind of action, and exports what it shows as CSV or JSON (ENT-015).
  */
 export function Audit({ route }: { route?: string } = {}) {
+  const cellId = useId();
   const t = useT();
   const when = useWhen();
   const labels = auditLabels(t);
@@ -412,7 +415,11 @@ export function Audit({ route }: { route?: string } = {}) {
   const [exporting, setExporting] = useState(false);
   const [inspecting, setInspecting] = useState<AuditRecord>();
   const closeDetails = useRef<HTMLButtonElement>(null);
-  const [advanced, setAdvanced] = useState(false);
+  const [advanced, setAdvanced] = useState(() =>
+    ["outcome", "capability", "kind", "actedBy", "actor", "resource", "task", "operation", "grant"].some((key) =>
+      initial.get(key),
+    ),
+  );
   const advancedCount = [outcome, search, kind, actedBy, person, file, task, operation, grant].filter((value) =>
     value.trim(),
   ).length;
@@ -428,9 +435,8 @@ export function Audit({ route }: { route?: string } = {}) {
     setOperation("");
     setGrant("");
   };
-  useEffect(() => {
-    if (!route) return;
-    const params = parseAuditRoute(route);
+  if (useInputsChanged(route) && route) {
+    const params = initial;
     setAdvanced(
       ["outcome", "capability", "kind", "actedBy", "actor", "resource", "task", "operation", "grant"].some((key) =>
         params.get(key),
@@ -458,7 +464,7 @@ export function Audit({ route }: { route?: string } = {}) {
     setExportScope(params.get("exportScope") ?? "");
     setSearchScope(params.get("searchScope") ?? "");
     setChangeKind(params.get("changeKind") ?? "");
-  }, [route]);
+  }
   const selectFamily = (next: AuditFamily | "") => {
     setFamily(next);
     if (next !== "email") {
@@ -565,16 +571,20 @@ export function Audit({ route }: { route?: string } = {}) {
     },
     [filter],
   );
-  useEffect(() => {
-    load();
-    return () => pending.current?.abort();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        load();
+        return () => pending.current?.abort();
+      }),
+    [load],
+  );
   const download = (format: "csv" | "json") => {
     setExporting(true);
     capability<{ name: string; mediaType: string; content: string }>("admin.audit.export", { ...filter, format })
       .then((made) => keep(made.name, made.mediaType, made.content))
-      .catch((error: unknown) => setFailure(errorText(error)))
-      .finally(() => setExporting(false));
+      .finally(() => setExporting(false))
+      .catch((error: unknown) => setFailure(errorText(error)));
   };
   return (
     <>
@@ -960,8 +970,8 @@ export function Audit({ route }: { route?: string } = {}) {
                   return (
                     <tr key={record.id}>
                       <td className="ad-record-title ad-audit-when">{when(record.at)}</td>
-                      <td>
-                        <div className="ad-actor-cell">
+                      <td aria-labelledby={cellId + "-" + record.id}>
+                        <div id={cellId + "-" + record.id} className="ad-actor-cell">
                           <span>
                             {record.actor.kind === "system" ? (
                               t("admin.audit.system")

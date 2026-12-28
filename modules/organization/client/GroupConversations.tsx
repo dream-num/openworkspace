@@ -22,11 +22,15 @@ import {
   Smile,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { groupTopicStatuses, type GroupDetail, type GroupPost, type GroupTopic } from "@open-workspace/core/groups";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { groupTopicStatuses } from "@open-workspace/core/groups";
+import type { GroupDetail, GroupPost, GroupTopic } from "@open-workspace/core/groups";
+import { useEffect, useId, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { Favorite, GroupEmpty, GroupError } from "./GroupActions";
-import { InboxControls, TopicStatus, type InboxDraft } from "./GroupInbox";
+import { InboxControls, TopicStatus } from "./GroupInbox";
+import type { InboxDraft } from "./GroupInbox";
 import { GroupPerson, useGroupPictures } from "./GroupRoster";
 import { FormDialog, useAnswer } from "./shared";
 
@@ -108,7 +112,7 @@ function Compose({
           {t("organization.groups.app.subject")}
           <input
             value={subject}
-            autoFocus
+            ref={focusOnMount}
             required
             disabled={busy}
             maxLength={300}
@@ -237,7 +241,7 @@ export function ConversationsTab({
     <section className="grp-panel grp-conversations">
       <div className="grp-conv-bar">
         {canRead && inbox ? (
-          <div className="grp-filters" role="group" aria-label={t("organization.groups.filterTopics")}>
+          <fieldset className="ow-group grp-filters" aria-label={t("organization.groups.filterTopics")}>
             {["all", "mine", "unassigned", ...groupTopicStatuses].map((value) => (
               <Chip
                 key={value}
@@ -250,7 +254,7 @@ export function ConversationsTab({
                 {value === "all" ? t("organization.groups.app.statusAll") : t(`organization.groups.status.${value}`)}
               </Chip>
             ))}
-          </div>
+          </fieldset>
         ) : (
           <h2>{t("organization.groups.app.tabConversations")}</h2>
         )}

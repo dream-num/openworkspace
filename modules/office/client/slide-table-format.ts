@@ -11,7 +11,8 @@ import {
   resolveSlideTableSelectionValues,
   SlideTableSelectionService,
 } from "@univerjs-pro/slides-table-ui";
-import { HorizontalAlign, VerticalAlign, type Injector } from "@univerjs/core";
+import { HorizontalAlign, VerticalAlign } from "@univerjs/core";
+import type { Injector } from "@univerjs/core";
 import type { LineDash } from "./line-tools";
 import type { SlideSession, TextFormat } from "./slide";
 

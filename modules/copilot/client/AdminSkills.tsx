@@ -6,13 +6,12 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { EffectiveSetting, StoredSettingState } from "@open-workspace/core/configuration";
 import { memberWelcomeSettings } from "@open-workspace/core/organization";
-import {
-  SKILL_LIMITS,
-  skillWelcomeDepartmentSetting,
-  type AgentSkillRole,
-  type RoleSkillSummary,
-  type SkillView,
-  type WelcomeSkillDepartmentMap,
+import { SKILL_LIMITS, skillWelcomeDepartmentSetting } from "@open-workspace/core/skills";
+import type {
+  AgentSkillRole,
+  RoleSkillSummary,
+  SkillView,
+  WelcomeSkillDepartmentMap,
 } from "@open-workspace/core/skills";
 import { useEffect, useMemo, useState } from "react";
 import "./copilot.css";
@@ -238,8 +237,8 @@ export default function AdminSkills() {
         </p>
       )}
       {status && (
-        <p className="cp-outcome" role="status">
-          {status}
+        <p className="cp-outcome">
+          <output>{status}</output>
         </p>
       )}
       {(!skills || !roles) && !error && <LoadingBar />}
@@ -290,6 +289,7 @@ export default function AdminSkills() {
                       <input
                         type="checkbox"
                         role="switch"
+                        aria-checked={isWelcome}
                         aria-label={t("copilot.adminSkills.welcomeNamed", { name: skill.name })}
                         disabled={!welcome?.own || Boolean(locked) || saving}
                         checked={isWelcome}

@@ -3,10 +3,12 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { errorText } from "@open-workspace/client-core/shell";
 import { ArrowLeft } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { routes } from "@open-workspace/core/api";
 import type { MentionTaskAnswer, MentionTaskView } from "@open-workspace/core/mention-task";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { chatApi } from "./api";
 import { conversationHref, paneRoute, useHomePane } from "./home-pane";
 
@@ -69,14 +71,18 @@ function useMentionTask(id: string, conversation: string) {
       }
     }
   }, [id, conversation, unavailable]);
-  useEffect(() => {
-    void refresh();
-    window.addEventListener("focus", refresh);
-    return () => {
-      ++version.current;
-      window.removeEventListener("focus", refresh);
-    };
-  }, [refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void refresh();
+        window.addEventListener("focus", refresh);
+        return () => {
+          ++version.current;
+          window.removeEventListener("focus", refresh);
+        };
+      }),
+    [refresh],
+  );
   useLiveEvents(
     ["chat.message.*", "automation.mentiontask.changed", "workspace.task.*", "authorization.*"],
     (event) => {
@@ -128,8 +134,10 @@ function TaskStatus({
     }
   }
   return (
-    <div className="ch-task" role="group" aria-label={t("chat.task.status")}>
-      <span role="status">{t(`chat.task.${state}`)}</span>
+    <fieldset className="ow-group ch-task" aria-label={t("chat.task.status")}>
+      <span>
+        <output>{t(`chat.task.${state}`)}</output>
+      </span>
       {children}
       {active && canCancel && (
         <button type="button" className="ch-follow" disabled={Boolean(request)} onClick={() => void cancel()}>
@@ -141,7 +149,7 @@ function TaskStatus({
           {error}
         </span>
       )}
-    </div>
+    </fieldset>
   );
 }
 

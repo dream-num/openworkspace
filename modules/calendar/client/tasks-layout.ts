@@ -6,8 +6,8 @@ import {
   icalendarDstPolicy,
   isLocalDateTime,
   localMilliseconds,
-  type ITimeService,
 } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { Todo } from "./todos";
 
 /*
@@ -140,7 +140,6 @@ export function startsAfterDue(
   return isLocalDateTime(due) && instantOf(time, start, planZone) > instantOf(time, due, dueZone);
 }
 
-const pad = (value: number) => String(value).padStart(2, "0");
 /** An instant on a zone's wall clock to the minute, as a form and the server take it. */
 const minuteOf = (time: ITimeService, at: Instant, zone: TimeZoneId) => time.toLocal(at, zone).slice(0, 16);
 

@@ -381,7 +381,9 @@ export default function LargeProjectGraph(props: Props) {
           <Controls {...props} />
         </SigmaContainer>
       ) : (
-        <p role="status">{t("projects.graph.arrange")}</p>
+        <p>
+          <output>{t("projects.graph.arrange")}</output>
+        </p>
       )}
       <div className="pg-legend">
         {kinds.map(([kind, count]) => (

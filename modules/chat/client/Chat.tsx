@@ -1,25 +1,16 @@
-import {
-  chatPlace,
-  chatRoute,
-  DEFAULT_QUICK_REACTIONS,
-  normalizeQuickReactions,
-  type ChatInvitationView,
-  type ChatPerson,
-  type ChatSectionView,
-  type ConversationView,
-  type EphemeralPolicy,
+import { chatPlace, chatRoute, DEFAULT_QUICK_REACTIONS, normalizeQuickReactions } from "@open-workspace/chat-contracts";
+import type {
+  ChatInvitationView,
+  ChatPerson,
+  ChatSectionView,
+  ConversationView,
+  EphemeralPolicy,
 } from "@open-workspace/chat-contracts";
 import { snippet } from "@open-workspace/chat-contracts/text";
 import { useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
-import {
-  appById,
-  appName,
-  notificationStream,
-  turnedOff,
-  type AppIdentity,
-  type AppPageProps,
-} from "@open-workspace/client-core/apps";
+import { appById, appName, notificationStream, turnedOff } from "@open-workspace/client-core/apps";
+import type { AppIdentity, AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -60,20 +51,27 @@ import {
   MarkChatRead,
   MarkChatUnread,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import type { NotificationPause } from "@open-workspace/core/attention";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { CHAT_MESSAGE_PRESENTATION } from "@open-workspace/core/interface";
 import type { TranslationStatus } from "@open-workspace/core/translation";
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { DragEvent } from "react";
 import "./chat.css";
-import { chatApi, type AgentHomeSpace } from "./api";
+import { chatApi } from "./api";
+import type { AgentHomeSpace } from "./api";
 import { useChatCalls } from "./ChatCalls";
 import { ChatLoading } from "./ChatLoading";
 import { ChatSearch } from "./ChatSearch";
-import { Conversation, nameOf, type ComposerTool } from "./Conversation";
-import { conversationRefresh, type Activity } from "./conversation-refresh";
+import { Conversation, nameOf } from "./Conversation";
+import type { ComposerTool } from "./Conversation";
+import { conversationRefresh } from "./conversation-refresh";
+import type { Activity } from "./conversation-refresh";
 import { ConversationNotifications } from "./ConversationNotifications";
 import { FindChatDialog, NewConversationDialog, NewEphemeralDialog, NewSpaceDialog, SectionDialog } from "./Dialogs";
-import { DirectActions, DirectConfirmation, type DirectAction, type DirectRequest } from "./DirectActions";
+import { DirectActions, DirectConfirmation } from "./DirectActions";
+import type { DirectAction, DirectRequest } from "./DirectActions";
 import { DoNotDisturbDialog, DoNotDisturbEntry } from "./DoNotDisturb";
 import { DrawerSection } from "./DrawerSection";
 import { ConversationAvatar } from "./GroupAvatar";
@@ -86,7 +84,7 @@ import { SecretaryInbox, SecretaryMarker } from "./Secretary";
 import { ChatSettings } from "./Settings";
 import { taskPlace, TaskView } from "./Task";
 import { ThreadBranch, ThreadBrowser } from "./ThreadNavigation";
-import { useNotificationPause } from "./useNotificationPause";
+import { useBeforeDeadline } from "./useNotificationPause";
 import {
   BrowseSpaces,
   ChatEmptyState,
@@ -158,6 +156,7 @@ export default function Chat({ app, route, files }: AppPageProps) {
   // Carry a single click across expansion, including when the pop-up unmounts. Back should only restore the conversation.
   const [pendingTool, setPendingTool] = useState<{ id: string; scope: string; tool: ComposerTool }>();
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- The destination composer consumes the requested tool on its first commit, before Back can revisit it.
     setPendingTool(undefined);
   }, [route, storage?.scope]);
   const [navError, setNavError] = useState("");
@@ -191,16 +190,22 @@ export default function Chat({ app, route, files }: AppPageProps) {
     return () => media.removeEventListener("change", changed);
   }, [browsingFromDrawer]);
   const [dialog, setDialog] = useState<"conversation" | "ephemeral" | "space" | "find" | "quiet">();
+  const [creationRoute, setCreationRoute] = useState<string>();
+  if (creationRoute !== route) {
+    setCreationRoute(route);
+    const create = new URLSearchParams(route.split("?")[1]).get("create");
+    if (create === "conversation" || create === "space") setDialog(create);
+  }
   useEffect(() => {
     const [path, query] = route.split("?");
     const create = new URLSearchParams(query).get("create");
     if (create !== "conversation" && create !== "space") return;
-    setDialog(create);
+
     window.history.replaceState(null, "", "#" + path);
   }, [route]);
   const [ephemeralTarget, setEphemeralTarget] = useState<ChatPerson>();
   const [pausedUntil, setPausedUntil] = useState<number | null>(null);
-  const paused = useNotificationPause(pausedUntil);
+  const paused = useBeforeDeadline(pausedUntil);
   const [preferenceVersion, setPreferenceVersion] = useState(0);
   const current = place.view === "conversation" || place.view === "task" ? place.conversation : undefined;
   const [splitPane, setSplitPane] = useState(() => storage?.splitPane.get() ?? true);
@@ -214,15 +219,19 @@ export default function Chat({ app, route, files }: AppPageProps) {
     setSplitPane(enabled);
     if (!enabled && inHome) location.hash = "#/chat";
   }
-  useEffect(() => {
+  const [popupConversation, setPopupConversation] = useState(current);
+  if (!Object.is(popupConversation, current)) {
+    setPopupConversation(current);
     if (current) setPopup((previous) => (previous?.id === current ? undefined : previous));
-  }, [current]);
+  }
   const [membershipVersion, setMembershipVersion] = useState(0);
   const calls = useChatCalls(JSON.stringify([storage?.scope, current, membershipVersion]));
   const [starredVersion, setStarredVersion] = useState(0);
   const [quickReactions, setQuickReactions] = useState<string[]>([...DEFAULT_QUICK_REACTIONS]);
   const currentRef = useRef(current);
-  currentRef.current = current;
+  useLayoutEffect(() => {
+    currentRef.current = current;
+  });
 
   const refreshStatus = useCallback(() => {
     void chatApi.status().then(
@@ -281,51 +290,56 @@ export default function Chat({ app, route, files }: AppPageProps) {
   const inConversation = place.view === "conversation";
   const feed = useRef<ReturnType<typeof conversationRefresh<ConversationView>>>(undefined);
   const load = useCallback(() => feed.current?.reload(), []);
-  useEffect(() => {
-    setDirectRequest(undefined);
-    setConversations(undefined);
-    setThreadBrowser(undefined);
-    if (!ready) return;
-    let live = true;
-    const current = conversationRefresh<ConversationView>({
-      list: chatApi.conversations,
-      index: chatApi.conversationIds,
-      activity: chatApi.activity,
-      show: setConversations,
-      reloadExtras() {
-        if (scope)
-          void chatApi.agentHome().then(
-            ({ spaces }) => {
-              if (live) setAgentHome({ scope, spaces });
-            },
-            () => {
-              if (live) setAgentHome(undefined);
-            },
-          );
-        void chatApi.sections().then(
-          (rows) => {
-            if (live) setSections(rows);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setDirectRequest(undefined);
+        setConversations(undefined);
+        setThreadBrowser(undefined);
+        if (!ready) return;
+        let live = true;
+        const current = conversationRefresh<ConversationView>({
+          list: chatApi.conversations,
+          index: chatApi.conversationIds,
+          activity: chatApi.activity,
+          show: setConversations,
+          reloadExtras() {
+            if (scope)
+              void chatApi.agentHome().then(
+                ({ spaces }) => {
+                  if (live) setAgentHome({ scope, spaces });
+                },
+                () => {
+                  if (live) setAgentHome(undefined);
+                },
+              );
+            void chatApi.sections().then(
+              (rows) => {
+                if (live) setSections(rows);
+              },
+              () => undefined,
+            );
+            void chatApi.invitations().then(
+              (rows) => {
+                if (live) setInvitations(rows);
+              },
+              () => undefined,
+            );
           },
-          () => undefined,
-        );
-        void chatApi.invitations().then(
-          (rows) => {
-            if (live) setInvitations(rows);
-          },
-          () => undefined,
-        );
-      },
-    });
-    feed.current = current;
-    current.reload();
-    return () => {
-      live = false;
-      current.stop();
-      feed.current = undefined;
-    };
-  }, [ready, scope]);
+        });
+        feed.current = current;
+        current.reload();
+        return () => {
+          live = false;
+          current.stop();
+          feed.current = undefined;
+        };
+      }),
+    [ready, scope],
+  );
   useEffect(() => {
     if (!storage) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- Restore this account’s local section and split-pane preferences when its storage becomes available.
     setPopup(undefined);
     setPositions(storage.sections.positions());
     setGroups(storage.sections.overrides());
@@ -478,10 +492,9 @@ export default function Chat({ app, route, files }: AppPageProps) {
     if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
     if (data.conversation === currentRef.current && document.visibilityState === "visible") return;
     if (sharedNotifications) {
-      const prefs = await callCapability<import("@open-workspace/core/attention").NotificationPause>(
-        "notifications.attention.preferences.get",
-        {},
-      ).catch(() => undefined);
+      const prefs = await callCapability<NotificationPause>("notifications.attention.preferences.get", {}).catch(
+        () => undefined,
+      );
       if (!prefs || prefs.pausedUntil || prefs.focusUntil) return;
     }
     const view =
@@ -735,7 +748,11 @@ export default function Chat({ app, route, files }: AppPageProps) {
             <InboxSection inbox={inbox} current={activeFeed?.id} />
           </SurfaceSidebar>
         }
-        overlays={drawer && <div className="ch-scrim" onClick={() => setDrawer(false)} />}
+        overlays={
+          drawer && (
+            <button type="button" aria-label={t("chat.close")} className="ch-scrim" onClick={() => setDrawer(false)} />
+          )
+        }
       >
         <div className={`ch-content ${place.view === "agent" && privateConversation ? "ch-agent-only" : ""}`}>
           {Stream && activeFeed ? (
@@ -1029,13 +1046,8 @@ export default function Chat({ app, route, files }: AppPageProps) {
             <span className="ch-nav-former">{t(peerErased ? "chat.deletedUser" : "chat.formerMember")}</span>
           )}
           {view.muted && (
-            <span
-              className="ch-ignored-icon"
-              role="img"
-              title={t("chat.notify.ignored")}
-              aria-label={t("chat.notify.ignored")}
-            >
-              <BellOff size={16} />
+            <span className="ch-ignored-icon" title={t("chat.notify.ignored")}>
+              <BellOff aria-label={t("chat.notify.ignored")} size={16} />
             </span>
           )}
           {unreadSummary([view], false)}
@@ -1454,7 +1466,14 @@ export default function Chat({ app, route, files }: AppPageProps) {
                 )}
               </section>
             )}
-            {drawer && <div className="ch-scrim" onClick={() => setDrawer(false)} />}
+            {drawer && (
+              <button
+                type="button"
+                aria-label={t("chat.close")}
+                className="ch-scrim"
+                onClick={() => setDrawer(false)}
+              />
+            )}
             {browse && (
               <ThreadBrowser
                 blocked={browse.blockedSenders}

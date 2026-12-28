@@ -1,14 +1,9 @@
 import type { Locale } from "@open-workspace/client-core/i18n";
-import {
-  ICommandService,
-  IContextService,
-  LifecycleService,
-  LifecycleStages,
-  LocaleType,
-  type Univer,
-} from "@univerjs/core";
+import { ICommandService, IContextService, LifecycleService, LifecycleStages, LocaleType } from "@univerjs/core";
+import type { Univer } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
-import { IRenderManagerService, type ITextWatermarkConfig } from "@univerjs/engine-render";
+import { IRenderManagerService } from "@univerjs/engine-render";
+import type { ITextWatermarkConfig } from "@univerjs/engine-render";
 import { filter, firstValueFrom, fromEvent, map, merge, takeUntil, timer } from "rxjs";
 import type { CommandBridge } from "./session";
 

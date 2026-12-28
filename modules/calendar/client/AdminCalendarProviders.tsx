@@ -1,14 +1,16 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { CalendarDays, Check, Globe, Plus, ShieldCheck, Trash2 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import {
-  calendarApi,
-  type CalendarProviderAbilities,
-  type CalendarProviderCatalogEntry,
-  type CalendarProviderConnectionView,
-  type ExternalCalendarProviderKind,
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { calendarApi } from "./api";
+import type {
+  CalendarProviderAbilities,
+  CalendarProviderCatalogEntry,
+  CalendarProviderConnectionView,
+  ExternalCalendarProviderKind,
 } from "./api";
 import "./calendar.css";
 
@@ -58,9 +60,13 @@ export default function AdminCalendarProviders() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   const addConnection = async (e: FormEvent) => {
     e.preventDefault();
@@ -137,8 +143,8 @@ export default function AdminCalendarProviders() {
         </p>
       )}
       {notice && (
-        <p className="cal-admin-notice" role="status">
-          {notice}
+        <p className="cal-admin-notice">
+          <output>{notice}</output>
         </p>
       )}
 
@@ -213,12 +219,19 @@ export default function AdminCalendarProviders() {
                 type="checkbox"
                 role="switch"
                 checked={orgWriteAllowed}
+                aria-checked={orgWriteAllowed}
                 onChange={(e) => setOrgWriteAllowed(e.target.checked)}
               />
               <span>{t("calendar.coex.admin.allowOrgWrite")}</span>
             </label>
             <label className="cal-coex-check">
-              <input type="checkbox" role="switch" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
+              <input
+                type="checkbox"
+                role="switch"
+                checked={enabled}
+                aria-checked={enabled}
+                onChange={(e) => setEnabled(e.target.checked)}
+              />
               <span>{t("calendar.coex.admin.enabled")}</span>
             </label>
             <button
@@ -255,6 +268,7 @@ export default function AdminCalendarProviders() {
                           type="checkbox"
                           role="switch"
                           checked={conn.orgWriteAllowed}
+                          aria-checked={conn.orgWriteAllowed}
                           aria-label={t("calendar.coex.admin.toggleOrgWriteFor", { name: conn.displayName })}
                           onChange={() => void toggleField(conn, "orgWriteAllowed")}
                         />
@@ -265,6 +279,7 @@ export default function AdminCalendarProviders() {
                           type="checkbox"
                           role="switch"
                           checked={conn.enabled}
+                          aria-checked={conn.enabled}
                           aria-label={t("calendar.coex.admin.toggleEnabledFor", { name: conn.displayName })}
                           onChange={() => void toggleField(conn, "enabled")}
                         />

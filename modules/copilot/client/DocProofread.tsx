@@ -3,7 +3,8 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { capability } from "./availability";
-import { docRevisionNow, type OpenDoc } from "./DocDraft";
+import { docRevisionNow } from "./DocDraft";
+import type { OpenDoc } from "./DocDraft";
 
 /*
  * Structured document proofreading in Docs and Smart Docs (BP28; SAI-005): analyzes the saved document, displays
@@ -100,7 +101,9 @@ export function DocProofread({ doc, onClose }: { doc: OpenDoc; onClose(): void }
     return (
       <section className="cp-plan" aria-label={t("copilot.docProofread.title")}>
         <h2 className="cp-plan-title">{t("copilot.docProofread.title")}</h2>
-        <p role="status">{t("copilot.docProofread.applied")}</p>
+        <p>
+          <output>{t("copilot.docProofread.applied")}</output>
+        </p>
         <button type="button" className="cp-chip" onClick={onClose}>
           {t("copilot.deck.close")}
         </button>
@@ -125,7 +128,11 @@ export function DocProofread({ doc, onClose }: { doc: OpenDoc; onClose(): void }
           onChange={(event) => setFocus(event.target.value)}
         />
       </label>
-      {review && !review.answer.changed && <p role="status">{t("copilot.doc.noCorrections")}</p>}
+      {review && !review.answer.changed && (
+        <p>
+          <output>{t("copilot.doc.noCorrections")}</output>
+        </p>
+      )}
       {review && review.answer.changed && (
         <article className="cp-doc-preview" aria-label={t("copilot.docProofread.suggestions")}>
           <ul className="cp-proofread-list">
@@ -160,8 +167,8 @@ export function DocProofread({ doc, onClose }: { doc: OpenDoc; onClose(): void }
         </p>
       )}
       {busy && (
-        <p role="status">
-          {t(busy === "applying" ? "copilot.docProofread.applying" : "copilot.docProofread.checking")}
+        <p>
+          <output>{t(busy === "applying" ? "copilot.docProofread.applying" : "copilot.docProofread.checking")}</output>
         </p>
       )}
       <div className="cp-plan-actions">

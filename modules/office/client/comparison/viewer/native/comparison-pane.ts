@@ -1,35 +1,20 @@
 import type { IBoardData } from "@univerjs-pro/boards";
 import { IBoardUIStateService } from "@univerjs-pro/boards-ui";
-import { SetSlideZoomRatioOperation, type ISlideData, type ISlidePageSize } from "@univerjs-pro/slides";
+import { SetSlideZoomRatioOperation } from "@univerjs-pro/slides";
+import type { ISlideData, ISlidePageSize } from "@univerjs-pro/slides";
 import { ISlideDrawingStateService } from "@univerjs-pro/slides-ui";
-import {
-  IUniverInstanceService,
-  Tools,
-  UniverInstanceType,
-  type DocumentDataModel,
-  type IBaseSnapshot,
-  type IDocumentData,
-  type IWorkbookData,
-} from "@univerjs/core";
-import { ICommandService, type LocaleType } from "@univerjs/core";
+import { IUniverInstanceService, Tools, UniverInstanceType, ICommandService } from "@univerjs/core";
+import type { DocumentDataModel, IBaseSnapshot, IDocumentData, IWorkbookData, LocaleType } from "@univerjs/core";
 import { FUniver } from "@univerjs/core/facade";
 import { SetDocZoomRatioOperation } from "@univerjs/docs-ui";
 import type { UnitComparisonUniverFactory } from "../comparison-types.js";
 import type { UnitStructuralDiffItem } from "../shared/structural-diff.js";
-import {
-  UNIT_TYPE_BASE,
-  UNIT_TYPE_BOARD,
-  UNIT_TYPE_DOC,
-  UNIT_TYPE_SHEET,
-  UNIT_TYPE_SLIDE,
-  type UnitType,
-} from "../unit-types.js";
-import { focusPreviewComparisonTarget, type PreviewFocusTarget } from "./comparison-focus.js";
-import {
-  decorateDocumentComparisonSide,
-  type ComparisonSide,
-  type DocumentComparisonInput,
-} from "./document-decoration.js";
+import { UNIT_TYPE_BASE, UNIT_TYPE_BOARD, UNIT_TYPE_DOC, UNIT_TYPE_SHEET, UNIT_TYPE_SLIDE } from "../unit-types.js";
+import type { UnitType } from "../unit-types.js";
+import { focusPreviewComparisonTarget } from "./comparison-focus.js";
+import type { PreviewFocusTarget } from "./comparison-focus.js";
+import { decorateDocumentComparisonSide } from "./document-decoration.js";
+import type { ComparisonSide, DocumentComparisonInput } from "./document-decoration.js";
 import { createNativeComparisonHighlightController } from "./native-highlights.js";
 
 type ComparisonUnitData = IWorkbookData | IDocumentData | ISlideData | IBaseSnapshot | IBoardData;

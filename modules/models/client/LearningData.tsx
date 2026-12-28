@@ -3,22 +3,25 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
   LEARNING_DATASET_KINDS,
   LEARNING_EXPORT_FORMATS,
   LEARNING_EXPORT_TARGETS,
-  type LearningCapturePolicy,
-  type LearningDatasetDefinition,
-  type LearningDatasetKind,
-  type LearningErasureRecord,
-  type LearningExportFormat,
-  type LearningExportJob,
-  type LearningExportTarget,
-  type LearningRelease,
-  type LearningReleaseSample,
-  type ModelEvaluationRecord,
-  type ModelRolloutRule,
+} from "@open-workspace/core/learning";
+import type {
+  LearningCapturePolicy,
+  LearningDatasetDefinition,
+  LearningDatasetKind,
+  LearningErasureRecord,
+  LearningExportFormat,
+  LearningExportJob,
+  LearningExportTarget,
+  LearningRelease,
+  LearningReleaseSample,
+  ModelEvaluationRecord,
+  ModelRolloutRule,
 } from "@open-workspace/core/learning";
 import type {
   AiReleaseRecord,
@@ -27,7 +30,8 @@ import type {
   ReleaseReplayRecord,
   TaskReadinessCard,
 } from "@open-workspace/core/process-ops";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { FeedbackDashboard } from "./FeedbackDashboard";
 
 interface DeptSummary {
@@ -219,9 +223,13 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
     }
   }, []);
 
-  useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadAll();
+      }),
+    [loadAll],
+  );
 
   useEffect(() => {
     if (!exportsList.some((e) => e.status === "queued" || e.status === "running")) return;
@@ -231,26 +239,30 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
     return () => clearTimeout(timer);
   }, [exportsList, loadAll]);
 
-  useEffect(() => {
-    if (!selectedReleaseId) {
-      setSamples([]);
-      return;
-    }
-    let current = true;
-    void capability<{ samples: LearningReleaseSample[] }>("models.learning.sample.list", {
-      releaseId: selectedReleaseId,
-    }).then(
-      (res) => {
-        if (current) setSamples(res.samples);
-      },
-      (err) => {
-        if (current) setFailure(errorText(err));
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [selectedReleaseId, releases]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!selectedReleaseId) {
+          setSamples([]);
+          return;
+        }
+        let current = true;
+        void capability<{ samples: LearningReleaseSample[] }>("models.learning.sample.list", {
+          releaseId: selectedReleaseId,
+        }).then(
+          (res) => {
+            if (current) setSamples(res.samples);
+          },
+          (err) => {
+            if (current) setFailure(errorText(err));
+          },
+        );
+        return () => {
+          current = false;
+        };
+      }),
+    [selectedReleaseId, releases],
+  );
 
   async function savePolicy(event: FormEvent) {
     event.preventDefault();
@@ -546,7 +558,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
   const formatPct = (rate?: number) => `${Math.round((rate ?? 0) * 100)}%`;
 
   return (
-    <div className="md-learning" role="region" aria-label={t("models.tab.learning")}>
+    <section className="md-learning" aria-label={t("models.tab.learning")}>
       <p className="ad-message">{t("models.learning.lead")}</p>
       {failure && (
         <p className="ad-error" role="alert">
@@ -554,8 +566,8 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
         </p>
       )}
       {statusNote && (
-        <p className="md-notice" role="status">
-          {statusNote}
+        <p className="md-notice">
+          <output>{statusNote}</output>
         </p>
       )}
 
@@ -670,6 +682,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
               type="checkbox"
               role="switch"
               checked={policyStructure}
+              aria-checked={policyStructure}
               onChange={(e) => setPolicyStructure(e.target.checked)}
             />
             <span>{t("models.learning.structureCapture")}</span>
@@ -679,6 +692,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
               type="checkbox"
               role="switch"
               checked={policyContent}
+              aria-checked={policyContent}
               onChange={(e) => {
                 setPolicyContent(e.target.checked);
                 if (!e.target.checked) setRegionalDutiesConfirmed(false);
@@ -687,7 +701,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
             <span>{t("models.learning.contentCapture")}</span>
           </label>
           {policyContent && (
-            <div className="md-regional-box" role="group" aria-label={t("models.learning.regionalDutiesTitle")}>
+            <fieldset className="md-regional-box ow-group" aria-label={t("models.learning.regionalDutiesTitle")}>
               <strong>{t("models.learning.regionalDutiesTitle")}</strong>
               <p className="md-hint">{t("models.learning.regionalDutiesLead")}</p>
               <label className="md-check">
@@ -698,7 +712,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
                 />
                 <span>{t("models.learning.regionalDutiesConfirm")}</span>
               </label>
-            </div>
+            </fieldset>
           )}
           <label className="md-field">
             <span>{t("models.learning.customNotice")}</span>
@@ -1096,7 +1110,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
         )}
 
         {selectedReleaseId && (
-          <div className="md-review-queue" role="region" aria-label={t("models.learning.reviewQueue")}>
+          <section className="md-review-queue" aria-label={t("models.learning.reviewQueue")}>
             <h3>{t("models.learning.reviewQueue")}</h3>
             {samples.length === 0 ? (
               <p className="ad-message">{t("models.learning.noSamples")}</p>
@@ -1134,7 +1148,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
                 ))}
               </ul>
             )}
-          </div>
+          </section>
         )}
       </section>
 
@@ -1515,6 +1529,6 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
           </ul>
         )}
       </section>
-    </div>
+    </section>
   );
 }

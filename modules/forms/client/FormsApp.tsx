@@ -1,5 +1,6 @@
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { appById, type AppPageProps } from "@open-workspace/client-core/apps";
+import { appById } from "@open-workspace/client-core/apps";
+import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { PageSurface, SurfaceSearchBox } from "@open-workspace/client-core/frames/PageSurface";
 import { StarterGalleryStatus, useStarterGallery } from "@open-workspace/client-core/home/templates";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -20,27 +21,28 @@ import {
   UserPlus,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged, scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import type { CSSProperties, MouseEvent } from "react";
 
 const ShareDialog = lazy(() => import("@open-workspace/client-core/sharing/ShareDialog"));
 import { SavedFileCover } from "@open-workspace/client-core/covers";
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  FORM_KIND,
-  formTemplates,
-  templateById,
-  type FormDefinition,
-  type FormPostSubmit,
-  type FormPublishing,
-  type FormQuizConfig,
-  type FormResponseView,
-  type FormTheme,
-  type IdentityCollectionMode,
-  type RespondentFormView,
+import { FORM_KIND, formTemplates, templateById } from "@open-workspace/forms-contracts";
+import type {
+  FormDefinition,
+  FormPostSubmit,
+  FormPublishing,
+  FormQuizConfig,
+  FormResponseView,
+  FormTheme,
+  IdentityCollectionMode,
+  RespondentFormView,
 } from "@open-workspace/forms-contracts";
-import { formsApi, type FormGetResult } from "./api";
+import { formsApi } from "./api";
+import type { FormGetResult } from "./api";
 import { DraftDialog } from "./FormAssistant";
 import { ACCENT_SWATCHES, FormBuilder } from "./FormBuilder";
 import { HeaderSetting, withoutHeader } from "./FormHeader";
@@ -379,47 +381,51 @@ export function FormWorkspace({
   const [error, setError] = useState<string | null>(null);
 
   // Reset tab & transient state cleanly whenever formId or initialTab changes (prevents cross-form state bleed!)
-  useEffect(() => {
+  if (useInputsChanged(formId, initialTab)) {
     setTab(initialTab);
-  }, [formId, initialTab]);
+  }
 
-  useEffect(() => {
-    let alive = true;
-    setResult(null);
-    setLiveTheme(null);
-    setLiveTitle(null);
-    setResponseCount(null);
-    setShowThemeDrawer(false);
-    setShowHeader(false);
-    setShowPublish(false);
-    setPublishNotice(null);
-    setCopiedNotice(false);
-    setError(null);
-    void formsApi.get(formId).then(
-      (res) => {
-        if (!alive) return;
-        setResult(res);
-        if (res.form) {
-          setLiveTheme(res.form.theme);
-          setLiveTitle(res.form.title);
-          if (res.canReadResponses) {
-            void formsApi
-              .summary(res.form.id)
-              .then((sum) => {
-                if (alive) setResponseCount(sum.totalResponses);
-              })
-              .catch(() => undefined);
-          }
-        }
-      },
-      (err) => {
-        if (alive) setError(err instanceof Error ? err.message : String(err));
-      },
-    );
-    return () => {
-      alive = false;
-    };
-  }, [formId]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let alive = true;
+        setResult(null);
+        setLiveTheme(null);
+        setLiveTitle(null);
+        setResponseCount(null);
+        setShowThemeDrawer(false);
+        setShowHeader(false);
+        setShowPublish(false);
+        setPublishNotice(null);
+        setCopiedNotice(false);
+        setError(null);
+        void formsApi.get(formId).then(
+          (res) => {
+            if (!alive) return;
+            setResult(res);
+            if (res.form) {
+              setLiveTheme(res.form.theme);
+              setLiveTitle(res.form.title);
+              if (res.canReadResponses) {
+                void formsApi
+                  .summary(res.form.id)
+                  .then((sum) => {
+                    if (alive) setResponseCount(sum.totalResponses);
+                  })
+                  .catch(() => undefined);
+              }
+            }
+          },
+          (err) => {
+            if (alive) setError(err instanceof Error ? err.message : String(err));
+          },
+        );
+        return () => {
+          alive = false;
+        };
+      }),
+    [formId],
+  );
 
   useEffect(() => {
     if (!publishNotice) return;
@@ -675,6 +681,7 @@ export function FormWorkspace({
 
           {/* Live Google Forms-style right-side Theme Drawer */}
           {showThemeDrawer && result.canEdit && tab === "questions" && (
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The drawer handles Escape from nested form controls after IME composition.
             <aside
               className="fm-theme-drawer"
               aria-label={t("forms.builder.themeDrawerTitle")}
@@ -690,7 +697,7 @@ export function FormWorkspace({
                   type="button"
                   className="fm-btn fm-btn-icon"
                   aria-label={t("forms.action.close")}
-                  autoFocus
+                  ref={focusOnMount}
                   onClick={closeTheme}
                 >
                   <X size={20} />
@@ -757,7 +764,7 @@ export function FormWorkspace({
         )}
 
         {publishNotice && (
-          <div className="fm-toast" role="status">
+          <output className="fm-toast">
             <span>
               {publishNotice.kind === "published"
                 ? t("forms.publish.publishedNotice")
@@ -784,7 +791,7 @@ export function FormWorkspace({
             >
               <X size={16} />
             </button>
-          </div>
+          </output>
         )}
 
         {shareTarget && (
@@ -806,11 +813,11 @@ function FormSettingsTab({ form, onSaved }: { form: FormDefinition; onSaved: (fo
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  if (useInputsChanged(form.id, form.version)) {
     setQuiz(form.quizConfig);
     setPub(form.publishing);
     setPost(form.postSubmit);
-  }, [form.id, form.version]);
+  }
 
   const handleSave = async () => {
     setBusy(true);
@@ -846,6 +853,7 @@ function FormSettingsTab({ form, onSaved }: { form: FormDefinition; onSaved: (fo
             type="checkbox"
             role="switch"
             checked={quiz.enabled}
+            aria-checked={quiz.enabled}
             onChange={(e) => setQuiz((prev) => ({ ...prev, enabled: e.target.checked }))}
           />
         </div>
@@ -877,6 +885,7 @@ function FormSettingsTab({ form, onSaved }: { form: FormDefinition; onSaved: (fo
                 type="checkbox"
                 role="switch"
                 checked={quiz.showPointValues}
+                aria-checked={quiz.showPointValues}
                 onChange={(e) => setQuiz((prev) => ({ ...prev, showPointValues: e.target.checked }))}
               />
             </div>
@@ -889,6 +898,7 @@ function FormSettingsTab({ form, onSaved }: { form: FormDefinition; onSaved: (fo
                 type="checkbox"
                 role="switch"
                 checked={quiz.showCorrectAnswers}
+                aria-checked={quiz.showCorrectAnswers}
                 onChange={(e) => setQuiz((prev) => ({ ...prev, showCorrectAnswers: e.target.checked }))}
               />
             </div>
@@ -924,6 +934,7 @@ function FormSettingsTab({ form, onSaved }: { form: FormDefinition; onSaved: (fo
             type="checkbox"
             role="switch"
             checked={pub.anonymousInternal}
+            aria-checked={pub.anonymousInternal}
             onChange={(e) => setPub((prev) => ({ ...prev, anonymousInternal: e.target.checked }))}
           />
         </div>
@@ -936,6 +947,7 @@ function FormSettingsTab({ form, onSaved }: { form: FormDefinition; onSaved: (fo
             type="checkbox"
             role="switch"
             checked={pub.limitOneResponse}
+            aria-checked={pub.limitOneResponse}
             onChange={(e) => setPub((prev) => ({ ...prev, limitOneResponse: e.target.checked }))}
           />
         </div>
@@ -948,6 +960,7 @@ function FormSettingsTab({ form, onSaved }: { form: FormDefinition; onSaved: (fo
             type="checkbox"
             role="switch"
             checked={pub.allowEditAfterSubmit}
+            aria-checked={pub.allowEditAfterSubmit}
             onChange={(e) => setPub((prev) => ({ ...prev, allowEditAfterSubmit: e.target.checked }))}
           />
         </div>
@@ -960,6 +973,7 @@ function FormSettingsTab({ form, onSaved }: { form: FormDefinition; onSaved: (fo
             type="checkbox"
             role="switch"
             checked={Boolean(pub.shuffleQuestions)}
+            aria-checked={Boolean(pub.shuffleQuestions)}
             onChange={(e) => setPub((prev) => ({ ...prev, shuffleQuestions: e.target.checked }))}
           />
         </div>
@@ -972,6 +986,7 @@ function FormSettingsTab({ form, onSaved }: { form: FormDefinition; onSaved: (fo
             type="checkbox"
             role="switch"
             checked={pub.notifyOwners}
+            aria-checked={pub.notifyOwners}
             onChange={(e) => setPub((prev) => ({ ...prev, notifyOwners: e.target.checked }))}
           />
         </div>
@@ -1034,6 +1049,7 @@ function FormSettingsTab({ form, onSaved }: { form: FormDefinition; onSaved: (fo
             type="checkbox"
             role="switch"
             checked={post.sendCopyToRespondent}
+            aria-checked={post.sendCopyToRespondent}
             onChange={(e) => setPost((prev) => ({ ...prev, sendCopyToRespondent: e.target.checked }))}
           />
         </div>
@@ -1053,16 +1069,13 @@ function FormSettingsTab({ form, onSaved }: { form: FormDefinition; onSaved: (fo
             aria-describedby="fm-another-hint"
             disabled={pub.limitOneResponse}
             checked={!pub.limitOneResponse && post.showSubmitAnother}
+            aria-checked={!pub.limitOneResponse && post.showSubmitAnother}
             onChange={(e) => setPost((prev) => ({ ...prev, showSubmitAnother: e.target.checked }))}
           />
         </div>
       </div>
 
-      {notice && (
-        <div className="fm-banner fm-banner-success" role="status">
-          {notice}
-        </div>
-      )}
+      {notice && <output className="fm-banner fm-banner-success">{notice}</output>}
       {error && (
         <div className="fm-banner fm-banner-error" role="alert">
           {error}
@@ -1089,66 +1102,74 @@ function RespondPage({ formId, query }: { formId: string; query: string }) {
   const [myResp, setMyResp] = useState<FormResponseView | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let alive = true;
-    setError(null);
-    void Promise.all([formsApi.get(formId), formsApi.myResponses(formId).catch(() => ({ responses: [] }))]).then(
-      ([res, mine]) => {
-        if (!alive) return;
-        if (res.respondentForm) {
-          setFormView(res.respondentForm);
-        } else if (res.form) {
-          const f = res.form;
-          setFormView({
-            id: f.id,
-            title: f.title,
-            description: f.description,
-            status: f.status,
-            acceptingResponses: f.publishing.acceptingResponses,
-            requiresSignIn: res.requiresSignIn,
-            signInReasons: res.signInReasons,
-            theme: f.theme,
-            sections: f.sections,
-            questions: f.questions.map((q) => ({
-              ...q,
-              quiz:
-                f.quizConfig.enabled && q.quiz && f.quizConfig.showPointValues
-                  ? { points: q.quiz.points, showPointValues: true }
-                  : undefined,
-            })),
-            quizEnabled: f.quizConfig.enabled,
-            showPointValues: f.quizConfig.enabled && f.quizConfig.showPointValues,
-            collectIdentity: f.publishing.collectIdentity,
-            anonymousInternal: f.publishing.anonymousInternal,
-            limitOneResponse: f.publishing.limitOneResponse,
-            allowEditAfterSubmit: f.publishing.allowEditAfterSubmit,
-            shuffleQuestions: Boolean(f.publishing.shuffleQuestions),
-            closingAt: f.publishing.closingAt ?? null,
-            maxResponses: f.publishing.maxResponses ?? null,
-            ...(f.publishing.prefillableQuestionIds !== undefined
-              ? { prefillableQuestionIds: f.publishing.prefillableQuestionIds }
-              : {}),
-            postSubmit: f.postSubmit,
-          });
-        }
-        if (mine.responses.length > 0 && res.form?.publishing.allowEditAfterSubmit && !mine.responses[0].recordLocked) {
-          setMyResp(mine.responses[0]);
-        } else if (
-          mine.responses.length > 0 &&
-          res.respondentForm?.allowEditAfterSubmit &&
-          !mine.responses[0].recordLocked
-        ) {
-          setMyResp(mine.responses[0]);
-        }
-      },
-      (err) => {
-        if (alive) setError(err instanceof Error ? err.message : String(err));
-      },
-    );
-    return () => {
-      alive = false;
-    };
-  }, [formId]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let alive = true;
+        setError(null);
+        void Promise.all([formsApi.get(formId), formsApi.myResponses(formId).catch(() => ({ responses: [] }))]).then(
+          ([res, mine]) => {
+            if (!alive) return;
+            if (res.respondentForm) {
+              setFormView(res.respondentForm);
+            } else if (res.form) {
+              const f = res.form;
+              setFormView({
+                id: f.id,
+                title: f.title,
+                description: f.description,
+                status: f.status,
+                acceptingResponses: f.publishing.acceptingResponses,
+                requiresSignIn: res.requiresSignIn,
+                signInReasons: res.signInReasons,
+                theme: f.theme,
+                sections: f.sections,
+                questions: f.questions.map((q) => ({
+                  ...q,
+                  quiz:
+                    f.quizConfig.enabled && q.quiz && f.quizConfig.showPointValues
+                      ? { points: q.quiz.points, showPointValues: true }
+                      : undefined,
+                })),
+                quizEnabled: f.quizConfig.enabled,
+                showPointValues: f.quizConfig.enabled && f.quizConfig.showPointValues,
+                collectIdentity: f.publishing.collectIdentity,
+                anonymousInternal: f.publishing.anonymousInternal,
+                limitOneResponse: f.publishing.limitOneResponse,
+                allowEditAfterSubmit: f.publishing.allowEditAfterSubmit,
+                shuffleQuestions: Boolean(f.publishing.shuffleQuestions),
+                closingAt: f.publishing.closingAt ?? null,
+                maxResponses: f.publishing.maxResponses ?? null,
+                ...(f.publishing.prefillableQuestionIds !== undefined
+                  ? { prefillableQuestionIds: f.publishing.prefillableQuestionIds }
+                  : {}),
+                postSubmit: f.postSubmit,
+              });
+            }
+            if (
+              mine.responses.length > 0 &&
+              res.form?.publishing.allowEditAfterSubmit &&
+              !mine.responses[0].recordLocked
+            ) {
+              setMyResp(mine.responses[0]);
+            } else if (
+              mine.responses.length > 0 &&
+              res.respondentForm?.allowEditAfterSubmit &&
+              !mine.responses[0].recordLocked
+            ) {
+              setMyResp(mine.responses[0]);
+            }
+          },
+          (err) => {
+            if (alive) setError(err instanceof Error ? err.message : String(err));
+          },
+        );
+        return () => {
+          alive = false;
+        };
+      }),
+    [formId],
+  );
 
   if (error) {
     return (

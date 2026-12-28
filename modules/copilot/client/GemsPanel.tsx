@@ -2,6 +2,7 @@ import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackContro
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { CopilotGemView } from "@open-workspace/core/outside-connections";
@@ -71,9 +72,13 @@ export function GemsPanel() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   const selected = gems.find((g) => g.id === selectedId);
 
@@ -288,8 +293,8 @@ export function GemsPanel() {
               </div>
               <pre className="cp-role-instructions">{selected.instructions}</pre>
               {typeof runOffered === "string" && (
-                <p className="cp-unavailable" role="status">
-                  {runOffered || t("copilot.bp29.common.modelUnavailable")}
+                <p className="cp-unavailable">
+                  <output>{runOffered || t("copilot.bp29.common.modelUnavailable")}</output>
                 </p>
               )}
               <label className="cp-plan-field">

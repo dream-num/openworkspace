@@ -17,13 +17,15 @@ import {
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { ProjectSelection } from "@open-workspace/copilot-contracts";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { composerApps } from "./composer-apps";
 import { rememberProject, useMatchingProjects } from "./ProjectMentions";
 import type { usePromptDraft } from "./PromptDraft";
 import { loadSkills, useSkills } from "./skill-store";
 import { SkillIcon } from "./SkillChip";
-import { appSources, matchesSource, sourceKey, type useTurnSources } from "./turn-sources";
+import { appSources, matchesSource, sourceKey } from "./turn-sources";
+import type { useTurnSources } from "./turn-sources";
 import { SourceIcon } from "./TurnSources";
 
 type Kind = "project" | "skill" | "app" | "connection";
@@ -62,7 +64,7 @@ export function ComposerMenu(props: Props) {
   const { prompt, sources, selectedProjects, projectScope, close } = props;
   const t = useT();
   const root = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLFieldSetElement>(null);
   const [kind, setKind] = useState<Kind | undefined>(props.showConnections ? "connection" : undefined);
   const [search, setSearch] = useState<string>();
   const filter = search?.trim().toLocaleLowerCase() ?? "";
@@ -253,6 +255,7 @@ export function ComposerMenu(props: Props) {
       if (!matchesSource(option, filter)) continue;
       const id = sourceKey(option.selection);
       const checked = sources.chosen.has(id);
+      // oxlint-disable-next-line react/refs -- The selection callback restores focus only when a source is picked.
       items.push({
         id,
         name: option.name,
@@ -410,11 +413,10 @@ export function ComposerMenu(props: Props) {
             </button>
           </div>
           <hr className="cp-menu-divider" />
-          <div
-            className="cp-menu-choices"
+          <fieldset
+            className="ow-group cp-menu-choices"
             data-kind={kind}
             ref={list}
-            role="group"
             aria-label={heading}
             onScroll={(event) => {
               if (kind === "project") projects.scroll(event.currentTarget);
@@ -482,8 +484,12 @@ export function ComposerMenu(props: Props) {
                 {t("workspace.tryAgain")}
               </button>
             )}
-            {!loading && !failed && !items.length && !editors.length && <div role="status">{emptyLabel()}</div>}
-          </div>
+            {!loading && !failed && !items.length && !editors.length && (
+              <div>
+                <output>{emptyLabel()}</output>
+              </div>
+            )}
+          </fieldset>
           {kind === "connection" && sources.catalog?.manage && (
             <div className="cp-menu-actions">
               <button

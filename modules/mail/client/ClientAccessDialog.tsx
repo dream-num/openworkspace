@@ -1,6 +1,7 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { MailAccessPolicy, MailAppPassword } from "@open-workspace/mail-contracts";
 import { useEffect, useRef, useState } from "react";
@@ -29,28 +30,32 @@ export default function ClientAccessDialog({ mailbox, onClose }: { mailbox: stri
     };
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    setError("");
-    setPasswordError("");
-    setCreatedSecret(undefined);
-    void Promise.all([
-      mailApi.accessPolicy({ mailbox }),
-      mailApi.appPasswords().catch(() => [] as MailAppPassword[]),
-    ]).then(
-      ([policyValue, listValue]) => {
-        if (!active) return;
-        setPolicy(policyValue);
-        setAppPasswords(listValue);
-      },
-      (failure) => {
-        if (active) setError(errorText(failure));
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [mailbox]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setError("");
+        setPasswordError("");
+        setCreatedSecret(undefined);
+        void Promise.all([
+          mailApi.accessPolicy({ mailbox }),
+          mailApi.appPasswords().catch(() => [] as MailAppPassword[]),
+        ]).then(
+          ([policyValue, listValue]) => {
+            if (!active) return;
+            setPolicy(policyValue);
+            setAppPasswords(listValue);
+          },
+          (failure) => {
+            if (active) setError(errorText(failure));
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [mailbox],
+  );
 
   function handleClose() {
     setCreatedSecret(undefined);
@@ -141,8 +146,8 @@ export default function ClientAccessDialog({ mailbox, onClose }: { mailbox: stri
                   <dd>{policy.imap.username || mailbox}</dd>
                 </dl>
               ) : (
-                <p className="ml-why" role="status">
-                  {policy.imap.reason || t("mail.access.imapDisabledNote")}
+                <p className="ml-why">
+                  <output>{policy.imap.reason || t("mail.access.imapDisabledNote")}</output>
                 </p>
               )}
               <p className="ml-muted">{policy.imap.guidance}</p>
@@ -166,8 +171,8 @@ export default function ClientAccessDialog({ mailbox, onClose }: { mailbox: stri
                   <dd>{policy.pop.username || mailbox}</dd>
                 </dl>
               ) : (
-                <p className="ml-why" role="status">
-                  {policy.pop.reason || t("mail.access.popDisabledNote")}
+                <p className="ml-why">
+                  <output>{policy.pop.reason || t("mail.access.popDisabledNote")}</output>
                 </p>
               )}
               <p className="ml-muted">{policy.pop.guidance}</p>
@@ -193,8 +198,8 @@ export default function ClientAccessDialog({ mailbox, onClose }: { mailbox: stri
               </header>
               <p className="ml-muted">{t("mail.access.appPasswords.help")}</p>
               {!policy.imap.enabled && !policy.pop.enabled ? (
-                <p className="ml-why" role="status">
-                  {t("mail.access.appPasswords.disabledNote")}
+                <p className="ml-why">
+                  <output>{t("mail.access.appPasswords.disabledNote")}</output>
                 </p>
               ) : (
                 <form className="ml-access-app-form" onSubmit={handleCreate}>
@@ -216,6 +221,7 @@ export default function ClientAccessDialog({ mailbox, onClose }: { mailbox: stri
               )}
               {passwordError && <p role="alert">{passwordError}</p>}
               {createdSecret && (
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The password announcement includes a banner and a separate row of copy controls.
                 <div className="ml-access-secret" role="status">
                   <p>{t("mail.access.appPasswords.secretBanner")}</p>
                   <div className="ml-access-app-row">

@@ -1,6 +1,7 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
-import { useProjectIdentity, type EditorGoalSlotProps } from "@open-workspace/client-core/project-identity";
+import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
+import type { EditorGoalSlotProps } from "@open-workspace/client-core/project-identity";
 import { errorText } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import {
@@ -12,9 +13,11 @@ import {
   Lock,
   Pin,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import { PROJECT_CAPABILITIES, type ActiveGoalSummary, type GoalReportArtifact } from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import type { ActiveGoalSummary, GoalReportArtifact } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { scheduledProject } from "./project-context";
@@ -58,22 +61,26 @@ export default function EditorGoalBar({ fileId, fileName, compact }: EditorGoalS
   const [statusNote, setStatusNote] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    let active = true;
-    setReport(undefined);
-    setDrawerOpen(false);
-    // Query whether this open Office file is a generated Project report.
-    void callCapability<{ report?: GoalReportArtifact }>(PROJECT_CAPABILITIES.reportForResource, {
-      resource: { workspace: snapshot?.workspaceId, type: FILE_RESOURCE, id: fileId },
-    })
-      .then((res) => {
-        if (active) setReport(res.report);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [fileId]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setReport(undefined);
+        setDrawerOpen(false);
+        // Query whether this open Office file is a generated Project report.
+        void callCapability<{ report?: GoalReportArtifact }>(PROJECT_CAPABILITIES.reportForResource, {
+          resource: { workspace: snapshot?.workspaceId, type: FILE_RESOURCE, id: fileId },
+        })
+          .then((res) => {
+            if (active) setReport(res.report);
+          })
+          .catch(() => undefined);
+        return () => {
+          active = false;
+        };
+      }),
+    [fileId],
+  );
 
   const primaryGoal =
     resourceGoals.length === 1 ? resourceGoals[0] : resourceGoals.find((goal) => resolved && goal.id === selection.id);
@@ -280,11 +287,7 @@ export default function EditorGoalBar({ fileId, fileName, compact }: EditorGoalS
                       )}
                     </div>
                   )}
-                  {statusNote && (
-                    <span role="status" data-testid="editor-goal-status">
-                      {statusNote}
-                    </span>
-                  )}
+                  {statusNote && <output data-testid="editor-goal-status">{statusNote}</output>}
                   {error && <span role="alert">{error}</span>}
                 </>
               )

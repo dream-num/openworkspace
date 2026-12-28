@@ -5,7 +5,8 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { safeAttentionHref } from "@open-workspace/core/attention";
 import type { NotificationView } from "@open-workspace/core/notification";
 import { useEffect, useState } from "react";
-import { calendarApi, type EventView, type Response } from "./api";
+import { calendarApi } from "./api";
+import type { EventView, Response } from "./api";
 
 export default function CalendarActions({ entry, onRead }: { entry: NotificationView; onRead(): void }) {
   const t = useT();

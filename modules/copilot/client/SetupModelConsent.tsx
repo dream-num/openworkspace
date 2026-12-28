@@ -1,9 +1,11 @@
 import { refreshSession, sessionScope, useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { COPILOT_FEATURE } from "@open-workspace/copilot-contracts";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 
 interface Model {
   connection: string;
@@ -31,23 +33,27 @@ export function SetupModelConsent({
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
   const [reload, setReload] = useState(0);
-  useEffect(() => {
-    let here = true;
-    setFeature(undefined);
-    setFailure("");
-    if (scope)
-      void callCapability<{ features: Feature[] }>("models.feature.list", {}).then(
-        ({ features }) => {
-          if (here) setFeature(features.find((item) => item.id === COPILOT_FEATURE) ?? null);
-        },
-        (error) => {
-          if (here) setFailure(error instanceof Error ? error.message : String(error));
-        },
-      );
-    return () => {
-      here = false;
-    };
-  }, [scope, reload]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let here = true;
+        setFeature(undefined);
+        setFailure("");
+        if (scope)
+          void callCapability<{ features: Feature[] }>("models.feature.list", {}).then(
+            ({ features }) => {
+              if (here) setFeature(features.find((item) => item.id === COPILOT_FEATURE) ?? null);
+            },
+            (error) => {
+              if (here) setFailure(error instanceof Error ? error.message : String(error));
+            },
+          );
+        return () => {
+          here = false;
+        };
+      }),
+    [scope, reload],
+  );
 
   const uses = feature?.uses.filter((use) => use.enabled) ?? [];
   const ready = Boolean(feature && !feature.withheld && uses.length && uses.every((use) => use.proposal));

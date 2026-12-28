@@ -14,8 +14,9 @@ export interface ListOperationPlan {
 
 // Structural tokens that frame tables, columns, blocks, custom ranges and breaks rather than user-visible text.
 // Inline custom blocks (\u0008: images, equations, mentions) are intentionally kept so paragraphs holding them count as non-empty.
+// oxlint-disable-next-line no-control-regex -- Only structural tokens may be removed. Inline objects must still count as content.
 const CONTAINER_TOKENS = /[\r\n\u0000\u000b\u000c\u000e-\u001f]/g;
-const VISIBLE_CONTENT = /[\S\u0008]/;
+const VISIBLE_CONTENT = /[\S\b]/;
 
 /**
  * Whether a paragraph holds no visible text or inline object.

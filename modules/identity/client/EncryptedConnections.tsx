@@ -4,8 +4,10 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { focusAdminReview } from "@open-workspace/client-core/surface";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { transportCapabilities, transportSettingKeys, type TransportPosture } from "@open-workspace/core/transport";
+import { transportCapabilities, transportSettingKeys } from "@open-workspace/core/transport";
+import type { TransportPosture } from "@open-workspace/core/transport";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import "./apps.css";
 
@@ -74,30 +76,34 @@ export default function EncryptedConnections() {
       if (request === generation.current) setChecking(false);
     }
   }, [load]);
-  useEffect(() => {
-    if (!accounts) return;
-    void verify();
-    let stale = false;
-    const invalidate = () => {
-      stale = true;
-      generation.current++;
-      setConfirm(false);
-      setCheckedAt(undefined);
-      setChecking(false);
-    };
-    const recheck = () => {
-      if (!stale) return;
-      stale = false;
-      void verify();
-    };
-    window.addEventListener("blur", invalidate);
-    window.addEventListener("focus", recheck);
-    return () => {
-      generation.current++;
-      window.removeEventListener("blur", invalidate);
-      window.removeEventListener("focus", recheck);
-    };
-  }, [verify, accounts]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!accounts) return;
+        void verify();
+        let stale = false;
+        const invalidate = () => {
+          stale = true;
+          generation.current++;
+          setConfirm(false);
+          setCheckedAt(undefined);
+          setChecking(false);
+        };
+        const recheck = () => {
+          if (!stale) return;
+          stale = false;
+          void verify();
+        };
+        window.addEventListener("blur", invalidate);
+        window.addEventListener("focus", recheck);
+        return () => {
+          generation.current++;
+          window.removeEventListener("blur", invalidate);
+          window.removeEventListener("focus", recheck);
+        };
+      }),
+    [verify, accounts],
+  );
 
   async function toggle(required: boolean) {
     setFailure("");
@@ -166,8 +172,8 @@ export default function EncryptedConnections() {
         </p>
       )}
       {saved && !failure && (
-        <p className="ad-message" role="status">
-          {saved}
+        <p className="ad-message">
+          <output>{saved}</output>
         </p>
       )}
       <section className="ad-section" aria-labelledby={`${id}-policy`}>
@@ -183,6 +189,7 @@ export default function EncryptedConnections() {
                 role="switch"
                 disabled={busy || !checkedAt || !setting || Boolean(lockedAbove) || (!required && !verified)}
                 checked={required}
+                aria-checked={required}
                 onChange={() => setConfirm(true)}
               />
               <span>

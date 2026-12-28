@@ -2,9 +2,10 @@ import { translate, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { CirclePause, Mic, Play, RefreshCw, Send, Stop, Trash2 } from "@open-workspace/client-core/ui/icons";
 import { useVoiceMeter } from "@open-workspace/client-core/voice";
-import { openMicrophone, type Microphone } from "@open-workspace/client-core/voice/capture";
+import { openMicrophone } from "@open-workspace/client-core/voice/capture";
+import type { Microphone } from "@open-workspace/client-core/voice/capture";
 import { VOICE_AUDIO } from "@open-workspace/core/voice";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import type { VoiceDraft } from "./api";
 import { Bars } from "./Message";
 import { barsOf, clock, RECORDING_TYPE, wavOf } from "./recording";
@@ -62,14 +63,16 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
     levels: number[];
     bytes: number;
     microphone?: Microphone;
-    then?: "review" | "send" | "limit";
+    finishAction?: "review" | "send" | "limit";
     ending?: boolean;
   }>(undefined);
   const kept = useRef<Clip | undefined>(undefined);
   const gesture = useRef<{ x: number; y: number; at: number } | undefined>(undefined);
   const suppressClick = useRef(false);
   const send = useRef(onSend);
-  send.current = onSend;
+  useLayoutEffect(() => {
+    send.current = onSend;
+  });
 
   function forget() {
     if (kept.current) URL.revokeObjectURL(kept.current.url);
@@ -125,8 +128,8 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
           if (!kept.current) setStatus(t("chat.voice.interrupted"));
         });
       },
-    ).then(
-      (microphone) => {
+    )
+      .then((microphone) => {
         if (capture.current !== own) {
           microphone.cancel();
           return;
@@ -134,9 +137,9 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
         own.microphone = microphone;
         setPhase("recording");
         setStatus(t("chat.voice.recording"));
-        if (own.then) void finish(own.then);
-      },
-      (error: unknown) => {
+        if (own.finishAction) void finish(own.finishAction);
+      })
+      .catch((error: unknown) => {
         if (capture.current !== own) return;
         reset();
         const name = error instanceof DOMException ? error.name : "";
@@ -145,8 +148,7 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
             ? t("chat.voice.permission")
             : t("chat.voice.noMicrophone"),
         );
-      },
-    );
+      });
   }
 
   /** Ends the recording: to be heard first, or sent at once. */
@@ -155,7 +157,7 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
     if (!own || own.ending) return;
     // Asked before the microphone opened: it ends as soon as it has.
     if (!own.microphone) {
-      own.then = then;
+      own.finishAction = then;
       return;
     }
     own.ending = true;
@@ -239,6 +241,7 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
   const recording = phase === "starting" || phase === "recording";
   const label = recording ? t("chat.voice.stop") : t("chat.voice.record");
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- The wrapper handles Escape from recorder controls without adding a tab stop.
     <div
       ref={root}
       className="ch-rec"
@@ -341,6 +344,7 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
       )}
       {clip && (phase === "recorded" || phase === "sending") && (
         <>
+          {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- This is playback of a newly recorded voice draft with no caption file. */}
           <audio
             ref={player}
             src={clip.url}
@@ -390,8 +394,10 @@ export function VoiceRecorder({ selected = true, maxSeconds, onSend }: VoiceReco
           </button>
         </>
       )}
-      <span className="ch-rec-status" role="status" aria-live="polite" aria-atomic="true">
-        {status}
+      <span className="ch-rec-status">
+        <output aria-live="polite" aria-atomic="true">
+          {status}
+        </output>
       </span>
     </div>
   );

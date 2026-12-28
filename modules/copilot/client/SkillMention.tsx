@@ -5,15 +5,18 @@ import { ProductIcon } from "@open-workspace/client-core/shell";
 import { ChevronLeft, ChevronRight, FolderKanban, Workflow } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { RunView } from "@open-workspace/copilot-contracts";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { composerApps, type ComposerApp } from "./composer-apps";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
+import { composerApps } from "./composer-apps";
+import type { ComposerApp } from "./composer-apps";
 import { references } from "./project-references";
 import { ProjectChip, rememberProject, useMatchingProjects } from "./ProjectMentions";
 import type { usePromptDraft } from "./PromptDraft";
 import { loadSkills, useSkills } from "./skill-store";
 import { SkillChip, SkillIcon } from "./SkillChip";
 import { useManualFlows } from "./SkillFlows";
-import { appSources, matchesSource, sourceKey, type SourceOption } from "./turn-sources";
+import { appSources, matchesSource, sourceKey } from "./turn-sources";
+import type { SourceOption } from "./turn-sources";
 import { SourceIcon } from "./TurnSources";
 
 /** The @ and the letters typed after it, just before the caret, when the caret is in one. */
@@ -96,14 +99,12 @@ export function useSkillMention(
     const flows = (choices ?? []).filter((item) => item.name.toLocaleLowerCase().includes(typed));
     group(
       t("copilot.rule.agentAppAutomation"),
-      flows
-        .slice(0, 8)
-        .map((flow) => ({
-          id: `flow:${flow.id}`,
-          name: flow.name,
-          detail: t("copilot.skills.manualFlow"),
-          flow: true,
-        })),
+      flows.slice(0, 8).map((flow) => ({
+        id: `flow:${flow.id}`,
+        name: flow.name,
+        detail: t("copilot.skills.manualFlow"),
+        flow: true,
+      })),
     );
   }
   if (open && projectRows.available) {
@@ -158,13 +159,21 @@ export function useSkillMention(
     0,
     options.findIndex((option) => option.id === highlighted),
   );
-  useEffect(() => highlight(undefined), [typed, found?.at, projectsOnly]);
-  useEffect(() => {
+  const [highlightQuery, setHighlightQuery] = useState([typed, found?.at, projectsOnly] as const);
+  if (
+    !Object.is(highlightQuery[0], typed) ||
+    !Object.is(highlightQuery[1], found?.at) ||
+    !Object.is(highlightQuery[2], projectsOnly)
+  ) {
+    setHighlightQuery([typed, found?.at, projectsOnly] as const);
+    highlight(undefined);
+  }
+  const [closedText, setClosedText] = useState(text);
+  if (!Object.is(closedText, text)) {
+    setClosedText(text);
     setClosed(undefined);
-  }, [text]);
-  useEffect(() => {
-    if (!open || !projectRows.available || found.at !== projectAt) setProjectAt(undefined);
-  }, [open, projectRows.available, found?.at, projectAt]);
+  }
+  if (projectAt !== undefined && (!open || !projectRows.available || found.at !== projectAt)) setProjectAt(undefined);
   const close = () => {
     setClosed(text);
     setProjectAt(undefined);
@@ -269,6 +278,7 @@ export function SkillMenu({ mention }: { mention: ReturnType<typeof useSkillMent
               ? "copilot.source.mentions"
               : "copilot.skills.mention";
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Preventing mouse focus here preserves the editor selection while choosing a mention.
     <div ref={menu} className="cp-mention" onMouseDown={(event) => event.preventDefault()}>
       {mention.projectsOnly && (
         <button type="button" className="cp-mention-back" onClick={mention.showAll}>
@@ -277,23 +287,27 @@ export function SkillMenu({ mention }: { mention: ReturnType<typeof useSkillMent
         </button>
       )}
       {mention.loading && <LoadingBar label={t("copilot.loading")} />}
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The draft editor keeps its caret while the user navigates grouped skill suggestions. */}
       <div id={id} role="listbox" aria-label={t(label)} onScroll={(event) => mention.scroll(event.currentTarget)}>
         {status && (
-          <div className="cp-mention-status" role="status">
-            {status}
+          <div className="cp-mention-status">
+            <output>{status}</output>
           </div>
         )}
         {mention.groups.map((group) => (
-          <div key={group.label} role="group" aria-label={group.label}>
+          <fieldset key={group.label} className="ow-group" aria-label={group.label}>
             {!mention.projectsOnly && (
               <div className="cp-mention-label" aria-hidden>
                 {group.label}
               </div>
             )}
             {group.options.map((option, i) => (
+              // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- The draft editor handles Enter for the active skill suggestion.
               <div
+                tabIndex={-1}
                 key={option.id}
                 id={`${id}-${group.start + i}`}
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The draft editor keeps its caret while the user navigates grouped skill suggestions.
                 role="option"
                 className={option.projectId ? "cp-mention-project" : option.action ? "cp-mention-action" : undefined}
                 aria-selected={group.start + i === active}
@@ -318,7 +332,7 @@ export function SkillMenu({ mention }: { mention: ReturnType<typeof useSkillMent
                 </div>
               </div>
             ))}
-          </div>
+          </fieldset>
         ))}
       </div>
     </div>

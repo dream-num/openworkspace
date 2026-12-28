@@ -5,11 +5,13 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { listFiles } from "@open-workspace/client-core/storage";
 import { Folder, Link, X } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { isContainer, trashedIds } from "@open-workspace/core/files";
-import { useEffect, useId, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useId, useRef, useState } from "react";
 import { useLoaded } from "./api";
-import { acceptsTarget, driveId, driveTargets, type DriveTarget } from "./drive-fields";
+import { acceptsTarget, driveId, driveTargets } from "./drive-fields";
+import type { DriveTarget } from "./drive-fields";
 import { Chip, typesOf, VariablePicker } from "./Variables";
 
 async function availableFiles() {
@@ -63,16 +65,21 @@ export function DriveField({
   const drives =
     target === "folder" && files.value ? [...files.value.values()].filter((file) => file.kind === "project") : [];
   const latest = useRef(onChange);
-  latest.current = onChange;
-  useEffect(() => {
+  useLayoutEffect(() => {
+    latest.current = onChange;
+  }, [onChange]);
+  if (useInputsChanged(selection)) {
     setReplacing(false);
     setText("");
     setError("");
     setOpening(false);
-    return () => {
+  }
+  useEffect(
+    () => () => {
       request.current++;
-    };
-  }, [selection]);
+    },
+    [selection],
+  );
 
   const add = (ids: string[]) => {
     request.current++;

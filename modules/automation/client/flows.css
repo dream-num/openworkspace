@@ -629,7 +629,9 @@
   font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body);
   font-variant-numeric: tabular-nums;
 }
-:is(.fl-zoom, .fl-edit-tools) [role="separator"] {
+:is(.fl-zoom, .fl-edit-tools) hr {
+  margin: 0;
+  border: 0;
   width: 1px;
   height: 20px;
   background: var(--ow-color-outline-variant);
@@ -1184,7 +1186,7 @@
   gap: 8px;
   padding: 16px;
 }
-.fl-panel-form fieldset {
+.fl-panel-form fieldset:where(:not(.ow-group)) {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1954,7 +1956,7 @@ label.fl-field,
   padding: 24px;
   overflow-wrap: anywhere;
 }
-.fl-editor .fl-panel-form fieldset {
+.fl-editor .fl-panel-form fieldset:where(:not(.ow-group)) {
   min-width: 0;
 }
 .fl-editor .fl-panel-head h2 {
@@ -1965,14 +1967,14 @@ label.fl-field,
   gap: 12px;
   font: var(--ow-font-weight-medium) var(--ow-font-size-22)/var(--ow-font-line-28) var(--ow-font-family-display);
 }
-.fl-editor .fl-panel-form > fieldset {
+.fl-editor .fl-panel-form > fieldset:where(:not(.ow-group)) {
   gap: 16px;
   margin-block-start: 8px;
 }
 .fl-editor .fl-panel-form .fl-text-button {
   min-height: var(--ow-control-height-32);
 }
-.fl-editor .fl-panel-form :is(fieldset, .fl-field, .fl-path-form) > .fl-text-button {
+.fl-editor .fl-panel-form :is(fieldset:where(:not(.ow-group)), .fl-field, .fl-path-form) > .fl-text-button {
   align-self: flex-start;
 }
 .fl-editor .fl-panel-form .fl-field-hint {
@@ -1981,7 +1983,7 @@ label.fl-field,
 .fl-editor .fl-panel-form details.fl-field-hint > summary {
   padding-block: 4px;
 }
-.fl-editor .fl-panel-form .fl-field > fieldset.fl-object:has(> .fl-field) {
+.fl-editor .fl-panel-form .fl-field > fieldset.fl-object:where(:not(.ow-group)):has(> .fl-field) {
   padding-inline-start: 12px;
   border-inline-start: 2px solid var(--ow-color-outline-variant);
 }
@@ -2985,6 +2987,9 @@ label.fl-field,
   color: var(--ow-color-on-surface);
 }
 .fl-trace-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -3256,6 +3261,9 @@ label.fl-field,
   gap: 16px;
 }
 .fl-health-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
   gap: 16px;
@@ -3835,11 +3843,11 @@ label.fl-field,
   max-width: 100%;
   box-sizing: border-box;
 }
-.fl-edit-tools > :is(.ow-ui-icon-btn, .fl-icon-button, [role="separator"]),
+.fl-edit-tools > :is(.ow-ui-icon-btn, .fl-icon-button, hr),
 .fl-edit-tools svg {
   flex: none;
 }
-.fl-edit-tools [role="separator"] {
+.fl-edit-tools hr {
   margin-inline: 4px;
 }
 .fl-edit-tools .fl-tab {
@@ -4069,7 +4077,7 @@ label.fl-field,
     gap: 0;
   }
   .fl-zoom-value,
-  .fl-zoom [role="separator"] {
+  .fl-zoom hr {
     display: none;
   }
   .fl-run-controls :is(.fl-tab, .fl-button) {
@@ -4081,7 +4089,7 @@ label.fl-field,
   .fl-edit-tools {
     gap: 0;
   }
-  .fl-edit-tools [role="separator"] {
+  .fl-edit-tools hr {
     margin-inline: 0;
   }
   .fl-edit-tools .fl-tab {

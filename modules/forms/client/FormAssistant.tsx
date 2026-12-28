@@ -2,9 +2,11 @@ import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { ArrowUp, PenLine, Plus, RefreshCw, X } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { FormQuestion } from "@open-workspace/forms-contracts";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 import { formsApi } from "./api";
 import { QuestionPreview, useQuestionTypeLabel } from "./BuilderDialogs";
 
@@ -76,9 +78,8 @@ function Prompt({
     >
       <AgentEntryMark size={20} />
       <textarea
-        ref={inputRef}
+        ref={inputRef ?? focusOnMount}
         aria-label={placeholder}
-        autoFocus={!inputRef}
         rows={1}
         placeholder={placeholder}
         value={value}
@@ -204,7 +205,7 @@ export function DraftDialog({
           {t("forms.badge.quiz")}
         </label>
       </Prompt>
-      {loading && <div role="status">{t("forms.builder.generating")}</div>}
+      {loading && <output>{t("forms.builder.generating")}</output>}
       {(error || createError) && (
         <div role="alert" className="fm-banner fm-banner-error">
           {error || createError}
@@ -298,6 +299,7 @@ export function QuestionSuggestions({
   const current = result && result.goal === goal.trim();
   const selected = result?.questions.filter((q) => !excluded.includes(q.id)) ?? [];
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape is delegated from the prompt and generated-question controls.
     <section
       className="fm-ai-inline"
       ref={panel}
@@ -318,7 +320,7 @@ export function QuestionSuggestions({
         />
         {!result && (loading || error) && <Dismiss onClose={onClose} />}
       </div>
-      {loading && <div role="status">{t("forms.builder.generating")}</div>}
+      {loading && <output>{t("forms.builder.generating")}</output>}
       {error && (
         <div role="alert" className="fm-banner fm-banner-error">
           {error}
@@ -381,7 +383,7 @@ export function OptionSuggestions({
     setAdded([]);
     return { options, goal };
   }, true);
-  const panel = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLFieldSetElement>(null);
   useLayoutEffect(() => {
     if (!editing || loading) panel.current?.focus({ preventScroll: true });
     panel.current?.scrollIntoView({ block: "nearest" });
@@ -401,11 +403,11 @@ export function OptionSuggestions({
     else setAdded([...added, ...choices]);
   };
   return (
-    <div
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape closes the options group from any of its controls.
+    <fieldset
       ref={panel}
       tabIndex={-1}
-      className="fm-row fm-ai-options"
-      role="group"
+      className="ow-group fm-row fm-ai-options"
       aria-label={t("forms.builder.aiOptions")}
       onKeyDown={(e) => {
         if (e.key === "Escape" && !e.nativeEvent.isComposing) close();
@@ -413,7 +415,7 @@ export function OptionSuggestions({
     >
       {error && <span role="alert">{error}</span>}
       {loading ? (
-        <span role="status">{t("forms.builder.generating")}</span>
+        <output>{t("forms.builder.generating")}</output>
       ) : editing ? (
         <Prompt
           value={goal}
@@ -464,6 +466,6 @@ export function OptionSuggestions({
         )}
         <Dismiss onClose={close} />
       </div>
-    </div>
+    </fieldset>
   );
 }

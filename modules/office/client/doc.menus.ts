@@ -31,7 +31,8 @@ import {
 import type { MenuEntry, MenuGroup } from "@open-workspace/client-core/ui/menu";
 import type { ToolEntry } from "@open-workspace/client-core/ui/Toolbar";
 import { OpenDocFormulaEditorOperation } from "@univerjs-pro/docs-formula-ui";
-import { InsertSdtCommand, type InsertableSdtKind } from "@univerjs-pro/docs-sdt-ui";
+import { InsertSdtCommand } from "@univerjs-pro/docs-sdt-ui";
+import type { InsertableSdtKind } from "@univerjs-pro/docs-sdt-ui";
 import {
   DocsTableDeleteColumnsCommand,
   DocsTableDeleteRowsCommand,
@@ -106,8 +107,8 @@ import {
   undoRedo,
   watermarkMenu,
   zoomTool,
-  type CommandRef,
 } from "./shared";
+import type { CommandRef } from "./shared";
 import { smartArtEntry } from "./SmartArtGallery";
 import { TableGridPicker } from "./TableGridPicker";
 import { translateEntry } from "./translation-entry";
@@ -310,7 +311,7 @@ function plainText(session: DocSession) {
   return (
     (session.document.getBody().dataStream ?? "")
       .replace(/\r\n?/g, "\n")
-      .replace(/[\u0000-\u0009\u000b-\u001f]/g, "")
+      .replace(/[^\n\x20-\uffff]/g, "")
       .trimEnd() + "\n"
   );
 }

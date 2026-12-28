@@ -1,5 +1,6 @@
 import type { WorkspaceFile } from "@open-workspace/core/files";
-import { sharedDriveTheme, type SharedDriveTheme } from "./drive-cover-theme";
+import { sharedDriveTheme } from "./drive-cover-theme";
+import type { SharedDriveTheme } from "./drive-cover-theme";
 
 function themeArtwork(theme: SharedDriveTheme) {
   switch (theme.motif) {

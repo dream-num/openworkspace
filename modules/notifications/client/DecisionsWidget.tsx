@@ -23,23 +23,11 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { Check, ChevronRight, Clock3 } from "@open-workspace/client-core/ui/icons";
 import { Menu } from "@open-workspace/client-core/ui/Menu";
 import { Figure, QuickField, Widget, WidgetEmpty } from "@open-workspace/client-core/widget-kit";
-import {
-  ATTENTION_LIVE_EVENTS,
-  type AttentionAction,
-  type AttentionFigure,
-  type AttentionItemView,
-} from "@open-workspace/core/attention";
+import { ATTENTION_LIVE_EVENTS } from "@open-workspace/core/attention";
+import type { AttentionAction, AttentionFigure, AttentionItemView } from "@open-workspace/core/attention";
 import { readAmount } from "@open-workspace/core/pending-changes";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 import { actAttention, listAttention, refresh, snoozeAttention, undoAttention } from "./data";
 import { useFresh, useHold } from "./desk-order";
 import "./decisions-widget.css";
@@ -105,7 +93,7 @@ const example = (
   })),
 });
 
-function useAsks(preview?: true) {
+function useAsks(now: number, preview?: true) {
   const t = useT();
   const load = useCallback(async () => {
     const { items } = await listAttention({ status: "todo", limit: 40 });
@@ -196,8 +184,8 @@ function useAsks(preview?: true) {
               review: item.requiresDetailReview && !item.openedAt,
             };
           })
-          .sort(urgent(Date.now()))),
-    [sample, read.data, t],
+          .sort(urgent(now))),
+    [sample, read.data, t, now],
   );
   return { ...read, asks };
 }
@@ -207,7 +195,7 @@ export default function DecisionsWidget({ size, columns, compact, preview }: Wid
   const t = useT();
   const locale = useLocale();
   const now = useMinute();
-  const { asks: found, failed, retry, change } = useAsks(preview);
+  const { asks: found, failed, retry, change } = useAsks(now, preview);
   const { shown: asks, hold } = useHold(found);
   const { busy, run } = useWidgetAction();
   const [front, setFront] = useState<string>();

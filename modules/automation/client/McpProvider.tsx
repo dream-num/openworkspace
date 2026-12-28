@@ -11,6 +11,7 @@ const marks = new Map(mcpProviders.map((provider) => [provider.id, artworkIcon(s
 
 export function ProviderMark({ id, size = 28 }: { id?: string; size?: number }) {
   const Mark = id && marks.get(id);
+  // oxlint-disable-next-line react/static-components -- The module-level artwork registry holds stable provider icon components.
   return Mark ? <Mark className="cn-provider-mark" size={size} /> : null;
 }
 

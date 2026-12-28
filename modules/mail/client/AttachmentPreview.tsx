@@ -3,6 +3,7 @@ import { useT } from "@open-workspace/client-core/i18n";
 import type { Kind, WorkspaceFile } from "@open-workspace/client-core/model";
 import { download, errorText } from "@open-workspace/client-core/shell";
 import { Download, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
 import { editorsFor, isOfficePreviewable, pdfForPreview, viewerFor } from "@open-workspace/client-core/uploads";
@@ -47,25 +48,29 @@ export function useAttachment(target: AttachmentTarget) {
   const [loaded, setLoaded] = useState<{ blob: Blob; url: string; type: string }>();
   const [error, setError] = useState("");
   const { mailbox, message, file, read } = target;
-  useEffect(() => {
-    let active = true,
-      url: string | undefined;
-    setLoaded(undefined);
-    setError("");
-    void (read ? read() : attachmentBlob(target))
-      .then((blob) => {
-        if (!active) return;
-        url = URL.createObjectURL(blob);
-        setLoaded({ blob, url, type: blob.type });
-      })
-      .catch((failure) => {
-        if (active) setError(errorText(failure));
-      });
-    return () => {
-      active = false;
-      if (url) URL.revokeObjectURL(url);
-    };
-  }, [mailbox, message, file.blobId, file.name, read]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true,
+          url: string | undefined;
+        setLoaded(undefined);
+        setError("");
+        void (read ? read() : attachmentBlob(target))
+          .then((blob) => {
+            if (!active) return;
+            url = URL.createObjectURL(blob);
+            setLoaded({ blob, url, type: blob.type });
+          })
+          .catch((failure) => {
+            if (active) setError(errorText(failure));
+          });
+        return () => {
+          active = false;
+          if (url) URL.revokeObjectURL(url);
+        };
+      }),
+    [mailbox, message, file.blobId, file.name, read],
+  );
   return { loaded, error };
 }
 
@@ -95,27 +100,32 @@ function FileDialog({ target, close }: { target: AttachmentTarget; close(): void
     modal?.showModal();
     return () => modal?.close();
   }, []);
-  useEffect(() => {
-    let active = true;
-    if (loaded && (viewer === "text" || viewer === "markdown")) {
-      setText(undefined);
-      void loaded.blob
-        .slice(0, TEXT_PREVIEW_BYTES)
-        .text()
-        .then(
-          (value) => {
-            if (active) setText(value);
-          },
-          () => {
-            if (active) setText(null);
-          },
-        );
-    }
-    return () => {
-      active = false;
-    };
-  }, [loaded, viewer]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        if (loaded && (viewer === "text" || viewer === "markdown")) {
+          setText(undefined);
+          void loaded.blob
+            .slice(0, TEXT_PREVIEW_BYTES)
+            .text()
+            .then(
+              (value) => {
+                if (active) setText(value);
+              },
+              () => {
+                if (active) setText(null);
+              },
+            );
+        }
+        return () => {
+          active = false;
+        };
+      }),
+    [loaded, viewer],
+  );
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- Native cancel and the close button handle keyboard dismissal. Only backdrop clicks close here.
     <dialog
       ref={dialog}
       className="ml-file-dialog"

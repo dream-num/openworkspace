@@ -4,7 +4,8 @@ import type {
   EditorSession,
   MountOptions,
 } from "@open-workspace/client-core/editor/session";
-import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { can } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { partsHere, putFilePart } from "@open-workspace/client-core/storage";
 import { Crop, Download, Redo2, Rotate90Ccw, Undo2 } from "@open-workspace/client-core/ui/icons";
 import type { MenuEntry, MenuGroup } from "@open-workspace/client-core/ui/menu";
@@ -14,7 +15,8 @@ import { createRoot } from "react-dom/client";
 import { change, offered } from "./changes";
 import { ImageEditor } from "./ImageEditor";
 import { refusalText } from "./make";
-import { importImage, inlineDocument, pictureBlob, sourceBlob, type Picture } from "./render";
+import { importImage, inlineDocument, pictureBlob, sourceBlob } from "./render";
+import type { Picture } from "./render";
 import { ImageStore } from "./store";
 
 /*
@@ -72,8 +74,8 @@ function upgrade(store: ImageStore, file: WorkspaceFile) {
 const ZOOMS = [50, 75, 100, 150, 200];
 
 /** What a model can do, in the Image menu where the workspace has one for it and nowhere otherwise (decision 0054). */
-const modelEntries = ({ store }: ImageSession): MenuEntry<Context>[] => [
-  ...(store.offers.has("background")
+const modelEntries = ({ store }: ImageSession): MenuEntry<Context>[] =>
+  store.offers.has("background")
     ? [
         {
           id: "image.background",
@@ -84,8 +86,7 @@ const modelEntries = ({ store }: ImageSession): MenuEntry<Context>[] => [
           blocked: held,
         },
       ]
-    : []),
-];
+    : [];
 
 const menus = (session: ImageSession): MenuGroup<Context>[] => [
   {

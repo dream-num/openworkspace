@@ -1,14 +1,10 @@
+import type { Univer, IDisposable, IRange, IWorkbookData, Workbook } from "@univerjs/core";
 import {
   getIntersectRange,
   ICommandService,
-  type IDisposable,
-  type IRange,
-  type IWorkbookData,
   IUniverInstanceService,
   LifecycleService,
   LifecycleStages,
-  type Workbook,
-  Univer,
   UniverInstanceType,
 } from "@univerjs/core";
 import { IRenderManagerService, SHEET_VIEWPORT_KEY } from "@univerjs/engine-render";
@@ -19,14 +15,14 @@ import {
   SheetScrollManagerService,
   SheetSkeletonManagerService,
 } from "@univerjs/sheets-ui";
-import { FWorkbook, type FWorksheet } from "@univerjs/sheets/facade";
-import { useEffect, useRef, useState, type MutableRefObject, type ReactElement } from "react";
+import { FWorkbook } from "@univerjs/sheets/facade";
+import type { FWorksheet } from "@univerjs/sheets/facade";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
+import type { MutableRefObject, ReactElement } from "react";
 import type { IUnitComparisonUniverInstance, UnitComparisonUniverFactory } from "../comparison-types.js";
 import { useUnitComparisonViewerMessages } from "../i18n/messages.js";
-import {
-  createNativeComparisonHighlightController,
-  type NativeComparisonHighlightController,
-} from "../native/native-highlights.js";
+import { createNativeComparisonHighlightController } from "../native/native-highlights.js";
+import type { NativeComparisonHighlightController } from "../native/native-highlights.js";
 import { compactHighlightRanges } from "../shared/compact-highlight-ranges.js";
 import type { UnitStructuralDiffItem } from "../shared/structural-diff.js";
 import { UNIT_TYPE_SHEET } from "../unit-types.js";
@@ -85,14 +81,18 @@ export function ReadonlyUniverWorkbookView(input: {
   const lastAppliedSelectionKeyRef = useRef<string | null>(null);
   const lastEmittedSelectionKeyRef = useRef<string | null>(null);
   const [renderError, setRenderError] = useState<string | null>(null);
-  selectedKindRef.current = input.selectedKind ?? null;
-  selectedRangeRef.current = input.selectedRange ?? null;
-  activeSheetIdRef.current = input.activeSheetId ?? null;
+  useLayoutEffect(() => {
+    selectedKindRef.current = input.selectedKind ?? null;
+    selectedRangeRef.current = input.selectedRange ?? null;
+    activeSheetIdRef.current = input.activeSheetId ?? null;
+  });
   // The viewport subscription outlives worksheet changes; use the current sheet's callback.
-  onScrollChangeRef.current = input.onScrollChange;
-  gapConfigRef.current = input.gapConfig ?? null;
-  highlightsRef.current = input.highlights ?? [];
-  controlledScrollRef.current = input.controlledScroll ?? null;
+  useLayoutEffect(() => {
+    onScrollChangeRef.current = input.onScrollChange;
+    gapConfigRef.current = input.gapConfig ?? null;
+    highlightsRef.current = input.highlights ?? [];
+    controlledScrollRef.current = input.controlledScroll ?? null;
+  });
 
   useEffect(() => {
     const container = containerRef.current;
@@ -360,6 +360,7 @@ export function ReadonlyUniverWorkbookView(input: {
       }
     } catch (error) {
       console.error("Failed to update workbook formula display", error);
+      // oxlint-disable-next-line react/set-state-in-effect -- An SDK failure during formula layer registration must surface in this pane.
       setRenderError(error instanceof Error ? error.message : String(error));
     }
   }, [input.showFormulaText]);

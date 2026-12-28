@@ -1,12 +1,15 @@
+import { useMinute } from "@open-workspace/client-core/desk";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { displayTimeZone, displayNumber } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { PROJECT_EVENTS, type ProjectPreferences, type ProjectRecord } from "@open-workspace/core/projects";
+import { PROJECT_EVENTS } from "@open-workspace/core/projects";
+import type { ProjectPreferences, ProjectRecord } from "@open-workspace/core/projects";
 import { createTimeService } from "@open-workspace/intl/time";
 import { useEffect, useState } from "react";
 import { projectApi } from "./project-api";
@@ -55,7 +58,7 @@ function ChooseProjects({
     <div className="pd-card pw-stack">
       <label>
         {t("projects.updates.portfolio")}
-        <input autoFocus value={name} maxLength={100} onChange={(e) => rename(e.target.value)} />
+        <input ref={focusOnMount} value={name} maxLength={100} onChange={(e) => rename(e.target.value)} />
       </label>
       <input
         type="search"
@@ -100,7 +103,7 @@ function ChooseProjects({
   );
 }
 
-function Summary({ goal, follows }: { goal: ProjectRecord; follows?: Follows }) {
+function Summary({ goal, follows, clock }: { clock: number; goal: ProjectRecord; follows?: Follows }) {
   const t = useT(),
     locale = useLocale();
   const [requests] = useApprovalRows(goal);
@@ -149,9 +152,7 @@ function Summary({ goal, follows }: { goal: ProjectRecord; follows?: Follows }) 
           {t("projects.work.updated")} · {displayDate(Date.parse(health.at), locale, { dateStyle: "medium" })}
         </small>
       )}
-      {(!health || Date.parse(health.at) < Date.now() - 7 * 86400000) && (
-        <small>{t("projects.brief.noneProgress")}</small>
-      )}
+      {(!health || Date.parse(health.at) < clock - 7 * 86400000) && <small>{t("projects.brief.noneProgress")}</small>}
       {health && <p dir="auto">{health.text}</p>}
       {health?.next && (
         <p dir="auto">
@@ -222,6 +223,7 @@ function Summary({ goal, follows }: { goal: ProjectRecord; follows?: Follows }) 
 }
 
 export function Portfolio() {
+  const clock = useMinute();
   const t = useT();
   const prefs = useProjectPreferences("home");
   const [id, choose] = useState("");
@@ -328,7 +330,11 @@ export function Portfolio() {
           </>
         )}
       </div>
-      {loaded?.ids === ids && loaded.partial && <p role="status">{t("projects.summary.unavailable")}</p>}
+      {loaded?.ids === ids && loaded.partial && (
+        <p>
+          <output>{t("projects.summary.unavailable")}</output>
+        </p>
+      )}
       {prefs.error && <p role="alert">{prefs.error}</p>}
       {editing && (
         <ChooseProjects
@@ -358,6 +364,7 @@ export function Portfolio() {
         <div className="pd-grid">
           {goals.map((goal) => (
             <Summary
+              clock={clock}
               key={goal.id}
               goal={goal}
               follows={current ? undefined : follows.filter((f) => f.projectId === goal.id)}

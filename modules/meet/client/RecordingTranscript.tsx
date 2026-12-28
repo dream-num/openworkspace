@@ -9,10 +9,12 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { Download, FileText, Users } from "@open-workspace/client-core/ui/icons";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { RecordingView, Transcript } from "@open-workspace/core/call-artifacts";
-import { finished, type TaskView } from "@open-workspace/core/task";
+import { finished } from "@open-workspace/core/task";
+import type { TaskView } from "@open-workspace/core/task";
 import { useEffect, useRef, useState } from "react";
 import { useRecordingResult } from "./recording-result";
-import { hasMeetingNotes, type ReplayClocks } from "./recording-timeline";
+import { hasMeetingNotes } from "./recording-timeline";
+import type { ReplayClocks } from "./recording-timeline";
 import { RecordingMinutes } from "./RecordingMinutes";
 import { TranscriptPassages } from "./TranscriptPassages";
 
@@ -203,9 +205,19 @@ export function RecordingTranscript({
     }
   }
   if (!installed) return null;
-  if (!loaded) return waiting ? <p role="status">{t("meet.recording.preparingNotes")}</p> : null;
+  if (!loaded)
+    return waiting ? (
+      <p>
+        <output>{t("meet.recording.preparingNotes")}</output>
+      </p>
+    ) : null;
   if (!id && !["owner", "manager", "editor"].includes(recording.you.role ?? "")) return null;
-  if (!id && !hasMicrophone) return owner && notes ? <p role="status">{t("meet.recording.noMicrophone")}</p> : null;
+  if (!id && !hasMicrophone)
+    return owner && notes ? (
+      <p>
+        <output>{t("meet.recording.noMicrophone")}</output>
+      </p>
+    ) : null;
   if (!id && replayOnly && (!owner || (!waiting && recording.transcription !== "queue_full"))) return null;
   const trigger = compact && (
     <Button expanded={expanded} onClick={() => setExpanded(!expanded)}>
@@ -230,7 +242,9 @@ export function RecordingTranscript({
         {!id && (
           <>
             {recording.transcription === "queue_full" && recording.you.role === "owner" && (
-              <p role="status">{t("meet.transcript.queueFull")}</p>
+              <p>
+                <output>{t("meet.transcript.queueFull")}</output>
+              </p>
             )}
             <p>{t("meet.transcript.destination")}</p>
             <Button variant="tonal" {...pendingButton(operation === "request", pending)} onClick={() => void request()}>
@@ -241,12 +255,14 @@ export function RecordingTranscript({
         {(problem || readProblem) && <p role="alert">{problem || readProblem}</p>}
         {result && (
           <>
-            <p role="status">
-              {["queued", "running", "failed", "partial"].includes(result.state) ? (
-                <TranscriptStatus key={result.id} id={result.id} state={result.state} />
-              ) : (
-                t(`meet.transcript.state.${result.state}`)
-              )}
+            <p>
+              <output>
+                {["queued", "running", "failed", "partial"].includes(result.state) ? (
+                  <TranscriptStatus key={result.id} id={result.id} state={result.state} />
+                ) : (
+                  t(`meet.transcript.state.${result.state}`)
+                )}
+              </output>
             </p>
             {result.state === "ready" &&
               result.originalRevision !== undefined &&
@@ -263,7 +279,11 @@ export function RecordingTranscript({
                       </>
                     )}
                   </p>
-                  {result.revision < result.latestRevision && <p role="status">{t("meet.transcript.older")}</p>}
+                  {result.revision < result.latestRevision && (
+                    <p>
+                      <output>{t("meet.transcript.older")}</output>
+                    </p>
+                  )}
                   {result.revision > result.originalRevision && (
                     <Button disabled={pending} onClick={() => setRevision(result.revision - 1)}>
                       {t("meet.transcript.previous")}

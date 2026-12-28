@@ -217,7 +217,13 @@
     grid-template-columns: 1fr;
   }
 }
+.dc-policy-list > li {
+  display: grid;
+}
 .dc-policy-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: grid;
   gap: 8px;
 }

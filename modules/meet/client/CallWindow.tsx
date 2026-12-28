@@ -1,6 +1,7 @@
 import type { EmbeddedPageProps } from "@open-workspace/client-core/apps";
 import { inCall } from "@open-workspace/client-core/capture/call-presence";
-import { canFloat, floatingWindow, openFloating, type Floating } from "@open-workspace/client-core/floating";
+import { canFloat, floatingWindow, openFloating } from "@open-workspace/client-core/floating";
+import type { Floating } from "@open-workspace/client-core/floating";
 import { formFactor } from "@open-workspace/client-core/form-factor";
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -86,14 +87,14 @@ function RequestedCall({ id, answer, dismiss }: { id?: string; answer: boolean; 
     <>
       {opening &&
         createPortal(
-          <div className="mc-float mc-float-loading" role="status">
-            {t("meet.room.joining")}
+          <div className="mc-float mc-float-loading">
+            <output>{t("meet.room.joining")}</output>
           </div>,
           opening.document.body,
         )}
       {id && (
         <Suspense fallback={<LoadingBar placement="dialog" />}>
-          <div className="meet mc-window" role="region" aria-label={t("meet.mini.region")} hidden={!!opening}>
+          <section className="meet mc-window" aria-label={t("meet.mini.region")} hidden={!!opening}>
             <KeptRoom
               kind="call"
               id={id}
@@ -102,7 +103,7 @@ function RequestedCall({ id, answer, dismiss }: { id?: string; answer: boolean; 
               dismiss={dismiss}
               takeFloating={opening ? takeFloating : undefined}
             />
-          </div>
+          </section>
         </Suspense>
       )}
     </>

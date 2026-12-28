@@ -6,19 +6,23 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { ConfirmAction, errorText, Modal } from "@open-workspace/client-core/shell";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { CircleAlert, ShieldCheck, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { savedStarterText, starterSchema } from "@open-workspace/core/approval-starters";
-import type { ApprovalCover } from "@open-workspace/core/approvals";
+import type {
+  ApprovalCover,
+  ApprovalAttachment,
+  ApprovalRequestDetail,
+  ApprovalRoutePreview,
+  ApprovalTemplateView,
+  ApprovalCategory,
+} from "@open-workspace/core/approvals";
 import {
   answersInCurrency,
   approvalFormFieldsOf,
   currencyChoice,
   normalizeFieldOptions,
-  type ApprovalAttachment,
-  type ApprovalRequestDetail,
-  type ApprovalRoutePreview,
-  type ApprovalTemplateView,
 } from "@open-workspace/core/approvals";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { approvalsApi } from "./api";
@@ -31,7 +35,7 @@ import { formKey, TemplateChooser } from "./TemplateChooser";
 import "./approvals.css";
 
 interface RequestModalProps {
-  categories?: import("@open-workspace/core/approvals").ApprovalCategory[];
+  categories?: ApprovalCategory[];
   templates: ApprovalTemplateView[];
   initialTemplateId?: string;
   onOpenTemplates?: () => void;
@@ -196,6 +200,7 @@ function RequestForm({
     if (host || !templateId) return;
     const draft = dirty ? { title, formValues, cover, files, relatedRequestIds, copyTo } : undefined;
     const ok = writeDraft(draftKey, draft);
+    // oxlint-disable-next-line react/set-state-in-effect -- The close warning depends on the actual outcome of writing the draft to browser storage.
     setFailed(!ok && dirty);
   }, [draftKey, title, formValues, cover, files, relatedRequestIds, copyTo, dirty]);
 
@@ -209,36 +214,40 @@ function RequestForm({
   }
 
   // Live pre-submit route preview whenever template or form values change (B.3)
-  useEffect(() => {
-    if (!templateId) {
-      setPreview(null);
-      return;
-    }
-    let live = true;
-    setPreviewLoading(true);
-    setPreviewError("");
-    const timer = setTimeout(() => {
-      approvalsApi
-        .previewRoute({ templateId, formValues })
-        .then((res) => {
-          if (live) {
-            setPreview(res);
-            setPreviewLoading(false);
-          }
-        })
-        .catch((cause) => {
-          if (live) {
-            setPreview(null);
-            setPreviewError(errorText(cause));
-            setPreviewLoading(false);
-          }
-        });
-    }, 180);
-    return () => {
-      live = false;
-      clearTimeout(timer);
-    };
-  }, [templateId, formValues, locale]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!templateId) {
+          setPreview(null);
+          return;
+        }
+        let live = true;
+        setPreviewLoading(true);
+        setPreviewError("");
+        const timer = setTimeout(() => {
+          approvalsApi
+            .previewRoute({ templateId, formValues })
+            .then((res) => {
+              if (live) {
+                setPreview(res);
+                setPreviewLoading(false);
+              }
+            })
+            .catch((cause) => {
+              if (live) {
+                setPreview(null);
+                setPreviewError(errorText(cause));
+                setPreviewLoading(false);
+              }
+            });
+        }, 180);
+        return () => {
+          live = false;
+          clearTimeout(timer);
+        };
+      }),
+    [templateId, formValues, locale],
+  );
 
   const fieldErrors = preview?.fieldErrors ?? [];
   const routingErrors =

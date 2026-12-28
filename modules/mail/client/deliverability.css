@@ -110,7 +110,7 @@
   background: var(--ow-color-surface-container-low);
   border-radius: var(--ow-radius-12);
 }
-.ml-dlv-relay > div {
+.ml-dlv-relay > span {
   display: flex;
   align-items: center;
   flex-wrap: wrap;

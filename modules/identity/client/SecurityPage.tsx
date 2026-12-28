@@ -12,8 +12,10 @@ import {
 } from "@open-workspace/client-core/own-account";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Info, KeyRound, Lock, ShieldCheck } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import { accountRoutes, type PasskeyCreation, type SecondStepSetup, type WaysIn } from "@open-workspace/core/accounts";
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type { PasskeyCreation, SecondStepSetup, WaysIn } from "@open-workspace/core/accounts";
 import { useCallback, useEffect, useState } from "react";
 import { BrowsersSection } from "./BrowsersSection";
 import "./connect.css";
@@ -39,7 +41,9 @@ export default function Security({ app }: AppPageProps) {
   const [codes, setCodes] = useState<string[]>();
   const [reset] = useState(() => sessionStorage.getItem(RESET_TICKET) ?? "");
   const load = useCallback(() => {
-    callCapability<WaysIn>("identity.account.get").then(setWays, () => setWays(null));
+    callCapability<WaysIn>("identity.account.get")
+      .then(setWays)
+      .catch(() => setWays(null));
   }, []);
   useEffect(load, [load]);
   const date = (value: number) => displayDate(value, locale, { dateStyle: "medium" });
@@ -105,8 +109,8 @@ export default function Security({ app }: AppPageProps) {
           </p>
         )}
         {done && (
-          <p className="ca-row" role="status">
-            {t(done)}
+          <p className="ca-row">
+            <output>{t(done)}</output>
           </p>
         )}
         {ways === null && (
@@ -146,7 +150,7 @@ export default function Security({ app }: AppPageProps) {
                         <TextField
                           label={t("identity.security.passkeyName")}
                           value={renaming.name}
-                          autoFocus
+                          inputRef={focusOnMount}
                           onChange={(event) => setRenaming({ ...renaming, name: event.target.value })}
                         />
                         <Button type="submit" variant="filled">
@@ -279,6 +283,7 @@ export default function Security({ app }: AppPageProps) {
                 </div>
               </header>
               {codes && (
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The backup code status groups a heading, instructions and a code block. Output only permits phrasing content.
                 <div className="ca-row" role="status">
                   <h3>{t("identity.security.backupCodes")}</h3>
                   <p>{t("identity.security.backupCodesLead")}</p>

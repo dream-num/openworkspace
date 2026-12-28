@@ -1,32 +1,22 @@
+import { useMinute } from "@open-workspace/client-core/desk";
 import { useT } from "@open-workspace/client-core/i18n";
-import { formatWhen, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { formatWhen } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { nameFilter } from "@open-workspace/client-core/names";
 import { composing, UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Layers, Search, SlidersHorizontal, X } from "@open-workspace/client-core/ui/icons";
-import {
-  hasFileFilters,
-  matchesFileQuery,
-  nameWordsOf,
-  parseFileQuery,
-  type FileQuery,
-} from "@open-workspace/core/file-query";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
+import { hasFileFilters, matchesFileQuery, nameWordsOf, parseFileQuery } from "@open-workspace/core/file-query";
+import type { FileQuery } from "@open-workspace/core/file-query";
 import type { LocaleTag } from "@open-workspace/core/localization";
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type MouseEvent as ReactMouseEvent,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactNode, RefObject } from "react";
 import { FileName } from "./FileName";
 import { highlighted, recentSearches, relevance, startOfLocalDay, typedOver } from "./search";
-import { SourceMenu, type useSearchSources } from "./SearchSources";
+import { SourceMenu } from "./SearchSources";
+import type { useSearchSources } from "./SearchSources";
 
 /*
  * Drive's search box and what opens under it (DS1), as the reference product draws it: the Type, People and Modified
@@ -67,6 +57,7 @@ export interface SearchBoxProps {
 type Option = { id: string; run: () => void };
 
 export function SearchBox(props: SearchBoxProps) {
+  const clock = useMinute();
   const {
     value,
     onChange,
@@ -122,8 +113,8 @@ export function SearchBox(props: SearchBoxProps) {
     setOpen(true);
   }
 
+  if (useInputsChanged(open, value)) setActive(-1);
   useEffect(() => {
-    setActive(-1);
     list.current?.scrollTo({ top: 0 });
   }, [open, value]);
   // Close the card on a pointer press outside both the card and any chip menu opened from it.
@@ -277,9 +268,10 @@ export function SearchBox(props: SearchBoxProps) {
       {label}
     </button>
   );
-  const thisYear = new Date().getFullYear();
+  const thisYear = new Date(clock).getFullYear();
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Blur and keyboard navigation coordinate the search input, chips and portalled menus.
     <div
       ref={wrap}
       className={`dr-search-wrap ${open ? "open" : ""}`}
@@ -293,6 +285,7 @@ export function SearchBox(props: SearchBoxProps) {
     >
       <form
         className="dr-search"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The styled search landmark is the submission form and excludes the separate suggestion list.
         role="search"
         onSubmit={(event) => {
           event.preventDefault();
@@ -364,7 +357,7 @@ export function SearchBox(props: SearchBoxProps) {
       {menu && props.sources.answerReady && <SourceMenu sources={props.sources} />}
       {open && (
         <div className="dr-suggest" data-testid="drive-search-suggestions">
-          <div className="dr-suggest-chips" role="group" aria-label={t("drive.search.filters")}>
+          <fieldset className="ow-group dr-suggest-chips" aria-label={t("drive.search.filters")}>
             {year || personMatch ? (
               <>
                 {year &&
@@ -388,11 +381,12 @@ export function SearchBox(props: SearchBoxProps) {
                 {chip("modified", t("drive.modified"))}
               </>
             )}
-          </div>
+          </fieldset>
           {hasOptions && (
             <ul
               ref={list}
               id={`${id}-list`}
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- The input owns this suggestion popup via aria-controls and aria-activedescendant.
               role="listbox"
               aria-label={t(words.trim() ? "drive.search.suggestions" : "drive.search.recent")}
               className="dr-suggest-list"
@@ -400,9 +394,11 @@ export function SearchBox(props: SearchBoxProps) {
             >
               {words.trim()
                 ? suggested.map((file, index) => (
+                    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- Arrow keys and Enter activate file suggestions from the focused search field.
                     <li
                       key={file.id}
                       id={options[index].id}
+                      // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- A combobox file option includes the owner, modified time and highlighted name.
                       role="option"
                       aria-selected={active === index}
                       aria-label={file.name}
@@ -431,9 +427,11 @@ export function SearchBox(props: SearchBoxProps) {
                     </li>
                   ))
                 : recent.map((line, index) => (
+                    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- The focused search field handles arrow keys and Enter for recent searches.
                     <li
                       key={line}
                       id={options[index].id}
+                      // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- Each combobox entry contains the search phrase and its removal action.
                       role="option"
                       aria-selected={active === index}
                       aria-label={line}

@@ -1,11 +1,14 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { anchorQuoteOf } from "@open-workspace/core/anchors";
-import { APPROVAL_REQUEST_RESOURCE, type ApprovalRequestDetail } from "@open-workspace/core/approvals";
+import { APPROVAL_REQUEST_RESOURCE } from "@open-workspace/core/approvals";
+import type { ApprovalRequestDetail } from "@open-workspace/core/approvals";
 import { documentRoute } from "@open-workspace/core/navigation";
-import { projectCommunicationHref, type GoalBinding, type ProjectRecord } from "@open-workspace/core/projects";
+import { projectCommunicationHref } from "@open-workspace/core/projects";
+import type { GoalBinding, ProjectRecord } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { nativePin } from "./material-source";
-import { projectRows, type Source } from "./project-sources";
+import { projectRows } from "./project-sources";
+import type { Source } from "./project-sources";
 
 export function graphLink(project: string, type: string, id: string) {
   return (

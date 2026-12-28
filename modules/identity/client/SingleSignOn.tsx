@@ -2,9 +2,12 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { ssoProviderCapabilities as ops, type SsoProtocol, type SsoProvider } from "@open-workspace/core/sso";
-import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
+import { ssoProviderCapabilities as ops } from "@open-workspace/core/sso";
+import type { SsoProtocol, SsoProvider } from "@open-workspace/core/sso";
+import { useCallback, useEffect, useId, useState } from "react";
+import type { FormEvent } from "react";
 import { SignInAppsSection } from "./SignInApps";
 import "./apps.css";
 
@@ -368,7 +371,7 @@ function ProviderDialog({
           value={draft.name}
           maxLength={100}
           required
-          autoFocus
+          ref={focusOnMount}
           onChange={(event) => set({ name: event.target.value })}
         />
 
@@ -464,6 +467,7 @@ function ProviderDialog({
             type="checkbox"
             role="switch"
             checked={draft.enabled}
+            aria-checked={draft.enabled}
             onChange={(event) => set({ enabled: event.target.checked })}
           />
           <span>{t("identity.ssoPage.enableNow")}</span>

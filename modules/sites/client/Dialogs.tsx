@@ -17,6 +17,7 @@ import {
   Users,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { Role, Subject } from "@open-workspace/core/access";
 import { interfaceLanguages } from "@open-workspace/core/localization";
@@ -28,15 +29,18 @@ import {
   siteFileType,
   sitesAddresses,
   siteThemes,
-  type LanguageRouting,
-  type SiteAnalyticsReport,
-  type SiteAnnouncementBanner,
-  type SiteLanguages,
-  type SiteNavigationItem,
-  type SiteVersion,
+} from "@open-workspace/sites-contracts";
+import type {
+  LanguageRouting,
+  SiteAnalyticsReport,
+  SiteAnnouncementBanner,
+  SiteLanguages,
+  SiteNavigationItem,
+  SiteVersion,
 } from "@open-workspace/sites-contracts";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { getAnalytics, listVersions, publish, reviewPublication, unpublish, updateProject, type Project } from "./api";
+import { getAnalytics, listVersions, publish, reviewPublication, unpublish, updateProject } from "./api";
+import type { Project } from "./api";
 import { attribute } from "./html";
 
 /* The editor's dialogs, after Google Sites': Share with others, Publish to the web, Embed, a new page and the settings. */
@@ -163,11 +167,13 @@ function AddPeople({
         />
       </div>
       {suggestions.length > 0 && (
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- The site picker is an input-controlled suggestion list with active descendant navigation.
         <ul id={list} className="ss-suggestions" role="listbox">
           {suggestions.map((entry, index) => (
             <li
               id={list + "-" + index}
               key={keyOf(entry)}
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-to-interactive-role, jsx-a11y/prefer-tag-over-role -- A site suggestion is part of the input-controlled listbox and keeps focus on the text field.
               role="option"
               aria-selected={false}
               aria-label={entry.email ? `${entry.name} ${entry.email}` : entry.name}
@@ -261,9 +267,13 @@ export function ShareSiteDialog({
     setDraft(await callCapability<AccessList>("drive.access.get", { id: file.id }).catch(() => undefined));
     setPublished(await callCapability<AccessList>("sites.access.get", { site: project.id }).catch(() => undefined));
   };
-  useEffect(() => {
-    void load();
-  }, [file.id, project.id]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [file.id, project.id],
+  );
   async function act(change: () => Promise<unknown>) {
     setBusy(true);
     setFailure("");
@@ -596,23 +606,27 @@ export function PublishDialog({
   useEffect(() => {
     void listVersions(project.id).then(setVersions, () => undefined);
   }, [project.id]);
-  useEffect(() => {
-    let current = true;
-    setReview(undefined);
-    setReviewFailure("");
-    setRepair(false);
-    void reviewPublication(project.id, version).then(
-      (value) => {
-        if (current) setReview(value);
-      },
-      (error) => {
-        if (current) setReviewFailure(errorText(error));
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [project.id, version, refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let current = true;
+        setReview(undefined);
+        setReviewFailure("");
+        setRepair(false);
+        void reviewPublication(project.id, version).then(
+          (value) => {
+            if (current) setReview(value);
+          },
+          (error) => {
+            if (current) setReviewFailure(errorText(error));
+          },
+        );
+        return () => {
+          current = false;
+        };
+      }),
+    [project.id, version, refresh],
+  );
   const problem = addressProblem(address);
   const publication = review?.version === version ? review.publication : undefined;
   async function go(confirmRepair = false) {

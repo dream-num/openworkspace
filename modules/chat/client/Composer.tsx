@@ -1,20 +1,24 @@
 import {
   extractFirstOutsideUrl,
   quoteOf,
-  type MessageQuote,
   CONVERSATION,
   CHAT_VOICE_USE,
   SCREEN_RECORDING_SECONDS,
   VIDEO_MESSAGE_SECONDS,
   VOICE_MESSAGE_SECONDS,
-  type ChatMessage,
-  type ChatPerson,
-  type ConversationView,
-  type MeetingCard,
-  type OutsideLinkPreview,
-  type RecalledText,
 } from "@open-workspace/chat-contracts";
-import { EVERYONE, MESSAGE_LIMIT, type InlineMark } from "@open-workspace/chat-contracts/text";
+import type {
+  MessageQuote,
+  ChatMessage,
+  ChatPerson,
+  ConversationView,
+  MeetingCard,
+  OutsideLinkPreview,
+  RecalledText,
+} from "@open-workspace/chat-contracts";
+import { EVERYONE, MESSAGE_LIMIT } from "@open-workspace/chat-contracts/text";
+import type { InlineMark } from "@open-workspace/chat-contracts/text";
+import type * as AnnotatorModule from "@open-workspace/client-core/annotator";
 import { captureFileName } from "@open-workspace/client-core/annotator/model";
 import { appById } from "@open-workspace/client-core/apps";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
@@ -26,9 +30,13 @@ import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
 import { useFormFactor } from "@open-workspace/client-core/form-factor";
 import { useT } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
-import { canRecord, type Recording } from "@open-workspace/client-core/recorder";
-import { parseResourceLink } from "@open-workspace/client-core/resource-links";
-import { extractWorkspaceLinks, isDriveFileCardType } from "@open-workspace/client-core/resource-links";
+import { canRecord } from "@open-workspace/client-core/recorder";
+import type { Recording } from "@open-workspace/client-core/recorder";
+import {
+  parseResourceLink,
+  extractWorkspaceLinks,
+  isDriveFileCardType,
+} from "@open-workspace/client-core/resource-links";
 import { opensResourceInNewTab, ResourceCard } from "@open-workspace/client-core/ResourceCard";
 import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { errorText, Popover, PopoverPlacement } from "@open-workspace/client-core/shell";
@@ -62,13 +70,16 @@ import {
   VideoCall,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { shortcutText } from "@open-workspace/client-core/ui/menu";
 import { viewerFor } from "@open-workspace/client-core/uploads";
 import type { AgentFace, AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import { conversationRoute } from "@open-workspace/core/navigation";
 import type { ResolvedCard, StoredResourceLink } from "@open-workspace/core/resource-links";
-import { VOICE_LIMITS, type VoiceEnding } from "@open-workspace/core/voice";
+import { VOICE_LIMITS } from "@open-workspace/core/voice";
+import type { VoiceEnding } from "@open-workspace/core/voice";
 import {
+  useImperativeHandle,
   Fragment,
   lazy,
   Suspense,
@@ -79,15 +90,14 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type ClipboardEvent,
-  type DragEvent,
-  type RefObject,
-  type KeyboardEvent,
 } from "react";
+import type { ClipboardEvent, DragEvent, RefObject, KeyboardEvent } from "react";
 import { animatedEmoji, EmojiGlyph } from "./AnimatedEmoji";
-import { chatApi, type Draft, type VoiceDraft } from "./api";
+import { chatApi } from "./api";
+import type { Draft, VoiceDraft } from "./api";
 import { AttachmentButton } from "./AttachmentPreview";
-import { CaptureButton, RecordingOptions, RecordingPanel, type CaptureOffer } from "./Capture";
+import { CaptureButton, RecordingOptions, RecordingPanel } from "./Capture";
+import type { CaptureOffer } from "./Capture";
 import { sameRecordingPlace, screenRecording } from "./capture-recording";
 import { nameOf } from "./conversation-name";
 import { ConversationFileAccess } from "./Dialogs";
@@ -98,22 +108,18 @@ import { Formatting, InsertLink } from "./FormattingToolbar";
 import { useHomePane } from "./home-pane";
 import type { ChatStorage, VoiceMode } from "./local";
 import { googleMeeting } from "./meeting-link";
-import {
-  createInputHistory,
-  editMessage,
-  readDraft,
-  replaceText,
-  spokenInto,
-  type ComposerDraft,
-  type TextSelection,
-} from "./mentions";
+import { createInputHistory, editMessage, readDraft, replaceText, spokenInto } from "./mentions";
+import type { ComposerDraft, TextSelection } from "./mentions";
 import { agentPortrait, Avatar, External } from "./Message";
 import { OutsideLinkPreviewCard } from "./OutsideLinkPreviewCard";
 import { Quote } from "./Quote";
 import { pastedRich } from "./rich-clipboard";
-import { changeRich, readRich, styled, toggleMark, withMark, writeRich, type RichDraft } from "./rich-draft";
-import { breakLine, formatLines, lineFormat, type LineFormat } from "./rich-lines";
-import { RichEditor, placeRange, readRange, type EditorRange } from "./RichEditor";
+import { changeRich, readRich, styled, toggleMark, withMark, writeRich } from "./rich-draft";
+import type { RichDraft } from "./rich-draft";
+import { breakLine, formatLines, lineFormat } from "./rich-lines";
+import type { LineFormat } from "./rich-lines";
+import { RichEditor, placeRange, readRange } from "./RichEditor";
+import type { EditorRange } from "./RichEditor";
 import {
   canSendAttachments,
   createUploadRunner,
@@ -122,9 +128,9 @@ import {
   readyAttachmentIds,
   restoreAttachments,
   savedAttachments,
-  type QueuedAttachment,
-  type UploadRunner,
 } from "./upload-queue";
+import type { QueuedAttachment, UploadRunner } from "./upload-queue";
+import type * as VideoMessageModule from "./VideoMessage";
 
 /*
  * The composer, as Google Chat's: a rounded field with formatting, emoji, files from Drive or the device, and
@@ -220,7 +226,7 @@ export function Composer({
   const [quotePreview, setQuotePreview] = useState<MessageQuote>();
   const [edited, setEdited] = useState<{ id: string; draft: ComposerDraft }>();
   const writing = editing ? (edited?.id === editing.id ? edited.draft : editMessage(editing)) : composing;
-  const { text, picked } = writing;
+  const { text } = writing;
   function write(next: ComposerDraft) {
     if (editing) setEdited({ id: editing.id, draft: next });
     else setComposing(next);
@@ -243,13 +249,11 @@ export function Composer({
     end: number;
   }>();
   const [showPaste, setShowPaste] = useState(false);
-  useEffect(() => {
-    if (paste && writing !== paste.after) setPaste(undefined);
-  }, [writing, paste]);
+  if (paste && writing !== paste.after) setPaste(undefined);
   const [dragging, setDragging] = useState(false);
   const dragDepth = useRef(0);
   const runnerRef = useRef<UploadRunner | null>(null);
-  if (!runnerRef.current) runnerRef.current = createUploadRunner(MAX_CONCURRENT_UPLOADS);
+
   const folderRef = useRef<Promise<string> | undefined>(undefined);
   /** Who waits for an upload's file: a recording's link goes on the clipboard once its file exists (CHAT-173). */
   const uploadWaiters = useRef(new Map<string, { resolve(id: string): void; reject(reason: unknown): void }>());
@@ -281,7 +285,7 @@ export function Composer({
   const [meeting, setMeeting] = useState<MeetingCard>();
   const [dismissedLinks, setDismissedLinks] = useState<Set<string>>(() => new Set());
   const [resolvedLinks, setResolvedLinks] = useState<Map<string, ResolvedCard>>(() => new Map());
-  const [linkPreview, setLinkPreview] = useState<OutsideLinkPreview | null | undefined>(undefined);
+  const [linkPreview, setLinkPreview] = useState<OutsideLinkPreview | null | undefined>(editing?.linkPreview);
   const [dismissedPreviewUrl, setDismissedPreviewUrl] = useState<string>();
   const [formatting, setFormatting] = useState(false);
   const emojiTrigger = useRef<HTMLButtonElement>(null);
@@ -293,36 +297,45 @@ export function Composer({
   const [mention, setMention] = useState<{ query: string; start: number; index: number }>();
   const [modelStatus, setModel] = useState<"checking" | "ready" | "missing" | "off" | "unavailable">("checking");
   const checksModel = Boolean(mention && conversation.mentionableConnectors.some((app) => app.kind === "mcp"));
-  useEffect(() => {
-    if (!checksModel) {
-      setModel("checking");
-      return;
-    }
-    let live = true;
-    void chatApi.modelAvailability().then(
-      (availability) => {
-        if (!live) return;
-        if (!availability || availability.state === "not_configured") setModel("missing");
-        else if (availability.state === "not_enabled") setModel("off");
-        else setModel(availability.state === "ready" ? "ready" : "unavailable");
-      },
-      () => {
-        if (live) setModel("unavailable");
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [checksModel]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!checksModel) {
+          setModel("checking");
+          return;
+        }
+        let live = true;
+        void chatApi.modelAvailability().then(
+          (availability) => {
+            if (!live) return;
+            if (!availability || availability.state === "not_configured") setModel("missing");
+            else if (availability.state === "not_enabled") setModel("off");
+            else setModel(availability.state === "ready" ? "ready" : "unavailable");
+          },
+          () => {
+            if (live) setModel("unavailable");
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [checksModel],
+  );
   const pickerId = useId();
   const toolbarId = useId();
   const field = useRef<HTMLTextAreaElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const composingText = useRef(false);
   const editor = useRef<HTMLDivElement>(null);
-  const saved = useRef<EditorRange>({ start: 0, end: 0, direction: "none" });
+  const [cursor, setCursor] = useState<EditorRange>({ start: 0, end: 0, direction: "none" });
+  const nextSelection = useRef<
+    | { start: number; end: number; direction: HTMLTextAreaElement["selectionDirection"]; nativeValue?: string }
+    | undefined
+  >(undefined);
+  const saved = useRef<EditorRange>(cursor);
   const [pending, setPending] = useState<string>();
-  const [cursor, setCursor] = useState(saved.current);
+
   const [linkRange, setLinkRange] = useState<EditorRange>();
   const model = useMemo(() => readRich(writing), [writing]);
   const rich = styled(model) || pending !== undefined;
@@ -345,7 +358,9 @@ export function Composer({
   }
   const upload = useRef<HTMLInputElement>(null);
   const currentDraft = useRef(composing);
-  currentDraft.current = composing;
+  useLayoutEffect(() => {
+    currentDraft.current = composing;
+  });
   const canDraft = conversation.may.post.allowed && !editing && !busy;
   const conversationName = nameOf(conversation, me, t);
   useEffect(() => {
@@ -409,59 +424,72 @@ export function Composer({
     element.addEventListener("beforeinput", remember);
     return () => element.removeEventListener("beforeinput", remember);
   }, []);
-  useEffect(() => {
+  const [editingId, setEditingId] = useState(editing?.id);
+  if (editingId !== editing?.id) {
+    setEditingId(editing?.id);
     setEdited(undefined);
     setMention(undefined);
     setLinkPreview(editing?.linkPreview);
     setDismissedPreviewUrl(undefined);
+    setPending(undefined);
+  }
+  useEffect(() => {
     undo.current = [];
     redo.current = [];
-    setPending(undefined);
     if (editing) focusEditor();
   }, [editing?.id]);
 
   // Detect the first outside https URL (excluding workspace links) after a 500 ms typing pause (CHAT-131).
-  useEffect(() => {
-    if (conversation.encrypted || isEphemeral) {
-      setLinkPreview(undefined);
-      return;
-    }
-    const origin = typeof window !== "undefined" ? workspaceOrigin() : undefined;
-    const detected = extractFirstOutsideUrl(text, origin);
-    const outsideUrl =
-      detected && !googleMeeting(detected) && !parseResourceLink(detected, origin) ? detected : undefined;
-    if (!outsideUrl) {
-      setLinkPreview(editing?.linkPreview ? null : undefined);
-      setDismissedPreviewUrl(undefined);
-      return;
-    }
-    if (outsideUrl === dismissedPreviewUrl) {
-      setLinkPreview(null);
-      return;
-    }
-    if (linkPreview && linkPreview.url === outsideUrl) return;
-    let active = true;
-    const timer = window.setTimeout(() => {
-      void chatApi.previewLink(outsideUrl, conversation.id).then(
-        (result) => {
-          if (active) setLinkPreview(result.preview ?? undefined);
-        },
-        () => {
-          if (active) setLinkPreview(undefined);
-        },
-      );
-    }, 500);
-    return () => {
-      active = false;
-      window.clearTimeout(timer);
-    };
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (conversation.encrypted || isEphemeral) {
+          setLinkPreview(undefined);
+          return;
+        }
+        const origin = typeof window !== "undefined" ? workspaceOrigin() : undefined;
+        const detected = extractFirstOutsideUrl(text, origin);
+        const outsideUrl =
+          detected && !googleMeeting(detected) && !parseResourceLink(detected, origin) ? detected : undefined;
+        if (!outsideUrl) {
+          setLinkPreview(editing?.linkPreview ? null : undefined);
+          setDismissedPreviewUrl(undefined);
+          return;
+        }
+        if (outsideUrl === dismissedPreviewUrl) {
+          setLinkPreview(null);
+          return;
+        }
+        if (linkPreview && linkPreview.url === outsideUrl) return;
+        let active = true;
+        const timer = window.setTimeout(() => {
+          void chatApi.previewLink(outsideUrl, conversation.id).then(
+            (result) => {
+              if (active) setLinkPreview(result.preview ?? undefined);
+            },
+            () => {
+              if (active) setLinkPreview(undefined);
+            },
+          );
+        }, 500);
+        return () => {
+          active = false;
+          window.clearTimeout(timer);
+        };
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, conversation.id, conversation.encrypted, isEphemeral, dismissedPreviewUrl]);
+    [text, conversation.id, conversation.encrypted, isEphemeral, dismissedPreviewUrl],
+  );
+  const [lastQuote, setLastQuote] = useState<typeof quotePick>();
+  if (lastQuote !== quotePick) {
+    setLastQuote(quotePick);
+    if (quotePick) {
+      setQuoteId(quotePick.message.id);
+      setQuotePreview(quoteOf(quotePick.message));
+    }
+  }
   useEffect(() => {
-    if (!quotePick) return;
-    setQuoteId(quotePick.message.id);
-    setQuotePreview(quoteOf(quotePick.message));
-    focusEditor();
+    if (quotePick) focusEditor();
   }, [quotePick]);
   useEffect(() => {
     if (!reedit) return;
@@ -472,6 +500,7 @@ export function Composer({
     };
     const restored = editMessage(unanchored);
     const end = restored.text.length;
+    // oxlint-disable-next-line react/set-state-in-effect -- A recalled draft is consumed once while restoring the editor selection and notifying its owner.
     setEdited(undefined);
     setMention(undefined);
     setComposing(restored);
@@ -629,10 +658,6 @@ export function Composer({
     setMention(undefined);
   }
 
-  const nextSelection = useRef<
-    | { start: number; end: number; direction: HTMLTextAreaElement["selectionDirection"]; nativeValue?: string }
-    | undefined
-  >(undefined);
   useLayoutEffect(() => {
     const range = nextSelection.current;
     if (!range || !field.current) return;
@@ -748,18 +773,12 @@ export function Composer({
     suggest(input.text, input.caret);
   }
 
-  useEffect(() => {
-    if (!appPicker || !activeSurface) return;
-    appPicker.current = () => {
-      const at = model.text.length;
-      const prefix = at && !/\s$/.test(model.text) ? " @" : "@";
-      insert(prefix, at, at);
-      suggest(model.text + prefix, at + prefix.length);
-    };
-    return () => {
-      appPicker.current = null;
-    };
-  }, [activeSurface, appPicker, editing, writing]);
+  useImperativeHandle(activeSurface ? appPicker : null, () => () => {
+    const at = model.text.length;
+    const prefix = at && !/\s$/.test(model.text) ? " @" : "@";
+    insert(prefix, at, at);
+    suggest(model.text + prefix, at + prefix.length);
+  });
 
   /** Uploads files from the device into the sender's Drive, in the conversation's folder (CHAT-042, CHAT-151). */
   const shareFiles = conversation.may.shareFiles ?? { allowed: true as const };
@@ -767,9 +786,7 @@ export function Composer({
   const shareFilesReason = shareFiles.allowed ? undefined : t(`chat.why.${shareFiles.why}`);
   const postPermission = conversation.may.post ?? { allowed: true as const };
   const canPickFiles = canAttachFiles && postPermission.allowed;
-  useEffect(() => {
-    if (!canPickFiles) setPicking(false);
-  }, [canPickFiles]);
+  if (!canPickFiles && picking) setPicking(false);
 
   function addDriveFiles(files: WorkspaceFile[], oneTime = false) {
     setAttached((current) => [
@@ -817,13 +834,10 @@ export function Composer({
     setMeeting({ title: t("chat.meeting") });
     requestAnimationFrame(focusEditor);
   }
-  useEffect(() => {
-    if (!meetingPicker || !activeSurface || !meetReady || !postPermission.allowed || editing || isEphemeral) return;
-    meetingPicker.current = addMeeting;
-    return () => {
-      meetingPicker.current = null;
-    };
-  }, [meetingPicker, activeSurface, meetReady, postPermission.allowed, editing, isEphemeral, t]);
+  useImperativeHandle(
+    activeSurface && meetReady && postPermission.allowed && !editing && !isEphemeral ? meetingPicker : null,
+    () => addMeeting,
+  );
   const postReason = postPermission.allowed ? undefined : t(`chat.why.${postPermission.why}`);
 
   function resolveUploadFolder() {
@@ -1028,7 +1042,7 @@ export function Composer({
   // While this composer is shown, a recording made here is seen in its panel; elsewhere it stands in the dock (CAP-003).
   useEffect(() => screenRecording.show(place), [place]);
   const [shot, setShot] = useState<{
-    Annotator: typeof import("@open-workspace/client-core/annotator").default;
+    Annotator: typeof AnnotatorModule.default;
     image: HTMLCanvasElement | ImageBitmap;
     replaces?: QueuedAttachment;
   }>();
@@ -1048,7 +1062,7 @@ export function Composer({
   };
   const fileLink = (id: string) => new URL(`/#/file/${encodeURIComponent(id)}`, workspaceOrigin()).href;
   // Video messages (CHAT-166): the sender's camera from the button beside the microphone, where the organization offers them.
-  const [VideoMessage, setVideoMessage] = useState<typeof import("./VideoMessage").VideoMessage>();
+  const [VideoMessage, setVideoMessage] = useState<typeof VideoMessageModule.VideoMessage>();
   // Resolve optional tools before rendering so a failed chunk stays local to the draft.
   async function openVideoMessage() {
     setError("");
@@ -1660,6 +1674,7 @@ export function Composer({
       )}
       {completion.menu}
       {mention && options.length > 0 && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The composer handles keyboard selection of rich mention suggestions without moving the caret.
         <div className="ch-mentions" role="listbox" id={pickerId} aria-label={t("chat.mentionSomeone")}>
           {options.map((option, index) => {
             const heading =
@@ -1677,8 +1692,11 @@ export function Composer({
                     {t(heading)}
                   </div>
                 )}
+                {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- The active mention is chosen with Enter from the focused composer. */}
                 <div
+                  tabIndex={-1}
                   id={`${pickerId}-${index}`}
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The composer handles keyboard selection of rich mention suggestions without moving the caret.
                   role="option"
                   aria-selected={index === active && !option.disabled}
                   aria-disabled={option.disabled || undefined}
@@ -1736,18 +1754,17 @@ export function Composer({
           />
         )}
         {dragging && (
-          <div className="ch-drop-banner" role="status">
+          <output className="ch-drop-banner">
             <Upload size={16} aria-hidden="true" />
             <span>{t("chat.dropFilesHint")}</span>
-          </div>
+          </output>
         )}
         {!editing && (attached.length > 0 || meeting) && (
-          <div className="ch-attached" role="list" aria-label={t("chat.attachmentsQueue")}>
+          <ul className="ch-attached" aria-label={t("chat.attachmentsQueue")}>
             {attached.map((entry) => {
               return (
-                <div
+                <li
                   key={entry.key}
-                  role="listitem"
                   className={`ch-queue-item ${entry.state}`}
                   data-upload-state={entry.state}
                   data-file-name={entry.name}
@@ -1797,19 +1814,19 @@ export function Composer({
                       onClick={() => removeAttachment(entry.key)}
                     />
                   </span>
-                </div>
+                </li>
               );
             })}
             {meeting && (
-              <span className="ch-chip file" role="listitem">
+              <li className="ch-chip file">
                 <VideoCall size={14} />
                 {t("chat.meeting")}
                 <button type="button" aria-label={t("chat.removeMeeting")} onClick={() => setMeeting(undefined)}>
                   <X size={14} />
                 </button>
-              </span>
+              </li>
             )}
-          </div>
+          </ul>
         )}
         <div
           className="ch-draft"
@@ -1858,6 +1875,9 @@ export function Composer({
               label={label}
               disabled={!postPermission.allowed || busy}
               composing={composingText}
+              onComposing={(composingNow) => {
+                composingText.current = composingNow;
+              }}
               controls={controls}
               selected={selected}
               onKeyDown={keyDown}

@@ -145,6 +145,9 @@
 
 .mi-frame {
   position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: move;
   touch-action: none;
 }

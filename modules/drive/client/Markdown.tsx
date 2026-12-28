@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import ReactMarkdown, { type ExtraProps } from "react-markdown";
+import ReactMarkdown from "react-markdown";
+import type { ExtraProps } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 type Element = NonNullable<ExtraProps["node"]>;
@@ -38,7 +39,11 @@ export default function Markdown({ source, offset }: { source: string; offset?: 
         rehypePlugins={[focus]}
         components={{
           // Links leave the workspace in a new tab.
-          a: ({ node: _node, ...properties }) => <a {...properties} target="_blank" rel="noreferrer noopener" />,
+          a: ({ node: _node, ...properties }) => (
+            <a {...properties} target="_blank" rel="noreferrer noopener">
+              {properties.children}
+            </a>
+          ),
         }}
       >
         {source}

@@ -6,9 +6,11 @@ import {
   approvalFieldTypes,
   approvalStarterTemplates,
   approvalStepModes,
-  type ApprovalConditionOp,
-  type ApprovalSubmitterAudience,
-  type ApprovalTargetSpec,
+} from "@open-workspace/core/approvals";
+import type {
+  ApprovalConditionOp,
+  ApprovalSubmitterAudience,
+  ApprovalTargetSpec,
 } from "@open-workspace/core/approvals";
 import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
 import english from "./messages.ts";

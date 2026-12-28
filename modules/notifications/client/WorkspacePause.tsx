@@ -2,7 +2,8 @@ import { registerSessionAccountItem, sessionScope, useSession } from "@open-work
 import { useT } from "@open-workspace/client-core/i18n";
 import { DoNotDisturbDialog, DoNotDisturbEntry } from "@open-workspace/client-core/ui/DoNotDisturb";
 import { Moon } from "@open-workspace/client-core/ui/icons";
-import { DEFAULT_NOTIFICATION_PAUSE_MINUTES, type NotificationPause } from "@open-workspace/core/attention";
+import { DEFAULT_NOTIFICATION_PAUSE_MINUTES } from "@open-workspace/core/attention";
+import type { NotificationPause } from "@open-workspace/core/attention";
 import { useEffect, useState } from "react";
 import { getAttentionPreferences, setPauseDialog, updateNotificationPause, usePauseDialog } from "./data";
 

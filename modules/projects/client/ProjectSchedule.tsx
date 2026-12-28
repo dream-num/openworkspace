@@ -26,29 +26,30 @@ import {
 } from "@open-workspace/client-core/ui/icons";
 import "./project-work.css";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  DISCUSSION_EVENT,
-  type ProjectMilestone,
-  type ProjectRecord,
-  type ScheduleChange,
-} from "@open-workspace/core/projects";
+import { DISCUSSION_EVENT } from "@open-workspace/core/projects";
+import type { ProjectMilestone, ProjectRecord, ScheduleChange } from "@open-workspace/core/projects";
 import { addDays, calendarDays, createTimeService, instant, isPlainDate, weekDayOf } from "@open-workspace/intl/time";
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { projectApi } from "./project-api";
-import { timelineEdge, type ProjectMonthGrid } from "./project-month";
+import { timelineEdge } from "./project-month";
+import type { ProjectMonthGrid } from "./project-month";
 import { graphLink } from "./project-relations";
-import { task, type Task, type ProjectItem, type ProjectRow } from "./project-sources";
+import { task } from "./project-sources";
+import type { Task, ProjectItem, ProjectRow } from "./project-sources";
 import { TaskTimes, useProjectMeetings, useTaskTimes } from "./ProjectComposer";
 import { hasRoom, useScheduleSurface } from "./ProjectMeetings";
 import { ProjectMonth, stateOf } from "./ProjectMonth";
 import { PlanControls } from "./ProjectPlan";
 import { PlanningTools } from "./ProjectProgress";
-import { shiftBlock, type DragPart } from "./task-schedule";
+import { shiftBlock } from "./task-schedule";
+import type { DragPart } from "./task-schedule";
 import { TaskDiscussion } from "./TaskDiscussion";
 import { invalidExtras, saveExtras, TaskExtras, taskExtras } from "./TaskExtras";
 import { DependencyPreview, TaskLink, TaskHandoff } from "./TaskHandoff";
 import { columnWidths, rowHeight, useTimelineData, useTimelineViewport } from "./use-timeline";
-import { useWork, type Work } from "./use-work";
+import { useWork } from "./use-work";
+import type { Work } from "./use-work";
 import { Complete, groups, Rename, SelectItem, WorkBoard } from "./WorkBoard";
 import { Cell, TaskContext, TaskProperties } from "./WorkCells";
 import { columnsOf, columnWidth } from "./WorkFields";
@@ -362,7 +363,8 @@ function Gantt({
           {issue || (saving ? t("projects.plan.saving") : notice)}
         </span>
       )}
-      <div className="pt-table" ref={view} role="region" tabIndex={0} aria-label={t("projects.panel.gantt")}>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The timeline scrolls in both directions and needs an independent keyboard focus target. */}
+      <section className="pt-table" ref={view} tabIndex={0} aria-label={t("projects.panel.gantt")}>
         <div className="pt-content" style={{ minWidth: "calc(var(--pt-name) + " + width * length + "px)" }}>
           <div className="pt-sticky">
             <div className="pt-header">
@@ -398,6 +400,7 @@ function Gantt({
                         className="pt-add-date"
                         data-date={day.date}
                         title={t("projects.plan.pickDay", { date: date(day.start) })}
+                        aria-label={t("projects.plan.pickDay", { date: date(day.start) })}
                         onClick={(event) => {
                           if (!event.detail) create(day.date, day.date);
                         }}
@@ -777,7 +780,7 @@ function Gantt({
             })}
           </div>
         </div>
-      </div>
+      </section>
       {link && (
         <span className="pt-link-hint" style={{ left: link.x, top: link.y }}>
           {t("projects.plan.linkDrag")}
@@ -870,12 +873,13 @@ function ScheduleList({
     w.update({ columns: columns.map((c) => (c.field === field ? { ...c, width: value } : c)) });
   }
   let offset = 296;
-  const cells = columns.map((column) => {
+  const cells: Array<(typeof columns)[number] & { width: number; style?: { insetInlineStart: number } }> = [];
+  for (const column of columns) {
     const width = columnWidth(column);
     const style = column.pinned ? { insetInlineStart: offset } : undefined;
     offset += width;
-    return { ...column, style, width };
-  });
+    cells.push({ ...column, style, width });
+  }
   const layout = { gridTemplateColumns: "296px " + cells.map((c) => c.width + "px").join(" ") };
   const visible = items.slice(current * size, (current + 1) * size);
   const sections = w.group ? groups(w, visible) : [{ id: "", name: "", items: visible, color: "slate" }];
@@ -898,8 +902,10 @@ function ScheduleList({
               </button>
               <span
                 className="pw-resize"
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The column resizer exposes a range and supports arrow keys and pointer drag.
                 role="separator"
                 aria-orientation="vertical"
+                // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Keyboard focus is required to adjust the column width with arrow keys.
                 tabIndex={0}
                 aria-label={w.label("width") + " · " + w.model.names.get(field)}
                 aria-valuemin={96}
@@ -1209,15 +1215,14 @@ export function ProjectSchedule({
     calendar && (query || filter || w.view.filters.length) ? items : undefined,
   );
   const requested = new URLSearchParams(location.hash.split("?")[1]).get("task");
-  const followed = useRef<string | null>(null);
-  useEffect(() => {
-    if (!requested || followed.current === requested) return;
+  const [followed, setFollowed] = useState<string | null>(null);
+  if (requested && requested !== followed) {
     const item = allTasks.find((task) => task.id === requested);
     if (item) {
-      followed.current = requested;
+      setFollowed(requested);
       setAdjusting(item);
     }
-  }, [requested, allTasks]);
+  }
   const activeItem = adjusting && allTasks.find((task) => task.id === adjusting.id);
   const sequence = activeItem ? items.filter((item) => item.kind === "task") : [];
   function closeTask() {
@@ -1226,7 +1231,7 @@ export function ProjectSchedule({
       const params = new URLSearchParams(location.hash.split("?")[1]);
       params.delete("task");
       history.replaceState(history.state, "", location.hash.split("?")[0] + "?" + params);
-      followed.current = null;
+      setFollowed(null);
     }
   }
   const position = sequence.findIndex((item) => activeItem?.id === item.id);
@@ -1243,7 +1248,7 @@ export function ProjectSchedule({
   return (
     <section ref={host} className="pt-schedule" aria-label={t("projects.panel.title.progress")}>
       <div className="pt-tools pt-primary">
-        <div className="pt-switch" role="group" aria-label={t("projects.panel.title.progress")}>
+        <fieldset className="ow-group pt-switch" aria-label={t("projects.panel.title.progress")}>
           {(["list", "board", "gantt", "calendar"] as const).map((mode) => (
             <button type="button" key={mode} aria-pressed={view === mode} onClick={() => setView(mode)}>
               {t(
@@ -1257,7 +1262,7 @@ export function ProjectSchedule({
               )}
             </button>
           ))}
-        </div>
+        </fieldset>
         <button type="button" className="pp-overview" aria-expanded={planning} onClick={() => setPlanning(!planning)}>
           <span>{t("projects.plan.overview")}</span>
           {!!tasks && (
@@ -1383,8 +1388,8 @@ export function ProjectSchedule({
         </div>
       )}
       {timeline.failed && (
-        <p className="pp-alert" role="status">
-          {t("projects.summary.unavailable")}
+        <p className="pp-alert">
+          <output>{t("projects.summary.unavailable")}</output>
         </p>
       )}
       {view === "board" ? (

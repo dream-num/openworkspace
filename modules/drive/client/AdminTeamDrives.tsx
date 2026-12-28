@@ -8,7 +8,8 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { CreationPolicy } from "@open-workspace/core/document-management";
 import { useEffect, useState } from "react";
 import { newSharedDriveRoute } from "./pages";
-import { TeamDrivePanel, type TeamDriveView } from "./TeamDrive";
+import { TeamDrivePanel } from "./TeamDrive";
+import type { TeamDriveView } from "./TeamDrive";
 import "./admin-files.css";
 
 export default function AdminTeamDrives() {
@@ -26,22 +27,20 @@ export default function AdminTeamDrives() {
 
   useEffect(() => {
     let live = true;
-    callCapability<CreationPolicy>("drive.policy.creation.get").then(
-      (policy) => {
+    callCapability<CreationPolicy>("drive.policy.creation.get")
+      .then((policy) => {
         if (live) setCreationAllowed(policy.allowSharedDriveCreation);
-      },
-      () => {
+      })
+      .catch(() => {
         if (live) setCreationAllowed(null);
-      },
-    );
-    callCapability<TeamDriveView[]>("drive.admin.drive.list").then(
-      (answer) => {
+      });
+    callCapability<TeamDriveView[]>("drive.admin.drive.list")
+      .then((answer) => {
         if (live) setDrives(answer);
-      },
-      (error: unknown) => {
+      })
+      .catch((error: unknown) => {
         if (live) setFailure(errorText(error));
-      },
-    );
+      });
     return () => {
       live = false;
     };

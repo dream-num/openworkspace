@@ -8,9 +8,12 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { Availability } from "@open-workspace/core/capability";
 import type { GlossarySummary } from "@open-workspace/core/glossaries";
 import { administers } from "@open-workspace/core/organization";
-import { finished, type TaskView } from "@open-workspace/core/task";
-import { translationCapabilities, type TranslateDocumentInput } from "@open-workspace/core/translation";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { finished } from "@open-workspace/core/task";
+import type { TaskView } from "@open-workspace/core/task";
+import { translationCapabilities } from "@open-workspace/core/translation";
+import type { TranslateDocumentInput } from "@open-workspace/core/translation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import "./translation.css";
 
 const capability = translationCapabilities.document.id;
@@ -224,16 +227,18 @@ export function TranslateDialog({ file, flush, onClose }: EditorDialogProps) {
       {taskId ? (
         <>
           {done ? (
-            <p className="office-translation-status office-translation-done" role="status">
-              <a href={`#/file/${encodeURIComponent(output.id!)}`}>{output.name || t("office.translation.open")}</a>
+            <p className="office-translation-status office-translation-done">
+              <output>
+                <a href={`#/file/${encodeURIComponent(output.id!)}`}>{output.name || t("office.translation.open")}</a>
+              </output>
             </p>
           ) : failure ? (
             <p className="error" role="alert">
               {task.error?.message ?? t("office.translation.stopped")}
             </p>
           ) : (
-            <p className="office-translation-status" role="status">
-              {task?.waitingFor ?? t("office.translation.progress")}
+            <p className="office-translation-status">
+              <output>{task?.waitingFor ?? t("office.translation.progress")}</output>
             </p>
           )}
           {error && (
@@ -332,21 +337,23 @@ export function TranslateDialog({ file, flush, onClose }: EditorDialogProps) {
           )}
 
           {!access && (
-            <p className="office-translation-status" role="status">
-              {t("workspace.askForAccess")}
+            <p className="office-translation-status">
+              <output>{t("workspace.askForAccess")}</output>
             </p>
           )}
           {access && availability && !ready && (
-            <p className="office-translation-status" role="status">
-              <span>{availability.reason ?? t("office.translation.unavailable")}</span>
-              {showAdminLink && (
-                <>
-                  {" "}
-                  <a href="#/admin/models" onClick={onClose}>
-                    {t("office.tools.openModelsAdmin")}
-                  </a>
-                </>
-              )}
+            <p className="office-translation-status">
+              <output>
+                <span>{availability.reason ?? t("office.translation.unavailable")}</span>
+                {showAdminLink && (
+                  <>
+                    {" "}
+                    <a href="#/admin/models" onClick={onClose}>
+                      {t("office.tools.openModelsAdmin")}
+                    </a>
+                  </>
+                )}
+              </output>
             </p>
           )}
           {error && (

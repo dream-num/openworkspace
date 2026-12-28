@@ -2,16 +2,19 @@ import { useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
-import { PeoplePicker, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
+import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
+import type { PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { MessageSquare, UserPlus, Users } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { GroupDetail, GroupSubscription } from "@open-workspace/core/groups";
 import { conversationRoute } from "@open-workspace/core/navigation";
-import { GET_LIMIT, peopleCapabilities, type DirectoryCard } from "@open-workspace/core/people";
+import { GET_LIMIT, peopleCapabilities } from "@open-workspace/core/people";
+import type { DirectoryCard } from "@open-workspace/core/people";
 import type { GoalParticipant, ProjectRecord, ProjectRole } from "@open-workspace/core/projects";
 import { useEffect, useState } from "react";
 import { projectApi } from "./project-api";
@@ -80,58 +83,66 @@ export function Stakeholders({ goal, reload, share, currentUserId }: Props) {
     (item) => item.resource.type === groupType || item.resource.type === conversationType,
   );
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    async function loadPeople() {
-      const ids = goal.participants.map((person) => person.userId);
-      const entries = new Map<string, DirectoryCard>();
-      for (let start = 0; start < ids.length; start += GET_LIMIT) {
-        const { people } = await callCapability<{ people: DirectoryCard[] }>(
-          peopleCapabilities.get.id,
-          { ids: ids.slice(start, start + GET_LIMIT) },
-          { signal },
-        );
-        for (const entry of people) entries.set(entry.id, entry);
-      }
-      if (!signal.aborted) setCards(entries);
-    }
-    setCards(new Map());
-    void loadPeople().catch(() => undefined);
-    return () => controller.abort();
-  }, [goal.participants]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        async function loadPeople() {
+          const ids = goal.participants.map((person) => person.userId);
+          const entries = new Map<string, DirectoryCard>();
+          for (let start = 0; start < ids.length; start += GET_LIMIT) {
+            const { people } = await callCapability<{ people: DirectoryCard[] }>(
+              peopleCapabilities.get.id,
+              { ids: ids.slice(start, start + GET_LIMIT) },
+              { signal },
+            );
+            for (const entry of people) entries.set(entry.id, entry);
+          }
+          if (!signal.aborted) setCards(entries);
+        }
+        setCards(new Map());
+        void loadPeople().catch(() => undefined);
+        return () => controller.abort();
+      }),
+    [goal.participants],
+  );
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    setCanCreate(false);
-    setGroups(undefined);
-    setRooms(new Map());
-    if (groupsEnabled) {
-      void browseGroups(signal)
-        .then((rows) => {
-          if (!signal.aborted) setGroups(rows);
-        })
-        .catch(() => {
-          if (!signal.aborted) setGroups([]);
-        });
-      if (manage)
-        void groupCreationAllowed(signal)
-          .then((result) => {
-            if (!signal.aborted) setCanCreate(result.allowed);
-          })
-          .catch(() => undefined);
-    }
-    const ids = goal.bindings.filter((row) => row.resource.type === conversationType).map((row) => row.resource.id);
-    if (chatEnabled && ids.length) {
-      void callCapability<{ id: string; name: string }[]>("chat.conversation.list", { ids }, { signal })
-        .then((rows) => {
-          if (!signal.aborted) setRooms(new Map(rows.map((row) => [row.id, row.name])));
-        })
-        .catch(() => undefined);
-    }
-    return () => controller.abort();
-  }, [goal.bindings, manage, groupsEnabled, chatEnabled, refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        setCanCreate(false);
+        setGroups(undefined);
+        setRooms(new Map());
+        if (groupsEnabled) {
+          void browseGroups(signal)
+            .then((rows) => {
+              if (!signal.aborted) setGroups(rows);
+            })
+            .catch(() => {
+              if (!signal.aborted) setGroups([]);
+            });
+          if (manage)
+            void groupCreationAllowed(signal)
+              .then((result) => {
+                if (!signal.aborted) setCanCreate(result.allowed);
+              })
+              .catch(() => undefined);
+        }
+        const ids = goal.bindings.filter((row) => row.resource.type === conversationType).map((row) => row.resource.id);
+        if (chatEnabled && ids.length) {
+          void callCapability<{ id: string; name: string }[]>("chat.conversation.list", { ids }, { signal })
+            .then((rows) => {
+              if (!signal.aborted) setRooms(new Map(rows.map((row) => [row.id, row.name])));
+            })
+            .catch(() => undefined);
+        }
+        return () => controller.abort();
+      }),
+    [goal.bindings, manage, groupsEnabled, chatEnabled, refresh],
+  );
 
   function open(action?: Action) {
     setError("");

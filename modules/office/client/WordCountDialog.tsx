@@ -122,7 +122,7 @@ export function DocWordCountOverlay({
   return (
     <div className="office-wc-pill-wrap" data-testid="office-word-count-pill">
       {expanded && (
-        <div className="office-wc-popover" role="region" aria-label={t("office.wordCount.title")}>
+        <section className="office-wc-popover" aria-label={t("office.wordCount.title")}>
           {stats.pages !== undefined && (
             <div className="office-wc-popover-row">
               <span>{t("office.wordCount.pages")}</span>
@@ -153,7 +153,7 @@ export function DocWordCountOverlay({
           >
             {t("office.wordCount.hide")}
           </button>
-        </div>
+        </section>
       )}
       <button
         type="button"

@@ -134,8 +134,9 @@ export function ChatSearch({
       }}
     >
       <form
-        className="ch-search-box"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This form owns Enter submission and the interface packs size the search landmark itself.
         role="search"
+        className="ch-search-box"
         onSubmit={(event) => {
           event.preventDefault();
           if (!busy) search();
@@ -229,7 +230,11 @@ export function ChatSearch({
               {error}
             </p>
           )}
-          {failed && <p role="status">{t("workspace.recipients.failed")}</p>}
+          {failed && (
+            <p>
+              <output>{t("workspace.recipients.failed")}</output>
+            </p>
+          )}
           {query && (
             <button type="button" disabled={busy} onClick={search} onMouseDown={(event) => event.preventDefault()}>
               <Search size={18} />

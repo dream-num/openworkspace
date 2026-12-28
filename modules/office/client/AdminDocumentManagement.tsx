@@ -2,6 +2,7 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Layers, List, Plus } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type {
   HiddenStarter,
@@ -46,9 +47,13 @@ export default function AdminDocumentManagement() {
     }
   }
 
-  useEffect(() => {
-    void loadTemplates();
-  }, []);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadTemplates();
+      }),
+    [],
+  );
 
   function navigate(destination: typeof view) {
     setNotice("");
@@ -101,8 +106,8 @@ export default function AdminDocumentManagement() {
         </p>
       )}
       {notice && (
-        <p className="ad-message" role="status">
-          {notice}
+        <p className="ad-message">
+          <output>{notice}</output>
         </p>
       )}
       {!library && !error && <LoadingBar />}

@@ -1,5 +1,6 @@
 import type { AgentNotice, ProjectSlot } from "@open-workspace/copilot-contracts";
-import { suggestions, type Step, type StepSource } from "./next-steps.ts";
+import { suggestions } from "./next-steps.ts";
+import type { Step, StepSource } from "./next-steps.ts";
 
 export interface ReminderItem {
   source: StepSource;

@@ -8,17 +8,19 @@ import {
   TODO_REMINDER_EVENT,
   TODO_REMINDER_MESSAGE_PREFIX,
   describeHistory,
-  type CallNotice,
-  type ChatApprovalCard,
-  type ChatAuthor,
-  type ChatMessage,
-  type ChatPerson,
-  type ConversationAgent,
-  type ConversationView,
-  type FileCard,
-  type Notice,
-  type TakeBackPolicy,
-  type TodoReminderCard,
+} from "@open-workspace/chat-contracts";
+import type {
+  CallNotice,
+  ChatApprovalCard,
+  ChatAuthor,
+  ChatMessage,
+  ChatPerson,
+  ConversationAgent,
+  ConversationView,
+  FileCard,
+  Notice,
+  TakeBackPolicy,
+  TodoReminderCard,
 } from "@open-workspace/chat-contracts";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { LazyHairlineStage } from "@open-workspace/client-core/atmosphere";
@@ -29,7 +31,7 @@ import { PersonChip, PersonName } from "@open-workspace/client-core/people/Perso
 import { Avatar as PersonAvatar } from "@open-workspace/client-core/PersonAvatar";
 import { DRIVE_FILE_TYPE, DRIVE_FOLDER_TYPE, isDriveFileCardType } from "@open-workspace/client-core/resource-links";
 import { opensResourceInNewTab, ResourceCard } from "@open-workspace/client-core/ResourceCard";
-import { errorText, ProductIcon } from "@open-workspace/client-core/shell";
+import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { EmojiPicker } from "@open-workspace/client-core/ui/EmojiPicker";
 import {
@@ -58,10 +60,12 @@ import {
   Users,
   Video,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { viewerFor } from "@open-workspace/client-core/uploads";
-import { firstFace, type AgentFace, type AgentOwnerBadge, type FaceState } from "@open-workspace/core/agent-face";
+import { firstFace } from "@open-workspace/core/agent-face";
+import type { AgentFace, AgentOwnerBadge, FaceState } from "@open-workspace/core/agent-face";
 import { routes } from "@open-workspace/core/api";
 import { withReturn } from "@open-workspace/core/navigation";
 import type { DirectoryCard } from "@open-workspace/core/people";
@@ -72,16 +76,8 @@ import type {
   ResourceLinkTarget,
 } from "@open-workspace/core/resource-links";
 import type { TranslatedMention } from "@open-workspace/core/translation";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { EmojiGlyph, isSingleEmoji } from "./AnimatedEmoji";
 import { chatApi } from "./api";
 import { FileCardAccess } from "./FileCardAccess";
@@ -338,7 +334,11 @@ export function MessageResourceCard({
 }) {
   const t = useT();
   const [live, setLive] = useState<ResolvedCard>(card);
-  useEffect(() => setLive(card), [card]);
+  const [originalCard, setOriginalCard] = useState(card);
+  if (!Object.is(originalCard, card)) {
+    setOriginalCard(card);
+    setLive(card);
+  }
   const inHome = useHomePane();
   let href = live.url;
   if (isDriveFileCardType(live.ref.type) || live.ref.type === DRIVE_FOLDER_TYPE) {
@@ -360,6 +360,7 @@ export function MessageResourceCard({
       <FileCardAccess card={live as ResolvedCardOk} conversation={conversation} me={me} onCardUpdated={setLive} />
     ) : undefined;
   return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Clicks on nested file controls must not trigger the enclosing message.
     <div className="ch-rc-wrap" onClick={(event) => event.stopPropagation()}>
       <ResourceCard
         card={live}
@@ -403,7 +404,11 @@ function MediaAttachmentCard({
   const t = useT();
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [live, setLive] = useState<ResolvedCard>(() => cardFromFile(card));
-  useEffect(() => setLive(cardFromFile(card)), [card]);
+  const [originalCard, setOriginalCard] = useState(card);
+  if (!Object.is(originalCard, card)) {
+    setOriginalCard(card);
+    setLive(cardFromFile(card));
+  }
   const imageTriggerRef = useRef<HTMLButtonElement>(null);
   const image = viewer === "image";
   const video = viewer === "video";
@@ -411,9 +416,8 @@ function MediaAttachmentCard({
   const driveHref = fileLink(message, card.id, inHome);
   const name = card.name ?? "";
   return (
-    <div
-      className={`ch-card ${card.shared ? "shared" : ""} ${image ? "ch-card-image" : ""} ${video ? "ch-card-video" : ""}`}
-      role="group"
+    <fieldset
+      className={`ow-group ch-card ${card.shared ? "shared" : ""} ${image ? "ch-card-image" : ""} ${video ? "ch-card-video" : ""}`}
       aria-label={t("chat.fileCard", { name })}
     >
       {image && (
@@ -439,6 +443,7 @@ function MediaAttachmentCard({
           <a href={driveHref} target="_blank" rel="noopener noreferrer">
             <bdi>{name}</bdi>
           </a>
+          {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- A user-shared audio file has no supplied transcript or caption URL. */}
           <audio controls preload="none" aria-label={name} src={routes.fileContent(card.id)} />
         </div>
       )}
@@ -452,6 +457,7 @@ function MediaAttachmentCard({
         </span>
       )}
       {live.state === "ok" && conversation && me !== undefined && (
+        // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Clicks on nested file controls must not trigger the enclosing message.
         <div className="ch-media-access" onClick={(event) => event.stopPropagation()}>
           <FileCardAccess card={live as ResolvedCardOk} conversation={conversation} me={me} onCardUpdated={setLive} />
         </div>
@@ -465,7 +471,7 @@ function MediaAttachmentCard({
           onClose={() => setLightboxOpen(false)}
         />
       )}
-    </div>
+    </fieldset>
   );
 }
 
@@ -529,9 +535,8 @@ export function CallCardView({
       ? Math.round((notice.endedAt - notice.startedAt) / 60_000)
       : undefined;
   return (
-    <div
-      className="ch-call"
-      role="group"
+    <fieldset
+      className="ow-group ch-call"
       id={id}
       aria-label={t(huddle ? "chat.huddle.card" : "chat.call.card")}
       data-state={huddle ? (open ? "active" : "ended") : state}
@@ -578,7 +583,7 @@ export function CallCardView({
             </span>
           ))}
       </div>
-    </div>
+    </fieldset>
   );
 }
 
@@ -588,7 +593,7 @@ export function MeetingCardView({ meeting, ready }: { meeting: NonNullable<ChatM
   const rich = Boolean(meeting.start || meeting.agenda);
   if (!rich && meeting.link && (googleMeeting(meeting.link) || (ready && workspaceMeeting(meeting.link)))) {
     return (
-      <div className="ch-meet-invite" role="group" aria-label={t("chat.meeting")}>
+      <fieldset className="ow-group ch-meet-invite" aria-label={t("chat.meeting")}>
         <a href={meeting.link} target="_blank" rel="noopener noreferrer">
           <div className="ch-meet-art" aria-hidden="true">
             <LazyHairlineStage variant="meet-empty" frameless alive />
@@ -598,11 +603,11 @@ export function MeetingCardView({ meeting, ready }: { meeting: NonNullable<ChatM
             {t("chat.meeting.joinVideo")}
           </span>
         </a>
-      </div>
+      </fieldset>
     );
   }
   return (
-    <div className={`ch-card meeting ${rich ? "rich" : ""}`} role="group" aria-label={t("chat.meeting")}>
+    <fieldset className={`ow-group ch-card meeting ${rich ? "rich" : ""}`} aria-label={t("chat.meeting")}>
       <div className="ch-card-meeting-top">
         <Video size={20} aria-hidden />
         <div className="ch-card-meeting-meta">
@@ -622,7 +627,7 @@ export function MeetingCardView({ meeting, ready }: { meeting: NonNullable<ChatM
         )}
       </div>
       {meeting.agenda && <p className="ch-card-meeting-agenda">{meeting.agenda}</p>}
-    </div>
+    </fieldset>
   );
 }
 
@@ -705,7 +710,7 @@ export function VoiceMessage({ message }: { message: ChatMessage }) {
 
   const label = playing ? t("chat.voice.pause") : t("chat.voice.play");
   return (
-    <div className="ch-voice" role="group" aria-label={t("chat.voice.message")} data-transcript={voice.transcript}>
+    <fieldset className="ow-group ch-voice" aria-label={t("chat.voice.message")} data-transcript={voice.transcript}>
       <div className="ch-voice-row">
         <button
           type="button"
@@ -727,8 +732,8 @@ export function VoiceMessage({ message }: { message: ChatMessage }) {
         </button>
       )}
       {voice.transcript === "pending" && (
-        <p className="ch-voice-note" role="status">
-          {t("chat.voice.transcribing")}
+        <p className="ch-voice-note">
+          <output>{t("chat.voice.transcribing")}</output>
         </p>
       )}
       {voice.transcript === "failed" && <p className="ch-voice-note">{t("chat.voice.noTranscript")}</p>}
@@ -742,7 +747,7 @@ export function VoiceMessage({ message }: { message: ChatMessage }) {
           {problem}
         </p>
       )}
-    </div>
+    </fieldset>
   );
 }
 
@@ -783,7 +788,11 @@ function TodoReminderCardView({ card }: { card: TodoReminderCard }) {
   const [state, setState] = useState(card.state);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => setState(card.state), [card.state]);
+  const [originalState, setOriginalState] = useState(card.state);
+  if (!Object.is(originalState, card.state)) {
+    setOriginalState(card.state);
+    setState(card.state);
+  }
   async function markDone() {
     setBusy(true);
     setError("");
@@ -797,9 +806,8 @@ function TodoReminderCardView({ card }: { card: TodoReminderCard }) {
     }
   }
   return (
-    <div
-      className={`ch-todo-reminder ${state}`}
-      role="group"
+    <fieldset
+      className={`ow-group ch-todo-reminder ${state}`}
       aria-label={t("chat.todoReminder.card")}
       data-todo={card.todo}
       data-state={state}
@@ -812,9 +820,11 @@ function TodoReminderCardView({ card }: { card: TodoReminderCard }) {
         </small>
       </div>
       {state === "done" ? (
-        <span className="ch-chip ch-todo-done" role="status">
-          <Check size={14} aria-hidden />
-          {t("chat.tasks.done")}
+        <span className="ch-chip ch-todo-done">
+          <output>
+            <Check size={14} aria-hidden />
+            {t("chat.tasks.done")}
+          </output>
         </span>
       ) : card.canComplete ? (
         <button type="button" className="text-button ch-todo-complete" disabled={busy} onClick={() => void markDone()}>
@@ -830,7 +840,7 @@ function TodoReminderCardView({ card }: { card: TodoReminderCard }) {
           {error}
         </span>
       )}
-    </div>
+    </fieldset>
   );
 }
 
@@ -848,7 +858,11 @@ function ApprovalCardView({
   const [live, setLive] = useState(card);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => setLive(card), [card]);
+  const [originalCard, setOriginalCard] = useState(card);
+  if (!Object.is(originalCard, card)) {
+    setOriginalCard(card);
+    setLive(card);
+  }
   async function decide(decision: "approved" | "declined") {
     setBusy(true);
     setError("");
@@ -862,9 +876,8 @@ function ApprovalCardView({
     }
   }
   return (
-    <div
-      className={`ch-todo-reminder ${live.status}`}
-      role="group"
+    <fieldset
+      className={`ow-group ch-todo-reminder ${live.status}`}
       aria-label={t("chat.approvalCard.card")}
       data-approval-card={live.requestId}
       data-state={live.status}
@@ -885,8 +898,8 @@ function ApprovalCardView({
           </button>
         </span>
       ) : (
-        <span className="ch-chip" role="status">
-          {t(`chat.approvalCard.status.${live.status}`)}
+        <span className="ch-chip">
+          <output>{t(`chat.approvalCard.status.${live.status}`)}</output>
         </span>
       )}
       <a className="text-button" href={live.link}>
@@ -897,7 +910,7 @@ function ApprovalCardView({
           {error}
         </span>
       )}
-    </div>
+    </fieldset>
   );
 }
 
@@ -907,7 +920,11 @@ function AnswerFeedback({ message, conversation }: { message: ChatMessage; conve
   const [state, setState] = useState(message.agentAnswer!);
   const feedback = usePendingAction();
   const [error, setError] = useState("");
-  useEffect(() => setState(message.agentAnswer!), [message.agentAnswer]);
+  const [originalAnswer, setOriginalAnswer] = useState(message.agentAnswer);
+  if (!Object.is(originalAnswer, message.agentAnswer)) {
+    setOriginalAnswer(message.agentAnswer);
+    setState(message.agentAnswer!);
+  }
   const manager = conversation.kind === "space" && conversation.role === "manager";
   const say = (verdict: "helpful" | "wrong" | "corrected") =>
     chatApi.answerFeedback(conversation.id, message.id, verdict).then(
@@ -919,10 +936,10 @@ function AnswerFeedback({ message, conversation }: { message: ChatMessage; conve
       (failure) => setError(errorText(failure)),
     );
   return (
-    <div className="ch-answer-feedback" role="group" aria-label={t("chat.answer.feedback")}>
+    <fieldset className="ow-group ch-answer-feedback" aria-label={t("chat.answer.feedback")}>
       {state.disputed && (
-        <span className="ch-chip ch-disputed" role="status">
-          {t("chat.answer.disputed")}
+        <span className="ch-chip ch-disputed">
+          <output>{t("chat.answer.disputed")}</output>
         </span>
       )}
       <button
@@ -951,7 +968,7 @@ function AnswerFeedback({ message, conversation }: { message: ChatMessage; conve
           {error}
         </span>
       )}
-    </div>
+    </fieldset>
   );
 }
 
@@ -1319,26 +1336,30 @@ function MessageRow({
   );
   const canTranslate = Boolean(actions.translate && readable && !translation);
   const automatic = actions.automatic;
-  useEffect(() => {
-    if (!automatic || !readable || mine) {
-      // Turned off: what it translated goes, and what the reader asked for by hand stays.
-      setTranslation((shown) => (shown?.automatic ? undefined : shown));
-      return;
-    }
-    let live = true;
-    // A refusal is told once for the conversation, not under each message (design/models.md, section 8).
-    void automatic(message).then(
-      (found) => {
-        if (live && found) setTranslation((shown) => shown ?? { ...found, automatic: true });
-      },
-      () => {},
-    );
-    return () => {
-      live = false;
-    };
-    // The row is made again when the message's text changes (MessageView's key), so this runs once for each version.
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!automatic || !readable || mine) {
+          // Turned off: what it translated goes, and what the reader asked for by hand stays.
+          setTranslation((shown) => (shown?.automatic ? undefined : shown));
+          return;
+        }
+        let live = true;
+        // A refusal is told once for the conversation, not under each message (design/models.md, section 8).
+        void automatic(message).then(
+          (found) => {
+            if (live && found) setTranslation((shown) => shown ?? { ...found, automatic: true });
+          },
+          () => {},
+        );
+        return () => {
+          live = false;
+        };
+        // The row is made again when the message's text changes (MessageView's key), so this runs once for each version.
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [automatic, readable]);
+    [automatic, readable],
+  );
   async function translate() {
     if (!actions.translate || asking === "loading") return;
     setAsking("loading");
@@ -1414,11 +1435,8 @@ function MessageRow({
     if (nextDeadline === undefined || !mine || Boolean(message.removed) || nonMessageCard) return;
     const current = Date.now();
     const remaining = nextDeadline - current;
-    if (remaining <= 0) {
-      setNow(current);
-      return;
-    }
-    const timer = window.setTimeout(() => setNow(Date.now()), Math.min(remaining + 250, 2_147_000_000));
+
+    const timer = window.setTimeout(() => setNow(Date.now()), Math.max(0, Math.min(remaining + 250, 2_147_000_000)));
     return () => window.clearTimeout(timer);
   }, [nextDeadline, mine, message.removed, nonMessageCard]);
   useEffect(
@@ -1913,9 +1931,11 @@ function MessageRow({
     ? t(delivery === "sending" ? "chat.sending" : "chat.notSent")
     : t("chat.messageFrom", { name: senderDisplayName, time });
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The message owns long-press gestures and contains independent keyboard controls.
     <article
       className={`ch-message ${mine ? "own" : ""} ${compact ? "compact" : ""} ${highlighted ? "highlighted" : ""} ${removed ? "removed" : ""}`}
       id={delivery ? undefined : `message-${message.id}`}
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Focusing a message reveals its actions to keyboard users.
       tabIndex={interactive ? 0 : undefined}
       data-message={delivery ? undefined : message.id}
       data-starred={message.starred ? "true" : undefined}
@@ -2013,7 +2033,9 @@ function MessageRow({
             {asking && !translation && (
               <div className="ch-translation">
                 {asking === "loading" ? (
-                  <p role="status">{t("chat.translating")}</p>
+                  <p>
+                    <output>{t("chat.translating")}</output>
+                  </p>
                 ) : (
                   <p role="alert">{asking.error}</p>
                 )}
@@ -2103,7 +2125,7 @@ function MessageRow({
           aria-label={t("chat.messageActions")}
           data-menu-open={moreOpen || reacting ? "true" : undefined}
         >
-          <div className="ch-actions-pill ch-actions-reactions" role="group" aria-label={t("chat.quickReactions")}>
+          <fieldset className="ow-group ch-actions-pill ch-actions-reactions" aria-label={t("chat.quickReactions")}>
             {quickEmojis.map((emoji) => {
               const pressed = message.reactions.some((reaction) => reaction.emoji === emoji && reaction.mine);
               const label = t("chat.quickReaction", { emoji });
@@ -2122,8 +2144,8 @@ function MessageRow({
                 </button>
               );
             })}
-          </div>
-          <div className="ch-actions-pill ch-actions-tools" role="group" aria-label={t("chat.moreMessageActions")}>
+          </fieldset>
+          <fieldset className="ow-group ch-actions-pill ch-actions-tools" aria-label={t("chat.moreMessageActions")}>
             <button
               ref={emojiTrigger}
               type="button"
@@ -2149,6 +2171,7 @@ function MessageRow({
                   disabled
                   aria-label={t("chat.edit")}
                   title={editDisabledReason}
+                  // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
                   aria-description={editDisabledReason}
                 >
                   <Pencil size={18} />
@@ -2183,6 +2206,7 @@ function MessageRow({
                 </button>
                 {moreOpen && (
                   <div
+                    tabIndex={-1}
                     ref={moreMenuRef}
                     popover="manual"
                     className="ch-more-menu"
@@ -2192,8 +2216,8 @@ function MessageRow({
                     onKeyDown={handleMoreMenuKeyDown}
                   >
                     {moreGroups.map((group, groupIndex) => (
-                      <div key={groupIndex} className="ch-more-group" role="group">
-                        {groupIndex > 0 && <hr className="ch-more-divider" role="separator" />}
+                      <fieldset key={groupIndex} className="ow-group ch-more-group">
+                        {groupIndex > 0 && <hr className="ch-more-divider" />}
                         {group.map((item) => (
                           <button
                             key={item.key}
@@ -2204,6 +2228,7 @@ function MessageRow({
                             data-action={item.key}
                             disabled={item.disabled}
                             title={item.reason}
+                            // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
                             aria-description={item.reason}
                             onClick={() => {
                               if (item.disabled) return;
@@ -2220,13 +2245,13 @@ function MessageRow({
                             </span>
                           </button>
                         ))}
-                      </div>
+                      </fieldset>
                     ))}
                   </div>
                 )}
               </div>
             )}
-          </div>
+          </fieldset>
           {reacting && (
             <EmojiPicker
               trigger={emojiTrigger}
@@ -2240,9 +2265,12 @@ function MessageRow({
         </div>
       )}
       {interactive && sheetOpen && (
+        // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- The backdrop is a pointer dismissal target outside the action sheet.
         <div className="ch-sheet-backdrop" onClick={() => setSheetOpen(false)}>
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- This dialog blocks clicks from reaching the dismissal backdrop. */}
           <div
             className="ch-message-sheet"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The mobile action sheet is positioned and dismissed by its own backdrop.
             role="dialog"
             aria-modal="true"
             aria-label={t("chat.messageActions")}
@@ -2250,7 +2278,7 @@ function MessageRow({
             onClick={(event) => event.stopPropagation()}
           >
             <div className="ch-sheet-handle" aria-hidden />
-            <div className="ch-sheet-reactions" role="group" aria-label={t("chat.quickReactions")}>
+            <fieldset className="ow-group ch-sheet-reactions" aria-label={t("chat.quickReactions")}>
               {quickEmojis.map((emoji) => {
                 const pressed = message.reactions.some((reaction) => reaction.emoji === emoji && reaction.mine);
                 const label = t("chat.quickReaction", { emoji });
@@ -2282,11 +2310,12 @@ function MessageRow({
               >
                 <SmilePlus size={20} />
               </button>
-            </div>
+            </fieldset>
             <div className="ch-sheet-items">
               {canEdit && (
                 <div className="ch-sheet-group">
                   {editDisabledReason ? (
+                    // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
                     <button type="button" disabled title={editDisabledReason} aria-description={editDisabledReason}>
                       <Pencil size={20} />
                       <span className="ch-more-label">
@@ -2310,7 +2339,7 @@ function MessageRow({
               )}
               {actionGroups([...replyActions, ...group1]).map((group, groupIndex) => (
                 <div key={groupIndex} className="ch-sheet-group">
-                  {(groupIndex > 0 || canEdit) && <hr className="ch-more-divider" role="separator" />}
+                  {(groupIndex > 0 || canEdit) && <hr className="ch-more-divider" />}
                   {group.map((item) => (
                     <button
                       key={item.key}
@@ -2319,6 +2348,7 @@ function MessageRow({
                       data-action={item.key}
                       disabled={item.disabled}
                       title={item.reason}
+                      // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
                       aria-description={item.reason}
                       onClick={() => {
                         if (item.disabled) return;

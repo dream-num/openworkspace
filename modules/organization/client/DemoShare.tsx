@@ -10,20 +10,20 @@ import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Block, Check, Copy, Share2 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { Tooltip } from "@open-workspace/client-core/ui/Tooltip";
-import { accountRoutes, type SampleAccess } from "@open-workspace/core/accounts";
+import { accountRoutes } from "@open-workspace/core/accounts";
+import type { SampleAccess } from "@open-workspace/core/accounts";
 import {
   loadStarterPackLanguage,
   localizeStarterPackText,
   starterPackById,
   starterPackCapabilities,
   starterTeamScenario,
-  type AppliedStarterPack,
-  type DemoShareStatus,
-  type StarterPackLanguage,
 } from "@open-workspace/core/starter-packs";
+import type { AppliedStarterPack, DemoShareStatus, StarterPackLanguage } from "@open-workspace/core/starter-packs";
 import { useEffect, useRef, useState } from "react";
 import { localDemoHost } from "./demo-host";
 import "./demo-sharing.css";
@@ -79,36 +79,40 @@ export default function DemoShare({ applied, sharing, adminPage, fromCalls }: Sh
   const workspace = useSession()?.principal?.workspace;
   const binding = { packId: applied.packId, spaceId: team.spaceId, workspace: workspace?.id };
   const revoking = accounts.find((person) => person.memberId === confirm)?.profile;
-  useEffect(() => {
-    if (!open) return;
-    const current = ++generation.current;
-    setBusy(true);
-    setExtensions(undefined);
-    void Promise.all([
-      accountStep<SampleAccess>(accountRoutes.sampleAccess, { ...binding, action: "list" }),
-      loadStarterPackLanguage(team.locale),
-      teamExtensions().catch(() => undefined),
-    ])
-      .then(([result, installed, numbers]) => {
-        if (current === generation.current) {
-          setLanguage(installed);
-          if (fromCalls)
-            setQuery(starterTeamScenario(pack, installed).people[team.memberIds.indexOf(fromCalls)]?.name ?? "");
-          setExtensions(numbers);
-          setEligible(result.memberIds);
-          setAccess(result.active);
-        }
-      })
-      .catch(() => {
-        if (current === generation.current) setFailure(t("organization.share.failure"));
-      })
-      .finally(() => {
-        if (current === generation.current) setBusy(false);
-      });
-    return () => {
-      generation.current++;
-    };
-  }, [open, workspace?.id, applied.packId, team.spaceId, fromCalls]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!open) return;
+        const current = ++generation.current;
+        setBusy(true);
+        setExtensions(undefined);
+        void Promise.all([
+          accountStep<SampleAccess>(accountRoutes.sampleAccess, { ...binding, action: "list" }),
+          loadStarterPackLanguage(team.locale),
+          teamExtensions().catch(() => undefined),
+        ])
+          .then(([result, installed, numbers]) => {
+            if (current === generation.current) {
+              setLanguage(installed);
+              if (fromCalls)
+                setQuery(starterTeamScenario(pack, installed).people[team.memberIds.indexOf(fromCalls)]?.name ?? "");
+              setExtensions(numbers);
+              setEligible(result.memberIds);
+              setAccess(result.active);
+            }
+          })
+          .catch(() => {
+            if (current === generation.current) setFailure(t("organization.share.failure"));
+          })
+          .finally(() => {
+            if (current === generation.current) setBusy(false);
+          });
+        return () => {
+          generation.current++;
+        };
+      }),
+    [open, workspace?.id, applied.packId, team.spaceId, fromCalls],
+  );
   useEffect(() => {
     if (!open || !access.length) return;
     const timer = window.setTimeout(
@@ -328,7 +332,11 @@ export default function DemoShare({ applied, sharing, adminPage, fromCalls }: Sh
               </li>
             );
           })}
-          {!busy && !matches.length && <li role="status">{t("organization.share.noMatch")}</li>}
+          {!busy && !matches.length && (
+            <li>
+              <output>{t("organization.share.noMatch")}</output>
+            </li>
+          )}
         </ul>
         {busy && <LoadingBar />}
         {failure && <p role="alert">{failure}</p>}
@@ -352,7 +360,9 @@ export default function DemoShare({ applied, sharing, adminPage, fromCalls }: Sh
         ) : (
           notice && (
             <div className="og-share-result">
-              <strong role="status">{notice}</strong>
+              <strong>
+                <output>{notice}</output>
+              </strong>
               {details && (
                 <>
                   <Button size="sm" onClick={() => setShow(!show)} aria-expanded={show}>

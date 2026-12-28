@@ -9,7 +9,8 @@ import {
   MarkChatUnread,
   Minus,
 } from "@open-workspace/client-core/ui/icons";
-import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { DragEvent, ReactNode } from "react";
 import { nameOf } from "./conversation-name";
 import type { ChatStorage, SectionDisplay } from "./local";
 
@@ -130,6 +131,7 @@ export function DrawerSection({
     update({ rows: Math.max(1, Math.min(Math.max(1, sorted.length), rows)) });
   }
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The section accepts dropped conversations and other sections. Its controls remain independent.
     <section
       ref={section}
       data-section={id}
@@ -155,6 +157,7 @@ export function DrawerSection({
         } else onDrop(event);
       }}
     >
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- The list only observes activation of its descendant links to close the floating menu. */}
       <div
         className={list ? "ch-section-list floating" : "ch-section-list"}
         style={list ? { top: list.top, left: list.left, width: list.width } : undefined}
@@ -163,6 +166,7 @@ export function DrawerSection({
         }}
       >
         <div className="ch-section-head">
+          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Dragging the section by its heading must leave its nested buttons independently operable. */}
           <h2
             className="ch-section-heading"
             aria-label={name}
@@ -244,6 +248,7 @@ export function DrawerSection({
             {!list && sorted.length > 0 && (
               <div
                 className="ch-section-resize"
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The section height handle implements pointer capture and keyboard resizing in the drawer.
                 role="slider"
                 tabIndex={0}
                 aria-label={t("chat.sections.height", { name })}

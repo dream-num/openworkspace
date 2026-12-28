@@ -5,6 +5,7 @@ import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Check, ChevronRight, Link as LinkIcon, Plus, X } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import type { ProjectMilestone, ProjectPlan, ProjectRecord } from "@open-workspace/core/projects";
@@ -316,7 +317,7 @@ export function PlanControls({
               {t("projects.plan.name")}
               <input
                 required
-                autoFocus
+                ref={focusOnMount}
                 maxLength={240}
                 value={draft.title}
                 onChange={(event) => setDraft({ ...draft, title: event.target.value })}

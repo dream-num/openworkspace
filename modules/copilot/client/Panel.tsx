@@ -66,10 +66,12 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
     restoreFocus.current = undefined;
     target.current?.focus();
   }, [view]);
-  useEffect(() => {
+  const [viewOrigin, setViewOrigin] = useState({ route, setupScope });
+  if (viewOrigin.route !== route || viewOrigin.setupScope !== setupScope) {
+    setViewOrigin({ route, setupScope });
     if (route === "bookmark") setView("setup");
     else if (!setupScope) setView((current) => (current === "setup" ? "conversation" : current));
-  }, [route, setupScope]);
+  }
   const [toolsOpen, setToolsOpen] = useState(false);
   const [toolsMenu, setToolsMenu] = useState<HTMLDivElement | null>(null);
   const toolsRef = useRef<HTMLDivElement>(null);
@@ -82,10 +84,16 @@ export default function Panel({ close, expanded, toggleExpand }: SidePanelProps)
       }),
     [tool],
   );
+  const [previousView, setPreviousView] = useState<PanelView | "tool" | undefined>(undefined);
+  if (previousView !== view) {
+    setPreviousView(view);
+    if (view === "tool") {
+      setToolsOpen(false);
+      setView("conversation");
+    }
+  }
   useEffect(() => {
     if (view !== "tool") return;
-    setToolsOpen(false);
-    setView("conversation");
     backButton.current?.focus();
   }, [view]);
 

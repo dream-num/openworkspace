@@ -3,16 +3,11 @@ import { buildDrawingOKey } from "@univerjs-pro/slides-ui";
 import type { Univer } from "@univerjs/core";
 import { VIEWPORT_KEY as DOCS_VIEWPORT_KEY } from "@univerjs/docs-ui";
 import { getDrawingShapeKeyByDrawingSearch } from "@univerjs/drawing";
-import { IRenderManagerService, Rect, SHEET_VIEWPORT_KEY, type IRender, type Scene } from "@univerjs/engine-render";
+import { IRenderManagerService, Rect, SHEET_VIEWPORT_KEY } from "@univerjs/engine-render";
+import type { IRender, Scene } from "@univerjs/engine-render";
 import type { UnitStructuralDiffItem } from "../shared/structural-diff.js";
-import {
-  UNIT_TYPE_BASE,
-  UNIT_TYPE_BOARD,
-  UNIT_TYPE_DOC,
-  UNIT_TYPE_SHEET,
-  UNIT_TYPE_SLIDE,
-  type UnitType,
-} from "../unit-types.js";
+import { UNIT_TYPE_BASE, UNIT_TYPE_BOARD, UNIT_TYPE_DOC, UNIT_TYPE_SHEET, UNIT_TYPE_SLIDE } from "../unit-types.js";
+import type { UnitType } from "../unit-types.js";
 import type { ComparisonSide, ComparisonTone } from "./document-decoration.js";
 
 interface HighlightBounds {

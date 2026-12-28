@@ -10,11 +10,8 @@ import {
   IUniverInstanceService,
   LocaleService,
   UniverInstanceType,
-  type DocumentDataModel,
-  type IDocumentBody,
-  type Injector,
-  type ITextStyle,
 } from "@univerjs/core";
+import type { DocumentDataModel, IDocumentBody, Injector, ITextStyle } from "@univerjs/core";
 import { DocSelectionManagerService } from "@univerjs/docs";
 import { getStyleInTextRange } from "@univerjs/docs-ui";
 import { IDrawingManagerService } from "@univerjs/drawing";
@@ -27,11 +24,10 @@ import {
   IRibbonService,
   useObservable,
   useToolbarItemStatus,
-  type IMenuItem,
-  type IMenuSchema,
-  type IValueOption,
 } from "@univerjs/ui";
-import { useMemo, type ComponentType, type ReactNode } from "react";
+import type { IMenuItem, IMenuSchema, IValueOption } from "@univerjs/ui";
+import { useMemo } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { Observable } from "rxjs";
 import { PickerPanel } from "./NativeMenu";
 import type { EditorContext, EditorSession, SelectionFormat } from "./session";

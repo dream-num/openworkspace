@@ -66,12 +66,12 @@ export default function InterfacePage(_props: AdminPageProps) {
   }, []);
 
   const load = useCallback(() => {
-    callCapability<AdminInterfaceView>("admin.interface.get").then(
-      (answer) => {
+    callCapability<AdminInterfaceView>("admin.interface.get")
+      .then((answer) => {
         hydrate(answer);
         setFailure(undefined);
-      },
-      (refusal: unknown) =>
+      })
+      .catch((refusal: unknown) =>
         setFailure(
           refusal instanceof CapabilityRefusal && (refusal.code === "forbidden" || refusal.code === "unauthenticated")
             ? t("admin.notAdministrator")
@@ -79,7 +79,7 @@ export default function InterfacePage(_props: AdminPageProps) {
               ? t("admin.noServer")
               : errorText(refusal),
         ),
-    );
+      );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrate]);
 
@@ -183,6 +183,7 @@ export default function InterfacePage(_props: AdminPageProps) {
               <button
                 key={pack.id}
                 type="button"
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Pack radios contain preview artwork and a localized description in one focusable card.
                 role="radio"
                 aria-checked={isSelected}
                 data-testid={`interface-pack-card-${pack.id}`}
@@ -233,6 +234,7 @@ export default function InterfacePage(_props: AdminPageProps) {
                 <button
                   key={palette.id}
                   type="button"
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Palette radios include both the localized label and its color sample.
                   role="radio"
                   aria-checked={isSelected}
                   data-testid={`interface-palette-${palette.id}`}
@@ -274,14 +276,14 @@ export default function InterfacePage(_props: AdminPageProps) {
         </p>
       )}
       {saved && (
-        <div className="ad-interface-saved" role="status">
+        <output className="ad-interface-saved">
           <span>{t("admin.interface.saved")}</span>
           {view.parts.pack.value !== descriptors.find((entry) => entry.id === view.effective.pack)?.id || saved ? (
             <Button variant="outlined" size="sm" onClick={() => location.reload()}>
               {t("admin.interface.reloadNow")}
             </Button>
           ) : null}
-        </div>
+        </output>
       )}
 
       <div className="ad-actions ad-interface-actions">

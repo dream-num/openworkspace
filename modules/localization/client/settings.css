@@ -288,7 +288,7 @@
 .lr-choices small {
   flex-basis: 100%;
 }
-.lr-chooser [role="status"] {
+.lr-chooser :is([role="status"], output) {
   margin: 0;
 }
 .lr-choices button {

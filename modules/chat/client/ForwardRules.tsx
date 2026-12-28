@@ -1,16 +1,11 @@
-import {
-  forwardRuleChanged,
-  forwardingRules,
-  type ChatMessage,
-  type ConversationView,
-  type ForwardPreview,
-  type ForwardRuleView,
-} from "@open-workspace/chat-contracts";
+import { forwardRuleChanged, forwardingRules } from "@open-workspace/chat-contracts";
+import type { ChatMessage, ConversationView, ForwardPreview, ForwardRuleView } from "@open-workspace/chat-contracts";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { RecipientPicker } from "@open-workspace/client-core/people/RecipientPicker";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { Recipient } from "@open-workspace/core/recipient";
 import { useEffect, useRef, useState } from "react";
@@ -340,29 +335,33 @@ export function ConversationRules({
       active = false;
     };
   }, [open, manager, room.id]);
-  useEffect(() => {
-    const person = selection?.person;
-    if (!open || !manager || incomingOnly || !person?.id || person.kind === "me" || (!example.trim() && !message))
-      return;
-    let active = true;
-    setProblem("");
-    void callCapability<ForwardPreview>(forwardingRules.preview.id, {
-      conversation: room.id,
-      recipient: { kind: person.kind, id: person.id },
-      example: example.trim() || t("chat.rules.exampleText"),
-      ...(message && { message }),
-    }).then(
-      (value) => {
-        if (active) setReview({ key: reviewKey, value });
-      },
-      (failure) => {
-        if (active) setProblem(errorText(failure));
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [open, manager, reviewKey]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const person = selection?.person;
+        if (!open || !manager || incomingOnly || !person?.id || person.kind === "me" || (!example.trim() && !message))
+          return;
+        let active = true;
+        setProblem("");
+        void callCapability<ForwardPreview>(forwardingRules.preview.id, {
+          conversation: room.id,
+          recipient: { kind: person.kind, id: person.id },
+          example: example.trim() || t("chat.rules.exampleText"),
+          ...(message && { message }),
+        }).then(
+          (value) => {
+            if (active) setReview({ key: reviewKey, value });
+          },
+          (failure) => {
+            if (active) setProblem(errorText(failure));
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [open, manager, reviewKey],
+  );
   async function enable() {
     const person = selection?.person;
     if (

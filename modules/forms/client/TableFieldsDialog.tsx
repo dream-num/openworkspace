@@ -3,14 +3,11 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { defaultCurrency } from "@open-workspace/client-core/localization";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { Search, Table } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  questionInCurrency,
-  questionTypesForField,
-  type FormQuestion,
-  type FormTableSchema,
-} from "@open-workspace/forms-contracts";
+import { questionInCurrency, questionTypesForField } from "@open-workspace/forms-contracts";
+import type { FormQuestion, FormTableSchema } from "@open-workspace/forms-contracts";
 import { useEffect, useState } from "react";
 import { formsApi } from "./api";
 import { useQuestionTypeLabel } from "./BuilderDialogs";
@@ -37,32 +34,36 @@ export function TableFieldsDialog({ baseFileId, tableId, existing, onClose }: Ta
   const loadFailure = t("forms.fields.loadFailure");
   const noAccess = t("forms.fields.noAccess");
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError("");
-    void formsApi
-      .fields(baseFileId, source)
-      .then((result) => {
-        if (!active) return;
-        setSchema(result);
-        const usable = new Set(
-          result.fields.filter((field) => questionTypesForField(field).length).map((field) => field.id),
-        );
-        setSelected((ids) => ids.filter((id) => usable.has(id)));
-      })
-      .catch((err) => {
-        if (!active) return;
-        setSchema(undefined);
-        setError(err instanceof CapabilityRefusal && err.code === "forbidden" ? noAccess : loadFailure);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [baseFileId, source, retry, loadFailure, noAccess]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setLoading(true);
+        setError("");
+        void formsApi
+          .fields(baseFileId, source)
+          .then((result) => {
+            if (!active) return;
+            setSchema(result);
+            const usable = new Set(
+              result.fields.filter((field) => questionTypesForField(field).length).map((field) => field.id),
+            );
+            setSelected((ids) => ids.filter((id) => usable.has(id)));
+          })
+          .catch((err) => {
+            if (!active) return;
+            setSchema(undefined);
+            setError(err instanceof CapabilityRefusal && err.code === "forbidden" ? noAccess : loadFailure);
+          })
+          .finally(() => {
+            if (active) setLoading(false);
+          });
+        return () => {
+          active = false;
+        };
+      }),
+    [baseFileId, source, retry, loadFailure, noAccess],
+  );
 
   const used = new Set(existing?.questions.map((q) => q.baseFieldId));
   const chosen = new Set(selected);
@@ -236,11 +237,12 @@ export function TableFieldsDialog({ baseFileId, tableId, existing, onClose }: Ta
                   if (el) el.indeterminate = !all && available.some((id) => chosen.has(id));
                 }}
                 onChange={() => {
+                  const next = new Set(selected);
                   for (const id of available) {
-                    if (all) chosen.delete(id);
-                    else chosen.add(id);
+                    if (all) next.delete(id);
+                    else next.add(id);
                   }
-                  setSelected([...chosen]);
+                  setSelected([...next]);
                 }}
               />
               {t("forms.fields.selectAll")}

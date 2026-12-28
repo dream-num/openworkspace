@@ -2,7 +2,8 @@ import type { FlowDocument, FlowFunction, FlowStarter } from "@open-workspace/au
 import { aiSteps } from "@open-workspace/automation-contracts/ai";
 import { chatMessageCreated, personalMentionEvent } from "@open-workspace/automation-contracts/chat";
 import { decisionSteps } from "@open-workspace/automation-contracts/durable";
-import { valueOf, type Reference } from "@open-workspace/automation-contracts/expression";
+import { valueOf } from "@open-workspace/automation-contracts/expression";
+import type { Reference } from "@open-workspace/automation-contracts/expression";
 import { isSheetRangeEvent } from "@open-workspace/automation-contracts/sheet-ranges";
 import { ADD_RECORD, TABLE_RECORD_ADDED, tableSteps } from "@open-workspace/automation-contracts/tables";
 import type { Slot } from "@open-workspace/automation-contracts/tree";

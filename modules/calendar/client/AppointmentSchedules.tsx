@@ -1,9 +1,11 @@
-import { hasAvailability, type AppointmentSchedule } from "@open-workspace/calendar-contracts/booking";
+import { hasAvailability } from "@open-workspace/calendar-contracts/booking";
+import type { AppointmentSchedule } from "@open-workspace/calendar-contracts/booking";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { workspaceLink } from "@open-workspace/client-core/server";
 import { Modal } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
@@ -55,22 +57,26 @@ export function AppointmentSchedules({
   const [withdrawing, withdraw] = useState<string>();
   const pending = useRef<{ fingerprint: string; key: string; action: Action; input: object }>(undefined);
   const [uncertain, setUncertain] = useState(false);
-  useEffect(() => {
-    if (view !== "list") return;
-    let active = true;
-    setRows(undefined);
-    void callCapability<AppointmentSchedule[]>("calendar.appointment.list", { calendar }).then(
-      (answer) => {
-        if (active) setRows(answer);
-      },
-      (error: Error) => {
-        if (active) setProblem(error.message);
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [view, calendar, revision]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (view !== "list") return;
+        let active = true;
+        setRows(undefined);
+        void callCapability<AppointmentSchedule[]>("calendar.appointment.list", { calendar }).then(
+          (answer) => {
+            if (active) setRows(answer);
+          },
+          (error: Error) => {
+            if (active) setProblem(error.message);
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [view, calendar, revision],
+  );
 
   function list() {
     pending.current = undefined;

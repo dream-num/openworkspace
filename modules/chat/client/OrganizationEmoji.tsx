@@ -1,10 +1,5 @@
-import {
-  CHAT_EMOJI_BYTES,
-  CHAT_EMOJI_NAME,
-  CHAT_EMOJI_PATH,
-  type ChatEmoji,
-  type ChatEmojiList,
-} from "@open-workspace/chat-contracts";
+import { CHAT_EMOJI_BYTES, CHAT_EMOJI_NAME, CHAT_EMOJI_PATH } from "@open-workspace/chat-contracts";
+import type { ChatEmoji, ChatEmojiList } from "@open-workspace/chat-contracts";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
@@ -180,7 +175,9 @@ export function AdminEmoji() {
       {open &&
         !list &&
         (list === null ? (
-          <p role="status">{t("chat.emoji.unavailablePack")}</p>
+          <p>
+            <output>{t("chat.emoji.unavailablePack")}</output>
+          </p>
         ) : (
           <LoadingBar label={t("chat.loading")} />
         ))}

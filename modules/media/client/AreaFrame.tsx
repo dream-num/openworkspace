@@ -149,11 +149,12 @@ export function AreaFrame({ store, result }: { store: ImageStore; result: ImageS
       <div className="mi-dim" aria-hidden="true">
         <div style={place} />
       </div>
-      <div
-        className="mi-area"
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- The crop frame handles arrow keys separately from its four resize buttons. */}
+      <fieldset
+        className="mi-area ow-group"
         style={place}
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The movable frame is a separate keyboard target from its resize handles.
         tabIndex={0}
-        role="group"
         aria-label={t("images.area.frame")}
         data-testid="image-area"
         onPointerDown={drag("move")}
@@ -177,7 +178,7 @@ export function AreaFrame({ store, result }: { store: ImageStore; result: ImageS
             }}
           />
         ))}
-      </div>
+      </fieldset>
     </>
   );
 }

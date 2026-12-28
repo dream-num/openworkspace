@@ -1,11 +1,7 @@
 import type { AvatarStyle } from "@open-workspace/core/accounts";
 import { memberPicture } from "@open-workspace/core/member-portraits";
-import {
-  SEARCH_LIMIT,
-  type DirectoryEntry,
-  type PeopleSearchInput,
-  type PeopleSearchResult,
-} from "@open-workspace/core/people";
+import { SEARCH_LIMIT } from "@open-workspace/core/people";
+import type { DirectoryEntry, PeopleSearchInput, PeopleSearchResult } from "@open-workspace/core/people";
 import type { IBasePeopleOption, IBasePeopleProvider, IBasePeopleSearchRequest } from "@univerjs-pro/bases-ui";
 
 type Kind = IBasePeopleSearchRequest["kind"];

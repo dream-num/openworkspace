@@ -1,4 +1,5 @@
-import { CALL_DEFAULTS, type ParticipantView } from "@open-workspace/core/call";
+import { CALL_DEFAULTS } from "@open-workspace/core/call";
+import type { ParticipantView } from "@open-workspace/core/call";
 
 /** The stage query reads one extra seat and active speakers. Only the full roster gives a large room's total. */
 export function participantCount(admitted: number, stage: boolean) {

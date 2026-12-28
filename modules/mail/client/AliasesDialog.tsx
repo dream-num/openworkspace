@@ -1,6 +1,7 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { MailAlias } from "@open-workspace/mail-contracts";
 import { useEffect, useRef, useState } from "react";
@@ -19,21 +20,25 @@ export default function AliasesDialog({ mailbox, onClose }: { mailbox: string; o
     return () => element?.close();
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    setError("");
-    void mailApi.aliases(mailbox).then(
-      (list) => {
-        if (active) setAliases(list);
-      },
-      (failure) => {
-        if (active) setError(errorText(failure));
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [mailbox]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setError("");
+        void mailApi.aliases(mailbox).then(
+          (list) => {
+            if (active) setAliases(list);
+          },
+          (failure) => {
+            if (active) setError(errorText(failure));
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [mailbox],
+  );
 
   return (
     <dialog

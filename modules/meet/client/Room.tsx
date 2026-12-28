@@ -6,7 +6,8 @@ import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/c
 import { inCall, setInCall, watchInCall } from "@open-workspace/client-core/capture/call-presence";
 import { DriveLinkCards } from "@open-workspace/client-core/files/DriveLinkCards";
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
-import { canFloat, openFloating, whenAutomatic, type Floating } from "@open-workspace/client-core/floating";
+import { canFloat, openFloating, whenAutomatic } from "@open-workspace/client-core/floating";
+import type { Floating } from "@open-workspace/client-core/floating";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { release, useKeptPlaced } from "@open-workspace/client-core/kept";
@@ -62,34 +63,18 @@ import {
   Volume2,
   X,
 } from "@open-workspace/client-core/ui/icons";
-import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { Menu } from "@open-workspace/client-core/ui/Menu";
+import type { MenuEntry } from "@open-workspace/client-core/ui/Menu";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  actionOfSource,
-  hosts,
-  supportsPersonalAgent,
-  type CallAction,
-  type CallSnapshot,
-  type CallView,
-  type JoinAnswer,
-  type ListeningState,
-} from "@open-workspace/core/call";
+import { actionOfSource, hosts, supportsPersonalAgent } from "@open-workspace/core/call";
+import type { CallAction, CallSnapshot, CallView, JoinAnswer, ListeningState } from "@open-workspace/core/call";
 import type { AgentState, CallLiveMessage } from "@open-workspace/core/call-agent";
 import type { RaisedHand } from "@open-workspace/core/call-invitations";
 import { LIVE_TRANSLATION_BOUNDS } from "@open-workspace/core/call-translation";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type CSSProperties,
-  type FormEvent,
-  type ReactNode,
-} from "react";
+import { useLayoutEffect, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import type { CSSProperties, FormEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AfterMeetingControls, MinutesPosts } from "./AfterMeeting";
 import { AgendaPanel, AgendaPill, useCallAgenda } from "./AgendaPanel";
@@ -105,13 +90,14 @@ import {
   LobbyListening,
   PendingHostConfirmations,
   useHostingAgent,
-  type HostingAgent,
 } from "./AgentTile";
+import type { HostingAgent } from "./AgentTile";
 import { AssistantPanel } from "./AssistantPanel";
 import { AttendanceControl } from "./Attendance";
 import { MicrophoneLevel, SpeakerTest } from "./AudioCheck";
 import { BackgroundPanel, BackgroundPreview, BackgroundStatus, useEffects } from "./Backgrounds";
-import { createBackgrounds, type Backgrounds } from "./call/background";
+import { createBackgrounds } from "./call/background";
+import type { Backgrounds } from "./call/background";
 import {
   audioConstraints,
   canShareScreen,
@@ -120,21 +106,25 @@ import {
   listDevices,
   videoConstraints,
   watchDevices,
-  type DeviceProblem,
-  type Devices,
 } from "./call/devices";
-import { useMediaPreferences, videoFilterOf, type MediaPreferencesState } from "./call/enhancement";
+import type { DeviceProblem, Devices } from "./call/devices";
+import { useMediaPreferences, videoFilterOf } from "./call/enhancement";
+import type { MediaPreferencesState } from "./call/enhancement";
 import { floatingChoice, opensOnSharing, opensOnTabSwitch } from "./call/floating-choice";
 import { CALL_SLOT, keptCall } from "./call/kept";
-import { createLocalMedia, type LocalChoice, type LocalMedia, type LocalMediaState } from "./call/local";
+import { createLocalMedia } from "./call/local";
+import type { LocalChoice, LocalMediaState } from "./call/local";
 import { hasTurnRelayServer } from "./call/network-check";
-import { createNoisePreference, type NoisePreference, type OpenMicrophone } from "./call/noise";
+import { createNoisePreference } from "./call/noise";
+import type { NoisePreference, OpenMicrophone } from "./call/noise";
 import { createRosterRefresh, participantCount, stageTiles } from "./call/roster";
 import { diffCallSoundEvents, shouldPlayRingback } from "./call/sound-effects";
 import { Track, useCallMedia } from "./CallMedia";
 import { CaptionBand, CaptionTranslationControl, useCallCaptions } from "./Captions";
-import { Avatar, MEET_EVENTS, MEETING_ORIGIN, type MeetingView } from "./common";
-import { FloatingCall, type FloatingTile } from "./FloatingCall";
+import { Avatar, MEET_EVENTS, MEETING_ORIGIN } from "./common";
+import type { MeetingView } from "./common";
+import { FloatingCall } from "./FloatingCall";
+import type { FloatingTile } from "./FloatingCall";
 import { GuestLinkControls } from "./GuestLinkControls";
 import {
   ActivitiesPanel,
@@ -244,8 +234,8 @@ export default function Room(props: Props) {
   if (!placed && signedOut) return null;
   if (session === undefined)
     return (
-      <div className="mg-wait" role="status">
-        {t("meet.room.joining")}
+      <div className="mg-wait">
+        <output>{t("meet.room.joining")}</output>
       </div>
     );
   const principal = session?.principal;
@@ -394,9 +384,13 @@ function ScopedRoom({
     }
   }, [kind, id, phone, storageKey, answer]);
   // Expanding a call changes the page's answer flag, but the same endpoint is already in the room.
-  useEffect(() => {
-    if (kind === "call" && !joined && !ended) void enter();
-  }, [kind, enter, joined, ended]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (kind === "call" && !joined && !ended) void enter();
+      }),
+    [kind, enter, joined, ended],
+  );
 
   const call = joined?.call.id;
   const [notesRequested, setNotesRequested] = useState<string>();
@@ -430,7 +424,10 @@ function ScopedRoom({
   const previousListening = useRef<ListeningState[] | undefined>(undefined);
   const stage = kind === "meeting" && panel !== "people" && panel !== "activities" && panel !== "host";
   const requestedStage = useRef(stage);
-  requestedStage.current = stage;
+  useLayoutEffect(() => {
+    requestedStage.current = stage;
+  });
+  const admission = joined?.admission.outcome;
   const readRoster = useCallback(async () => {
     if (!call || ended || !valid.current) return;
     try {
@@ -440,7 +437,7 @@ function ScopedRoom({
       if (next.call.state === "ended" || next.call.state === "failed") setEnded("meet.ended.ended");
       else if (own?.admission === "removed") setEnded("meet.ended.removed");
       else if (own?.admission === "denied") setEnded("meet.ended.denied");
-      else if (joined?.admission.outcome === "wait" && own?.admission === "admitted") await enter();
+      else if (admission === "wait" && own?.admission === "admitted") await enter();
       setSnapshot({ ...next, stage });
       setLiveListening(undefined);
       setLiveAgentStates({});
@@ -455,7 +452,8 @@ function ScopedRoom({
         setPanel(undefined);
       } else setProblem(errorText(error));
     }
-  }, [call, ended, joined?.admission.outcome, enter, stage]);
+  }, [call, ended, admission, enter, stage]);
+  // oxlint-disable-next-line react/refs -- The roster factory stores the read callback for later polling and never reads refs on creation.
   const { refresh, poll, event: rosterEvent } = useMemo(() => createRosterRefresh(readRoster), [readRoster]);
   useEffect(() => {
     if (ended) sessionStorage.removeItem(storageKey);
@@ -552,7 +550,8 @@ function ScopedRoom({
     if (keptKey && !placed && !activeCall) release(CALL_SLOT, keptKey);
   }, [keptKey, placed, activeCall]);
   const presenting = usePresentedFile(kind === "meeting" ? activeCall : undefined, snapshot?.call.presenting);
-  const fileAppearance = useMemo(createFileAppearance, [activeCall]);
+  const fileAppearance = useMemo(() => createFileAppearance(), [activeCall]);
+  const participantCountId = useId();
   const captions = useCallCaptions(activeCall, setProblem);
   const reactions = useCallReactions(activeCall, setProblem);
   const breakout = useCallBreakout(activeCall);
@@ -638,14 +637,16 @@ function ScopedRoom({
   }, [call, ended, refresh, poll, live]);
   const currentListening = liveListening ?? snapshot?.call.listening ?? [];
   const delegation = hosting.agent?.delegation;
-  lectureAgent.current =
-    snapshot?.you.actions.includes("call.admit") &&
-    delegation &&
-    delegation.appointedBy === account?.principal?.user.id &&
-    hosting.agent?.state !== "held" &&
-    currentListening.some((entry) => entry.participant === hosting.agent?.participant?.id)
-      ? hosting.agent?.participant?.id
-      : undefined;
+  useLayoutEffect(() => {
+    lectureAgent.current =
+      snapshot?.you.actions.includes("call.admit") &&
+      delegation &&
+      delegation.appointedBy === account?.principal?.user.id &&
+      hosting.agent?.state !== "held" &&
+      currentListening.some((entry) => entry.participant === hosting.agent?.participant?.id)
+        ? hosting.agent?.participant?.id
+        : undefined;
+  });
   const listeningKey = JSON.stringify(currentListening);
   const listeningTimer = useRef<number | undefined>(undefined);
   useEffect(
@@ -682,11 +683,16 @@ function ScopedRoom({
   const [noise] = useState(() => createNoisePreference());
   const mediaPrefs = useMediaPreferences(noise);
   const onPhone = useRef(phone);
-  onPhone.current = phone;
+  useLayoutEffect(() => {
+    onPhone.current = phone;
+  });
   // The call's rules as the call itself answers them, which every change of the call brings up to date.
   const rules = useRef<CallAction[] | undefined>(undefined);
-  rules.current = snapshot?.you.actions;
+  useLayoutEffect(() => {
+    rules.current = snapshot?.you.actions;
+  });
   const [backgrounds] = useState(createBackgrounds);
+  // oxlint-disable-next-line react/refs -- Media permission and capture callbacks read the latest device state only when invoked.
   const [local] = useState(() =>
     createLocalMedia({
       processCamera: backgrounds.process,
@@ -714,7 +720,9 @@ function ScopedRoom({
   const [agentHeader, setAgentHeader] = useState<HTMLDivElement | null>(null);
   const [agentFloat, setAgentFloat] = useState<HTMLDivElement | null>(null);
   const floatingNow = useRef<Floating | undefined>(undefined);
-  floatingNow.current = floating;
+  useLayoutEffect(() => {
+    floatingNow.current = floating;
+  });
   const [floatingProblem, setFloatingProblem] = useState<string>();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const automatic = useSyncExternalStore(floatingChoice.subscribe, floatingChoice.get, floatingChoice.get);
@@ -735,6 +743,7 @@ function ScopedRoom({
       takeFloating()?.close();
     } else if (activeCall && snapshot) {
       const opened = takeFloating();
+      // oxlint-disable-next-line react/set-state-in-effect -- Hand the already opened picture-in-picture window to the active call without reopening it.
       if (opened) showFloating(opened);
     }
   }, [takeFloating, activeCall, snapshot, ended, problem, joined, showFloating]);
@@ -768,6 +777,7 @@ function ScopedRoom({
       : undefined;
   useEffect(() => {
     if (activeCall && sharedSurface && sharedSurface !== "browser" && opensOnSharing(floatingChoice.get()))
+      // oxlint-disable-next-line react/set-state-in-effect -- Window sharing has a short browser activation window for automatic picture-in-picture.
       void openFloat();
   }, [activeCall, sharedSurface, openFloat]);
   useEffect(() => {
@@ -818,12 +828,15 @@ function ScopedRoom({
       setProblem(errorText(error));
     }
   };
-  leaving.current = () => leave();
+  useLayoutEffect(() => {
+    leaving.current = () => leave();
+  });
   // In the dock only the call itself is drawn: what comes before it or after it belongs to the meeting's page.
   if (!placed && (!activeCall || !snapshot)) return null;
 
   if (compact && (ended || (problem && !joined)))
     return (
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The call result includes a heading, error paragraph and recovery controls.
       <div className="me" role="status">
         <h2>{t(ended ?? "meet.ended.failed")}</h2>
         {problem && <p>{problem}</p>}
@@ -838,8 +851,8 @@ function ScopedRoom({
   if (!joined) {
     if (kind === "call" || joining)
       return (
-        <div className="mg-wait" role="status">
-          {t("meet.room.joining")}
+        <div className="mg-wait">
+          <output>{t("meet.room.joining")}</output>
         </div>
       );
     // Joining with the microphone or the camera turned on is the act that opens them in the call (RTC-010).
@@ -875,8 +888,8 @@ function ScopedRoom({
     );
   if (!snapshot)
     return (
-      <div className="mg-wait" role="status">
-        {problem || t("meet.room.joining")}
+      <div className="mg-wait">
+        <output>{problem || t("meet.room.joining")}</output>
       </div>
     );
 
@@ -899,12 +912,12 @@ function ScopedRoom({
         type="button"
         data-tooltip={hint}
         aria-label={label}
-        aria-description={name === "people" ? count : undefined}
+        aria-describedby={name === "people" ? participantCountId : undefined}
         aria-pressed={panel === name}
         onClick={() => setPanel(panel === name ? undefined : name)}
       >
         <Icon size={name === "info" || name === "people" ? 20 : 24} filled={panel === name} />
-        {name === "people" && <span>{count}</span>}
+        {name === "people" && <span id={participantCountId}>{count}</span>}
       </button>
     );
   }
@@ -1207,20 +1220,14 @@ function ScopedRoom({
           picture
         )}
         {camera?.problem === "unsupported_codec" && (
-          <span className="mc-badge" role="status">
-            {t("meet.call.trackUnsupported")}
-          </span>
+          <output className="mc-badge">{t("meet.call.trackUnsupported")}</output>
         )}
         {known && !speaks(person.id) && (
-          <span className="mc-muted" role="img" aria-label={t("meet.call.micOff")}>
-            <MicOff size={16} filled />
+          <span className="mc-muted">
+            <MicOff size={16} filled aria-label={t("meet.call.micOff")} />
           </span>
         )}
-        {away && (
-          <span className="mc-reconnecting" role="status">
-            {t("meet.call.personReconnecting")}
-          </span>
-        )}
+        {away && <output className="mc-reconnecting">{t("meet.call.personReconnecting")}</output>}
         <span className="mc-name">
           {person.user.name}
           {person.role === "guest" && ` · ${t("meet.role.guest")}`}
@@ -1332,17 +1339,20 @@ function ScopedRoom({
         <PendingHostConfirmations agent={hosting.agent} refresh={refreshAll} />
         <AgentHostActBanner activity={hosting.agent?.activity} me={account?.principal?.user.id} />
         {listeningChange && (
-          <p className="mc-banner mc-listening-change" role="status">
-            {t(
-              listeningChange.stopped
-                ? "meet.hosting.listeningStopped"
-                : listeningChange.entry.notes
-                  ? "meet.hosting.listeningStartedNotes"
-                  : "meet.hosting.listeningStarted",
-              {
-                name: nameOf(listeningChange.entry.participant) || listeningChange.entry.name || t("meet.hosting.mark"),
-              },
-            )}
+          <p className="mc-banner mc-listening-change">
+            <output>
+              {t(
+                listeningChange.stopped
+                  ? "meet.hosting.listeningStopped"
+                  : listeningChange.entry.notes
+                    ? "meet.hosting.listeningStartedNotes"
+                    : "meet.hosting.listeningStarted",
+                {
+                  name:
+                    nameOf(listeningChange.entry.participant) || listeningChange.entry.name || t("meet.hosting.mark"),
+                },
+              )}
+            </output>
           </p>
         )}
         {recording.status &&
@@ -1355,18 +1365,18 @@ function ScopedRoom({
             </p>
           )}
         {notice && (
-          <div className="mc-banner mc-media-notice" role="status">
-            {t(notice)}
+          <div className="mc-banner mc-media-notice">
+            <output>{t(notice)}</output>
           </div>
         )}
         {stoppedByHost && (
-          <p className="mc-banner" role="status">
-            {t("meet.call.stoppedByHost")}
+          <p className="mc-banner">
+            <output>{t("meet.call.stoppedByHost")}</output>
           </p>
         )}
         {own.suspended.map((source) => (
-          <p key={source} className="mc-banner" role="status">
-            {t(source === "camera" ? "meet.camera.paused" : "meet.microphone.paused")}
+          <p key={source} className="mc-banner">
+            <output>{t(source === "camera" ? "meet.camera.paused" : "meet.microphone.paused")}</output>
           </p>
         ))}
         {own.problem && (
@@ -1395,7 +1405,7 @@ function ScopedRoom({
           </div>
         )}
         {silenced && (
-          <div className="mc-banner" role="status">
+          <output className="mc-banner">
             {t("meet.call.soundBlocked")}
             <button
               type="button"
@@ -1407,15 +1417,15 @@ function ScopedRoom({
             >
               {t("meet.call.soundOn")}
             </button>
-          </div>
+          </output>
         )}
         {sharing && (
-          <div className="mc-sharing" role="status">
+          <output className="mc-sharing">
             {t("meet.call.presenting")}
             <button type="button" onClick={() => void local.share()}>
               {t("meet.control.stopPresenting")}
             </button>
-          </div>
+          </output>
         )}
         <BreakoutBanner
           call={snapshot.call.id}
@@ -1468,9 +1478,7 @@ function ScopedRoom({
                 <div key={screen.key} className="mc-tile mc-screen" data-participant={screen.name} data-testid="screen">
                   {screen.track && <Track kind="video" track={screen.track} />}
                   {screen.problem === "unsupported_codec" && (
-                    <span className="mc-badge" role="status">
-                      {t("meet.call.trackUnsupported")}
-                    </span>
+                    <output className="mc-badge">{t("meet.call.trackUnsupported")}</output>
                   )}
                   <span className="mc-name">{t("meet.call.screenOf", { name: screen.name })}</span>
                 </div>
@@ -1588,12 +1596,12 @@ function ScopedRoom({
           )}
         </div>
         {host && waiting.length > 0 && panel !== "people" && (
-          <div className="mc-knock" role="status">
+          <output className="mc-knock">
             {t("meet.call.waiting", { count: waiting.length, name: waiting[0].user.name })}
             <button type="button" onClick={() => setPanel("people")}>
               {t("meet.call.view")}
             </button>
-          </div>
+          </output>
         )}
         <ReactionsOverlay reactions={reactions.recent} />
         {(captions.on || captions.interpretation) && (
@@ -1758,8 +1766,8 @@ function ScopedRoom({
         )}
       </div>
       {floatingProblem && placed && (
-        <p className="mc-float-problem" role="status">
-          {t(floatingProblem)}
+        <p className="mc-float-problem">
+          <output>{t(floatingProblem)}</output>
         </p>
       )}
       {floating &&
@@ -1850,8 +1858,8 @@ function useDevices(active: boolean, microphone?: MediaStreamTrack, camera?: Med
     let revision = 0;
     const refresh = () => {
       const request = ++revision;
-      void listDevices().then((next) => {
-        if (request === revision) setDevices(next);
+      void listDevices().then((availableDevices) => {
+        if (request === revision) setDevices(availableDevices);
       });
     };
     refresh();
@@ -1949,7 +1957,7 @@ function DeviceGroup({
       return <AccessButton devices={devices} kind={kind} menu />;
     const current = chosen[kind] ?? found[0]?.deviceId;
     return (
-      <div role="group" aria-label={t(`meet.devices.${kind}`)}>
+      <fieldset className="ow-group" aria-label={t(`meet.devices.${kind}`)}>
         <h3>{t(`meet.devices.${kind}`)}</h3>
         {found.length ? (
           found.map((device, index) => (
@@ -1970,7 +1978,7 @@ function DeviceGroup({
         ) : (
           <p>{t(kind === "speaker" ? "meet.green.systemSpeaker" : "meet.devices.none")}</p>
         )}
-      </div>
+      </fieldset>
     );
   };
   return (
@@ -1994,6 +2002,7 @@ function DeviceGroup({
           {source === "microphone" && canChooseSpeaker() && list("speaker", devices.speakers)}
           {audioSetting}
           {videoSetting && (
+            // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Only nested button activations dismiss the video settings menu.
             <div
               onClick={(event) => {
                 if ((event.target as Element).closest("button")) setOpen(false);
@@ -2011,25 +2020,29 @@ function DeviceGroup({
 function usePreviewDevice(constraints?: MediaStreamConstraints) {
   const [device, setDevice] = useState<{ stream?: MediaStream; problem?: DeviceProblem }>({});
   const inUse = useRef<MediaStream | undefined>(undefined);
-  useEffect(() => {
-    let active = true;
-    let stream: MediaStream | undefined;
-    setDevice({});
-    if (constraints)
-      void capture(constraints).then((result) => {
-        if (!active) {
-          result.stream?.getTracks().forEach((track) => track.stop());
-          return;
-        }
-        inUse.current = stream = result.stream;
-        setDevice(result);
-      });
-    return () => {
-      active = false;
-      inUse.current = undefined;
-      stream?.getTracks().forEach((track) => track.stop());
-    };
-  }, [constraints]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        let stream: MediaStream | undefined;
+        setDevice({});
+        if (constraints)
+          void capture(constraints).then((result) => {
+            if (!active) {
+              result.stream?.getTracks().forEach((track) => track.stop());
+              return;
+            }
+            inUse.current = stream = result.stream;
+            setDevice(result);
+          });
+        return () => {
+          active = false;
+          inUse.current = undefined;
+          stream?.getTracks().forEach((track) => track.stop());
+        };
+      }),
+    [constraints],
+  );
   async function replaceMicrophone(before: MediaStreamTrack, open: OpenMicrophone) {
     const { stream } = device;
     const current = () => !!stream && inUse.current === stream && stream.getAudioTracks().includes(before);
@@ -2148,6 +2161,7 @@ function GreenRoom({
       const effect = backgrounds.process(input);
       const track = effect?.track ?? input;
       element.srcObject = new MediaStream([track]);
+      // oxlint-disable-next-line react/set-state-in-effect -- Reflect the processed camera track only after attaching it to the preview element.
       setPreview(track);
       return () => {
         element.srcObject = null;
@@ -2316,10 +2330,12 @@ function GreenRoom({
                   style={previewFilter ? { filter: previewFilter } : undefined}
                 />
               ) : (
-                <div className="mg-off" role="status">
-                  {cameraNotice ??
-                    (video ? problemText(cameraPreview.problem) : undefined) ??
-                    t("meet.green.cameraOff")}
+                <div className="mg-off">
+                  <output>
+                    {cameraNotice ??
+                      (video ? problemText(cameraPreview.problem) : undefined) ??
+                      t("meet.green.cameraOff")}
+                  </output>
                 </div>
               )}
               <span className="mg-name">{who?.name}</span>
@@ -2393,7 +2409,11 @@ function GreenRoom({
               </div>
             </div>
             {video && !effectsOpen && <BackgroundStatus effects={effects} />}
-            {micNotice && <p role="status">{micNotice}</p>}
+            {micNotice && (
+              <p>
+                <output>{micNotice}</output>
+              </p>
+            )}
             {audio && micPreview.problem && (
               <p className="mp-problem" role="alert">
                 {problemText(micPreview.problem)}
@@ -2431,20 +2451,22 @@ function GreenRoom({
               meeting.you !== "host" &&
               meeting.you !== "cohost" &&
               (meeting.autoCapture?.recording || notesEnabled(meeting.autoCapture)) && (
-                <p role="status">
-                  {t(
-                    meeting.autoCapture?.recording
-                      ? notesEnabled(meeting.autoCapture)
-                        ? "meet.green.bothHint"
-                        : "meet.green.videoHint"
-                      : "meet.green.notesHint",
-                  )}
+                <p>
+                  <output>
+                    {t(
+                      meeting.autoCapture?.recording
+                        ? notesEnabled(meeting.autoCapture)
+                          ? "meet.green.bothHint"
+                          : "meet.green.videoHint"
+                        : "meet.green.notesHint",
+                    )}
+                  </output>
                 </p>
               )}
             {meeting && <LobbyListening agent={hosting.agent} listening={meeting.call?.listening} />}
             {elsewhere && (
-              <p className="mg-elsewhere" role="status">
-                {t("meet.green.elsewhere")}
+              <p className="mg-elsewhere">
+                <output>{t("meet.green.elsewhere")}</output>
               </p>
             )}
             <button
@@ -2579,6 +2601,7 @@ function Ended({ title, text, again }: { title: string; text?: string; again?: (
             <AccountMenu />
           </div>
         </header>
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The call result groups a heading, explanatory text and recovery actions. */}
         <div className="me" role="status">
           <h1>{title}</h1>
           {text && <p>{text}</p>}
@@ -2755,8 +2778,12 @@ function People({
           </button>
         ) : (
           mic !== undefined && (
-            <span className="mp-mic" role="img" aria-label={t(mic ? "meet.call.micOn" : "meet.call.micOff")}>
-              {mic ? <Mic size={18} /> : <MicOff size={18} />}
+            <span className="mp-mic">
+              {mic ? (
+                <Mic size={18} aria-label={t("meet.call.micOn")} />
+              ) : (
+                <MicOff size={18} aria-label={t("meet.call.micOff")} />
+              )}
             </span>
           )
         )}
@@ -2923,7 +2950,13 @@ function People({
         <h3>
           {t("meet.people.inCall")} · {shown.length}
         </h3>
-        {shown.length ? <ul>{shown.map(personRow)}</ul> : <p role="status">{t("meet.people.noMatches")}</p>}
+        {shown.length ? (
+          <ul>{shown.map(personRow)}</ul>
+        ) : (
+          <p>
+            <output>{t("meet.people.noMatches")}</output>
+          </p>
+        )}
       </section>
       {invited.length > 0 && (
         <section>
@@ -3157,9 +3190,11 @@ function Host({
   const [guestsAllowed, setGuestsAllowed] = useState(meeting?.guests ?? true);
   const [savingNotes, setSavingNotes] = useState(false);
   const pendingMeetingUpdates = useRef(0);
-  useEffect(() => {
+  const [agentPolicy, setAgentPolicy] = useState(meeting?.allowAttendingAgents);
+  if (agentPolicy !== meeting?.allowAttendingAgents) {
+    setAgentPolicy(meeting?.allowAttendingAgents);
     setAllowAttending(meeting?.allowAttendingAgents !== false);
-  }, [meeting?.allowAttendingAgents]);
+  }
   useEffect(() => {
     if (meeting && pendingMeetingUpdates.current === 0) {
       setAccess(meeting.access);
@@ -3217,6 +3252,7 @@ function Host({
           type="checkbox"
           role="switch"
           checked={policy.locked}
+          aria-checked={policy.locked}
           onChange={(event) => void update({ locked: event.target.checked })}
           aria-label={t("meet.host.lock")}
         />
@@ -3247,6 +3283,7 @@ function Host({
               role="switch"
               data-testid="host-allow-guests"
               checked={guestsAllowed}
+              aria-checked={guestsAllowed}
               onChange={(event) => {
                 setGuestsAllowed(event.target.checked);
                 void updateMeeting({ guests: event.target.checked });
@@ -3261,6 +3298,7 @@ function Host({
               role="switch"
               data-testid="host-allow-attending"
               checked={allowAttending}
+              aria-checked={allowAttending}
               onChange={(event) => void updateAttending(event.target.checked)}
               aria-label={t("meet.host.allowAttendingAgents")}
             />
@@ -3288,6 +3326,7 @@ function Host({
             type="checkbox"
             role="switch"
             checked={policy.publish[kind] === "everyone"}
+            aria-checked={policy.publish[kind] === "everyone"}
             onChange={(event) => void update({ publish: { [kind]: event.target.checked ? "everyone" : "hosts" } })}
             aria-label={t(label)}
           />
@@ -3299,6 +3338,7 @@ function Host({
           type="checkbox"
           role="switch"
           checked={reactionsEnabled}
+          aria-checked={reactionsEnabled}
           onChange={(event) => onReactionsToggle(event.target.checked)}
           aria-label={t("meet.host.reactions")}
           data-testid="host-reactions-toggle"

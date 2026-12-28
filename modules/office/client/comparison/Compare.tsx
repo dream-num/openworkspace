@@ -1,12 +1,15 @@
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { Modal } from "@open-workspace/client-core/shell";
 import { Info, X } from "@open-workspace/client-core/ui/icons";
-import { Component, createContext, useContext, useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { Component, createContext, useContext, useEffect, useId, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { univerLocale } from "../commands";
-import { compareUnits, type ComparisonInput } from "./engine";
+import { compareUnits } from "./engine";
+import type { ComparisonInput } from "./engine";
 import { createComparisonUniver } from "./runtime";
-import { UnitComparisonViewer, type UnitComparisonViewerValue } from "./viewer";
+import { UnitComparisonViewer } from "./viewer";
+import type { UnitComparisonViewerValue } from "./viewer";
 import "./compare.css";
 
 class ViewerBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {

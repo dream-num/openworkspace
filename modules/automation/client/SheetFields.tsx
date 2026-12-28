@@ -1,11 +1,13 @@
-import { sheetFields, withFields, type StepInput } from "@open-workspace/automation-contracts/action-inputs";
+import { sheetFields, withFields } from "@open-workspace/automation-contracts/action-inputs";
+import type { StepInput } from "@open-workspace/automation-contracts/action-inputs";
 import { isExpression, valueOf } from "@open-workspace/automation-contracts/expression";
 import type { Variable } from "@open-workspace/automation-contracts/tree";
 import { useT } from "@open-workspace/client-core/i18n";
 import { readFile } from "@open-workspace/client-core/storage";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState } from "react";
+import type { ReactNode } from "react";
 import { api, useLoaded } from "./api";
 import { VariablePicker } from "./Variables";
 

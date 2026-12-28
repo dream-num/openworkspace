@@ -8,8 +8,6 @@ import type {
   MailPolicyQuery,
   MailPolicyUpdate,
   MailPolicyView,
-} from "@open-workspace/mail-contracts";
-import type {
   DeliverabilityRecordsAnswer,
   DeliverabilityReport,
   DeliverabilityTestSendOutcome,

@@ -1,6 +1,7 @@
 import type { ManagedBooking } from "@open-workspace/calendar-contracts/booking";
 import { useFeatureSuite, useSession } from "@open-workspace/client-core/account";
-import { appById, type AppPageProps, type ScheduleSurfaceProps } from "@open-workspace/client-core/apps";
+import { appById } from "@open-workspace/client-core/apps";
+import type { AppPageProps, ScheduleSurfaceProps } from "@open-workspace/client-core/apps";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -35,39 +36,25 @@ import {
   Video,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
-import { knowledgeCapabilities, type KnowledgePassage } from "@open-workspace/core/knowledge";
+import { knowledgeCapabilities } from "@open-workspace/core/knowledge";
+import type { KnowledgePassage } from "@open-workspace/core/knowledge";
 import type { Instant, PlainDate, WeekDay } from "@open-workspace/core/localization";
 import {
   DISCUSSION_EVENT,
   isProjectContentChange,
   PROJECT_RESOURCE_TYPE,
   scheduleProjectId,
-  type ProjectRecord,
 } from "@open-workspace/core/projects";
+import type { ProjectRecord } from "@open-workspace/core/projects";
 import { spaceIdOfTodoList } from "@open-workspace/core/space-todos";
-import { addDays, createTimeService, dateOf, localMilliseconds, parsePlainDate } from "@open-workspace/intl/time";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type PointerEvent as ReactPointerEvent,
-  type ReactNode,
-  type RefObject,
-} from "react";
-import {
-  calendarApi,
-  type BusyAnswer,
-  type CalendarView,
-  type EventView,
-  type Occurrence,
-  type ResolvedWorkLocation,
-} from "./api";
+import { createTimeService, dateOf, localMilliseconds, parsePlainDate } from "@open-workspace/intl/time";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from "react";
+import { calendarApi } from "./api";
+import type { BusyAnswer, CalendarView, EventView, Occurrence, ResolvedWorkLocation } from "./api";
 import { AppointmentSchedules } from "./AppointmentSchedules";
 import { nextAppointment } from "./availability";
 import { BookingManagement } from "./BookingManagement";
@@ -75,7 +62,8 @@ import { CalendarSearchForm, CalendarSearchResults, hasSearchFilters } from "./C
 import { ScheduleView, YearGrid } from "./CalendarViews";
 import { EventDetails, NewCalendarDialog, SharingDialog } from "./Dialogs";
 import { DiscoverCalendarsDialog } from "./DiscoverCalendarsDialog";
-import { EventDialog, type Draft } from "./EventDialog";
+import { EventDialog } from "./EventDialog";
+import type { Draft } from "./EventDialog";
 import { useEventServices } from "./EventFields";
 import { EventsFromMailDialog } from "./EventsFromMailDialog";
 import { ExternalCalendarsDialog } from "./ExternalCalendarsDialog";
@@ -99,18 +87,19 @@ import {
   routeOf,
   snapMinutes,
   step,
-  type AnchorRect,
-  type Place,
-  type View,
 } from "./layout";
+import type { AnchorRect, Place, View } from "./layout";
 import { QuickCreatePopover } from "./QuickCreatePopover";
 import { useTasksView } from "./Tasks";
 import { dueMarks, movedBlock, movedDue, placedBlock, tasksPlace } from "./tasks-layout";
 import { TimeInsightsDialog } from "./TimeInsightsDialog";
-import { DueMark, TodoBlock, type GridMove } from "./TodoMarks";
+import { DueMark, TodoBlock } from "./TodoMarks";
+import type { GridMove } from "./TodoMarks";
 import { TodoMentionNotice } from "./TodoMentionNotice";
-import { TodoPanel, type TodoDraft } from "./TodoPanel";
-import { todosApi, type Todo, type TodoList } from "./todos";
+import { TodoPanel } from "./TodoPanel";
+import type { TodoDraft } from "./TodoPanel";
+import { todosApi } from "./todos";
+import type { Todo, TodoList } from "./todos";
 import { WorkLocationDialog } from "./WorkLocationDialog";
 import "./calendar.css";
 import "./booking.css";
@@ -240,9 +229,9 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   const today = time.today(zone);
   const tasks = tasksPlace(route);
   // Task URLs carry no date. Keep the calendar window and its loaded events while the board is open.
-  const lastCalendar = useRef<Place>({ view: "week", date: today });
-  const place = localPlace ?? (tasks ? lastCalendar.current : placeOf(route, today));
-  if (!tasks) lastCalendar.current = place;
+  const [lastCalendar, setLastCalendar] = useState<Place>({ view: "week", date: today });
+  const place = localPlace ?? (tasks ? lastCalendar : placeOf(route, today));
+  if (!tasks && (lastCalendar.view !== place.view || lastCalendar.date !== place.date)) setLastCalendar(place);
   const notifyDate = inline?.onDateChange;
   useEffect(() => {
     notifyDate?.(place.date, place.view);
@@ -269,10 +258,14 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     [route],
   );
   const [showWeekends, setShowWeekends] = useState(() => localStorage.getItem(weekendsKey(me)) !== "hidden");
-  const [showFollowed, setShowFollowed] = useState(false);
-  useEffect(() => {
+  const [followedOwner, setFollowedOwner] = useState(me);
+  const [showFollowed, setShowFollowed] = useState(
+    () => Boolean(me) && localStorage.getItem(followedKey(me)) === "shown",
+  );
+  if (followedOwner !== me) {
+    setFollowedOwner(me);
     setShowFollowed(Boolean(me) && localStorage.getItem(followedKey(me)) === "shown");
-  }, [me]);
+  }
   const [showDone, setShowDone] = useState(() => localStorage.getItem(doneKey(me)) !== "hidden");
   const days = useMemo(() => daysOf(place, firstDay, showWeekends), [place.view, place.date, firstDay, showWeekends]);
   const from = time.dayBounds(days[0], zone).start,
@@ -302,29 +295,33 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     },
     refreshSources,
   );
-  useEffect(() => {
-    setSources(undefined);
-    if (!projectId) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    void callCapability<ProjectRecord>("projects.project.get", { projectId }, { signal }).then(
-      (project) => {
-        if (signal.aborted) return;
-        const ids = (type: string) =>
-          new Set(project.bindings.filter((b) => b.resource.type === type).map((b) => b.resource.id));
-        setSources({
-          projectId,
-          items: ids("todos.item"),
-          events: ids(DISCUSSION_EVENT),
-          calendars: ids("calendar.calendar"),
-        });
-      },
-      () => {
-        if (!signal.aborted) setSources(undefined);
-      },
-    );
-    return () => controller.abort();
-  }, [projectId, revision]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setSources(undefined);
+        if (!projectId) return;
+        const controller = new AbortController();
+        const { signal } = controller;
+        void callCapability<ProjectRecord>("projects.project.get", { projectId }, { signal }).then(
+          (project) => {
+            if (signal.aborted) return;
+            const ids = (type: string) =>
+              new Set(project.bindings.filter((b) => b.resource.type === type).map((b) => b.resource.id));
+            setSources({
+              projectId,
+              items: ids("todos.item"),
+              events: ids(DISCUSSION_EVENT),
+              calendars: ids("calendar.calendar"),
+            });
+          },
+          () => {
+            if (!signal.aborted) setSources(undefined);
+          },
+        );
+        return () => controller.abort();
+      }),
+    [projectId, revision],
+  );
   const linked = sources?.projectId === projectId ? sources : undefined;
   // A standalone reminder has no project. Never fall back to the personal calendar for a missing project.
   const destination =
@@ -361,6 +358,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   const [myCalsOpen, setMyCalsOpen] = useState(true);
   const [otherCalsOpen, setOtherCalsOpen] = useState(true);
   const [highlightedOccurrenceId, setHighlightedOccurrenceId] = useState<string>();
+  const [snack, setSnack] = useState<string>();
   const [anchorProblem, setAnchorProblem] = useState<string>();
 
   const viewMenuRef = useRef<HTMLDivElement>(null);
@@ -372,6 +370,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
       const wasAnchorRoute = activeAnchorRoute.current !== "";
       openedEvent.current = "";
       activeAnchorRoute.current = "";
+      // oxlint-disable-next-line react/set-state-in-effect -- A hash change can remove the event anchor without unmounting the calendar.
       setHighlightedOccurrenceId(undefined);
       setAnchorProblem(undefined);
       if (wasAnchorRoute) setDialog((previous) => (previous?.kind === "details" ? undefined : previous));
@@ -500,7 +499,9 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     };
   }, [route, calendarAnchor, occurrences, occurrencesWindow, windowKey, from, to, days, zone, me, t]);
   const placeDateRef = useRef(place.date);
-  placeDateRef.current = place.date;
+  useLayoutEffect(() => {
+    placeDateRef.current = place.date;
+  });
   useEffect(() => {
     if (!invite || !calendarsReady) return;
     let active = true;
@@ -540,6 +541,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     const manage = params.get("manage");
     if (calendarsReady && manage) {
       const calendar = calendars.find((entry) => entry.id === manage && entry.access === "manage");
+      // oxlint-disable-next-line react/set-state-in-effect -- Consume the sharing deep link once before replacing the browser hash.
       if (calendar) setDialog({ kind: "sharing", calendar });
       else setSnack(t("calendar.anchor.unavailable"));
       params.delete("manage");
@@ -567,12 +569,12 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     const reconnect = params.get("reconnect") || undefined;
     const result = params.get("googleAuth") || undefined;
     if (!calendarsReady || (!reconnect && !result)) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- The OAuth return route must restore its account dialog before removing query parameters.
     setDialog({ kind: "externalCalendars", reconnect, result, account: params.get("account") || undefined });
     window.history.replaceState(null, "", "#" + path);
     window.dispatchEvent(new Event("hashchange"));
   }, [route, calendarsReady]);
 
-  const [snack, setSnack] = useState<string>();
   const [problem, setProblem] = useState<string>();
   const [mini, setMini] = useState(place.date);
   const [todos, setTodos] = useState<Todo[]>([]);
@@ -580,7 +582,11 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   const [todosOff, setTodosOff] = useState<string>();
   const [locationsEnabled, setLocationsEnabled] = useState(false);
   const [myLocations, setMyLocations] = useState<Map<string, ResolvedWorkLocation>>(() => new Map());
-  useEffect(() => setMini(place.date), [place.date]);
+  const [miniDate, setMiniDate] = useState(place.date);
+  if (miniDate !== place.date) {
+    setMiniDate(place.date);
+    setMini(place.date);
+  }
 
   const go = useCallback(
     (next: Partial<Place>) => {
@@ -686,12 +692,14 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
       },
     );
   }, [isTasksApp, calendarOff]);
+  const visibleView = place.view;
+  const visibleDate = place.date;
   const firstVisibleDay = days[0],
     lastVisibleDay = days[days.length - 1];
   const loadLocations = useCallback(() => {
     if (embedded || isTasksApp || calendarOff) return;
     void calendarApi
-      .workLocations({ from: firstVisibleDay, to: place.view === "year" ? firstVisibleDay : lastVisibleDay })
+      .workLocations({ from: firstVisibleDay, to: visibleView === "year" ? firstVisibleDay : lastVisibleDay })
       .then(
         (res) => {
           setLocationsEnabled(res.enabled);
@@ -703,7 +711,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
           setMyLocations(new Map());
         },
       );
-  }, [embedded, isTasksApp, calendarOff, firstVisibleDay, lastVisibleDay, me, place.view]);
+  }, [embedded, isTasksApp, calendarOff, firstVisibleDay, lastVisibleDay, me, visibleView]);
 
   const eventsAsked = useRef(0);
   const [calendarRevision, setCalendarRevision] = useState(0);
@@ -727,8 +735,9 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
       },
     );
   }, [isTasksApp, calendarOff, from, to, zone, windowKey, request?.kind]);
+  const showingTasks = tasks !== undefined;
   const loadTodos = useCallback(() => {
-    if (tasks || request) return;
+    if (showingTasks || request) return;
     const asked = ++todosAsked.current;
     void todosApi.items({ from, to, timeZone: zone }).then(
       (found) => {
@@ -742,7 +751,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
         ),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [from, to, zone, tasks !== undefined, request]);
+  }, [from, to, zone, showingTasks, request]);
 
   useEffect(loadCalendars, [loadCalendars]);
   useEffect(load, [load]);
@@ -770,22 +779,32 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [othersKey, from, to, zone]);
   const sharedKey = freeBusyCalendars.map((calendar) => calendar.id).join(",");
-  useEffect(() => {
-    if (!sharedKey) {
-      setShared([]);
-      return;
-    }
-    void calendarApi
-      .freeBusy({ calendars: sharedKey.split(","), from, to, timeZone: zone })
-      .then(setShared, () => setShared([]));
-  }, [sharedKey, from, to, zone]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!sharedKey) {
+          setShared([]);
+          return;
+        }
+        void calendarApi
+          .freeBusy({ calendars: sharedKey.split(","), from, to, timeZone: zone })
+          .then(setShared, () => setShared([]));
+      }),
+    [sharedKey, from, to, zone],
+  );
 
   const loadNow = useRef(load);
-  loadNow.current = load;
+  useLayoutEffect(() => {
+    loadNow.current = load;
+  });
   const loadTodosNow = useRef(loadTodos);
-  loadTodosNow.current = loadTodos;
+  useLayoutEffect(() => {
+    loadTodosNow.current = loadTodos;
+  });
   const loadLocationsNow = useRef(loadLocations);
-  loadLocationsNow.current = loadLocations;
+  useLayoutEffect(() => {
+    loadLocationsNow.current = loadLocations;
+  });
   const soon = useRef<number>(undefined);
   const mirroredCalendars = embedded
     ? ""
@@ -1022,7 +1041,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   };
 
   const switcher = (
-    <div key="switch" role="group" className="cal-app-switch" aria-label={t("calendar.find.switch")}>
+    <fieldset key="switch" className="cal-app-switch ow-group" aria-label={t("calendar.find.switch")}>
       {calendarOff ? (
         <button disabled aria-label={t("calendar.find.calendar")}>
           <CalendarDays size={20} />
@@ -1053,7 +1072,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
           <CircleCheck size={20} />
         </a>
       )}
-    </div>
+    </fieldset>
   );
   const drawerOpen = tasks ? tasksDrawer : drawer;
   const toggleDrawer = () => {
@@ -1196,7 +1215,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
                 <kbd>{shortcut}</kbd>
               </button>
             ))}
-            <div className="cal-menu-sep" role="separator" />
+            <hr className="cal-menu-sep" />
             <button type="button" role="menuitemcheckbox" aria-checked={showWeekends} onClick={toggleWeekends}>
               <span className="cal-menu-check">{showWeekends && <Check size={16} aria-hidden />}</span>
               <span>{t("calendar.showWeekends")}</span>
@@ -1244,8 +1263,8 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   const miniMonth = parsePlainDate(mini).month;
   const weekDays = daysOf({ view: "week", date: today }, firstDay);
   const activeDaySet = useMemo(
-    () => new Set(place.view === "year" || place.view === "schedule" ? [place.date] : days),
-    [place.view, place.date, days],
+    () => new Set(visibleView === "year" || visibleView === "schedule" ? [visibleDate] : days),
+    [visibleView, visibleDate, days],
   );
   const taskView = useTasksView({
     active: Boolean(tasks),
@@ -1343,6 +1362,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
     if (request.kind === "create") {
       if (!target) return;
       opened.current = true;
+      // oxlint-disable-next-line react/set-state-in-effect -- Wait for the external schedule request and writable calendars before opening the requested dialog.
       setDialog({
         kind: "new",
         draft: {
@@ -1366,7 +1386,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
   ) : (
     <>
       {snack && (
-        <div className="cal-snackbar" role="status">
+        <output className="cal-snackbar">
           {snack}
           <button
             type="button"
@@ -1376,7 +1396,7 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
           >
             <X size={16} />
           </button>
-        </div>
+        </output>
       )}
       {dialog?.kind === "quickNew" && (
         <QuickCreatePopover
@@ -1798,18 +1818,22 @@ function CalendarGrid({ app, route, inline }: AppPageProps & { inline?: Schedule
                   </button>
                 </div>
                 <div className="cal-mini-grid" role="grid">
+                  {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This row belongs to the calendar layout grid and cannot be a standalone tr. */}
                   <div role="row" className="cal-mini-row">
                     {weekDays.map((day) => (
+                      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The calendar labels its grid columns without a native table.
                       <span role="columnheader" key={day}>
                         {dateText(day, locale, { weekday: "narrow" })}
                       </span>
                     ))}
                   </div>
                   {Array.from({ length: miniDays.length / 7 }, (_, week) => (
+                    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This row belongs to the calendar layout grid and cannot be a standalone tr.
                     <div role="row" key={week} className="cal-mini-row">
                       {miniDays.slice(week * 7, week * 7 + 7).map((day) => (
                         <button
                           key={day}
+                          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The focusable day button is itself a cell of the interactive calendar grid.
                           role="gridcell"
                           type="button"
                           className={`${day === today ? "today" : ""} ${day === place.date ? "chosen" : activeDaySet.has(day) && (place.view === "week" || place.view === "fourDays") ? "in-range" : ""} ${parsePlainDate(day).month !== miniMonth ? "outside" : ""}`}
@@ -2152,7 +2176,7 @@ function TimeGrid({
   const nowLocal = toLocal(new Date(now).toISOString());
   const nowMinutes = (localMilliseconds(nowLocal) - localMilliseconds(`${dateOf(nowLocal)}T00:00:00`)) / 60_000;
   const lanes = Math.max(0, ...bars.map((bar) => bar.lane + 1));
-  const rows = lanes + Math.max(0, ...[...dueRows.values()]);
+  const rows = lanes + Math.max(0, ...dueRows.values());
 
   // In Day view the selection spans the grid. Place the form beside the pointer.
   const selectionAnchor = (rect: AnchorRect, x: number) =>
@@ -2335,11 +2359,14 @@ function TimeGrid({
       aria-label={t("calendar.calendar")}
       style={{ "--days": days.length } as CSSProperties}
     >
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This row belongs to the calendar layout grid and cannot be a standalone tr. */}
       <div className="cal-heads" role="row">
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The zone label heads the time grid outside a table. */}
         <span className="cal-gutter cal-zone" role="rowheader">
           {offsetLabel(zone, new Date(now))}
         </span>
         {days.map((day) => (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The calendar labels its grid columns without a native table.
           <div key={day} role="columnheader" className={`cal-head ${day === today ? "today" : ""}`}>
             <span className="cal-weekday">{dateText(day, locale, { weekday: "short" })}</span>
             <button
@@ -2355,8 +2382,10 @@ function TimeGrid({
         ))}
       </div>
       {hasLocation && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This row belongs to the calendar layout grid and cannot be a standalone tr.
         <div className="cal-workloc-row" role="row" aria-label={t("calendar.workloc.title")}>
           <span className="cal-gutter" aria-hidden />
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This ARIA grid cell holds positioned calendar content outside a table. */}
           <div className="cal-workloc-days" role="gridcell">
             {days.map((day) => {
               const loc = locations.get(day);
@@ -2381,11 +2410,13 @@ function TimeGrid({
       )}
       <div
         className="cal-allday"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This row belongs to the calendar layout grid and cannot be a standalone tr.
         role="row"
         style={{ minHeight: "min(32%, " + (Math.max(1, rows + (shownAllDayGhost ? 1 : 0)) * 24 + 4) + "px)" }}
         aria-label={t("calendar.allDayRow")}
       >
         <span className="cal-gutter" aria-hidden />
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This ARIA grid cell holds positioned calendar content outside a table. */}
         <div className="cal-allday-days" role="gridcell">
           {days.map((day, index) => (
             <div
@@ -2463,18 +2494,21 @@ function TimeGrid({
           ))}
         </div>
       </div>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex, jsx-a11y/prefer-tag-over-role -- The ARIA grid body must be a separately focusable, scrollable time viewport. */}
       <div className="cal-scroll" ref={scroller} role="rowgroup" tabIndex={0} aria-label={t("calendar.timeGrid")}>
         <div className="cal-hours" aria-hidden>
           {Array.from({ length: 24 }, (_, hour) => (
             <span key={hour}>{hour ? hourText(hour, locale) : ""}</span>
           ))}
         </div>
+        {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This row belongs to the calendar layout grid and cannot be a standalone tr. */}
         <div className="cal-columns" ref={columns} role="row">
           {days.map((day) => (
             <div
               key={day}
               className="cal-column"
               data-day={day}
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This ARIA grid cell holds positioned calendar content outside a table.
               role="gridcell"
               aria-label={dateText(day, locale, { weekday: "long", month: "long", day: "numeric" })}
               onPointerDown={startTimeDrag(day)}
@@ -2731,8 +2765,10 @@ function MonthGrid({
 
   return (
     <div className="cal-month" role="grid" style={{ "--weeks": weeks, "--cols": cols } as CSSProperties}>
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This row belongs to the calendar layout grid and cannot be a standalone tr. */}
       <div className="cal-month-heads" role="row">
         {days.slice(0, cols).map((day) => (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The calendar labels its grid columns without a native table.
           <span key={day} role="columnheader">
             {dateText(day, locale, { weekday: "short" })}
           </span>
@@ -2745,6 +2781,7 @@ function MonthGrid({
           ? weekSlice.reduce((acc, d, idx) => (d >= ghost.start && d <= ghost.end ? idx : acc), -1)
           : -1;
         return (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This row belongs to the calendar layout grid and cannot be a standalone tr.
           <div key={week} role="row" className="cal-month-row">
             {weekSlice.map((day) => {
               const here = onDate(occurrences, day, toLocal);
@@ -2767,6 +2804,7 @@ function MonthGrid({
                 <div
                   key={day}
                   data-month-day={day}
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This ARIA grid cell holds positioned calendar content outside a table.
                   role="gridcell"
                   className={`cal-cell ${monthOf !== month ? "outside" : ""} ${inGhost ? "selecting" : ""}`}
                   onPointerDown={startCellDrag(day)}

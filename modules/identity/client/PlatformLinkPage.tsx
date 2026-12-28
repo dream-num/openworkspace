@@ -5,8 +5,10 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { WorkspaceMark } from "@open-workspace/client-core/shell";
 import { UserText, embedded } from "@open-workspace/client-core/text";
 import { Info } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { routes, type User } from "@open-workspace/core/api";
+import { routes } from "@open-workspace/core/api";
+import type { User } from "@open-workspace/core/api";
 import type { PlatformSpeaker } from "@open-workspace/core/chat-platform";
 import type { GrantDuration } from "@open-workspace/core/grant";
 import type { ConsentRequestView } from "@open-workspace/core/service-account";
@@ -31,41 +33,45 @@ function Confirmation({ route }: { route: string }) {
     "loading" | "ready" | "saving" | "done" | "unavailable" | "declined" | "changed" | "failed"
   >("loading");
   const [token] = useState(() => (route.startsWith("/platform-link/review/") ? sessionStorage.getItem(route) : null));
-  useEffect(() => {
-    if (!token) {
-      setStatus("unavailable");
-      return;
-    }
-    const controller = new AbortController();
-    async function load() {
-      try {
-        const response = await fetch(routes.platformLinkRequest, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token }),
-          signal: controller.signal,
-        });
-        if (response.status === 410) {
-          sessionStorage.removeItem(route);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!token) {
           setStatus("unavailable");
           return;
         }
-        const etag = response.headers.get("ETag");
-        if (!response.ok || !etag) {
-          setStatus("failed");
-          return;
+        const controller = new AbortController();
+        async function load() {
+          try {
+            const response = await fetch(routes.platformLinkRequest, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ token }),
+              signal: controller.signal,
+            });
+            if (response.status === 410) {
+              sessionStorage.removeItem(route);
+              setStatus("unavailable");
+              return;
+            }
+            const etag = response.headers.get("ETag");
+            if (!response.ok || !etag) {
+              setStatus("failed");
+              return;
+            }
+            const offer = (await response.json()) as Preview;
+            setPreview({ ...offer, etag });
+            setSelected(offer.items.map(() => undefined));
+            setStatus("ready");
+          } catch {
+            if (!controller.signal.aborted) setStatus("failed");
+          }
         }
-        const offer = (await response.json()) as Preview;
-        setPreview({ ...offer, etag });
-        setSelected(offer.items.map(() => undefined));
-        setStatus("ready");
-      } catch {
-        if (!controller.signal.aborted) setStatus("failed");
-      }
-    }
-    void load();
-    return () => controller.abort();
-  }, [route, token]);
+        void load();
+        return () => controller.abort();
+      }),
+    [route, token],
+  );
   async function confirm() {
     const chosen = selected.flatMap((duration, index) => (duration ? [{ index, duration }] : []));
     if (!preview || !chosen.length || status !== "ready") return;
@@ -169,7 +175,9 @@ function Confirmation({ route }: { route: string }) {
           ) : status === "loading" ? (
             <LoadingBar label={t("identity.platformLink.loading")} />
           ) : (
-            <p role="status">{t(`identity.platformLink.${status}`)}</p>
+            <p>
+              <output>{t(`identity.platformLink.${status}`)}</output>
+            </p>
           )}
           {status === "done" && (
             <>

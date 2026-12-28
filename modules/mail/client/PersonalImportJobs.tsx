@@ -1,12 +1,13 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  MAIL_IMPORT_PRESET_SERVERS,
-  type MailImportJobView,
-  type MailImportProviderPreset,
-  type MailImportSourceKind,
-  type MailSecurity,
+import { MAIL_IMPORT_PRESET_SERVERS } from "@open-workspace/mail-contracts";
+import type {
+  MailImportJobView,
+  MailImportProviderPreset,
+  MailImportSourceKind,
+  MailSecurity,
 } from "@open-workspace/mail-contracts";
 import { useCallback, useEffect, useState } from "react";
 import { mailApi } from "./api";
@@ -44,9 +45,13 @@ export function PersonalImportJobs({ mailbox }: { mailbox: string }) {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   function onProviderChange(next: MailImportProviderPreset) {
     setProvider(next);
@@ -123,8 +128,8 @@ export function PersonalImportJobs({ mailbox }: { mailbox: string }) {
     <section className="mail-personal-jobs" aria-label={t("mail.import.personal.heading")}>
       <p>{t("mail.import.toPersonal", { address: mailbox })}</p>
       {loaded && !enabled && (
-        <p id="mail-personal-disabled-reason" role="status" className="mail-wizard-disabled-banner">
-          {disabledReason ?? t("mail.import.personalUnavailable")}
+        <p id="mail-personal-disabled-reason" className="mail-wizard-disabled-banner">
+          <output>{disabledReason ?? t("mail.import.personalUnavailable")}</output>
         </p>
       )}
       <form
@@ -265,8 +270,8 @@ export function PersonalImportJobs({ mailbox }: { mailbox: string }) {
       </form>
 
       {notice && (
-        <p role="status" className="mail-wizard-notice">
-          {notice}
+        <p className="mail-wizard-notice">
+          <output>{notice}</output>
         </p>
       )}
       {error && (

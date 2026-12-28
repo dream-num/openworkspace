@@ -1,9 +1,10 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { RecordingView, Transcript, TranscriptSegment } from "@open-workspace/core/call-artifacts";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { hasMeetingNotes, passageTarget, replayClocks } from "./recording-timeline";
-import { RecordingPlayer, type RecordingPosition } from "./RecordingPlayer";
+import { RecordingPlayer } from "./RecordingPlayer";
+import type { RecordingPosition } from "./RecordingPlayer";
 import { TranscriptPassages } from "./TranscriptPassages";
 
 const RecordingTranscript = lazy(() =>
@@ -56,9 +57,11 @@ export function RecordingPlayback({
   const [position, setPosition] = useState<RecordingPosition | undefined>(() => initialAnchorPosition);
   const [media, setMedia] = useState<HTMLMediaElement | null>(null);
 
-  useEffect(() => {
+  const [anchorPosition, setAnchorPosition] = useState(initialAnchorPosition);
+  if (anchorPosition !== initialAnchorPosition) {
+    setAnchorPosition(initialAnchorPosition);
     if (initialAnchorPosition) setPosition(initialAnchorPosition);
-  }, [initialAnchorPosition]);
+  }
 
   function play(object: string, seconds?: number) {
     if (recording.objects.some((item) => item.name === object)) setPosition({ object, seconds, autoplay: true });
@@ -86,13 +89,13 @@ export function RecordingPlayback({
           data-anchor-start-ms={String(startMs ?? 0)}
         >
           {speech.status === "moved" && (
-            <p role="status" className="mr-anchor-notice" data-anchor-status="moved">
-              {t("meet.transcript.passageMoved")}
+            <p className="mr-anchor-notice" data-anchor-status="moved">
+              <output>{t("meet.transcript.passageMoved")}</output>
             </p>
           )}
           {speech.status === "changed_readonly" && (
-            <p role="status" className="mr-anchor-notice" data-anchor-status="changed_readonly">
-              {t("meet.transcript.passageChanged")}
+            <p className="mr-anchor-notice" data-anchor-status="changed_readonly">
+              <output>{t("meet.transcript.passageChanged")}</output>
             </p>
           )}
           {speech.transcript ? (

@@ -3,6 +3,7 @@ import { appById, turnedOff } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { ConversionPath, Plus, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { SkillFlow } from "@open-workspace/copilot-contracts";
 import { useEffect, useState } from "react";
@@ -23,27 +24,31 @@ export function useManualFlows(requested: boolean) {
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const load = Boolean(enabled && requested);
-  useEffect(() => {
-    setFailed(false);
-    setChoices(undefined);
-    if (!load) return;
-    let cancelled = false;
-    void callCapability<ManualFlow[]>("automation.flow.list", {
-      format: "document",
-      starter: "manual",
-      activeAsCaller: true,
-    }).then(
-      (flows) => {
-        if (!cancelled) setChoices(flows);
-      },
-      () => {
-        if (!cancelled) setFailed(true);
-      },
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [load, attempt, session?.principal?.user.id, session?.principal?.workspace?.id]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setFailed(false);
+        setChoices(undefined);
+        if (!load) return;
+        let cancelled = false;
+        void callCapability<ManualFlow[]>("automation.flow.list", {
+          format: "document",
+          starter: "manual",
+          activeAsCaller: true,
+        }).then(
+          (flows) => {
+            if (!cancelled) setChoices(flows);
+          },
+          () => {
+            if (!cancelled) setFailed(true);
+          },
+        );
+        return () => {
+          cancelled = true;
+        };
+      }),
+    [load, attempt, session?.principal?.user.id, session?.principal?.workspace?.id],
+  );
   return {
     enabled,
     choices: load ? choices : undefined,
@@ -78,7 +83,7 @@ export function SkillFlows({
     return fields.length ? <small>{t("copilot.skills.flowInputs", { names: fields.join(", ") })}</small> : null;
   };
   return (
-    <div className="cp-skill-flows" role="group" aria-label={t("copilot.skills.flows")}>
+    <fieldset className="ow-group cp-skill-flows" aria-label={t("copilot.skills.flows")}>
       {selected.map((link) => {
         const flow = choices?.find((item) => item.id === link.id);
         return (
@@ -131,7 +136,9 @@ export function SkillFlows({
         (!available ? (
           <LoadingBar label={t("copilot.loading")} />
         ) : !available.length ? (
-          <p role="status">{t("copilot.skills.flowEmpty")}</p>
+          <p>
+            <output>{t("copilot.skills.flowEmpty")}</output>
+          </p>
         ) : (
           <div className="cp-skill-flow-options">
             {available.map((flow) => (
@@ -146,6 +153,6 @@ export function SkillFlows({
             ))}
           </div>
         ))}
-    </div>
+    </fieldset>
   );
 }

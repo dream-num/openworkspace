@@ -9,8 +9,10 @@ import {
   RemoveFormatting,
   Underline,
 } from "@open-workspace/client-core/ui/icons";
-import { isSafeHttpUrl, type FormFormat, type FormRun } from "@open-workspace/forms-contracts";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { isSafeHttpUrl } from "@open-workspace/forms-contracts";
+import type { FormFormat, FormRun } from "@open-workspace/forms-contracts";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 function inline(text: string, runs: FormRun[] = []) {
   let start = 0;
@@ -229,7 +231,9 @@ export function TextField({ className, label, placeholder, value, format, disabl
       <div
         key={initial.revision}
         ref={editor}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The rich text editor uses contentEditable to preserve links and inline marks.
         role="textbox"
+        tabIndex={disabled ? -1 : 0}
         aria-label={label}
         aria-multiline
         aria-readonly={disabled}

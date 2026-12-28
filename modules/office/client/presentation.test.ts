@@ -27,7 +27,7 @@ test("createOperationThrottle emits leading immediately and collapses rapid upda
   });
   const advance = (ms: number) => {
     now += ms;
-    for (const [id, t] of [...timers]) {
+    for (const [id, t] of Array.from(timers)) {
       if (t.at <= now) {
         timers.delete(id);
         t.fn();

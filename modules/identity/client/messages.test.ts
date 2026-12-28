@@ -32,7 +32,7 @@ test("The identity pages' Chinese catalog has every message, with its English so
         id === "identity.app.platform-link.name" ||
         id === "identity.app.requests.name" ||
         id === "identity.app.platform-task.name" ||
-        /^identity\.admin\./.test(id),
+        id.startsWith("identity.admin."),
       id,
     );
     assert.equal((await argumentsOf(text)).size, 0, id);

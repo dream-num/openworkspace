@@ -13,10 +13,8 @@ import {
   dashboardScript,
   sampleColumns,
   sampleRows,
-  type BindingFieldType,
-  type BindingState,
-  type DataBinding,
 } from "@open-workspace/sites-contracts";
+import type { BindingFieldType, BindingState, DataBinding } from "@open-workspace/sites-contracts";
 import { useEffect, useId, useState } from "react";
 import {
   createBinding,
@@ -26,9 +24,8 @@ import {
   readHeaders,
   removeBinding,
   validateBindings,
-  type Project,
-  type SheetRanges,
 } from "./api";
+import type { Project, SheetRanges } from "./api";
 
 /*
  * Binding a Site to a sheet, from the editor (S2; docs/design/sites.md, section 5). The person picks a spreadsheet of
@@ -206,7 +203,7 @@ export function BindingDialog({
     onBound("", made.version);
   }
 
-  async function useSample() {
+  async function createSample() {
     if (!dashboard || busy) return;
     setBusy(true);
     setFailure("");
@@ -328,7 +325,7 @@ export function BindingDialog({
       {dashboard && (
         <>
           <p className="ss-note">{t(`sites.dashboard.${dashboard}`)}</p>
-          <button type="button" disabled={busy} className="text-button" onClick={() => void useSample()}>
+          <button type="button" disabled={busy} className="text-button" onClick={() => createSample()}>
             {t(sampleBook ? "sites.dashboard.retry" : "sites.dashboard.create")}
           </button>
         </>

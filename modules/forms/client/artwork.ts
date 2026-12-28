@@ -1,10 +1,6 @@
 import { translateText } from "@open-workspace/client-core/i18n";
-import {
-  isSafeHttpUrl,
-  validImageData,
-  type FormTemplateDefinition,
-  type FormTheme,
-} from "@open-workspace/forms-contracts";
+import { isSafeHttpUrl, validImageData } from "@open-workspace/forms-contracts";
+import type { FormTemplateDefinition, FormTheme } from "@open-workspace/forms-contracts";
 
 // Resolve a stored key only against bundled assets. The browser loads an image when it is displayed.
 const images = import.meta.glob<string>("./headers/*.webp", {

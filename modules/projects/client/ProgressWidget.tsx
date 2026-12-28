@@ -19,7 +19,8 @@ import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { CheckButton, hue, Rings, Widget } from "@open-workspace/client-core/widget-kit";
 import type { ProjectMilestone, ProjectRecord } from "@open-workspace/core/projects";
 import { addDays, addMonths, calendarDays, daysBetween, isPlainDate } from "@open-workspace/intl/time";
-import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { projectApi } from "./project-api";
 import "./progress-widget.css";
 
@@ -332,6 +333,7 @@ export default function ProgressWidget({ size, columns, compact, preview }: Widg
                   className="pgw-track"
                   data-none={share === undefined || undefined}
                   style={{ "--pgw-share": share ?? 0 } as CSSProperties}
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Milestones and the progress fill form one labeled chart.
                   role="img"
                   aria-label={
                     share === undefined
@@ -449,6 +451,7 @@ export default function ProgressWidget({ size, columns, compact, preview }: Widg
                         className="pgw-mark"
                         data-done={mark.done || undefined}
                         style={place}
+                        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- A positioned timeline marker exposes its date and state through a single label.
                         role="img"
                         aria-label={said}
                         title={said}

@@ -11,7 +11,8 @@ import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
 import { editorsFor, isOfficePreviewable, viewerFor } from "@open-workspace/client-core/uploads";
 import type { GoalBinding } from "@open-workspace/core/projects";
 import { Suspense, useEffect, useState } from "react";
-import { nativePin, type MaterialSource } from "./material-source";
+import { nativePin } from "./material-source";
+import type { MaterialSource } from "./material-source";
 import "./material-preview.css";
 
 interface PreviewProps {

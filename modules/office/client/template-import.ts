@@ -1,7 +1,9 @@
 import { kindById } from "@open-workspace/client-core/apps";
-import { translate, type Locale } from "@open-workspace/client-core/i18n";
+import { translate } from "@open-workspace/client-core/i18n";
+import type { Locale } from "@open-workspace/client-core/i18n";
 import type { OrgTemplateKind } from "@open-workspace/core/document-management";
-import { portableSnapshot, type WorkspaceFile } from "@open-workspace/core/files";
+import { portableSnapshot } from "@open-workspace/core/files";
+import type { WorkspaceFile } from "@open-workspace/core/files";
 
 const extensions: Record<OrgTemplateKind, string> = {
   doc: ".docx,.doc,.txt,.md,.json",

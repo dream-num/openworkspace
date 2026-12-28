@@ -1,11 +1,14 @@
 import { refreshSession } from "@open-workspace/client-core/account";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Avatar } from "@open-workspace/client-core/PersonAvatar";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { accountProfileSettings, avatarStyles, type AvatarStyle } from "@open-workspace/core/accounts";
+import { accountProfileSettings, avatarStyles } from "@open-workspace/core/accounts";
+import type { AvatarStyle } from "@open-workspace/core/accounts";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
-import { directoryVisibilities, type Department, type DirectoryVisibility } from "@open-workspace/core/departments";
+import { directoryVisibilities } from "@open-workspace/core/departments";
+import type { Department, DirectoryVisibility } from "@open-workspace/core/departments";
 import {
   directoryAttributeTypes,
   directoryAttributeVisibilities,
@@ -13,21 +16,21 @@ import {
   directorySelfEditableFields,
   directorySharingModes,
   externalDirectorySharingModes,
-  type DirectoryAdminSettings,
-  type DirectoryAttributeDefinition,
-  type DirectoryAttributeType,
-  type DirectoryAttributeVisibility,
-  type DirectoryProfileField,
-  type DirectorySelfEditableField,
-  type DirectorySharingMode,
-  type ExternalDirectorySharingMode,
 } from "@open-workspace/core/directory-admin";
-import {
-  DEFAULT_MINIMUM_GROUP_SIZE,
-  HARD_FLOOR_MINIMUM_GROUP_SIZE,
-  type OrganizationPrivacySettings,
-} from "@open-workspace/core/privacy";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import type {
+  DirectoryAdminSettings,
+  DirectoryAttributeDefinition,
+  DirectoryAttributeType,
+  DirectoryAttributeVisibility,
+  DirectoryProfileField,
+  DirectorySelfEditableField,
+  DirectorySharingMode,
+  ExternalDirectorySharingMode,
+} from "@open-workspace/core/directory-admin";
+import { DEFAULT_MINIMUM_GROUP_SIZE, HARD_FLOOR_MINIMUM_GROUP_SIZE } from "@open-workspace/core/privacy";
+import type { OrganizationPrivacySettings } from "@open-workspace/core/privacy";
+import { useId, useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { capability, Failure, Heading, useAnswer, useReader, useRefusal } from "./shared";
 
 /*
@@ -43,6 +46,7 @@ interface OrgSettingEntry {
 }
 
 export default function DirectorySettings() {
+  const controlId = useId();
   const t = useT();
   const reader = useReader(adminPrivilegeIds.organizationDirectoryManage);
   const refusal = useRefusal();
@@ -93,9 +97,13 @@ export default function DirectorySettings() {
     }
   }, [reader.administers]);
 
-  useEffect(() => {
-    void loadIdentitySettings();
-  }, [loadIdentitySettings]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadIdentitySettings();
+      }),
+    [loadIdentitySettings],
+  );
 
   const changeIdentitySetting = async (
     key: string,
@@ -123,20 +131,26 @@ export default function DirectorySettings() {
     }
   };
 
-  useEffect(() => {
-    if (!settings.answer) return;
-    setSharing(settings.answer.sharing);
-    setExternalSharing(settings.answer.externalSharing);
-    setDirectoryVisibility(settings.answer.directoryVisibility);
-    setVisibleDeptIds(settings.answer.directoryVisibleDepartments);
-    setVisibleFields(settings.answer.visibleFields);
-    setEditableFields(settings.answer.editableFields);
-  }, [settings.answer]);
+  const [previousSettings, setPreviousSettings] = useState<typeof settings.answer>();
+  if (settings.answer !== previousSettings) {
+    setPreviousSettings(settings.answer);
+    if (settings.answer) {
+      setSharing(settings.answer.sharing);
+      setExternalSharing(settings.answer.externalSharing);
+      setDirectoryVisibility(settings.answer.directoryVisibility);
+      setVisibleDeptIds(settings.answer.directoryVisibleDepartments);
+      setVisibleFields(settings.answer.visibleFields);
+      setEditableFields(settings.answer.editableFields);
+    }
+  }
 
-  useEffect(() => {
-    if (!privacy.answer) return;
-    setMinGroupSizeInput(String(privacy.answer.minimumGroupSize));
-  }, [privacy.answer]);
+  const [previousPrivacy, setPreviousPrivacy] = useState<typeof privacy.answer>();
+  if (privacy.answer !== previousPrivacy) {
+    setPreviousPrivacy(privacy.answer);
+    if (privacy.answer) {
+      setMinGroupSizeInput(String(privacy.answer.minimumGroupSize));
+    }
+  }
 
   const savePrivacy = async (event: FormEvent) => {
     event.preventDefault();
@@ -251,15 +265,16 @@ export default function DirectorySettings() {
               <fieldset className="ad-setting-body og-choices" disabled={!reader.administers || saving}>
                 <legend className="og-hidden">{t("organization.dirAdmin.sharing")}</legend>
                 {directorySharingModes.map((mode) => (
-                  <label key={mode} className="og-choice">
+                  <label aria-labelledby={controlId + "-dir-sharing-" + mode} key={mode} className="og-choice">
                     <input
+                      aria-labelledby={controlId + "-dir-sharing-" + mode}
                       type="radio"
                       name="dir-sharing"
                       value={mode}
                       checked={sharing === mode}
                       onChange={() => setSharing(mode)}
                     />
-                    <span>
+                    <span id={controlId + "-dir-sharing-" + mode}>
                       <strong>{t(`organization.dirAdmin.sharing.${mode}`)}</strong>
                       <small>{t(`organization.dirAdmin.sharing.${mode}.lead`)}</small>
                     </span>
@@ -276,15 +291,16 @@ export default function DirectorySettings() {
               <fieldset className="ad-setting-body og-choices" disabled={!reader.administers || saving}>
                 <legend className="og-hidden">{t("organization.dirAdmin.departmentScope")}</legend>
                 {directoryVisibilities.map((mode) => (
-                  <label key={mode} className="og-choice">
+                  <label aria-labelledby={controlId + "-dir-dept-scope-" + mode} key={mode} className="og-choice">
                     <input
+                      aria-labelledby={controlId + "-dir-dept-scope-" + mode}
                       type="radio"
                       name="dir-dept-scope"
                       value={mode}
                       checked={directoryVisibility === mode}
                       onChange={() => setDirectoryVisibility(mode)}
                     />
-                    <span>
+                    <span id={controlId + "-dir-dept-scope-" + mode}>
                       <strong>{t(`organization.dirAdmin.deptScope.${mode}`)}</strong>
                     </span>
                   </label>
@@ -314,15 +330,16 @@ export default function DirectorySettings() {
               <fieldset className="ad-setting-body og-choices" disabled={!reader.administers || saving}>
                 <legend className="og-hidden">{t("organization.dirAdmin.external")}</legend>
                 {externalDirectorySharingModes.map((mode) => (
-                  <label key={mode} className="og-choice">
+                  <label aria-labelledby={controlId + "-dir-external-" + mode} key={mode} className="og-choice">
                     <input
+                      aria-labelledby={controlId + "-dir-external-" + mode}
                       type="radio"
                       name="dir-external"
                       value={mode}
                       checked={externalSharing === mode}
                       onChange={() => setExternalSharing(mode)}
                     />
-                    <span>
+                    <span id={controlId + "-dir-external-" + mode}>
                       <strong>{t(`organization.dirAdmin.external.${mode}`)}</strong>
                       <small>{t(`organization.dirAdmin.external.${mode}.lead`)}</small>
                     </span>
@@ -374,11 +391,7 @@ export default function DirectorySettings() {
 
           {reader.administers && (
             <div className="og-form-actions">
-              {saved && (
-                <span className="ad-hint" role="status">
-                  {t("organization.saved")}
-                </span>
-              )}
+              {saved && <output className="ad-hint">{t("organization.saved")}</output>}
               <button type="submit" className="ad-button primary" disabled={saving}>
                 {t("organization.save")}
               </button>
@@ -407,6 +420,11 @@ export default function DirectorySettings() {
                       ? pendingIdentity.value === true
                       : canEditName
                   }
+                  aria-checked={
+                    pendingIdentity?.key === accountProfileSettings.memberCanEditName
+                      ? pendingIdentity.value === true
+                      : canEditName
+                  }
                   disabled={!reader.administers || identityBusy || Boolean(nameLockedAbove)}
                   onChange={(event) =>
                     void changeIdentitySetting(
@@ -431,6 +449,11 @@ export default function DirectorySettings() {
                   type="checkbox"
                   role="switch"
                   checked={
+                    pendingIdentity?.key === accountProfileSettings.memberCanEditAvatar
+                      ? pendingIdentity.value === true
+                      : canEditAvatar
+                  }
+                  aria-checked={
                     pendingIdentity?.key === accountProfileSettings.memberCanEditAvatar
                       ? pendingIdentity.value === true
                       : canEditAvatar
@@ -493,11 +516,7 @@ export default function DirectorySettings() {
               ))}
             </fieldset>
           </div>
-          {identitySaved && !identityFailure && (
-            <span className="ad-hint" role="status">
-              {t("organization.saved")}
-            </span>
-          )}
+          {identitySaved && !identityFailure && <output className="ad-hint">{t("organization.saved")}</output>}
         </div>
       </section>
 
@@ -614,6 +633,7 @@ export default function DirectorySettings() {
                 type="checkbox"
                 role="switch"
                 checked={attrSelfEditable}
+                aria-checked={attrSelfEditable}
                 onChange={(event) => setAttrSelfEditable(event.target.checked)}
               />
               <span>{t("organization.dirAdmin.attributes.selfEditableHint")}</span>
@@ -666,11 +686,7 @@ export default function DirectorySettings() {
             </div>
             {reader.administers && (
               <div className="og-form-actions">
-                {privacySaved && (
-                  <span className="ad-hint" role="status">
-                    {t("organization.saved")}
-                  </span>
-                )}
+                {privacySaved && <output className="ad-hint">{t("organization.saved")}</output>}
                 <button type="submit" className="ad-button primary" disabled={privacySaving}>
                   {t("organization.save")}
                 </button>

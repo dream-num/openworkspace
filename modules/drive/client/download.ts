@@ -1,4 +1,5 @@
-import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { can } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { download } from "@open-workspace/client-core/shell";
 import { readContent } from "@open-workspace/client-core/storage";
 import { portableSnapshot } from "@open-workspace/core/files";
@@ -24,7 +25,7 @@ export async function downloadArchive(files: WorkspaceFile[], versions?: Record<
       !file.protected && !file.trashedAt && !file.source && (await downloadEntry(file, versions?.[file.id]));
     if (!entry) throw new Error("Attachment unavailable");
     // Flat, unique paths even if several attachments share a name or contain separators.
-    const name = entry.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_");
+    const name = entry.name.replace(/(?:[^\x20-\uffff]|[\\/:*?"<>|])/g, "_");
     entries[index + 1 + " - " + name] = new Uint8Array(await entry.blob.arrayBuffer());
   }
   const bytes = zipSync(entries, { level: 0 });

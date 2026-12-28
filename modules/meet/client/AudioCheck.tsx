@@ -9,9 +9,13 @@ export function SpeakerTest({ sink, compact }: { sink?: string; compact?: boolea
   const player = useRef<HTMLAudioElement>(null);
   const current = useRef<AudioContext | undefined>(undefined);
   const [state, setState] = useState<"idle" | "playing" | "error">("idle");
+  const [output, setOutput] = useState(sink);
+  if (output !== sink) {
+    setOutput(sink);
+    setState("idle");
+  }
   useEffect(() => {
     const element = player.current;
-    setState("idle");
     return () => {
       if (element) element.srcObject = null;
       void current.current?.close();
@@ -27,11 +31,11 @@ export function SpeakerTest({ sink, compact }: { sink?: string; compact?: boolea
     try {
       audio = new AudioContext();
       current.current = audio;
-      const output = audio.createMediaStreamDestination();
+      const destination = audio.createMediaStreamDestination();
       const note = audio.createOscillator();
       const gain = audio.createGain();
-      note.connect(gain).connect(output);
-      element.srcObject = output.stream;
+      note.connect(gain).connect(destination);
+      element.srcObject = destination.stream;
       await Promise.all([audio.resume(), routeSpeaker(element, sink)]);
       if (current.current !== audio) return;
       const start = audio.currentTime;
@@ -63,6 +67,7 @@ export function SpeakerTest({ sink, compact }: { sink?: string; compact?: boolea
   const label = t(state === "playing" ? "meet.devices.testing" : "meet.devices.test");
   return (
     <div className={compact ? "mg-test-icon" : "mg-speaker-test"}>
+      {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- The speaker test generates a local tone without speech. */}
       <audio ref={player} />
       <button
         type="button"

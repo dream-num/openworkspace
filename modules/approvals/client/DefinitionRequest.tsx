@@ -6,12 +6,8 @@ import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { ShieldCheck, Tag, X } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  definitionFields,
-  definitionSubmission,
-  type BusinessDefinition,
-  type OwnedDefinitions,
-} from "@open-workspace/core/knowledge";
+import { definitionFields, definitionSubmission } from "@open-workspace/core/knowledge";
+import type { BusinessDefinition, OwnedDefinitions } from "@open-workspace/core/knowledge";
 import { requestPage } from "@open-workspace/core/request";
 import { useEffect, useId, useState } from "react";
 

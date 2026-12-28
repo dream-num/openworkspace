@@ -3,6 +3,7 @@ import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { callCapability as capability } from "@open-workspace/client-core/capabilities";
 import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useCallback, useEffect, useState } from "react";
 import BusinessPhone from "./BusinessPhone";
@@ -86,7 +87,7 @@ function MeetingSettings({ settings }: Pick<AdminPageProps, "settings">) {
       )
       .finally(() => setBusy(false));
   }, [locale]);
-  useEffect(() => void load(), [load]);
+  useEffect(() => scheduleLoad(() => void load()), [load]);
 
   return (
     <>

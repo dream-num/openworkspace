@@ -4,7 +4,8 @@ import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
-import { displayDate, displayDateTime, trashedIds, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { displayDate, displayDateTime, trashedIds } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { errorText, filePath, ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { FilePlus } from "@open-workspace/client-core/ui/icons";
@@ -14,7 +15,8 @@ import { uploadIcon } from "@open-workspace/client-core/uploads";
 import type { ProjectRecord, GoalBinding } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { canCompareUpload, materialSource, nativePin, type MaterialSource } from "./material-source";
+import { canCompareUpload, materialSource, nativePin } from "./material-source";
+import type { MaterialSource } from "./material-source";
 import { projectApi } from "./project-api";
 import { graphLink } from "./project-relations";
 import { projectRetention } from "./project-sources";
@@ -177,6 +179,7 @@ function Material({
     const current = document.getElementById("project-material-" + item.id);
     current?.scrollIntoView({ block: "center" });
     current?.focus({ preventScroll: true });
+    // oxlint-disable-next-line react/set-state-in-effect -- A deep link scrolls to and focuses the material before opening its permitted preview.
     if (item.retained && source.file.capabilities?.canExport) setPreview({ compare: false, source });
   }, [target, item.id, Boolean(source)]);
   const revision = nativePin(item);
@@ -203,12 +206,14 @@ function Material({
   const Upload = file?.kind === "upload" ? uploadIcon(file) : undefined;
   const glyph = (
     <span className="file-cover-icon">
+      {/* oxlint-disable-next-line react/static-components -- The cover uses the static icon selected for the uploaded file type. */}
       {Upload ? <Upload size={40} aria-hidden /> : <ProductIcon kind={file?.kind ?? "upload"} size={40} />}
     </span>
   );
   return (
     <li className="prj-row" id={"project-material-" + item.id} tabIndex={-1}>
       <div className="po-file-title">
+        {/* oxlint-disable-next-line react/static-components -- The row uses the same registered upload icon as its cover. */}
         {Upload ? <Upload size={18} aria-hidden /> : <ProductIcon kind={file?.kind ?? "upload"} size={18} />}
         <strong title={file?.name}>
           <UserText>{file?.name ?? t("projects.file")}</UserText>

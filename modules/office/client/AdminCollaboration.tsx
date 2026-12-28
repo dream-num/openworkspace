@@ -5,7 +5,8 @@ import { displayFormats } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { HEARTBEAT_MS } from "@open-workspace/core/cluster";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { resetLicenseCache } from "./license";
 import { parseLicenseUpload } from "./license-file";
 import "./admin-doc-mgmt.css";
@@ -290,8 +291,8 @@ export default function AdminCollaboration({ settings }: AdminPageProps) {
             <p className="ad-hint">{t("office.admin.license.inactive")}</p>
           )}
           {manualCheck === "done" && automatic?.state === "ready" && (
-            <p className="ad-message" role="status">
-              {t("office.admin.license.checked")}
+            <p className="ad-message">
+              <output>{t("office.admin.license.checked")}</output>
             </p>
           )}
           {manualCheck === "failed" && (
@@ -394,8 +395,8 @@ export default function AdminCollaboration({ settings }: AdminPageProps) {
               </p>
             )}
             {savedMessage && (
-              <p className="ad-message" role="status">
-                {savedMessage}
+              <p className="ad-message">
+                <output>{savedMessage}</output>
               </p>
             )}
           </form>

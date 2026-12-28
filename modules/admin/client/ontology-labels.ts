@@ -1,4 +1,5 @@
-import { pickLocalized, translate, translateText, type Locale } from "@open-workspace/client-core/i18n";
+import { pickLocalized, translate, translateText } from "@open-workspace/client-core/i18n";
+import type { Locale } from "@open-workspace/client-core/i18n";
 import type { ServiceDisplay } from "@open-workspace/core/configuration";
 
 // Only registered terms have translated definitions. An organization's mapping is its own content.

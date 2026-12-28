@@ -2,6 +2,7 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Mail, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type {
@@ -11,7 +12,8 @@ import type {
   MailServerAddress,
   MailSharedCandidate,
 } from "@open-workspace/mail-contracts";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { mailApi } from "./api";
 import {
   detectMailBrand,
@@ -20,8 +22,8 @@ import {
   mailBrandLabelKey,
   presetForAddress,
   workMailProvider,
-  type MailImapPreset,
 } from "./provider-brands";
+import type { MailImapPreset } from "./provider-brands";
 import { MailProviderMark } from "./ProviderMark";
 
 /*
@@ -149,25 +151,29 @@ export function AddMailbox({
   }
   // The shared mailboxes Microsoft 365 lets the person open, asked for through the mailbox chosen.
   const [found, setFound] = useState<MailSharedCandidate[] | undefined>();
-  useEffect(() => {
-    if (kind !== "shared" || !via) return;
-    let current = true;
-    setFound(undefined);
-    mailApi.findShared(via).then(
-      (answer) => {
-        if (current) setFound(answer.mailboxes);
-      },
-      (failure) => {
-        if (current) {
-          setFound([]);
-          setProblem(errorText(failure));
-        }
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [kind, via]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (kind !== "shared" || !via) return;
+        let current = true;
+        setFound(undefined);
+        mailApi
+          .findShared(via)
+          .then((answer) => {
+            if (current) setFound(answer.mailboxes);
+          })
+          .catch((failure) => {
+            if (current) {
+              setFound([]);
+              setProblem(errorText(failure));
+            }
+          });
+        return () => {
+          current = false;
+        };
+      }),
+    [kind, via],
+  );
 
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
@@ -454,7 +460,7 @@ export function AddMailbox({
           )}
           {guided && <p className="ml-why">{t(method === "oauth" ? "mail.setup.login" : "mail.setup.code")}</p>}
           {!reconnect && !guided && (
-            <div className="ml-imap-presets" role="group" aria-label={t("mail.add.presets")}>
+            <fieldset className="ml-imap-presets ow-group" aria-label={t("mail.add.presets")}>
               <span className="ml-imap-presets-label">{t("mail.add.presets")}</span>
               <div className="ml-imap-presets-list">
                 {IMAP_PROVIDER_PRESETS.map((preset) => {
@@ -474,13 +480,13 @@ export function AddMailbox({
                   );
                 })}
               </div>
-            </div>
+            </fieldset>
           )}
           {!guided && detectedBrand && (
-            <div className="ml-detected-provider" role="status">
+            <output className="ml-detected-provider">
               <MailProviderMark brand={detectedBrand} size={20} />
               <span>{t("mail.add.detectedProvider", { provider: t(mailBrandLabelKey(detectedBrand)) })}</span>
-            </div>
+            </output>
           )}
           <label className="ml-option">
             <span>{t("mail.add.address")}</span>

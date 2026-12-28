@@ -129,7 +129,7 @@
   max-width: none;
 }
 .id-form > label,
-.id-form fieldset > label:not(.id-check),
+.id-form fieldset:where(:not(.ow-group)) > label:not(.id-check),
 .id-form legend {
   margin-top: 8px;
   font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
@@ -138,7 +138,7 @@
 .id-form > label:first-child {
   margin-top: 0;
 }
-.id-form fieldset {
+.id-form fieldset:where(:not(.ow-group)) {
   display: grid;
   gap: 8px;
   margin: 0;

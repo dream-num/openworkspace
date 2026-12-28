@@ -3,18 +3,19 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  feedbackEvalCandidateStates,
-  feedbackRequestTargetKinds,
-  type FeedbackEvalCandidate,
-  type FeedbackEvalCandidateState,
-  type FeedbackRequest,
-  type FeedbackRequestTargetKind,
-  type FeedbackStats,
-  type FeedbackStatsBucket,
+import { feedbackEvalCandidateStates, feedbackRequestTargetKinds } from "@open-workspace/core/ai-feedback";
+import type {
+  FeedbackEvalCandidate,
+  FeedbackEvalCandidateState,
+  FeedbackRequest,
+  FeedbackRequestTargetKind,
+  FeedbackStats,
+  FeedbackStatsBucket,
 } from "@open-workspace/core/ai-feedback";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 
 interface DeptSummary {
   id: string;
@@ -210,9 +211,13 @@ export function FeedbackDashboard({
     [enabled],
   );
 
-  useEffect(() => {
-    void loadFeedback(candidateState);
-  }, [loadFeedback, candidateState]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadFeedback(candidateState);
+      }),
+    [loadFeedback, candidateState],
+  );
 
   if (!enabled) return null;
 
@@ -310,8 +315,8 @@ export function FeedbackDashboard({
         </p>
       )}
       {statusNote && (
-        <p className="md-notice" role="status">
-          {statusNote}
+        <p className="md-notice">
+          <output>{statusNote}</output>
         </p>
       )}
 

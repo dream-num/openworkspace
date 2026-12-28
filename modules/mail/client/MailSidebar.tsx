@@ -4,8 +4,10 @@ import { arrangeNavigation, NAVIGATION_SEPARATOR } from "@open-workspace/client-
 import { appPath, useOfferedWorkspaceEntries } from "@open-workspace/client-core/shell";
 import { AtSign, FileText, House, Mail, MessageSquare, Send, Star } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { MeetDialog, MeetMenu, useMeetDialog, type MeetAction, type Schedule } from "./MailMeet";
+import { Suspense, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { MeetDialog, MeetMenu, useMeetDialog } from "./MailMeet";
+import type { MeetAction, Schedule } from "./MailMeet";
 import "./mail.css";
 import "./inline.css";
 
@@ -130,8 +132,12 @@ function CommunicationRail({
     else setOpen(id);
   }
   const folded = Boolean(folders);
-  useEffect(() => {
+  const [rail, setRail] = useState([folded, current] as const);
+  if (rail[0] !== folded || rail[1] !== current) {
+    setRail([folded, current] as const);
     setOpen(undefined);
+  }
+  useEffect(() => {
     return () => clearTimeout(timer.current);
   }, [folded, current]);
   useEffect(() => {
@@ -148,6 +154,7 @@ function CommunicationRail({
   // MailCompanionRail already restricts Chat to visits from Mail. Keep the rail in place
   // while each app checks availability, so the conversation never shifts between paints.
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- Delegate only native Chat link activations, including keyboard-generated clicks.
     <nav
       className="ml-rail"
       aria-label={t("mail.rail.apps")}
@@ -226,6 +233,7 @@ function CommunicationRail({
               href={mail ? inbox : appPath(app)}
               aria-current={selected ? "page" : undefined}
               aria-label={name}
+              // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- ARIA description is global and describes the unread count without changing the link name.
               aria-description={mail && unread > 0 ? t("mail.web.unreadCount", { count: unread }) : undefined}
               aria-expanded={shortcuts ? active : undefined}
               ref={active ? trigger : undefined}
@@ -253,9 +261,9 @@ function CommunicationRail({
               <span>{name}</span>
             </a>
             {active && shortcuts && (
-              <div
-                className="ml-rail-popup"
-                role="group"
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- Close the popup after a nested link or button activates, including via keyboard.
+              <fieldset
+                className="ml-rail-popup ow-group"
                 aria-label={name}
                 onPointerEnter={() => show(app.id)}
                 onClick={(event) => {
@@ -266,7 +274,7 @@ function CommunicationRail({
               >
                 {!mail && <h2>{name}</h2>}
                 {shortcuts}
-              </div>
+              </fieldset>
             )}
           </div>
         );

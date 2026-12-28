@@ -169,7 +169,7 @@ export function findHeadingOffset(
     if (end <= start || end > stream.length) continue;
     const text = stream
       .slice(start, end)
-      .replace(/[\u0000-\u0008\u000a-\u001f]/g, "")
+      .replace(/[^\t\x20-\uffff]/g, "")
       .trim();
     const isHeading = isHeadingStyle(para.paragraphStyle?.namedStyleType);
 

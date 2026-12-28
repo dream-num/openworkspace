@@ -50,12 +50,13 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type FormEvent,
 } from "react";
+import type { FormEvent } from "react";
 import { AttendanceReports } from "./Attendance";
 import { CALL_SLOT, keptCall, roomKey } from "./call/kept";
 import { refreshPhone, takeContactNumber, usePhone } from "./call/phone";
-import { CALL_ORIGIN, CALLS_SERVICE, MEET_EVENTS, type MeetingView } from "./common";
+import { CALL_ORIGIN, CALLS_SERVICE, MEET_EVENTS } from "./common";
+import type { MeetingView } from "./common";
 import { GuestLinkControls } from "./GuestLinkControls";
 import { parseTranscriptSegmentRoute } from "./knowledge-navigation";
 import { PhoneHistory, PhonePanel, usePhoneHistory } from "./Phone";
@@ -171,8 +172,10 @@ export function KeptRoom({
   }, [other, otherTab, key, kind, id, answer, phone, dismiss, takeFloating]);
   if (otherTab)
     return (
-      <div className="me" role="status">
-        <p>{t("meet.green.elsewhere")}</p>
+      <div className="me">
+        <p>
+          <output>{t("meet.green.elsewhere")}</output>
+        </p>
         <button type="button" className="me-home" onClick={dismiss}>
           {t("meet.close")}
         </button>
@@ -180,7 +183,7 @@ export function KeptRoom({
     );
   if (other)
     return (
-      <div className="me" role="region" aria-label={t("meet.elsewhere.title")}>
+      <section className="me" aria-label={t("meet.elsewhere.title")}>
         <h1>{t("meet.elsewhere.title")}</h1>
         <p>{t("meet.elsewhere.text")}</p>
         {problem && <p role="alert">{problem}</p>}
@@ -204,7 +207,7 @@ export function KeptRoom({
             {t("meet.elsewhere.leave")}
           </button>
         </div>
-      </div>
+      </section>
     );
   return <KeptPlace slot={CALL_SLOT} />;
 }
@@ -298,8 +301,8 @@ function Home({ tab, phone, app }: { tab: "meetings" | "calls"; phone: boolean; 
     >
       <main className="mh-main">
         {off && (
-          <p className="mh-problem" role="status">
-            {t("meet.home.callsOff")}
+          <p className="mh-problem">
+            <output>{t("meet.home.callsOff")}</output>
           </p>
         )}
         {problem && (
@@ -374,6 +377,7 @@ function NewMeeting({
   };
   const joinUrl = link ? `${workspaceOrigin()}/#/meet/${link.code}` : "";
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape dismisses the creation menu from any of its nested controls.
     <div
       className="mh-new"
       ref={holder}
@@ -428,14 +432,15 @@ function NewMeeting({
         </div>
       )}
       {link && (
-        <div className="mh-dialog-backdrop" onClick={() => setLink(undefined)}>
-          <div
-            className="mh-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={title}
-            onClick={(event) => event.stopPropagation()}
-          >
+        // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Backdrop dismissal supplements the close button and only handles direct pointer clicks.
+        <div
+          className="mh-dialog-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setLink(undefined);
+          }}
+        >
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The link panel is positioned within the meeting menu backdrop. */}
+          <div className="mh-dialog" role="dialog" aria-modal="true" aria-labelledby={title}>
             <div className="mh-dialog-head">
               <h2 id={title}>{t("meet.home.linkTitle")}</h2>
               <button
@@ -773,6 +778,7 @@ function Calls({ off }: { off: boolean }) {
   useEffect(() => {
     const contact = scope && takeContactNumber(scope);
     if (contact) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Consume the dial request from Contacts once when the signed-in scope is available.
       setQuery(contact.number);
       setLine(contact.line ?? "");
     }
@@ -984,6 +990,7 @@ function Calls({ off }: { off: boolean }) {
                           className="mh-extension"
                           data-inactive={extension?.inactive}
                           aria-label={t("meet.phone.extension", { number })}
+                          // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- ARIA description is global and describes why this extension cannot be dialed.
                           aria-description={reason}
                           title={reason ?? t("meet.phone.extension", { number })}
                           onClick={() => {

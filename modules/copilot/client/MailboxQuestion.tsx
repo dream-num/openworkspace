@@ -75,13 +75,18 @@ export function MailboxQuestion({ mailbox }: { mailbox: string }) {
           </Button>
         </form>
         {pending && (
-          <p className="cp-thinking" role="status">
-            {t("copilot.mail.historySearching")}
+          <p className="cp-thinking">
+            <output>{t("copilot.mail.historySearching")}</output>
           </p>
         )}
         {failure && <p role="alert">{failure}</p>}
-        {answer?.found === false && <p role="status">{t("copilot.mail.historyNone")}</p>}
+        {answer?.found === false && (
+          <p>
+            <output>{t("copilot.mail.historyNone")}</output>
+          </p>
+        )}
         {answer?.found && (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The live card contains block content that cannot go inside the phrasing-only output element.
           <div role="status" className="cp-mail-result">
             <blockquote>
               <UserText>{answer.excerpt}</UserText>

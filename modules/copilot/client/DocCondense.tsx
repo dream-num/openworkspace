@@ -4,7 +4,8 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { capability } from "./availability";
-import { docRevisionNow, type OpenDoc } from "./DocDraft";
+import { docRevisionNow } from "./DocDraft";
+import type { OpenDoc } from "./DocDraft";
 
 /*
  * Condense a document in Docs and Smart Docs (BP28; SAI-006): generates a concise, bulleted or executive summary
@@ -88,7 +89,9 @@ export function DocCondense({ doc, onClose }: { doc: OpenDoc; onClose(): void })
     return (
       <section className="cp-plan" aria-label={t("copilot.docCondense.title")}>
         <h2 className="cp-plan-title">{t("copilot.docCondense.title")}</h2>
-        <p role="status">{t(done === "replace" ? "copilot.docCondense.replaced" : "copilot.docCondense.inserted")}</p>
+        <p>
+          <output>{t(done === "replace" ? "copilot.docCondense.replaced" : "copilot.docCondense.inserted")}</output>
+        </p>
         <button type="button" className="cp-chip" onClick={onClose}>
           {t("copilot.deck.close")}
         </button>
@@ -145,7 +148,9 @@ export function DocCondense({ doc, onClose }: { doc: OpenDoc; onClose(): void })
         </p>
       )}
       {busy && (
-        <p role="status">{t(busy !== "condensing" ? "copilot.docDraft.placing" : "copilot.docCondense.working")}</p>
+        <p>
+          <output>{t(busy !== "condensing" ? "copilot.docDraft.placing" : "copilot.docCondense.working")}</output>
+        </p>
       )}
       <div className="cp-plan-actions">
         <button

@@ -1,7 +1,10 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLiveEvents } from "@open-workspace/client-core/live";
-import { CALENDAR_EVENT_RESOURCE, type AgentStatus } from "@open-workspace/copilot-contracts";
-import { requestOperations, type WorkspaceRequest } from "@open-workspace/core/request";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { CALENDAR_EVENT_RESOURCE } from "@open-workspace/copilot-contracts";
+import type { AgentStatus } from "@open-workspace/copilot-contracts";
+import { requestOperations } from "@open-workspace/core/request";
+import type { WorkspaceRequest } from "@open-workspace/core/request";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { useCallback, useEffect, useState } from "react";
@@ -37,9 +40,13 @@ export function useWorkStatus({ ensureAgent = false } = {}) {
       setError(failure instanceof Error ? failure.message : String(failure));
     }
   }, [ensureAgent]);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
   useLiveEvents(
     workEvents,
     () => void load(),
@@ -67,9 +74,13 @@ export function useAsked(agent: string | undefined) {
           ),
     [agent],
   );
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
   useLiveEvents(
     workEvents,
     () => void load(),

@@ -1,6 +1,7 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { MailBlockedAction, MailBlockedSender } from "@open-workspace/mail-contracts";
@@ -36,7 +37,7 @@ export default function BlockedSendersDialog({
     setError("");
     void mailApi.blockedSenders().then(setSenders, (failure) => setError(errorText(failure)));
   };
-  useEffect(load, []);
+  useEffect(() => scheduleLoad(load), []);
 
   async function add() {
     const value = entry.trim();
@@ -125,7 +126,11 @@ export default function BlockedSendersDialog({
             </button>
           </div>
         </form>
-        {notice && <p role="status">{notice}</p>}
+        {notice && (
+          <p>
+            <output>{notice}</output>
+          </p>
+        )}
         {error && <p role="alert">{error}</p>}
         {!senders && !error && <LoadingBar label={t("mail.web.loading")} />}
         {senders && !senders.length && <p className="ml-muted">{t("mail.blocked.empty")}</p>}

@@ -1,4 +1,5 @@
-import { useAdminList, type AdminPageProps } from "@open-workspace/client-core/admin";
+import { useAdminList } from "@open-workspace/client-core/admin";
+import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { useT } from "@open-workspace/client-core/i18n";
 import { DepartmentPicker, DepartmentSelect } from "@open-workspace/client-core/people/DepartmentPicker";
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
@@ -21,6 +22,7 @@ import {
   Upload,
   Users as UsersIcon,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged, scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import type { AdminRoleAssignment } from "@open-workspace/core/admin-roles";
@@ -29,14 +31,16 @@ import {
   DEFAULT_DEPARTMENT_ADMIN_ROLE,
   departmentCapabilities,
   isDescendantPath,
-  type AdminScope,
-  type CsvDepartmentImportResult,
-  type DelegatableAdminPrivilege,
-  type Department,
-  type DepartmentMember,
+} from "@open-workspace/core/departments";
+import type {
+  AdminScope,
+  CsvDepartmentImportResult,
+  DelegatableAdminPrivilege,
+  Department,
+  DepartmentMember,
 } from "@open-workspace/core/departments";
 import type { Group, Member } from "@open-workspace/core/organization";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { DepartmentMail } from "./DepartmentMail";
 import { TransferPreview } from "./MemberPolicies";
 import {
@@ -138,7 +142,9 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
   const reader = useReader(adminPrivilegeIds.departmentsManage);
   const refusal = useRefusal();
   const refusalRef = useRef(refusal);
-  refusalRef.current = refusal;
+  useLayoutEffect(() => {
+    refusalRef.current = refusal;
+  }, [refusal]);
 
   const routeDeptId = departmentFromRoute(route);
   const [departments, setDepartments] = useState<Department[]>();
@@ -164,9 +170,9 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
   const [failure, setFailure] = useState("");
   const [membersFailure, setMembersFailure] = useState("");
 
-  useEffect(() => {
+  if (useInputsChanged(routeDeptId)) {
     if (routeDeptId) setSelectedId(routeDeptId);
-  }, [routeDeptId]);
+  }
 
   useEffect(
     () =>
@@ -202,6 +208,7 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
   const [spaceOwner, setSpaceOwner] = useState("");
   const [spaceManagers, setSpaceManagers] = useState<string[]>([]);
   const [disconnecting, setDisconnecting] = useState(false);
+  const [spaceFailure, setSpaceFailure] = useState("");
   const resetAppointments = () => {
     setAppointHeads(false);
     setSpaceOwner("");
@@ -209,9 +216,8 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
     setDisconnecting(false);
     setSpaceFailure("");
   };
-  useEffect(resetAppointments, [selectedId]);
+  if (useInputsChanged(selectedId)) resetAppointments();
   const [spaceBusy, setSpaceBusy] = useState(false);
-  const [spaceFailure, setSpaceFailure] = useState("");
 
   const loadTree = useCallback(async () => {
     const [deptRes, memberRes, assignRes] = await Promise.all([
@@ -237,9 +243,13 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
     });
   }, [includeArchived]);
 
-  useEffect(() => {
-    loadTree().catch((error: unknown) => setFailure(refusalRef.current(error)));
-  }, [loadTree]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        loadTree().catch((error: unknown) => setFailure(refusalRef.current(error)));
+      }),
+    [loadTree],
+  );
 
   const loadMembers = useCallback(async () => {
     const revision = ++membersRequest.current;
@@ -263,9 +273,13 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
     }
   }, [selectedId]);
 
-  useEffect(() => {
-    void loadMembers();
-  }, [loadMembers]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadMembers();
+      }),
+    [loadMembers],
+  );
 
   const reloadAll = useCallback(async () => {
     await loadTree();
@@ -320,7 +334,9 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
   const canImportCsv = reader.administers || Boolean(delegatedScopes?.length);
 
   const noManagerCount = useMemo(() => (deptMembers ?? []).filter((entry) => !entry.managerId).length, [deptMembers]);
-  useEffect(() => setMemberSearch(""), [selectedId]);
+  if (useInputsChanged(selectedId)) {
+    setMemberSearch("");
+  }
   const visibleDeptMembers = useMemo(() => {
     const term = memberSearch.trim().toLowerCase();
     return (deptMembers ?? []).filter(
@@ -468,6 +484,7 @@ export default function Departments({ route, delegatedScopes }: AdminPageProps) 
           </button>
         </div>
         {children.length > 0 && isExpanded && (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The tree owns a group of child treeitems and retains list markup for nesting.
           <ul role="group" className="og-dept-group">
             {children.map((child) => renderNode(child, depth + 1))}
           </ul>
@@ -1618,6 +1635,7 @@ function ImportCsvDialog({ onClose, onApplied }: { onClose: () => void; onApplie
         )}
 
         {preview && (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The import status includes a summary and structured department results. Output only permits phrasing content.
           <div className="og-csv-preview" role="status">
             <p className="og-csv-summary">
               {applied

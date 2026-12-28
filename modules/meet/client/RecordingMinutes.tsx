@@ -10,25 +10,12 @@ import { download, errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Download, Pencil, Play } from "@open-workspace/client-core/ui/icons";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import {
-  minutesDocumentCommand,
-  proposeMinutesTodos,
-  type MeetingSummary,
-  type RecordingView,
-  type Transcript,
-  type TranscriptSegment,
-} from "@open-workspace/core/call-artifacts";
+import { minutesDocumentCommand, proposeMinutesTodos } from "@open-workspace/core/call-artifacts";
+import type { MeetingSummary, RecordingView, Transcript, TranscriptSegment } from "@open-workspace/core/call-artifacts";
 import { useEffect, useRef, useState } from "react";
 import { useRecordingResult } from "./recording-result";
-import {
-  hasMeetingNotes,
-  passageTarget,
-  recordingTimeLabel,
-  type ReplayClocks,
-  type ReplayTarget,
-} from "./recording-timeline";
-
-const MINUTES_SUMMARY_RESOURCE = ["minutes", "summary"].join(".");
+import { hasMeetingNotes, passageTarget, recordingTimeLabel } from "./recording-timeline";
+import type { ReplayClocks, ReplayTarget } from "./recording-timeline";
 
 export function RecordingTime({
   segment,
@@ -120,7 +107,11 @@ function EvidenceAccess({ minutes }: { minutes: MeetingSummary }) {
         </>
       )}
       {problem && <p role="alert">{problem}</p>}
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <p>
+          <output>{notice}</output>
+        </p>
+      )}
     </details>
   );
 }
@@ -308,8 +299,10 @@ export function RecordingMinutes({
       {(problem || read.problem) && <p role="alert">{problem || read.problem}</p>}
       {minutes && (
         <>
-          <p role="status">
-            {t(minutes.modelAccessDenied ? "meet.minutes.modelDenied" : `meet.minutes.state.${minutes.state}`)}
+          <p>
+            <output>
+              {t(minutes.modelAccessDenied ? "meet.minutes.modelDenied" : `meet.minutes.state.${minutes.state}`)}
+            </output>
           </p>
           {minutes.state === "ready" &&
             (minutes.structuredResult.length ? (
@@ -517,7 +510,11 @@ export function RecordingMinutes({
             )}
           </div>
           {minutes.you?.shareEvidence && <EvidenceAccess key={minutes.id} minutes={minutes} />}
-          {proposed !== undefined && <p role="status">{t("meet.minutes.tasksProposed", { count: proposed })}</p>}
+          {proposed !== undefined && (
+            <p>
+              <output>{t("meet.minutes.tasksProposed", { count: proposed })}</output>
+            </p>
+          )}
           {minutes.state === "ready" && (
             <>
               <AiFeedbackControls outputId={minutes.id} outputKind="meeting_minutes" />

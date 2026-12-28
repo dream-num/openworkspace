@@ -9,6 +9,7 @@ import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { askSecretary, provideAdminSurface } from "@open-workspace/client-core/surface";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
@@ -17,13 +18,16 @@ import {
   securityAlertKinds,
   securityAlertSeverities,
   securityAlertStatuses,
-  type AlertEvaluationResult,
-  type SecurityAlert,
-  type SecurityAlertKind,
-  type SecurityAlertSeverity,
-  type SecurityAlertStatus,
 } from "@open-workspace/core/admin-reports";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import type {
+  AlertEvaluationResult,
+  SecurityAlert,
+  SecurityAlertKind,
+  SecurityAlertSeverity,
+  SecurityAlertStatus,
+} from "@open-workspace/core/admin-reports";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { IncidentsSection } from "./incidents";
 import { PersonFilter } from "./person-filter";
 import "./alerts.css";
@@ -111,9 +115,13 @@ export default function AlertCenter() {
     }
   }, [statusFilter, severityFilter, kindFilter]);
 
-  useEffect(() => {
-    if (readsAlerts) void load();
-  }, [load, readsAlerts]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (readsAlerts) void load();
+      }),
+    [load, readsAlerts],
+  );
 
   async function evaluateNow() {
     setBusy(true);
@@ -240,8 +248,8 @@ export default function AlertCenter() {
             </p>
           )}
           {notice && (
-            <p className="ad-message" role="status">
-              {notice}
+            <p className="ad-message">
+              <output>{notice}</output>
             </p>
           )}
           {loading && !alerts && <LoadingBar label={t("admin.loading")} />}

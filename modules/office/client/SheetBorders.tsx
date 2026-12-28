@@ -1,5 +1,7 @@
-import { BorderStyleManagerService, SetBorderBasicCommand, type IBorderInfo } from "@univerjs/sheets";
-import { ComponentManager, connectInjector, type ICustomComponentProps } from "@univerjs/ui";
+import { BorderStyleManagerService, SetBorderBasicCommand } from "@univerjs/sheets";
+import type { IBorderInfo } from "@univerjs/sheets";
+import { ComponentManager, connectInjector } from "@univerjs/ui";
+import type { ICustomComponentProps } from "@univerjs/ui";
 import type { ComponentType } from "react";
 import { PickerPanel } from "./NativeMenu";
 import type { SheetSession } from "./sheet";

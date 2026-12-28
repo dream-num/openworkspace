@@ -2,7 +2,8 @@ import type { IPdfUnitData } from "@univerjs-pro/pdfs";
 import { specimen, ratecard, furnish, nocturne, foresee } from "./pdf-business";
 import { archive, postmark, orchard, farmfold, imprint } from "./pdf-editions";
 import { designweek, identity, facilitate, summer, seasons } from "./pdf-guides";
-import { publication, type Publication } from "./pdf-layout";
+import { publication } from "./pdf-layout";
+import type { Publication } from "./pdf-layout";
 import { uplands, bluewater, hirebrief, quarterly, milestones } from "./pdf-reports";
 import type { PdfTexts } from "./pdf-texts";
 

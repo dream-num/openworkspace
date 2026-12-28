@@ -2,7 +2,8 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { RespondentFormView } from "@open-workspace/forms-contracts";
 import { useEffect, useState } from "react";
-import { formsApi, type PublicApiError } from "./api";
+import { formsApi } from "./api";
+import type { PublicApiError } from "./api";
 import { FormRunner } from "./FormRunner";
 import "./forms.css";
 

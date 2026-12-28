@@ -1,6 +1,7 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { inCall, setInCall } from "@open-workspace/client-core/capture/call-presence";
-import { phoneCodecs, type PhoneCodec } from "@open-workspace/core/phone";
+import { phoneCodecs } from "@open-workspace/core/phone";
+import type { PhoneCodec } from "@open-workspace/core/phone";
 import { useSyncExternalStore } from "react";
 import { audioConstraints, capture, routeSpeaker } from "./devices";
 import { keptCall } from "./kept";

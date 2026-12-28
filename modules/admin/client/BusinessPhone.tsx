@@ -6,11 +6,14 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { ArrowOutward, Check, Lock, Phone, Plus, Users, X } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { consumesSeat, isStarterTeamMember, type Member } from "@open-workspace/core/organization";
+import { consumesSeat, isStarterTeamMember } from "@open-workspace/core/organization";
+import type { Member } from "@open-workspace/core/organization";
 import { phoneCodecs, publicNumber } from "@open-workspace/core/phone";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { PhoneAccess, ProviderHint, providers } from "./PhoneAccess";
-import { extensionErrors, PhoneExtensions, SetupProgress, type Assignment, type SetupStep } from "./PhoneExtensions";
+import { extensionErrors, PhoneExtensions, SetupProgress } from "./PhoneExtensions";
+import type { Assignment, SetupStep } from "./PhoneExtensions";
 import "./business-phone.css";
 
 type Provider = (typeof providers)[number];
@@ -148,8 +151,8 @@ function Diagnostics({
           </button>
         </div>
         {failure && (
-          <p role="status" className="bp-failure">
-            {t(`admin.phone.${guidance(failure)}`)}
+          <p className="bp-failure">
+            <output>{t(`admin.phone.${guidance(failure)}`)}</output>
           </p>
         )}
         {!failure && <p className="ad-hint">{t(`admin.phone.${line.provider}Steps`)}</p>}
@@ -181,15 +184,17 @@ function Diagnostics({
               {t("admin.phone.preview")}
               <ArrowOutward size={16} />
             </button>
-            <p className="ad-hint" role="status">
-              {number && !valid ? (
-                t("admin.phone.destination")
-              ) : (
-                <>
-                  {valid && number.trim() !== destination && <bdi dir="ltr">{destination} · </bdi>}
-                  {t("admin.phone.charge")}
-                </>
-              )}
+            <p className="ad-hint">
+              <output>
+                {number && !valid ? (
+                  t("admin.phone.destination")
+                ) : (
+                  <>
+                    {valid && number.trim() !== destination && <bdi dir="ltr">{destination} · </bdi>}
+                    {t("admin.phone.charge")}
+                  </>
+                )}
+              </output>
             </p>
           </div>
         )}
@@ -500,6 +505,7 @@ export default function BusinessPhone({ network, children }: { network: boolean;
 
   if (step)
     return (
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape cancels the active draft from any field without taking over its focus.
       <section
         className="ad-section bp-phone bp-setup"
         aria-labelledby="bp-setup-title"
@@ -603,6 +609,7 @@ export default function BusinessPhone({ network, children }: { network: boolean;
               role="switch"
               disabled={busy || !!draft}
               checked={enabled}
+              aria-checked={enabled}
               onChange={(e) => change({ enabled: e.target.checked })}
             />
             {t(enabled ? "admin.phone.on" : "admin.phone.off")}
@@ -1287,10 +1294,10 @@ export default function BusinessPhone({ network, children }: { network: boolean;
         </div>
       )}
       {feedback && (
-        <p className="bp-ok" role="status">
+        <output className="bp-ok">
           <Check size={16} />
           {feedback}
-        </p>
+        </output>
       )}
       {failure && (
         <p className="ad-error" role="alert">

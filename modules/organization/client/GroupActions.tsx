@@ -5,7 +5,8 @@ import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { RefreshCw, Star, StarFilled } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { groupSubscriptions, type GroupPreference, type GroupSubscription } from "@open-workspace/core/groups";
+import { groupSubscriptions } from "@open-workspace/core/groups";
+import type { GroupPreference, GroupSubscription } from "@open-workspace/core/groups";
 import type { ReactNode } from "react";
 
 export function updatePreference(
@@ -87,10 +88,10 @@ export function GroupError({ message, retry }: { message: string; retry?: () => 
 
 export function GroupEmpty({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
   return (
-    <div className="grp-empty" role="status">
+    <output className="grp-empty">
       {icon}
       <strong>{title}</strong>
       {children}
-    </div>
+    </output>
   );
 }

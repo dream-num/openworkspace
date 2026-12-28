@@ -1,15 +1,16 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { Modal } from "@open-workspace/client-core/shell";
 import { Check, Copy, Download } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import {
-  accountCapabilities,
-  type ActivationEmailDelivery,
-  type ActivationSummary,
-  type IssueActivationBatchInput,
-  type IssueActivationBatchOutput,
-  type IssuedActivationCode,
+import { accountCapabilities } from "@open-workspace/core/accounts";
+import type {
+  ActivationEmailDelivery,
+  ActivationSummary,
+  IssueActivationBatchInput,
+  IssueActivationBatchOutput,
+  IssuedActivationCode,
 } from "@open-workspace/core/accounts";
 import type { Member } from "@open-workspace/core/organization";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -148,21 +149,23 @@ export function ActivationEmailBanner({
   if (!delivery?.requested) return null;
   if (!delivery.mailConfigured) {
     return (
-      <p className="og-hint" role="status">
-        {t("organization.activation.emailUnconfigured")}{" "}
-        <a href={OUTBOUND_SETTINGS_HREF} className="og-link">
-          {t("organization.users.workspaceMail")}
-        </a>
+      <p className="og-hint">
+        <output>
+          {t("organization.activation.emailUnconfigured")}{" "}
+          <a href={OUTBOUND_SETTINGS_HREF} className="og-link">
+            {t("organization.users.workspaceMail")}
+          </a>
+        </output>
       </p>
     );
   }
   if (delivery.failed === 0 && delivery.sent > 0) {
     return (
-      <p className="og-info-banner" role="status">
+      <output className="og-info-banner">
         {recipientEmail && delivery.sent === 1
           ? t("organization.activation.emailSentOne", { email: recipientEmail })
           : t("organization.activation.emailSentCount", { count: delivery.sent })}
-      </p>
+      </output>
     );
   }
   if (delivery.sent > 0 && delivery.failed > 0) {
@@ -374,7 +377,7 @@ export function MemberActivationDialog({
                   type="email"
                   autoComplete="off"
                   required
-                  autoFocus
+                  inputRef={focusOnMount}
                   aria-describedby={`${id}-handover`}
                   value={address}
                   disabled={busy}
@@ -675,12 +678,12 @@ export function BatchActivationDialog({
             )}
           </div>
           {canRequireEmployeeId && requireEmployeeId && missingEmployeeIdCount > 0 && (
-            <p className="og-lock-banner" role="status">
+            <output className="og-lock-banner">
               {t("organization.activation.partialEmployeeIdWarning", {
                 missing: missingEmployeeIdCount,
                 total: targets.length,
               })}
-            </p>
+            </output>
           )}
 
           <div className="og-check-group">
@@ -772,7 +775,7 @@ export function BatchActivationDialog({
                         <code className="ad-code">{entry.code}</code>
                       </td>
                       <td>{date(entry.expiresAt)}</td>
-                      <td className="og-row-actions">
+                      <td aria-label={t("organization.actions")} className="og-row-actions">
                         <div className="og-users-actions">
                           <button type="button" className="ad-button" onClick={() => void copy(codeKey, entry.code)}>
                             {copiedKey === codeKey

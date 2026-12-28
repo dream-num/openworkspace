@@ -1,8 +1,10 @@
 import type { AgentFace, FaceMood, FaceState } from "@open-workspace/copilot-contracts";
 import { agentArtworkSrc } from "@open-workspace/core/agent-face";
 import type { MountedAvatar } from "open-bot-avatar/dom";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type * as FaceLiveModule from "./face-live";
 import { facePresentation } from "./face-ribbons";
+import type * as FaceStillModule from "./face-still";
 import "./face.css";
 
 export type { FaceState } from "@open-workspace/copilot-contracts";
@@ -31,8 +33,8 @@ export interface FaceProps {
   label: string;
 }
 
-type StillEngine = typeof import("./face-still");
-type LiveEngine = typeof import("./face-live");
+type StillEngine = typeof FaceStillModule;
+type LiveEngine = typeof FaceLiveModule;
 // Loaded once for the page, shared by every face on it.
 let stillEngine: StillEngine | undefined;
 let liveEngine: LiveEngine | undefined;
@@ -128,7 +130,9 @@ export function AgentFaceView({
   const mounted = useRef<MountedAvatar | null>(null);
   // The latest face, drawn state and mood, for the mount, which runs only when the living face comes or goes.
   const latest = useRef({ face, drawnState, mood });
-  latest.current = { face, drawnState, mood };
+  useLayoutEffect(() => {
+    latest.current = { face, drawnState, mood };
+  });
   useEffect(() => {
     if (!live || !host.current) return;
     try {
@@ -139,6 +143,7 @@ export function AgentFaceView({
         latest.current.mood,
       );
     } catch {
+      // oxlint-disable-next-line react/set-state-in-effect -- Switch to the still avatar only if the external renderer fails during mount or update.
       setFailed(true);
       return;
     }
@@ -151,15 +156,18 @@ export function AgentFaceView({
     try {
       if (live) mounted.current?.update(live.optionsOf(face, drawnState, mood));
     } catch {
+      // oxlint-disable-next-line react/set-state-in-effect -- Switch to the still avatar only if the external renderer fails during mount or update.
       setFailed(true);
     }
   }, [live, face.shape, face.color, face.eyes, drawnState, mood]);
 
   const svg = !picture && !live && engines.still ? engines.still.drawStill(face, drawnState, mood) : "";
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Pointer motion animates the avatar and does not activate a control.
     <span
       ref={root}
       className="cp-face"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The avatar combines canvas animation and a still image under one accessible name.
       role="img"
       aria-label={label}
       style={{ width: size, height: size }}

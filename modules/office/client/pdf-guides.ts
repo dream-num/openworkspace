@@ -1,4 +1,5 @@
-import { dark, white, type Publication } from "./pdf-layout";
+import { dark, white } from "./pdf-layout";
+import type { Publication } from "./pdf-layout";
 import type { PdfTexts } from "./pdf-texts";
 
 export function designweek({ page }: Publication, { designweek: t }: PdfTexts) {

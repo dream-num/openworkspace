@@ -7,13 +7,8 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import "./admin-files.css";
-import {
-  accessSettingKeys,
-  type AccessSetting,
-  type Role,
-  type SettingInEffect,
-  type Subject,
-} from "@open-workspace/core/access";
+import { accessSettingKeys } from "@open-workspace/core/access";
+import type { AccessSetting, Role, SettingInEffect, Subject } from "@open-workspace/core/access";
 import { useEffect, useState } from "react";
 
 /*
@@ -85,8 +80,12 @@ export default function AdminFiles() {
         : nameOf(subject.id);
 
   useEffect(() => {
-    callCapability<Member[]>("organization.member.list").then(setMembers, () => undefined);
-    callCapability<Group[]>("organization.group.list").then(setGroups, () => undefined);
+    callCapability<Member[]>("organization.member.list")
+      .then(setMembers)
+      .catch(() => undefined);
+    callCapability<Group[]>("organization.group.list")
+      .then(setGroups)
+      .catch(() => undefined);
   }, []);
 
   async function act<T>(work: () => Promise<T>) {
@@ -325,7 +324,7 @@ function FileDetails({
             <td className="ad-record-title">{file.owner.name ?? nameOf(access.owner)}</td>
             <td data-label={t("drive.adminFiles.role")}>{t("drive.adminFiles.ownerRole")}</td>
             <td data-label={t("drive.adminFiles.through")}>{t("drive.adminFiles.ownership")}</td>
-            <td />
+            <td aria-hidden="true" />
           </tr>
           {access.grants.map((grant) => (
             <tr key={`${grant.subject.kind}:${"id" in grant.subject ? grant.subject.id : ""}:${grant.inherited ?? ""}`}>

@@ -6,9 +6,8 @@ import {
   MAIL_HTML_MIME_PART,
   MAIL_MESSAGE_RESOURCE,
   MAIL_PLAIN_MIME_PART,
-  type MailBodyParagraph,
-  type MailMessage,
 } from "@open-workspace/mail-contracts";
+import type { MailBodyParagraph, MailMessage } from "@open-workspace/mail-contracts";
 
 /*
  * Canonical project communication anchor for Mail paragraphs & messages (BP91; Z.17 E.16, DEC-BP-116).

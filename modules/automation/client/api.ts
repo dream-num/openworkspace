@@ -13,12 +13,12 @@ import type {
   FlowStarter,
   FlowView,
 } from "@open-workspace/automation-contracts";
-import {
-  draftOperations,
-  type FlowDiscover,
-  type FlowDraft,
-  type StepSuggestion,
-  type StepSuggestionRequest,
+import { draftOperations } from "@open-workspace/automation-contracts/ai";
+import type {
+  FlowDiscover,
+  FlowDraft,
+  StepSuggestion,
+  StepSuggestionRequest,
 } from "@open-workspace/automation-contracts/ai";
 import type {
   ApprovalView,
@@ -45,10 +45,13 @@ import type {
 } from "@open-workspace/automation-contracts/incoming-webhooks";
 import type { FlowJudgmentView } from "@open-workspace/automation-contracts/judgment";
 import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
-import { adminPrivilegeIds, type AdminMeResult } from "@open-workspace/core/admin-roles";
-import { ownMentionCapabilities, type OwnMentionSource } from "@open-workspace/core/chat-platform-installations";
+import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
+import type { AdminMeResult } from "@open-workspace/core/admin-roles";
+import { ownMentionCapabilities } from "@open-workspace/core/chat-platform-installations";
+import type { OwnMentionSource } from "@open-workspace/core/chat-platform-installations";
 import type { DstPolicy } from "@open-workspace/core/localization";
-import { serviceAccountCapabilities, type ServiceAccount } from "@open-workspace/core/service-account";
+import { serviceAccountCapabilities } from "@open-workspace/core/service-account";
+import type { ServiceAccount } from "@open-workspace/core/service-account";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /*
@@ -359,7 +362,7 @@ export function useLoaded<T>(load: (signal: AbortSignal) => Promise<T>, keys: un
         if (!request.signal.aborted) setError(problem);
         return undefined;
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react/use-memo -- Callers supply the resource keys that invalidate this shared loader.
   }, keys);
   useEffect(() => {
     void reload();

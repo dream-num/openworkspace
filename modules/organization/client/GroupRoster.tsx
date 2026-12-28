@@ -9,7 +9,8 @@ import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { UserMinus } from "@open-workspace/client-core/ui/icons";
 import type { ExpandedGroupMember } from "@open-workspace/core/groups";
 import type { GroupMember } from "@open-workspace/core/organization";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { FormDialog } from "./shared";
 
 /** Resolve only directory pictures in batches. Full cards are read on interaction. */
@@ -104,7 +105,7 @@ export function MembershipView({
 }) {
   const t = useT();
   return (
-    <div className="og-membership-view" role="group" aria-label={t("organization.groups.members")}>
+    <fieldset className="ow-group og-membership-view" aria-label={t("organization.groups.members")}>
       <Chip selected={!expanded} onClick={() => change(false)}>
         {t("organization.groups.app.directMembers")}
       </Chip>
@@ -113,7 +114,7 @@ export function MembershipView({
           ? t("organization.groups.app.expandedMembers")
           : t("organization.groups.expandedCount", { count })}
       </Chip>
-    </div>
+    </fieldset>
   );
 }
 
@@ -139,8 +140,8 @@ export function GroupRoster({ members, expanded, query, groupPath, groupName, ro
   );
   if (!rows.length)
     return (
-      <p className="og-roster-empty" role="status">
-        {t(needle ? "organization.groups.noMatchingMembers" : "organization.groups.empty")}
+      <p className="og-roster-empty">
+        <output>{t(needle ? "organization.groups.noMatchingMembers" : "organization.groups.empty")}</output>
       </p>
     );
 

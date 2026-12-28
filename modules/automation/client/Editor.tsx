@@ -20,9 +20,8 @@ import {
   slotOf,
   taskAt,
   walk,
-  type FlowNode,
-  type Slot,
 } from "@open-workspace/automation-contracts/tree";
+import type { FlowNode, Slot } from "@open-workspace/automation-contracts/tree";
 import { useSession } from "@open-workspace/client-core/account";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useFormFactor } from "@open-workspace/client-core/form-factor";
@@ -50,18 +49,22 @@ import {
   ZoomOut,
 } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
+import { Menu } from "@open-workspace/client-core/ui/Menu";
+import type { MenuEntry } from "@open-workspace/client-core/ui/Menu";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AiStepPicker } from "./AiStepPicker";
 import { api, finished, useAutomationAdminPrivileges, useLoaded, usePolling } from "./api";
 import { CapabilityPicker } from "./CapabilityPicker";
-import { Chart, runPointer, STARTER, stepName, type Insertion } from "./Chart";
+import { Chart, runPointer, STARTER, stepName } from "./Chart";
+import type { Insertion } from "./Chart";
 import { previewPath } from "./conditions";
-import { taskFor, type Choice } from "./discovery";
+import { taskFor } from "./discovery";
+import type { Choice } from "./discovery";
 import { driveLabel, driveTarget } from "./drive-fields";
 import { Activity } from "./Home";
-import { diagnostic, inputChoices, inputOption, inputText, type InputSchema } from "./labels";
+import { diagnostic, inputChoices, inputOption, inputText } from "./labels";
+import type { InputSchema } from "./labels";
 import { OrganizationApprovals } from "./OrganizationApprovals";
 import { RunSummary, StepDetail, stepsByPointer } from "./Run";
 import { StepPanel } from "./StepPanel";
@@ -98,11 +101,11 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
   const [runId, setRunId] = useState<string>();
   const revision = useRef(0);
   const generation = useRef(0);
-  const [verified, setVerified] = useState<number>();
+  const [verified, setVerified] = useState(false);
   const queue = useRef(Promise.resolve());
   const canvas = useRef<HTMLDivElement>(null);
   const drawn = useRef(false);
-  const history = useRef<{ undo: FlowDocument[]; redo: FlowDocument[] }>({ undo: [], redo: [] });
+  const [history, setHistory] = useState<{ undo: FlowDocument[]; redo: FlowDocument[] }>({ undo: [], redo: [] });
   const insertionButton = useRef<HTMLElement | null>(null);
 
   const functions = useMemo(() => new Map((loaded.value?.[1] ?? []).map((fn) => [fn.name, fn])), [loaded.value]);
@@ -160,7 +163,7 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
         const { findings: found } = await api.verify(id, at);
         if (generation.current === edit && revision.current === at) {
           setFindings(found);
-          setVerified(edit);
+          setVerified(true);
           setStatus("saved");
         }
         performance.measure("ow-flows-verify", { start: started, end: performance.now() });
@@ -203,6 +206,7 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
     setDefinition(next);
     setFindings(undefined);
     setStatus("saving");
+    setVerified(false);
     queue.current = queue.current.then(async () => {
       try {
         const saved = await api.save(id, revision.current, next);
@@ -319,15 +323,19 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
   const errors = (findings ?? []).filter((finding) => finding.severity === "error");
 
   const change = (next: FlowDocument) => {
-    history.current.undo.push(definition);
-    history.current.redo = [];
+    setHistory({ undo: [...history.undo, definition], redo: [] });
     save(next);
   };
   const restore = (direction: "undo" | "redo") => {
     if (!editable) return;
-    const previous = history.current[direction].pop();
+    const previous = history[direction].at(-1);
     if (!previous) return;
-    history.current[direction === "undo" ? "redo" : "undo"].push(definition);
+    const opposite = direction === "undo" ? "redo" : "undo";
+    setHistory({
+      ...history,
+      [direction]: history[direction].slice(0, -1),
+      [opposite]: [...history[opposite], definition],
+    });
     setSelected(STARTER);
     setSide("step");
     setAdding(undefined);
@@ -380,7 +388,7 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
     if (target < 0) return;
     move(pointer, { sequence: slot.sequence, index: target });
   };
-  const canRun = status === "saved" && verified === generation.current && errors.length === 0;
+  const canRun = status === "saved" && verified && errors.length === 0;
   const turn = async () => {
     if (!flow.enabled && !canRun) return;
     if (!flow.enabled && (organizationReview || flow.service)) {
@@ -475,6 +483,7 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
   }
 
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Editor-wide shortcuts must bubble from the active nested control.
     <div
       className="fl-editor"
       onKeyDown={(event) => {
@@ -500,6 +509,7 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
         </p>
       )}
       {flow.newerVersionAvailable && flow.nodeUpgrades && flow.nodeUpgrades.length > 0 && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Upgrade notices are a list of rows with separate upgrade controls. Output only permits phrasing content.
         <div className="fl-ds-banner" role="status">
           <div className="fl-ds-banner-list">
             {flow.nodeUpgrades.map((notice) => (
@@ -596,21 +606,21 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
                 {t("flows.editor.paused", { reason: flow.paused.reason })}
               </span>
             )}
-            <div className="fl-edit-tools" role="group" aria-label={t("flows.editor.tools")}>
+            <fieldset className="ow-group fl-edit-tools" aria-label={t("flows.editor.tools")}>
               <IconButton
                 icon={Undo2}
                 label={t("flows.editor.undo")}
-                disabled={!editable || !history.current.undo.length}
+                disabled={!editable || !history.undo.length}
                 onClick={() => restore("undo")}
               />
               <IconButton
                 icon={Redo2}
                 label={t("flows.editor.redo")}
-                disabled={!editable || !history.current.redo.length}
+                disabled={!editable || !history.redo.length}
                 onClick={() => restore("redo")}
               />
-              <span role="separator" aria-orientation="vertical" />
-              <span className={`fl-status ${invalid ? "invalid" : ""}`} role="status">
+              <hr aria-orientation="vertical" />
+              <output className={`fl-status ${invalid ? "invalid" : ""}`}>
                 <button
                   type="button"
                   className="fl-tab"
@@ -622,7 +632,7 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
                   <StatusIcon size={18} aria-hidden />
                   {statusText}
                 </button>
-              </span>
+              </output>
               <button
                 type="button"
                 className="fl-tab"
@@ -638,7 +648,7 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
                 triggerLabel={t("flows.editor.more")}
                 entries={actions}
               />
-            </div>
+            </fieldset>
           </header>
           <div className="fl-canvas" ref={canvas}>
             <div className="fl-zoomed" style={zoom === 100 ? undefined : { transform: `scale(${zoom / 100})` }}>
@@ -678,7 +688,7 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
                 disabled={zoom >= 150}
                 onClick={() => changeZoom(10)}
               />
-              <span role="separator" aria-orientation="vertical" />
+              <hr aria-orientation="vertical" />
               <IconButton icon={Maximize} label={t("flows.editor.fit")} onClick={fit} />
             </div>
             <div className="fl-run-controls">
@@ -749,13 +759,13 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
                 </div>
               )}
               {side === "checks" && <Checks findings={findings} nodes={all} onPick={reveal} />}
-              {side === "versions" && <Versions id={id} flow={flow} revision={revision.current} locale={locale} />}
+              {side === "versions" && <Versions id={id} flow={flow} revision={flow.draftRevision} locale={locale} />}
               {side === "test" && (
                 <TestRun
                   flow={flow}
                   definition={definition}
                   first={nodes[0]}
-                  revision={revision.current}
+                  revision={flow.draftRevision}
                   starters={starters}
                   run={test.value}
                   reload={() => void test.reload()}
@@ -776,13 +786,13 @@ export function FlowEditor({ id, back, me }: { id: string; back: string; me?: st
       {administrator && editable && approvals && (
         <OrganizationApprovals
           flow={flow}
-          revision={revision.current}
+          revision={flow.draftRevision}
           onChange={setFlow}
           onClose={() => setApprovals(false)}
         />
       )}
       {exporting && (
-        <ExportModal id={id} revision={revision.current} name={flow.name} onClose={() => setExporting(false)} />
+        <ExportModal id={id} revision={flow.draftRevision} name={flow.name} onClose={() => setExporting(false)} />
       )}
     </div>
   );
@@ -824,7 +834,7 @@ function ExportModal({ id, revision, name, onClose }: { id: string; revision: nu
         </button>
       </div>
       <p className="fl-panel-lead">{t("flows.export.lead")}</p>
-      <div className="fl-io-formats" role="group" aria-label={t("flows.export.format")}>
+      <fieldset className="ow-group fl-io-formats" aria-label={t("flows.export.format")}>
         <button
           type="button"
           className={`fl-button ${format === "yaml" ? "primary" : ""}`}
@@ -839,7 +849,7 @@ function ExportModal({ id, revision, name, onClose }: { id: string; revision: nu
         >
           {t("flows.export.json")}
         </button>
-      </div>
+      </fieldset>
       {Boolean(exported.error) && (
         <p className="fl-error" role="alert">
           {errorText(exported.error)}
@@ -879,8 +889,8 @@ function Judgments({ id, locale }: { id: string; locale: string }) {
     <section className="fl-panel-form fl-judgments" aria-labelledby={`${id}-judgments`}>
       <h2 id={`${id}-judgments`}>{t("flows.judgments.title")}</h2>
       {!judged.value?.length && (
-        <p className="fl-panel-lead" role="status">
-          {t("flows.judgments.none")}
+        <p className="fl-panel-lead">
+          <output>{t("flows.judgments.none")}</output>
         </p>
       )}
       {Boolean(judged.value?.length) && (
@@ -920,8 +930,8 @@ function Checks({
   const t = useT();
   if (!findings)
     return (
-      <p className="fl-panel-empty" role="status">
-        {t("flows.editor.checking")}
+      <p className="fl-panel-empty">
+        <output>{t("flows.editor.checking")}</output>
       </p>
     );
   if (!findings.length)
@@ -1074,8 +1084,10 @@ function AddStep({
       </Modal>
     );
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape dismisses the inline picker after its children have handled their own menus.
     <div
       className="fl-add"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The desktop picker occupies a panel in the flow layout and uses the editor focus model.
       role="dialog"
       aria-labelledby="fl-add-title"
       onKeyDown={(event) => {
@@ -1232,8 +1244,8 @@ function TestRun({
             </div>
           ))}
           {predicted && (
-            <p className="fl-field-hint" role="status">
-              {t("flows.condition.preview", { path: predicted })}
+            <p className="fl-field-hint">
+              <output>{t("flows.condition.preview", { path: predicted })}</output>
             </p>
           )}
         </fieldset>

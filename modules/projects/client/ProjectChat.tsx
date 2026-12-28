@@ -149,7 +149,9 @@ export function ProjectChat({
       </div>
       {!messages ? (
         messages === null ? (
-          <p role="status">{t("projects.panel.unavailable")}</p>
+          <p>
+            <output>{t("projects.panel.unavailable")}</output>
+          </p>
         ) : (
           <LoadingBar label={t("projects.loading")} />
         )

@@ -50,7 +50,7 @@ export function WorkSummary({
     await load();
   };
   return (
-    <div className="ag-background" role="status">
+    <output className="ag-background">
       <ProgressActivity size={18} className="cp-spin" />
       <a className="ag-background-text" href={href} onClick={onOpen}>
         {t("copilot.work.background", { name: status.agent.name, work: status.current[0].prompt })}
@@ -66,6 +66,6 @@ export function WorkSummary({
         <StopCircle size={20} />
       </button>
       {error && <span role="alert">{error}</span>}
-    </div>
+    </output>
   );
 }

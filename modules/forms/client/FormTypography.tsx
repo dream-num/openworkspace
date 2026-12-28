@@ -1,6 +1,7 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { textSizes, type FormSection, type FormTheme, type TextRole } from "@open-workspace/forms-contracts";
+import { textSizes } from "@open-workspace/forms-contracts";
+import type { FormSection, FormTheme, TextRole } from "@open-workspace/forms-contracts";
 import type { CSSProperties } from "react";
 
 export function showSection(section: FormSection, count: number) {

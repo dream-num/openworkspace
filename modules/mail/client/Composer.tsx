@@ -3,9 +3,11 @@ import { FileAccessDialog, needsAccessDialog } from "@open-workspace/client-core
 import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useFormatLocale } from "@open-workspace/client-core/localization";
-import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { can } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { searchAddressBook } from "@open-workspace/client-core/people/directory";
-import { PeopleList, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
+import { PeopleList } from "@open-workspace/client-core/people/PeoplePicker";
+import type { PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { errorText, ShareDialog } from "@open-workspace/client-core/shell";
 import { fileAsNow, listFiles, readUpload } from "@open-workspace/client-core/storage";
@@ -40,46 +42,34 @@ import {
   Users,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import type { AddressBookEntry } from "@open-workspace/core/address-book";
 import type { Availability } from "@open-workspace/core/capability";
 import type { FileAccessCheck } from "@open-workspace/core/file-sending";
 import {
-  type GroupMailIdentity,
   isSelfHostedProvider,
   isTestAddress,
   MAIL_ADDRESS,
   MAIL_ATTACHMENTS_LIMIT,
   renderMailMergeTemplate,
-  type HeldSend,
-  type Mailbox,
-  type MailBulkRecipient,
-  type MailBulkSendOutcome,
-  type MailCardCheck,
 } from "@open-workspace/mail-contracts";
-import {
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-  type ClipboardEvent,
-  type KeyboardEvent,
-  type Ref,
-} from "react";
+import type {
+  GroupMailIdentity,
+  HeldSend,
+  Mailbox,
+  MailBulkRecipient,
+  MailBulkSendOutcome,
+  MailCardCheck,
+} from "@open-workspace/mail-contracts";
+import { useEffect, useImperativeHandle, useRef, useState } from "react";
+import type { ClipboardEvent, KeyboardEvent, Ref } from "react";
 import { flushSync } from "react-dom";
 import { base64Of, mailApi } from "./api";
 import { cardAccessOf, cardIcon } from "./cards";
-import {
-  addDraftAttachments,
-  attachmentBytes,
-  attachmentSize,
-  draftHtml,
-  draftText,
-  type Draft,
-  type DraftCard,
-  type DraftFile,
-} from "./drafts";
+import { addDraftAttachments, attachmentBytes, attachmentSize, draftHtml, draftText } from "./drafts";
+import type { Draft, DraftCard, DraftFile } from "./drafts";
 import { MailAttachmentName } from "./Reading";
 import {
   COMPOSER_EMOJIS,
@@ -94,7 +84,8 @@ import {
   sanitizeComposerHtml,
   TEXT_COLORS,
 } from "./rich-text";
-import { WritingHelp, type WritingAction } from "./WritingHelp";
+import { WritingHelp } from "./WritingHelp";
+import type { WritingAction } from "./WritingHelp";
 
 /*
  * The composer, after Gmail's (docs/ui/mail.md): 600×620 floating panel at the bottom right (expandable to full
@@ -191,6 +182,7 @@ function DriveChip({
   const Icon = cardIcon(kind, card.name, mediaType);
   return (
     <div className="ml-compose-card">
+      {/* oxlint-disable-next-line react/static-components -- The card icon lookup returns a predeclared icon component. */}
       <Icon size={20} aria-hidden="true" style={kind ? { color: describe(kind).color } : undefined} />
       <span className="ml-file-name" title={card.name}>
         {card.name}
@@ -258,6 +250,7 @@ export function Composer({
 }) {
   // E2: whether this mailbox's provider keeps drafts, and how the last save went.
   const keeps = mailbox.abilities?.some((entry) => entry.ability === "drafts" && entry.available) ?? false;
+  const [problem, setProblem] = useState(initialProblem ?? "");
   const [saved, setSaved] = useState<"saving" | "saved" | { problem: string }>();
   const latest = useRef(draft);
   const saving = useRef<Promise<Draft | undefined>>(Promise.resolve(undefined));
@@ -321,17 +314,17 @@ export function Composer({
             if (file) attachments.push(file);
             else messages.push(entry);
           }
-          const next: Draft = {
+          const savedDraft: Draft = {
             ...current,
             id: answer.draft.id,
             synced: current === now && !messages.length,
             attachments,
             messages: messages.length ? messages : undefined,
           };
-          latest.current = next;
-          if (!done.current) onChange(next);
-          setSaved(next.synced ? "saved" : undefined);
-          return next;
+          latest.current = savedDraft;
+          if (!done.current) onChange(savedDraft);
+          setSaved(savedDraft.synced ? "saved" : undefined);
+          return savedDraft;
         } catch (failure) {
           setSaved({ problem: errorText(failure) });
           if (reportFailure) setProblem(errorText(failure));
@@ -357,7 +350,7 @@ export function Composer({
   const locale = useFormatLocale();
   const [sending, setSending] = useState(false);
   const [copying, setCopying] = useState<string>();
-  const [problem, setProblem] = useState(initialProblem ?? "");
+
   const [retry, setRetry] = useState(false);
   const [small, setSmall] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -386,45 +379,49 @@ export function Composer({
   const [acResults, setAcResults] = useState<AddressBookEntry[]>([]);
   const [acActive, setAcActive] = useState(0);
   const acToken = acField ? (draft[acField].split(/[,;]/).at(-1) ?? "").trim() : "";
-  useEffect(() => {
-    setAcResults([]);
-    if (!acField || !acToken) return;
-    let live = true;
-    const timer = window.setTimeout(() => {
-      void searchAddressBook({
-        query: acToken,
-        sources: ["directory", "contact", "other", "external", "group", "label"],
-        limit: 10,
-      }).then(
-        ({ results }) => {
-          if (live) {
-            const deliverable = results.filter(
-              (entry) => entry.email || (entry.kind === "label" && entry.memberEmails?.length),
-            );
-            setAcResults(
-              ["person", "group", "label"].flatMap((kind) =>
-                deliverable
-                  .filter((entry) => entry.kind === kind)
-                  .map((entry) =>
-                    entry.kind === "group" && entry.id.startsWith("dept-group:")
-                      ? { ...entry, name: entry.name.replace(/ and below$/, "") }
-                      : entry,
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setAcResults([]);
+        if (!acField || !acToken) return;
+        let live = true;
+        const timer = window.setTimeout(() => {
+          void searchAddressBook({
+            query: acToken,
+            sources: ["directory", "contact", "other", "external", "group", "label"],
+            limit: 10,
+          }).then(
+            ({ results }) => {
+              if (live) {
+                const deliverable = results.filter(
+                  (entry) => entry.email || (entry.kind === "label" && entry.memberEmails?.length),
+                );
+                setAcResults(
+                  ["person", "group", "label"].flatMap((kind) =>
+                    deliverable
+                      .filter((entry) => entry.kind === kind)
+                      .map((entry) =>
+                        entry.kind === "group" && entry.id.startsWith("dept-group:")
+                          ? { ...entry, name: entry.name.replace(/ and below$/, "") }
+                          : entry,
+                      ),
                   ),
-              ),
-            );
-            setAcActive(0);
-          }
-        },
-        () => {
-          if (live) setAcResults([]);
-        },
-      );
-    }, 120);
-    return () => {
-      live = false;
-      window.clearTimeout(timer);
-    };
-  }, [acField, acToken]);
+                );
+                setAcActive(0);
+              }
+            },
+            () => {
+              if (live) setAcResults([]);
+            },
+          );
+        }, 120);
+        return () => {
+          live = false;
+          window.clearTimeout(timer);
+        };
+      }),
+    [acField, acToken],
+  );
   function pickAddressEntry(field: "to" | "cc" | "bcc", entry: PickerEntry) {
     const added = entry.kind === "label" ? (entry.memberEmails ?? []) : entry.email ? [entry.email] : [];
     if (!added.length) return;
@@ -455,21 +452,25 @@ export function Composer({
   const [checks, setChecks] = useState<Record<string, MailCardCheck | string>>({});
   const [sharing, setSharing] = useState<{ file: WorkspaceFile; files: WorkspaceFile[] }>();
   const [identities, setIdentities] = useState<GroupMailIdentity[]>([]);
-  useEffect(() => {
-    let current = true;
-    setIdentities([]);
-    if (mailbox.kind === "personal" && isSelfHostedProvider(mailbox.provider)) {
-      void mailApi.identities().then(
-        (result) => {
-          if (current) setIdentities(result.identities);
-        },
-        () => {},
-      );
-    }
-    return () => {
-      current = false;
-    };
-  }, [mailbox.address, mailbox.kind, mailbox.provider]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let current = true;
+        setIdentities([]);
+        if (mailbox.kind === "personal" && isSelfHostedProvider(mailbox.provider)) {
+          void mailApi.identities().then(
+            (result) => {
+              if (current) setIdentities(result.identities);
+            },
+            () => {},
+          );
+        }
+        return () => {
+          current = false;
+        };
+      }),
+    [mailbox.address, mailbox.kind, mailbox.provider],
+  );
   const [mergeMode, setMergeMode] = useState(false);
   const [mergeRows, setMergeRows] = useState<{ address: string; name: string; company: string }[]>([
     { address: "", name: "", company: "" },
@@ -486,30 +487,36 @@ export function Composer({
     : [];
   const asked = `${cards.map((card) => card.file).join(",")}|${everyone.join(",")}`;
   // Who may open each card, asked again a moment after the recipients or the cards change (MAIL-050).
-  useEffect(() => {
-    if (!visible || !cards.length || !everyone.length) {
-      setChecks({});
-      return;
-    }
-    let current = true;
-    const timer = window.setTimeout(() => {
-      void Promise.all(
-        cards.map(
-          async (card) =>
-            [
-              card.file,
-              await mailApi.cardCheck(draft.from, card.file, everyone).catch((failure: unknown) => errorText(failure)),
-            ] as const,
-        ),
-      ).then((found) => {
-        if (current) setChecks(Object.fromEntries(found));
-      });
-    }, 400);
-    return () => {
-      current = false;
-      window.clearTimeout(timer);
-    };
-  }, [asked, draft.from, visible]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!visible || !cards.length || !everyone.length) {
+          setChecks({});
+          return;
+        }
+        let current = true;
+        const timer = window.setTimeout(() => {
+          void Promise.all(
+            cards.map(
+              async (card) =>
+                [
+                  card.file,
+                  await mailApi
+                    .cardCheck(draft.from, card.file, everyone)
+                    .catch((failure: unknown) => errorText(failure)),
+                ] as const,
+            ),
+          ).then((found) => {
+            if (current) setChecks(Object.fromEntries(found));
+          });
+        }, 400);
+        return () => {
+          current = false;
+          window.clearTimeout(timer);
+        };
+      }),
+    [asked, draft.from, visible],
+  );
 
   // Populate rich contentEditable on initial reopen or when restored from minimized/hidden state.
   useEffect(() => {
@@ -1085,13 +1092,22 @@ export function Composer({
       )}
       <section
         className={`ml-composer ${small ? "small" : ""} ${expanded && !small ? "expanded" : ""} ${formatBarVisible ? "with-format" : ""}`}
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The composer is a nonmodal, minimizable window within the mail layout.
         role="dialog"
         aria-label={title}
         aria-busy={closing || sending || !!copying}
         inert={closing || sending || !!copying}
       >
         <header className="ml-composer-bar">
-          <h2 onClick={small ? () => setSmall(false) : undefined}>{title}</h2>
+          <h2>
+            {small ? (
+              <button type="button" className="ml-restore-title" onClick={() => setSmall(false)}>
+                {title}
+              </button>
+            ) : (
+              title
+            )}
+          </h2>
           <IconButton
             size="sm"
             icon={Minus}
@@ -1415,7 +1431,9 @@ export function Composer({
                 className="ml-compose-rich"
                 contentEditable
                 suppressContentEditableWarning
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This editable surface preserves rich text ranges and inline formatting.
                 role="textbox"
+                tabIndex={0}
                 aria-multiline="true"
                 aria-label={t("mail.compose.body")}
                 onInput={syncFromEditor}
@@ -1525,28 +1543,28 @@ export function Composer({
                       />
                       {typeof check === "string" && <p className="ml-why">{check}</p>}
                       {blocked.length > 0 && (
-                        <p className="ml-card-warning" role="status">
+                        <output className="ml-card-warning">
                           <CircleAlert size={16} aria-hidden="true" />
                           {t("mail.compose.cannotOpenFile", {
                             addresses: blocked.map((recipient) => recipient.address).join(", "),
                           })}
-                        </p>
+                        </output>
                       )}
                       {unknown.length > 0 && (
-                        <p className="ml-card-warning" role="status">
+                        <output className="ml-card-warning">
                           <CircleAlert size={16} aria-hidden="true" />
                           {t("mail.compose.unknownAccess", {
                             addresses: unknown.map((recipient) => recipient.address).join(", "),
                           })}
-                        </p>
+                        </output>
                       )}
                       {outside.length > 0 && (
-                        <p className="ml-card-warning" role="status">
+                        <output className="ml-card-warning">
                           <CircleAlert size={16} aria-hidden="true" />
                           {t("mail.compose.outside", {
                             addresses: outside.map((recipient) => recipient.address).join(", "),
                           })}
-                        </p>
+                        </output>
                       )}
                       {typeof check === "object" &&
                         check.share &&
@@ -1573,6 +1591,7 @@ export function Composer({
           <div
             ref={popoverRef}
             className="ml-compose-popover ml-color-popover"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The color chooser is an anchored popover managed by the rich text toolbar.
             role="dialog"
             aria-label={t("mail.compose.textColor")}
           >
@@ -1650,6 +1669,7 @@ export function Composer({
           <div
             ref={popoverRef}
             className="ml-compose-popover ml-link-popover"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Link editing must retain the rich text selection in its anchored popover.
             role="dialog"
             aria-label={t("mail.compose.insertLink")}
           >
@@ -1677,8 +1697,8 @@ export function Composer({
                 />
               </label>
               {linkError && (
-                <p className="ml-link-error" role="status">
-                  {linkError}
+                <p className="ml-link-error">
+                  <output>{linkError}</output>
                 </p>
               )}
               <div className="ml-link-actions">
@@ -1696,6 +1716,7 @@ export function Composer({
           <div
             ref={popoverRef}
             className="ml-compose-popover ml-emoji-popover"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The emoji chooser inserts at the rich text selection in its anchored popover.
             role="dialog"
             aria-label={t("mail.compose.insertEmoji")}
           >
@@ -2012,13 +2033,13 @@ export function Composer({
             )}
             <span className="ml-toolbar-gap" />
             {saved && (
-              <span className="ml-muted ml-saved" role="status">
+              <output className="ml-muted ml-saved">
                 {saved === "saving"
                   ? t("mail.compose.saving")
                   : saved === "saved"
                     ? t("mail.compose.saved")
                     : t("mail.compose.notSaved", { reason: saved.problem })}
-              </span>
+              </output>
             )}
             <IconButton
               size="sm"

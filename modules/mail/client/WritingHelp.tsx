@@ -1,15 +1,13 @@
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { Availability } from "@open-workspace/core/capability";
-import {
-  MAIL_PROOFREAD_BODY_LIMIT,
-  MAIL_WRITING_PROMPT_LIMIT,
-  type MailAiDraftAction,
-  type MailCorrection,
-} from "@open-workspace/mail-contracts";
-import { Fragment, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { MAIL_PROOFREAD_BODY_LIMIT, MAIL_WRITING_PROMPT_LIMIT } from "@open-workspace/mail-contracts";
+import type { MailAiDraftAction, MailCorrection } from "@open-workspace/mail-contracts";
+import { Fragment, useImperativeHandle, useRef, useState } from "react";
+import type { Ref } from "react";
 import { mailApi } from "./api";
 
 const REFINEMENTS: Exclude<MailAiDraftAction, "draft">[] = ["formalize", "elaborate", "shorten", "polish"];
@@ -156,7 +154,7 @@ export function WritingHelp({
             <label>
               {t("mail.writing.prompt")}
               <textarea
-                autoFocus
+                ref={focusOnMount}
                 value={prompt}
                 maxLength={MAIL_WRITING_PROMPT_LIMIT}
                 disabled={working}
@@ -204,7 +202,9 @@ export function WritingHelp({
             </>
           )}
           {working && (
-            <p role="status">{t(pending === "proofread" ? "mail.writing.checking" : "mail.writing.working")}</p>
+            <p>
+              <output>{t(pending === "proofread" ? "mail.writing.checking" : "mail.writing.working")}</output>
+            </p>
           )}
           {proposal && (
             <>
@@ -222,7 +222,7 @@ export function WritingHelp({
           {problem && <p role="alert">{problem}</p>}
           {mode === "write" && tooLong && <p>{t("mail.writing.tooLong", { count: MAIL_PROOFREAD_BODY_LIMIT })}</p>}
           {mode === "write" && body.trim() && (
-            <div className="ml-writing-refine-row" role="group" aria-label={t("mail.ai.refine.title")}>
+            <fieldset className="ml-writing-refine-row ow-group" aria-label={t("mail.ai.refine.title")}>
               {REFINEMENTS.map((action) => (
                 <button
                   key={action}
@@ -234,7 +234,7 @@ export function WritingHelp({
                   {t(`mail.ai.refine.${action}`)}
                 </button>
               ))}
-            </div>
+            </fieldset>
           )}
           <div className="ml-writing-actions">
             {mode === "write" && (

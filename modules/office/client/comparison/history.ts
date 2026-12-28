@@ -1,6 +1,8 @@
 import { createWorktreeCollaborationConfig, WorktreeClient } from "@univerjs-pro/collaboration-worktree-client";
-import { ErrorCode, type IFetchMissingChangesetsResponse } from "@univerjs/protocol";
-import { comparisonType, type ComparisonInput } from "./engine";
+import { ErrorCode } from "@univerjs/protocol";
+import type { IFetchMissingChangesetsResponse } from "@univerjs/protocol";
+import { comparisonType } from "./engine";
+import type { ComparisonInput } from "./engine";
 
 const trunk = "/universer-api/snapshot";
 

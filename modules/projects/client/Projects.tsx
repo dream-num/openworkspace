@@ -10,13 +10,15 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import { UserText } from "@open-workspace/client-core/text";
 import { FolderKanban, Plus, Search } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import { lazy, useEffect, useRef, useState } from "react";
 import { Portfolio } from "./Portfolio";
-import { projectApi, type ProjectListScope } from "./project-api";
+import { projectApi } from "./project-api";
+import type { ProjectListScope } from "./project-api";
 import { ProjectDashboard } from "./ProjectDashboard";
 import { ProjectForm } from "./ProjectForm";
 import { FocusPage } from "./WorkReview";
@@ -87,6 +89,7 @@ function ProjectList({
   const [creating, setCreating] = useState(false);
   useEffect(() => {
     if (!create || !workspaceId || !identity.canInitiateGoal) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- Consume the creation URL and open its dialog once the workspace allows new projects.
     setCreating(true);
     window.history.replaceState(null, "", home);
   }, [create, workspaceId, identity.canInitiateGoal]);
@@ -119,17 +122,21 @@ function ProjectList({
       if (page === generation.current) setLoading(false);
     }
   }
-  useEffect(() => {
-    const page = ++generation.current;
-    setData(undefined);
-    setNext(undefined);
-    setError("");
-    const timer = window.setTimeout(() => void load(page), query ? 180 : 0);
-    return () => {
-      generation.current++;
-      window.clearTimeout(timer);
-    };
-  }, [state, scope, query, attempt, workspaceId, currentUserId]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const page = ++generation.current;
+        setData(undefined);
+        setNext(undefined);
+        setError("");
+        const timer = window.setTimeout(() => void load(page), query ? 180 : 0);
+        return () => {
+          generation.current++;
+          window.clearTimeout(timer);
+        };
+      }),
+    [state, scope, query, attempt, workspaceId, currentUserId],
+  );
   const projects = data;
   return (
     <>

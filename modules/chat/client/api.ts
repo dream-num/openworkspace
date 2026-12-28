@@ -30,8 +30,6 @@ import type {
   SpaceTodoBoardItem,
   SpaceTodoBoardView,
   ThirdPartyAppsPolicy,
-} from "@open-workspace/chat-contracts";
-import type {
   ChatMessage,
   ChatNotification,
   ChatPerson,
@@ -50,6 +48,7 @@ import type {
   OutsideLinkPreview,
   SpaceSettings,
   StarredMessageView,
+  ChatApprovalCard,
 } from "@open-workspace/chat-contracts";
 import { callCapability, capabilityAvailability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import type { AgentFace } from "@open-workspace/core/agent-face";
@@ -79,6 +78,7 @@ import type {
   TranslatedMessages,
   TranslationStatus,
 } from "@open-workspace/core/translation";
+import type { Activity } from "./conversation-refresh";
 
 /*
  * Chat's capabilities as the page calls them: the same ones programs call over HTTP and MCP (AGENTS.md). Each answers
@@ -147,7 +147,7 @@ export interface SpaceAgentRead {
 }
 export interface SpaceAgentSettings {
   displayName?: string;
-  face?: import("@open-workspace/core/agent-face").AgentFace;
+  face?: AgentFace;
   duties?: SpaceAgentDuty[];
   sources?: { type: string; id: string }[];
   tone?: string;
@@ -283,8 +283,7 @@ export const chatApi = {
       throw failure;
     }
   },
-  activity: (ids: string[]) =>
-    callCapability<import("./conversation-refresh").Activity[]>("chat.conversation.list", { ids, activityOnly: true }),
+  activity: (ids: string[]) => callCapability<Activity[]>("chat.conversation.list", { ids, activityOnly: true }),
   conversations: (
     filter: { kind?: ConversationKind; unread?: boolean; starred?: boolean; ids?: string[]; limit?: number } = {},
   ) => callCapability<ConversationView[]>("chat.conversation.list", filter),
@@ -730,7 +729,7 @@ export const chatApi = {
   dismissTodo: (item: string) => callCapability<SpaceTodoBoardItem>("todos.item.dismiss", { item }),
   completeTodo: (item: string) => callCapability<{ item: SpaceTodoBoardItem }>("todos.item.complete", { item }),
   decideApprovalCard: (conversation: string, message: string, decision: "approved" | "declined", comment?: string) =>
-    callCapability<import("@open-workspace/chat-contracts").ChatApprovalCard>("chat.approval.card.decide", {
+    callCapability<ChatApprovalCard>("chat.approval.card.decide", {
       conversation,
       message,
       decision,

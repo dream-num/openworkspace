@@ -16,14 +16,15 @@ import {
   UserPlus,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { hasExplicitAiDisclosureText } from "@open-workspace/core/ai-disclosure";
-import type { ApprovalCover } from "@open-workspace/core/approvals";
-import type { ApprovalAttachment, ApprovalRequestDetail } from "@open-workspace/core/approvals";
+import type { ApprovalCover, ApprovalAttachment, ApprovalRequestDetail } from "@open-workspace/core/approvals";
 import { useEffect, useRef, useState } from "react";
-import { approvalsApi, type ApprovalSummaryResult } from "./api";
+import { approvalsApi } from "./api";
+import type { ApprovalSummaryResult } from "./api";
 import ApprovalMaterials from "./ApprovalMaterials";
 import { LeaveCover } from "./CoverFields";
 import { FormFieldsInput } from "./FormFieldsInput";
@@ -116,14 +117,18 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     }
   }
 
-  useEffect(() => {
-    setSummary(null);
-    setReturnOpen(false);
-    setResubmitOpen(false);
-    setAddApproverOpen(false);
-    setShowChain(false);
-    void load();
-  }, [id]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setSummary(null);
+        setReturnOpen(false);
+        setResubmitOpen(false);
+        setAddApproverOpen(false);
+        setShowChain(false);
+        void load();
+      }),
+    [id],
+  );
 
   // Never replace a decision the reviewer is composing. Refresh observers on
   // foregrounding and while they follow an open request.
@@ -437,8 +442,8 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
         </p>
       )}
       {notice && (
-        <p role="status" ref={feedback} className="ap-notice">
-          {notice}
+        <p ref={feedback} className="ap-notice">
+          <output>{notice}</output>
         </p>
       )}
 

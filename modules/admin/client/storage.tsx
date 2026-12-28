@@ -7,6 +7,7 @@ import { displayNumber } from "@open-workspace/client-core/localization";
 import { displayStorageBytes } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
@@ -15,10 +16,12 @@ import {
   BYTES_PER_MB,
   BYTES_PER_TB,
   adminStorageCapabilities,
-  type StorageDriveUsage,
-  type StorageLimitsView,
-  type StoragePoolOverview,
-  type StorageUserUsage,
+} from "@open-workspace/core/storage-quota";
+import type {
+  StorageDriveUsage,
+  StorageLimitsView,
+  StoragePoolOverview,
+  StorageUserUsage,
 } from "@open-workspace/core/storage-quota";
 import { useCallback, useEffect, useId, useState } from "react";
 import "./storage.css";
@@ -170,9 +173,13 @@ export default function Storage() {
     }
   }, [syncForm]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   async function saveOrgPolicy(event: React.FormEvent) {
     event.preventDefault();
@@ -290,8 +297,8 @@ export default function Storage() {
         </p>
       )}
       {notice && (
-        <p className="ad-message" role="status">
-          {notice}
+        <p className="ad-message">
+          <output>{notice}</output>
         </p>
       )}
       {!overview && !failure && <LoadingBar label={t("admin.loading")} />}
@@ -313,14 +320,13 @@ export default function Storage() {
                   })}
                 </span>
               </div>
-              <div
-                className="stg-meter"
-                role="progressbar"
+              <progress
+                className="ad-hidden"
                 aria-label={t("admin.storage.poolHeading")}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={Math.min(100, Math.round(overview.percentUsed))}
-              >
+                max={100}
+                value={Math.min(100, Math.round(overview.percentUsed))}
+              />
+              <div className="stg-meter" aria-hidden="true">
                 <div
                   className={`stg-meter-fill ${overview.status}`}
                   style={{ width: `${Math.min(100, Math.max(overview.usedBytes > 0 ? 1 : 0, overview.percentUsed))}%` }}
@@ -510,6 +516,7 @@ export default function Storage() {
                   type="checkbox"
                   role="switch"
                   checked={enforceHardLimit}
+                  aria-checked={enforceHardLimit}
                   onChange={(e) => setEnforceHardLimit(e.target.checked)}
                   disabled={busy}
                 />
@@ -548,8 +555,8 @@ export default function Storage() {
                 {users.failure}
               </p>
             ) : !users.rows.length ? (
-              <p className="stg-muted" role="status">
-                {t(users.query.trim() ? "workspace.admin.noMatches" : "admin.storage.noUsers")}
+              <p className="stg-muted">
+                <output>{t(users.query.trim() ? "workspace.admin.noMatches" : "admin.storage.noUsers")}</output>
               </p>
             ) : (
               <div className="stg-scroll">
@@ -626,8 +633,8 @@ export default function Storage() {
                 {drives.failure}
               </p>
             ) : !drives.rows.length ? (
-              <p className="stg-muted" role="status">
-                {t(drives.query.trim() ? "workspace.admin.noMatches" : "admin.storage.noDrives")}
+              <p className="stg-muted">
+                <output>{t(drives.query.trim() ? "workspace.admin.noMatches" : "admin.storage.noDrives")}</output>
               </p>
             ) : (
               <div className="stg-scroll">

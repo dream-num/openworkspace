@@ -1,4 +1,5 @@
-import { emojiPacks, type ImageCategory, type ImagePack } from "@open-workspace/chat-contracts";
+import { emojiPacks } from "@open-workspace/chat-contracts";
+import type { ImageCategory, ImagePack } from "@open-workspace/chat-contracts";
 import { interfaceLanguageTag } from "@open-workspace/core/localization";
 import data from "./emoji-data.json" with { type: "json" };
 

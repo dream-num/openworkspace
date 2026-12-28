@@ -93,8 +93,8 @@ export function DeckCreator() {
       </header>
 
       {typeof offered === "string" && (
-        <p className="cp-unavailable" role="status">
-          {offered || t("copilot.bp29.common.modelUnavailable")}
+        <p className="cp-unavailable">
+          <output>{offered || t("copilot.bp29.common.modelUnavailable")}</output>
         </p>
       )}
       {error && (
@@ -179,7 +179,8 @@ export function DeckCreator() {
       )}
 
       {created?.applied && created.file && (
-        <div className="cp-bp-card" role="status">
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The live card contains block content that cannot go inside the phrasing-only output element.
+        <div role="status" className="cp-bp-card">
           <p>
             {t("copilot.bp29.decks.created", {
               name: created.file.name,

@@ -10,7 +10,8 @@ import { useShellContribution, useShellMeta } from "@open-workspace/client-core/
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { useMeetingScheduler } from "@open-workspace/client-core/meeting-scheduler";
-import { displayDateTime, isContainer, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { displayDateTime, isContainer } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
 import { errorText } from "@open-workspace/client-core/shell";
 import {
@@ -53,16 +54,13 @@ import {
   Volume2,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { pendingButton, usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import { viewerFor } from "@open-workspace/client-core/uploads";
 import type { VoiceHeard } from "@open-workspace/client-core/voice";
 import {
   delivery,
-  type AgentNotice,
-  type RunAttachment,
-  type ProjectSelection,
-  type RunSourceSelection,
   COPILOT_VOICE_USE,
   SETUP_CONTEXT,
   documentBlocked,
@@ -79,27 +77,36 @@ import {
   slideTextBox,
   slideTitle,
   surfaceAction,
-  type SurfaceAction,
-  type PromptInput,
-  type ResolvedContext,
-  type RunStep,
-  type RunView,
+} from "@open-workspace/copilot-contracts";
+import type {
+  AgentNotice,
+  RunAttachment,
+  ProjectSelection,
+  RunSourceSelection,
+  SurfaceAction,
+  PromptInput,
+  ResolvedContext,
+  RunStep,
+  RunView,
 } from "@open-workspace/copilot-contracts";
 import { configLayers } from "@open-workspace/core/configuration";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
 import { knowledgeCapabilities } from "@open-workspace/core/knowledge";
-import { PROJECT_CAPABILITIES, type ProjectRecord } from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import type { ProjectRecord } from "@open-workspace/core/projects";
 import {
   ADMIN_REVIEW,
   adminReviewTarget,
   requestEvents,
   requestOperations,
   requestPage,
-  type WorkspaceRequest,
 } from "@open-workspace/core/request";
+import type { WorkspaceRequest } from "@open-workspace/core/request";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
-import { VOICE_LIMITS, VOICE_TIDY, type VoiceEnding, type VoiceTidied } from "@open-workspace/core/voice";
+import { VOICE_LIMITS, VOICE_TIDY } from "@open-workspace/core/voice";
+import type { VoiceEnding, VoiceTidied } from "@open-workspace/core/voice";
 import {
+  useLayoutEffect,
   lazy,
   Suspense,
   useCallback,
@@ -108,41 +115,40 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type ClipboardEvent,
-  type DragEvent,
-  type KeyboardEvent,
-  type ReactNode,
 } from "react";
+import type { ClipboardEvent, DragEvent, KeyboardEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useAgent } from "./agent-store";
 import { AgentIntro, AgentMark } from "./AgentIntro";
 import { AgentVoicePlayer } from "./AgentVoicePlayer";
 import { Answer, CodeBlock, CopyText, InsertReply } from "./Answer";
-import {
-  isImageAttachment,
-  MAX_COPILOT_ATTACHMENTS,
-  PendingAttachmentTray,
-  TurnAttachments,
-  type PendingAttachment,
-} from "./AttachmentCards";
+import { isImageAttachment, MAX_COPILOT_ATTACHMENTS, PendingAttachmentTray, TurnAttachments } from "./AttachmentCards";
+import type { PendingAttachment } from "./AttachmentCards";
 import { capability, useAvailability, useOffered } from "./availability";
 import { ComposerMenu } from "./ComposerMenu";
-import { bindingName, matchesPage, pinPage, type Binding } from "./conversation-context";
+import { bindingName, matchesPage, pinPage } from "./conversation-context";
+import type { Binding } from "./conversation-context";
 import { DocCondense } from "./DocCondense";
-import { DocDraft, type OpenDoc } from "./DocDraft";
+import { DocDraft } from "./DocDraft";
+import type { OpenDoc } from "./DocDraft";
 import { DocProofread } from "./DocProofread";
 import { DocumentSources } from "./DocumentSources";
-import { DriveOrganizePanel, type OrganizeTarget } from "./DriveOrganizePanel";
-import { DrivePdfPanel, type SelectedPdf } from "./DrivePdfPanel";
+import { DriveOrganizePanel } from "./DriveOrganizePanel";
+import type { OrganizeTarget } from "./DriveOrganizePanel";
+import { DrivePdfPanel } from "./DrivePdfPanel";
+import type { SelectedPdf } from "./DrivePdfPanel";
 import { IllustrationDraft } from "./IllustrationDraft";
 import { ImageIsolate } from "./ImageIsolate";
 import { MailboxQuestion, routedMailbox } from "./MailboxQuestion";
 import { NoticeCard } from "./NoticeCard";
 import { OutputFile } from "./OutputFile";
-import { PresentationPlan, type OpenDeck } from "./PresentationPlan";
-import { selections, starterProjects, type PromptToken } from "./project-references";
+import { PresentationPlan } from "./PresentationPlan";
+import type { OpenDeck } from "./PresentationPlan";
+import { selections, starterProjects } from "./project-references";
+import type { PromptToken } from "./project-references";
 import { PromptField, usePromptDraft } from "./PromptDraft";
-import { SheetAiCell, SheetCanvas, SheetGenerate, SheetRevise, type OpenSheet } from "./SheetAiForms";
+import { SheetAiCell, SheetCanvas, SheetGenerate, SheetRevise } from "./SheetAiForms";
+import type { OpenSheet } from "./SheetAiForms";
 import { useSkills } from "./skill-store";
 import { SkillIcon } from "./SkillChip";
 import { PromptText, SkillMenu, UsedSkills, useSkillMention } from "./SkillMention";
@@ -150,17 +156,13 @@ import { SlideDraft } from "./SlideDraft";
 import { SlideNarration } from "./SlideNarration";
 import { attend, read, stopReading, useReading } from "./speech";
 import { SpokenDoc } from "./SpokenDoc";
-import { captureContext, conversationStore, running, type Part, type Turn } from "./store";
-import { proposalFor, type TidyProposal } from "./tidy";
+import { captureContext, conversationStore, running } from "./store";
+import type { Part, Turn } from "./store";
+import { proposalFor } from "./tidy";
+import type { TidyProposal } from "./tidy";
 import { TimeNote } from "./TimeNote";
-import {
-  saveSourceDraft,
-  sourceKey,
-  takeSourceDraft,
-  useSourceRefresh,
-  useTurnSources,
-  type SourceOption,
-} from "./turn-sources";
+import { saveSourceDraft, sourceKey, takeSourceDraft, useSourceRefresh, useTurnSources } from "./turn-sources";
+import type { SourceOption } from "./turn-sources";
 import { SelectedSources, SourceCitations } from "./TurnSources";
 
 /*
@@ -224,8 +226,10 @@ function selectionLabel(t: ReturnType<typeof useT>) {
 
 function ContextStatus({ text, sight }: { text: string; sight: ResolvedContext["sight"] | "none" }) {
   return (
-    <p className={`cp-context cp-context-${sight}`} role="status" data-sight={sight} title={text}>
-      <span>{text}</span>
+    <p className={`cp-context cp-context-${sight}`} data-sight={sight} title={text}>
+      <output>
+        <span>{text}</span>
+      </output>
     </p>
   );
 }
@@ -376,14 +380,13 @@ function ContextChip({ resolved }: ReturnType<typeof useActiveContext>) {
     return (
       <p
         className="cp-context cp-context-content"
-        role="status"
         data-sight={resolved.sight}
         data-admin-page={adminCtx?.page}
         data-admin-setting={adminCtx?.selectedSettingKey}
         data-admin-incident={adminCtx?.openIncidentId}
         data-admin-alert={adminCtx?.openAlertId}
       >
-        {label}
+        <output>{label}</output>
       </p>
     );
   }
@@ -554,40 +557,46 @@ function AdminReviewReceipt({ id }: { id: string }) {
     },
     refresh,
   );
-  useEffect(() => {
-    let live = true;
-    setState(undefined);
-    void callCapability<WorkspaceRequest>(requestOperations.get.id, { id }).then(
-      (result) => {
-        if (!live || scope !== sessionScope(currentSession())) return;
-        const principal = currentSession()?.principal;
-        if (
-          result.id !== id ||
-          result.workspace !== principal?.workspace?.id ||
-          result.asker.id !== principal.user.id ||
-          !adminReviewTarget(result)
-        ) {
-          setState("unavailable");
-          return;
-        }
-        setState(result.state);
-      },
-      () => {
-        if (live) setState("unavailable");
-      },
-    );
-    window.addEventListener("focus", refresh);
-    return () => {
-      live = false;
-      window.removeEventListener("focus", refresh);
-    };
-  }, [id, scope, revision, refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setState(undefined);
+        void callCapability<WorkspaceRequest>(requestOperations.get.id, { id }).then(
+          (result) => {
+            if (!live || scope !== sessionScope(currentSession())) return;
+            const principal = currentSession()?.principal;
+            if (
+              result.id !== id ||
+              result.workspace !== principal?.workspace?.id ||
+              result.asker.id !== principal.user.id ||
+              !adminReviewTarget(result)
+            ) {
+              setState("unavailable");
+              return;
+            }
+            setState(result.state);
+          },
+          () => {
+            if (live) setState("unavailable");
+          },
+        );
+        window.addEventListener("focus", refresh);
+        return () => {
+          live = false;
+          window.removeEventListener("focus", refresh);
+        };
+      }),
+    [id, scope, revision, refresh],
+  );
 
   return (
     <>
       {state && (
-        <p role="status">
-          {t(state === "unavailable" ? "copilot.adminControls.outcome.unavailable" : `copilot.handoff.${state}`)}
+        <p>
+          <output>
+            {t(state === "unavailable" ? "copilot.adminControls.outcome.unavailable" : `copilot.handoff.${state}`)}
+          </output>
         </p>
       )}
       {state !== "unavailable" && (
@@ -720,14 +729,18 @@ function AdminReview({ run, card }: { run: RunView; card: NonNullable<RunView["a
       </p>
       <div className="cp-text">{state === "preview" && card.forward ? card.forward.preview : run.answer}</div>
       {outcome && !status && (
-        <p role="status">
-          {t(outcome === "unavailable" ? "copilot.adminControls.outcome.unavailable" : `copilot.review.${outcome}`)}
+        <p>
+          <output>
+            {t(outcome === "unavailable" ? "copilot.adminControls.outcome.unavailable" : `copilot.review.${outcome}`)}
+          </output>
         </p>
       )}
       {request ? (
         <AdminReviewReceipt id={request} />
       ) : status ? (
-        <p role="status">{t(status)}</p>
+        <p>
+          <output>{t(status)}</output>
+        </p>
       ) : (
         <div className="cp-card-actions">
           <Button
@@ -793,8 +806,8 @@ function ReadAloud({ run, owner }: { run: RunView; owner: symbol }) {
       >
         {active ? <Stop size={20} filled aria-hidden="true" /> : <Volume2 size={20} aria-hidden="true" />}
       </button>
-      <span className="cp-read-status" role="status">
-        {status}
+      <span className="cp-read-status">
+        <output>{status}</output>
       </span>
     </p>
   );
@@ -1097,34 +1110,36 @@ function TurnView({
           </div>
         )}
       {applied && applied !== "saving" && (
-        <p role="status">
-          {t(
-            summary
-              ? applied === "done"
-                ? "copilot.doc.summarySaved"
-                : applied === "changed"
-                  ? "copilot.doc.summaryChanged"
-                  : "copilot.doc.summaryFailed"
-              : box
+        <p>
+          <output>
+            {t(
+              summary
                 ? applied === "done"
-                  ? placed === "below"
-                    ? "copilot.slide.textInsertedBelow"
-                    : "copilot.slide.textApplied"
+                  ? "copilot.doc.summarySaved"
                   : applied === "changed"
-                    ? "copilot.slide.selectionChanged"
-                    : "copilot.slide.textFailed"
-                : title
+                    ? "copilot.doc.summaryChanged"
+                    : "copilot.doc.summaryFailed"
+                : box
                   ? applied === "done"
-                    ? "copilot.slide.applied"
+                    ? placed === "below"
+                      ? "copilot.slide.textInsertedBelow"
+                      : "copilot.slide.textApplied"
                     : applied === "changed"
                       ? "copilot.slide.selectionChanged"
-                      : "copilot.slide.applyFailed"
-                  : applied === "done"
-                    ? "copilot.doc.applied"
-                    : applied === "changed"
-                      ? "copilot.doc.selectionChanged"
-                      : "copilot.doc.applyFailed",
-          )}
+                      : "copilot.slide.textFailed"
+                  : title
+                    ? applied === "done"
+                      ? "copilot.slide.applied"
+                      : applied === "changed"
+                        ? "copilot.slide.selectionChanged"
+                        : "copilot.slide.applyFailed"
+                    : applied === "done"
+                      ? "copilot.doc.applied"
+                      : applied === "changed"
+                        ? "copilot.doc.selectionChanged"
+                        : "copilot.doc.applyFailed",
+            )}
+          </output>
         </p>
       )}
       {run.state === "done" &&
@@ -1146,7 +1161,9 @@ function TurnView({
           </div>
         )}
       {draftResult && (
-        <p role="status">{t(draftResult === "used" ? "copilot.chat.insertedReply" : "copilot.chat.replyTooLong")}</p>
+        <p>
+          <output>{t(draftResult === "used" ? "copilot.chat.insertedReply" : "copilot.chat.replyTooLong")}</output>
+        </p>
       )}
     </>
   );
@@ -1155,16 +1172,16 @@ function TurnView({
       <TurnAttachments attachments={run.attachments} />
       <p className="cp-prompt" data-input={run.input ?? "text"}>
         {run.input === "voice" && (
-          <span className="cp-spoken" role="img" aria-label={t("copilot.spoken")} title={t("copilot.spoken")}>
-            <Mic size={16} aria-hidden="true" />
+          <span className="cp-spoken" title={t("copilot.spoken")}>
+            <Mic aria-label={t("copilot.spoken")} size={16} />
           </span>
         )}
         <PromptText run={run} />
       </p>
       {run.voiceMessage && <AgentVoicePlayer run={run} />}
       {working && target && run.target?.name && (
-        <p className="cp-target" role="status">
-          {t("copilot.workingOn", { name: run.target.name })}
+        <p className="cp-target">
+          <output>{t("copilot.workingOn", { name: run.target.name })}</output>
         </p>
       )}
       <TimeNote run={run} onChoose={(text) => say(text, "text")} />
@@ -1220,10 +1237,10 @@ function TurnView({
           </div>
         )}
         {working && !turn.parts.length && (
-          <p className="cp-thinking" role="status">
+          <output className="cp-thinking">
             <ProgressActivity size={18} className="cp-spin" />
             {t("copilot.thinking")}
-          </p>
+          </output>
         )}
         {preview && (
           <Card className="cp-notice-card cp-review">
@@ -1252,7 +1269,9 @@ function TurnView({
         </a>
       )}
       {turn.proofreading && run.state === "done" && !run.answer && (
-        <p role="status">{t("copilot.doc.noCorrections")}</p>
+        <p>
+          <output>{t("copilot.doc.noCorrections")}</output>
+        </p>
       )}
       <UsedSkills run={run} />
       <SourceCitations citations={run.sourceCitations} sources={sourceLabels} answer={run.answer} />
@@ -1520,7 +1539,7 @@ export function Conversation({
   );
   useSourceRefresh(hasSources ? store.checkedAnswers : undefined, showsNotice ? privateThread?.refresh : undefined);
   const { text: outgoing, refs } = prompt.serialized();
-  const [exitAfter, setExitAfter] = useState(store.exitedProject.current);
+  const [exitAfter, setExitAfter] = useState(store.exitedProject);
   const previousRun = conversation.turns.at(-1)?.run;
   const inherited =
     previousRun && exitAfter !== previousRun.id
@@ -1727,6 +1746,8 @@ export function Conversation({
   const [dictated, setDictated] = useState(false);
   const requests = usePendingAction();
   const submitting = !!requests.pending;
+  const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
+  const previewUrlsRef = useRef(new Set<string>());
   const previousGeneration = useRef(store.generation);
   useEffect(() => {
     if (!scope) return;
@@ -1734,9 +1755,10 @@ export function Conversation({
     // The account can resolve after an app has supplied a prompt or the person has started typing.
     if (draft) return;
     if (!saved) {
-      const pending = store.draft.current;
+      const pending = store.draft;
       if (pending?.scope === scope) {
         prompt.reset(pending.text, pending.tokens);
+        // oxlint-disable-next-line react/set-state-in-effect -- Consume the external draft once and restore its files before the persistence effect runs.
         setDictated(pending.dictated);
         setSelected(pending.selected.filter((s) => s.kind !== "project"));
         if (!privateThread && pending.attachments?.length) {
@@ -1841,15 +1863,17 @@ export function Conversation({
   const unavailable = Boolean(available) || (!going && driveSelection && !hasDriveDocuments(active.resolved));
   const blocked = unavailable || Boolean(conversation.pending);
   const uploads = appById("drive")?.draftUploads;
-  const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
+
   const attachmentsRef = useRef<PendingAttachment[]>(attachments);
-  attachmentsRef.current = attachments;
+  useLayoutEffect(() => {
+    attachmentsRef.current = attachments;
+  });
   const [attachmentNotice, setAttachmentNotice] = useState<string>();
   const [drivePickerOpen, setDrivePickerOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const dragDepth = useRef(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const previewUrlsRef = useRef(new Set<string>());
+
   const activeUploads = useRef(new Map<string, AbortController>());
 
   const revokePreview = (url?: string) => {
@@ -1970,11 +1994,11 @@ export function Conversation({
     if (!scope || privateThread || previousGeneration.current !== store.generation) return;
     // Never offer an in-flight question twice or silently drop a file it depends on.
     // Only the live conversation store keeps Files when the panel closes. Object URLs belong to the view.
-    store.draft.current =
+    store.saveDraft(
       !submitting &&
-      !attachments.some((item) => item.uploading) &&
-      !documents.length &&
-      (draft || limited || attachments.length)
+        !attachments.some((item) => item.uploading) &&
+        !documents.length &&
+        (draft || limited || attachments.length)
         ? {
             scope,
             text: draft,
@@ -1983,7 +2007,8 @@ export function Conversation({
             selected: turnSources.selected,
             attachments: attachments.map((item) => ({ ...item, localPreviewUrl: undefined })),
           }
-        : undefined;
+        : undefined,
+    );
   }, [
     store,
     scope,
@@ -3017,7 +3042,7 @@ export function Conversation({
               </div>
             )}
             {!blocked && !showLimited && !setupStore && starterSkills.length > 0 && (
-              <div className="cp-skill-starters" role="group" aria-label={t("copilot.skills.starterLabel")}>
+              <fieldset className="ow-group cp-skill-starters" aria-label={t("copilot.skills.starterLabel")}>
                 <span className="cp-skill-starters-label">{t("copilot.skills.starterLabel")}</span>
                 <div className="cp-skill-starters-row">
                   {starterSkills.map((skill) => (
@@ -3039,7 +3064,7 @@ export function Conversation({
                     </button>
                   ))}
                 </div>
-              </div>
+              </fieldset>
             )}
           </div>
         )}
@@ -3058,10 +3083,10 @@ export function Conversation({
           <article className="cp-turn" aria-busy="true">
             <TurnAttachments attachments={conversation.pending.attachments} />
             <p className="cp-prompt">{conversation.pending.prompt}</p>
-            <p className="cp-thinking" role="status">
+            <output className="cp-thinking">
               <ProgressActivity size={18} className="cp-spin" />
               {t("copilot.thinking")}
-            </p>
+            </output>
           </article>
         )}
         {conversation.turns.length > 0 &&
@@ -3119,7 +3144,7 @@ export function Conversation({
         </p>
       )}
       {attachmentNotice && (
-        <p className="cp-error" role="status">
+        <output className="cp-error">
           {attachmentNotice}
           <button
             type="button"
@@ -3129,22 +3154,24 @@ export function Conversation({
           >
             <X size={18} />
           </button>
-        </p>
+        </output>
       )}
       {tidying && (
-        <p className="cp-tidy" role="status">
-          {t("copilot.tidy.working")}
+        <p className="cp-tidy">
+          <output>{t("copilot.tidy.working")}</output>
         </p>
       )}
       {proposal && (
-        <div className="cp-tidy" role="group" aria-label={t("copilot.tidy.title")}>
-          <p className="cp-tidy-said" role="status">
-            {t("copilot.tidy.proposal")} <q>{proposal.said}</q>
+        <fieldset className="ow-group cp-tidy" aria-label={t("copilot.tidy.title")}>
+          <p className="cp-tidy-said">
+            <output>
+              {t("copilot.tidy.proposal")} <q>{proposal.said}</q>
+            </output>
           </p>
           <button type="button" className="cp-tidy-undo" onClick={undoTidy}>
             {t("copilot.tidy.undo")}
           </button>
-        </div>
+        </fieldset>
       )}
       {pageAction ?? (mailbox && !blocked && !going && <MailboxQuestion key={mailbox} mailbox={mailbox} />)}
       {currentDoc && !blocked && !going && (
@@ -3170,8 +3197,8 @@ export function Conversation({
         </Suspense>
       )}
       {offerSources && turnSources.catalog && !turnSources.ready && (
-        <p role="status" className="cp-source-status">
-          {t("copilot.source.reselect")}
+        <p className="cp-source-status">
+          <output>{t("copilot.source.reselect")}</output>
         </p>
       )}
       {/* The workspace's one picker (OD3): files Copilot may read, not protected ones, up to the turn's limit. */}
@@ -3208,8 +3235,10 @@ export function Conversation({
         )}
         {currentProject && (
           <div className="cp-project-scope">
-            <span role="status">
-              @<bdi>{currentProject.title}</bdi>
+            <span>
+              <output>
+                @<bdi>{currentProject.title}</bdi>
+              </output>
             </span>
             <button type="button" className="cp-link" onClick={() => setOutside(currentProject.id)}>
               {t("copilot.project.exit")}
@@ -3218,27 +3247,29 @@ export function Conversation({
         )}
         {!refs.length && inherited.length > 0 && (
           <div className="cp-project-scope">
-            <span role="status">
-              {previousRun?.state === "running" || previousRun?.state === "waiting"
-                ? t("copilot.project.checking")
-                : unavailableProject
-                  ? t("copilot.project.pickAgain")
-                  : t("copilot.project.inherit", {
-                      projects: inherited
-                        .map((p) => {
-                          const source = previousRun?.sourceCitations?.find(
-                            (c) => c.kind === "project" && c.projectId === p.projectId,
-                          );
-                          return source?.kind === "project" ? "@" + source.title : t("copilot.project.unavailable");
-                        })
-                        .join(" · "),
-                    })}
+            <span>
+              <output>
+                {previousRun?.state === "running" || previousRun?.state === "waiting"
+                  ? t("copilot.project.checking")
+                  : unavailableProject
+                    ? t("copilot.project.pickAgain")
+                    : t("copilot.project.inherit", {
+                        projects: inherited
+                          .map((p) => {
+                            const source = previousRun?.sourceCitations?.find(
+                              (c) => c.kind === "project" && c.projectId === p.projectId,
+                            );
+                            return source?.kind === "project" ? "@" + source.title : t("copilot.project.unavailable");
+                          })
+                          .join(" · "),
+                      })}
+              </output>
             </span>
             <button
               type="button"
               className="cp-link"
               onClick={() => {
-                store.exitedProject.current = previousRun?.id;
+                store.exitProject(previousRun?.id);
                 setExitAfter(previousRun?.id);
               }}
             >
@@ -3247,8 +3278,8 @@ export function Conversation({
           </div>
         )}
         {!showLimited && ((previousRun && exitAfter === previousRun.id) || leftProject) && (
-          <div className="cp-project-scope" role="status">
-            {t("copilot.project.workspace")}
+          <div className="cp-project-scope">
+            <output>{t("copilot.project.workspace")}</output>
           </div>
         )}
         {tools &&
@@ -3410,8 +3441,8 @@ export function Conversation({
         </form>
         <div className="cp-notice">
           {searchOnly && !projects.length ? (
-            <p className="cp-context" role="status" data-sight="content">
-              {t(tokens.length ? "copilot.source.skipSkills" : "copilot.source.only")}
+            <p className="cp-context" data-sight="content">
+              <output>{t(tokens.length ? "copilot.source.skipSkills" : "copilot.source.only")}</output>
             </p>
           ) : (
             <p>{t("copilot.notice")}</p>

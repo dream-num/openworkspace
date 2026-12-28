@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { attendance, dragRange, eventSlot, openings, personLanes, selection, type Lane } from "./availability.ts";
+import { attendance, dragRange, eventSlot, openings, personLanes, selection } from "./availability.ts";
+import type { Lane } from "./availability.ts";
 
 test("busy counts cover offscreen people once each and keep unavailable calendars unknown", () => {
   const lanes: Lane[] = Array.from({ length: 105 }, (_, i) => ({ id: String(i), blocks: [] }));

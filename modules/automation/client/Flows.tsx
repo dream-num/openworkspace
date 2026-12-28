@@ -1,5 +1,6 @@
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
-import { appById, turnedOff, type AppPageProps } from "@open-workspace/client-core/apps";
+import { appById, turnedOff } from "@open-workspace/client-core/apps";
+import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { PageSurface, SurfaceSidebar } from "@open-workspace/client-core/frames/PageSurface";
 import { useT } from "@open-workspace/client-core/i18n";
 import { currentPack, useSidebarHeaderAction } from "@open-workspace/client-core/interface";
@@ -236,9 +237,12 @@ export default function Flows({ app, route }: AppPageProps) {
               {place === "connections" ? (
                 <StudioConnections tab={id} />
               ) : Content ? (
+                // oxlint-disable-next-line react/static-components -- The installed app manifest supplies the existing embedded page component.
                 <Content base={`/flows/${place}`} route={route} />
               ) : (
-                <p role="status">{t("flows.nav.unavailable")}</p>
+                <p>
+                  <output>{t("flows.nav.unavailable")}</output>
+                </p>
               )}
             </Suspense>
           ) : library ? (

@@ -3,7 +3,8 @@ import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import type { NotificationView } from "@open-workspace/core/notification";
 import { useEffect, useState } from "react";
-import { todosApi, type Todo } from "./todos";
+import { todosApi } from "./todos";
+import type { Todo } from "./todos";
 
 export default function TaskActions({ entry, onRead }: { entry: NotificationView; onRead(): void }) {
   const t = useT();

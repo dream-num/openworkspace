@@ -1,12 +1,16 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Phone, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { publicNumber } from "@open-workspace/core/phone";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { connectPhone, previewPhone, usePhone, type PhoneRecord, type Preview } from "./call/phone";
+import { useEffect, useRef, useState } from "react";
+import type { KeyboardEvent } from "react";
+import { connectPhone, previewPhone, usePhone } from "./call/phone";
+import type { PhoneRecord, Preview } from "./call/phone";
 import { Avatar } from "./common";
-import { ActiveCall, duration, IncomingCall, type Member } from "./PhoneCall";
+import { ActiveCall, duration, IncomingCall } from "./PhoneCall";
+import type { Member } from "./PhoneCall";
 import { Backspace, Keypad } from "./PhoneKeypad";
 
 export function usePhoneHistory() {
@@ -201,36 +205,47 @@ function Dialer({ failure, query, setQuery, members, selected, pad, closePad, li
       if (contact.number !== digits && !matches.some((m) => m.number === contact.number)) matches.push(contact);
     }
   }
-  useEffect(() => {
-    let active = true;
-    setPreview(undefined);
-    setRefused(false);
-    if (!numeric || local?.inactive || selected || !ready || call || digits.length < (digits.startsWith("+") ? 8 : 3))
-      return;
-    const request = () => {
-      void previewPhone(digits, outgoing || undefined).then(
-        (v) => {
-          if (active) {
-            setPreview(v);
-            setRefused(false);
-          }
-        },
-        () => {
-          if (active) {
-            setPreview(undefined);
-            setRefused(true);
-          }
-        },
-      );
-    };
-    const wait = setTimeout(request, 240);
-    const renewal = setInterval(request, 50000);
-    return () => {
-      active = false;
-      clearTimeout(wait);
-      clearInterval(renewal);
-    };
-  }, [digits, outgoing, numeric, local?.inactive, local?.user, selected, ready, call, revision, updated]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setPreview(undefined);
+        setRefused(false);
+        if (
+          !numeric ||
+          local?.inactive ||
+          selected ||
+          !ready ||
+          call ||
+          digits.length < (digits.startsWith("+") ? 8 : 3)
+        )
+          return;
+        const request = () => {
+          void previewPhone(digits, outgoing || undefined).then(
+            (v) => {
+              if (active) {
+                setPreview(v);
+                setRefused(false);
+              }
+            },
+            () => {
+              if (active) {
+                setPreview(undefined);
+                setRefused(true);
+              }
+            },
+          );
+        };
+        const wait = setTimeout(request, 240);
+        const renewal = setInterval(request, 50000);
+        return () => {
+          active = false;
+          clearTimeout(wait);
+          clearInterval(renewal);
+        };
+      }),
+    [digits, outgoing, numeric, local?.inactive, local?.user, selected, ready, call, revision, updated],
+  );
   useEffect(() => {
     if (pad) input.current?.focus({ preventScroll: true });
   }, [pad]);
@@ -393,6 +408,7 @@ function Dialer({ failure, query, setQuery, members, selected, pad, closePad, li
       </>
     );
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- The dial pad shares digit and paste handling across the input and its keys.
     <div
       className="mp-dial"
       onKeyDown={onKey}

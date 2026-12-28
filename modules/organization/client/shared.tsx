@@ -8,9 +8,12 @@ import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import type { AdminPrivilegeId } from "@open-workspace/core/admin-privileges";
-import { isPrebuiltAdminRoleId, type AdminPrivilegeDefinition } from "@open-workspace/core/admin-roles";
-import { administers, type Member, type WorkspaceRole } from "@open-workspace/core/organization";
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { isPrebuiltAdminRoleId } from "@open-workspace/core/admin-roles";
+import type { AdminPrivilegeDefinition } from "@open-workspace/core/admin-roles";
+import { administers } from "@open-workspace/core/organization";
+import type { Member, WorkspaceRole } from "@open-workspace/core/organization";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import "./organization.css";
 
 export { capability };
@@ -123,7 +126,7 @@ export function MemberChecklist({
         </div>
       )}
       <div className="og-dept-checklist og-heads-list" key={filter}>
-        {!visible.length && <span role="status">{t("organization.groups.noMatchingMembers")}</span>}
+        {!visible.length && <output>{t("organization.groups.noMatchingMembers")}</output>}
         {visible.slice(0, limit).map((member) => (
           <div key={member.userId} className="og-check">
             <Checkbox

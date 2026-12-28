@@ -4,7 +4,8 @@ import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { Modal } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
 import { useId, useMemo, useState } from "react";
-import { monthLanes, onProjectDay, type ProjectMonthGrid } from "./project-month";
+import { monthLanes, onProjectDay } from "./project-month";
+import type { ProjectMonthGrid } from "./project-month";
 import type { ProjectItem } from "./project-sources";
 import "./project-month.css";
 

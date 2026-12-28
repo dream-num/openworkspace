@@ -28,7 +28,6 @@ import {
   Percent,
   Pi,
   Printer,
-  RemoveFormatting,
   Rotate90Ccw,
   Rotate90Cw,
   RotateCw,
@@ -99,8 +98,8 @@ import {
   watermarkMenu,
   zoomMenu,
   zoomTool,
-  type CommandRef,
 } from "./shared";
+import type { CommandRef } from "./shared";
 import type { SheetSession } from "./sheet";
 import { checkboxValidationRule, defaultDropdownValidationRule } from "./sheet-validation";
 import { sheetBorders } from "./SheetBorders";

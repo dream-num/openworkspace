@@ -1,21 +1,22 @@
-import {
-  FLOW_SCHEDULE_METADATA,
-  type FlowDocument,
-  type FlowFinding,
-  type FlowFunction,
-  type FlowSchedule,
-  type FlowScheduleSettings,
-  type FlowStarter,
-  type FlowTask,
+import { FLOW_SCHEDULE_METADATA } from "@open-workspace/automation-contracts";
+import type {
+  FlowDocument,
+  FlowFinding,
+  FlowFunction,
+  FlowSchedule,
+  FlowScheduleSettings,
+  FlowStarter,
+  FlowTask,
 } from "@open-workspace/automation-contracts";
 import {
   isQueuedOfficeTool,
   sheetFields,
   withDriveValue,
   withFields,
-  type StepInput,
 } from "@open-workspace/automation-contracts/action-inputs";
-import { withCalendarOffset, type CalendarOffset } from "@open-workspace/automation-contracts/calendar";
+import type { StepInput } from "@open-workspace/automation-contracts/action-inputs";
+import { withCalendarOffset } from "@open-workspace/automation-contracts/calendar";
+import type { CalendarOffset } from "@open-workspace/automation-contracts/calendar";
 import {
   chatMessageCreated,
   chatStarter,
@@ -30,8 +31,8 @@ import {
   DATA_NODE_READ_STEP,
   DATA_NODE_WRITE_STEP,
   DATA_SYNC_STEP,
-  type DataConnectionView,
 } from "@open-workspace/automation-contracts/data-sync";
+import type { DataConnectionView } from "@open-workspace/automation-contracts/data-sync";
 import { decisionSteps, durationParts, waitUntilStep } from "@open-workspace/automation-contracts/durable";
 import {
   expressionBody,
@@ -41,8 +42,8 @@ import {
   piecesOf,
   valueOf,
   writePath,
-  type Piece,
 } from "@open-workspace/automation-contracts/expression";
+import type { Piece } from "@open-workspace/automation-contracts/expression";
 import {
   INCOMING_WEBHOOK_STARTER_KEY,
   startsOnIncomingWebhook,
@@ -53,12 +54,8 @@ import {
   startsOnAgent,
   watchedFilters,
 } from "@open-workspace/automation-contracts/judgment";
-import {
-  isSheetRangeEvent,
-  sheetWatch,
-  withSheetWatch,
-  type SheetWatch,
-} from "@open-workspace/automation-contracts/sheet-ranges";
+import { isSheetRangeEvent, sheetWatch, withSheetWatch } from "@open-workspace/automation-contracts/sheet-ranges";
+import type { SheetWatch } from "@open-workspace/automation-contracts/sheet-ranges";
 import { TABLE_RECORD_ADDED } from "@open-workspace/automation-contracts/tables";
 import {
   addPath,
@@ -72,11 +69,8 @@ import {
   taskAt,
   unfinishedCondition,
   withListFilter,
-  type FlowNode,
-  type ListFilter,
-  type Slot,
-  type Variable,
 } from "@open-workspace/automation-contracts/tree";
+import type { FlowNode, ListFilter, Slot, Variable } from "@open-workspace/automation-contracts/tree";
 import { useSession } from "@open-workspace/client-core/account";
 import { kindById } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -92,10 +86,12 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
 import { ownMentionReceived } from "@open-workspace/core/chat-platform-installations";
 import { isFolderItemEvent } from "@open-workspace/core/files";
-import { FALLBACK_LANGUAGE, type DstPolicy } from "@open-workspace/core/localization";
+import { FALLBACK_LANGUAGE } from "@open-workspace/core/localization";
+import type { DstPolicy } from "@open-workspace/core/localization";
 import { officeJobCapabilities } from "@open-workspace/core/office-jobs";
 import { chatFlowSend, chatFlowSource } from "@open-workspace/core/recipient";
-import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { NewFlowConnection } from "./AdminConnections";
 import { api, sharedSqlTargets, useAutomationAdminPrivileges, useLoaded } from "./api";
 import { CapabilityPicker, Filter } from "./CapabilityPicker";
@@ -109,10 +105,8 @@ import {
   readCondition,
   readRules,
   writeCondition,
-  type Condition,
-  type Operator,
-  type RuleGroup,
 } from "./conditions";
+import type { Condition, Operator, RuleGroup } from "./conditions";
 import { AddPersonalDataConnectionDialog, FlowAccounts } from "./Connections";
 import { driveAttachments, driveLabel, driveTarget } from "./drive-fields";
 import { DriveField } from "./DriveField";
@@ -128,8 +122,8 @@ import {
   inputLabel,
   inputOption,
   inputText,
-  type InputSchema as Schema,
 } from "./labels";
+import type { InputSchema as Schema } from "./labels";
 import { SheetFields } from "./SheetFields";
 import { SkillChoice } from "./SkillChoice";
 import { Chip, typesOf, VariablePicker, variablesForSlot } from "./Variables";
@@ -139,8 +133,6 @@ import { Chip, typesOf, VariablePicker, variablesForSlot } from "./Variables";
  * steps gave is picked as a chip of the right type; the conditions of a Check if; what a loop goes through; the
  * starter. Every change is a change of the definition, saved as a draft and checked again.
  */
-
-type T = ReturnType<typeof useT>;
 
 /** Text with chips in it. A value that is a computation is shown as the expression it is. */
 function PiecesInput({
@@ -381,7 +373,7 @@ function Field({
   ) {
     control = (
       <>
-        <div className="fl-multi-choice" role="group" aria-label={name}>
+        <fieldset className="ow-group fl-multi-choice" aria-label={name}>
           {itemChoices.map((option) => (
             <label key={String(option)} className="fl-check">
               <input
@@ -397,7 +389,7 @@ function Field({
               {inputOption(path, option, t)}
             </label>
           ))}
-        </div>
+        </fieldset>
         {picker}
       </>
     );
@@ -606,9 +598,9 @@ function ConnectionTest({
         )}
       </button>
       {state === "ready" && (
-        <span className="fl-field-hint" role="status">
+        <output className="fl-field-hint">
           {t(accessOnly ? "flows.hub.allowed" : read ? "flows.hub.readOK" : "flows.hub.success")}
-        </span>
+        </output>
       )}
       {state === "failed" && (
         <span className="fl-field-problem" role="alert">
@@ -694,8 +686,8 @@ function ConnectionChoice({
           />
         )}
         {notGranted && (
-          <p role="status" className="fl-field-hint">
-            {t("flows.hub.notGranted")}
+          <p className="fl-field-hint">
+            <output>{t("flows.hub.notGranted")}</output>
           </p>
         )}
         {usable.value && !usable.value.length && <p className="fl-field-hint">{t("flows.panel.noConnections")}</p>}
@@ -1230,7 +1222,7 @@ function ConditionGroup({
   const { parts, rows, join, always } = rules;
   const update = (next: string[]) => onChange(joinRules(next, join));
   return (
-    <div className={depth === 1 ? "fl-object" : "fl-rule-group"} role="group" aria-label={label}>
+    <fieldset className={"ow-group " + (depth === 1 ? "fl-object" : "fl-rule-group")} aria-label={label}>
       {depth > 1 && (
         <div className="fl-rule-head">
           <span>{label}</span>
@@ -1244,7 +1236,7 @@ function ConditionGroup({
       )}
       {always && <p className="fl-field-hint">{t("flows.condition.always")}</p>}
       {rows.length > 1 && (
-        <div className="fl-category-filter" role="group" aria-label={t("flows.condition.combine")}>
+        <fieldset className="ow-group fl-category-filter" aria-label={t("flows.condition.combine")}>
           {(["and", "or"] as const).map((mode) => (
             <button
               type="button"
@@ -1255,7 +1247,7 @@ function ConditionGroup({
               {t(mode === "and" ? "flows.condition.all" : "flows.condition.any")}
             </button>
           ))}
-        </div>
+        </fieldset>
       )}
       {rows.map((condition, index) => {
         const replace = (body: string) => update(parts.map((part, i) => (index === i ? body : part)));
@@ -1364,7 +1356,7 @@ function ConditionGroup({
           )}
         </div>
       )}
-    </div>
+    </fieldset>
   );
 }
 
@@ -1439,7 +1431,9 @@ function FilterFields({
           </label>
           <datalist id={id}>
             {Object.keys(fields).map((key) => (
-              <option key={key} value={key} />
+              <option key={key} value={key}>
+                {key}
+              </option>
             ))}
           </datalist>
           <label className="fl-field">
@@ -3721,8 +3715,10 @@ function ScheduleStarterFields({
         </SelectControl>
       </div>
       {activeSchedule?.next && (
-        <p className="fl-schedule-next" role="status">
-          {t("flows.schedule.nextActive", { local: activeSchedule.next.occurrence, zone: activeSchedule.timeZone })}
+        <p className="fl-schedule-next">
+          <output>
+            {t("flows.schedule.nextActive", { local: activeSchedule.next.occurrence, zone: activeSchedule.timeZone })}
+          </output>
         </p>
       )}
       {isCron && preview.value && preview.value.occurrences.length > 0 && (

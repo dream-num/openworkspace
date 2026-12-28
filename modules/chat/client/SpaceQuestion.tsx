@@ -2,6 +2,7 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { PassageLinks } from "@open-workspace/client-core/knowledge";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { AgentFace } from "@open-workspace/core/agent-face";
@@ -92,7 +93,7 @@ export function SpaceQuestion({
             required
             maxLength={4096}
             disabled={busy}
-            autoFocus
+            ref={focusOnMount}
             onChange={(event) => {
               setQuestion(event.target.value);
               setSources(undefined);
@@ -118,7 +119,9 @@ export function SpaceQuestion({
           (sources.length ? (
             <PassageLinks passages={sources} name={name} />
           ) : (
-            <p role="status">{t("workspace.search.empty")}</p>
+            <p>
+              <output>{t("workspace.search.empty")}</output>
+            </p>
           ))}
         <div className="dialog-actions">
           <button type="button" className="text-button" onClick={close}>

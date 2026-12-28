@@ -64,9 +64,10 @@ import {
   watermarkMenu,
   zoomMenu,
   zoomTool,
-  type CommandRef,
 } from "./shared";
-import { SlidePageLayoutTypeEnum, type PageEdge, type SlideSession, type TextFormat } from "./slide";
+import type { CommandRef } from "./shared";
+import { SlidePageLayoutTypeEnum } from "./slide";
+import type { PageEdge, SlideSession, TextFormat } from "./slide";
 import { smartArtDesignEntry } from "./SlideSmartArtMenu";
 import { smartArtEntry } from "./SmartArtGallery";
 import { TableGridPicker } from "./TableGridPicker";

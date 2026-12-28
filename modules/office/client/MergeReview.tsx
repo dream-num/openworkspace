@@ -6,14 +6,13 @@ import { useFormFactor } from "@open-workspace/client-core/form-factor";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { memberPicture } from "@open-workspace/core/member-portraits";
-import {
-  officeReviewCapabilities as ids,
-  type DocumentWorktree,
-  type WorktreePreview,
-} from "@open-workspace/core/office-review";
-import { pendingChangeCapabilities as pcIds, type PendingChangeView } from "@open-workspace/core/pending-changes";
+import { officeReviewCapabilities as ids } from "@open-workspace/core/office-review";
+import type { DocumentWorktree, WorktreePreview } from "@open-workspace/core/office-review";
+import { pendingChangeCapabilities as pcIds } from "@open-workspace/core/pending-changes";
+import type { PendingChangeView } from "@open-workspace/core/pending-changes";
 import { lazy, Suspense, useEffect, useId, useMemo, useState } from "react";
 import { buildSelectiveSnapshot, canSelectDraftChanges, comparisonOf } from "./compare";
 import type { HistoricalSnapshotPayload } from "./historical-snapshot";
@@ -77,70 +76,74 @@ export function MergeReview({
     void callCapability(pcIds.markOpened, { id: pendingChange.id }).catch(() => undefined);
   }, [pendingChange?.id, phase.at]);
 
-  useEffect(() => {
-    if (!user || !editor) return;
-    let alive = true;
-    let shown: EditorSession | undefined;
-    // Each evaluation owns an SDK React root. A retry must never clear another root's children.
-    const container = document.createElement("div");
-    container.style.cssText = "position:absolute;inset:0";
-    editor.appendChild(container);
-    setComparing(false);
-    setPhase({ at: "loading" });
-    (async () => {
-      const preview = await callCapability<WorktreePreview>(ids.preview, { id: file.id, worktree: worktree.id });
-      if (!alive) return;
-      setRevision(preview.revision);
-      if (preview.status === "merged") return setPhase({ at: "merged" });
-      if (preview.status === "conflict") return setPhase({ at: "conflict", message: preview.message ?? "" });
-      const { showMerge } = await import("./merge-preview");
-      const result: MergeShown = await showMerge(container, file, worktree.id, {
-        locale,
-        formFactor: form,
-        collaboration: {
-          user: {
-            id: user.id,
-            name: user.name,
-            avatar: memberPicture(user.id, user.picture, session?.defaultAvatarStyle),
-          },
-        },
-      });
-      if (result.status !== "shown") {
-        if (alive)
-          setPhase(result.status === "merged" ? { at: "merged" } : { at: "conflict", message: result.message });
-        return;
-      }
-      shown = result.session;
-      if (!alive) return shown.dispose();
-      const compare = comparisonOf(file.kind as OfficeKind);
-      // Compare against the revision used by the merge guard, even if the file has moved since.
-      const before = await callCapability<HistoricalSnapshotPayload>("office.version.snapshot", {
-        id: file.id,
-        nativeRevision: preview.revision,
-      }).catch(() => undefined);
-      if (!alive) return;
-      const beforeSnapshot =
-        before?.fileId === file.id && before.kind === file.kind && before.nativeRevision === preview.revision
-          ? before.snapshot
-          : undefined;
-      const afterSnapshot = beforeSnapshot && shown.save();
-      const snapshots = { theirs: beforeSnapshot, mine: afterSnapshot };
-      setRejectedPlaces([]);
-      const differences =
-        compare && beforeSnapshot && afterSnapshot ? compare(beforeSnapshot, afterSnapshot, SHOWN + 1) : undefined;
-      if (alive) {
-        setPhase({ at: "shown", behind: result.behind, snapshots, ...(differences ? { differences } : {}) });
-        if (compareOnOpen && beforeSnapshot && afterSnapshot) setComparing(true);
-      }
-    })().catch((cause: unknown) => {
-      if (alive) setError(cause instanceof Error ? cause.message : String(cause));
-    });
-    return () => {
-      alive = false;
-      container.remove();
-      if (shown) setTimeout(() => shown?.dispose(), 0);
-    };
-  }, [editor, file, worktree.id, user?.id, round, compareOnOpen]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!user || !editor) return;
+        let alive = true;
+        let shown: EditorSession | undefined;
+        // Each evaluation owns an SDK React root. A retry must never clear another root's children.
+        const container = document.createElement("div");
+        container.style.cssText = "position:absolute;inset:0";
+        editor.appendChild(container);
+        setComparing(false);
+        setPhase({ at: "loading" });
+        (async () => {
+          const preview = await callCapability<WorktreePreview>(ids.preview, { id: file.id, worktree: worktree.id });
+          if (!alive) return;
+          setRevision(preview.revision);
+          if (preview.status === "merged") return setPhase({ at: "merged" });
+          if (preview.status === "conflict") return setPhase({ at: "conflict", message: preview.message ?? "" });
+          const { showMerge } = await import("./merge-preview");
+          const result: MergeShown = await showMerge(container, file, worktree.id, {
+            locale,
+            formFactor: form,
+            collaboration: {
+              user: {
+                id: user.id,
+                name: user.name,
+                avatar: memberPicture(user.id, user.picture, session?.defaultAvatarStyle),
+              },
+            },
+          });
+          if (result.status !== "shown") {
+            if (alive)
+              setPhase(result.status === "merged" ? { at: "merged" } : { at: "conflict", message: result.message });
+            return;
+          }
+          shown = result.session;
+          if (!alive) return shown.dispose();
+          const compare = comparisonOf(file.kind as OfficeKind);
+          // Compare against the revision used by the merge guard, even if the file has moved since.
+          const before = await callCapability<HistoricalSnapshotPayload>("office.version.snapshot", {
+            id: file.id,
+            nativeRevision: preview.revision,
+          }).catch(() => undefined);
+          if (!alive) return;
+          const beforeSnapshot =
+            before?.fileId === file.id && before.kind === file.kind && before.nativeRevision === preview.revision
+              ? before.snapshot
+              : undefined;
+          const afterSnapshot = beforeSnapshot && shown.save();
+          const snapshots = { theirs: beforeSnapshot, mine: afterSnapshot };
+          setRejectedPlaces([]);
+          const differences =
+            compare && beforeSnapshot && afterSnapshot ? compare(beforeSnapshot, afterSnapshot, SHOWN + 1) : undefined;
+          if (alive) {
+            setPhase({ at: "shown", behind: result.behind, snapshots, ...(differences ? { differences } : {}) });
+            if (compareOnOpen && beforeSnapshot && afterSnapshot) setComparing(true);
+          }
+        })().catch((cause: unknown) => {
+          if (alive) setError(cause instanceof Error ? cause.message : String(cause));
+        });
+        return () => {
+          alive = false;
+          container.remove();
+          if (shown) setTimeout(() => shown?.dispose(), 0);
+        };
+      }),
+    [editor, file, worktree.id, user?.id, round, compareOnOpen],
+  );
 
   async function answer(work: () => Promise<unknown>) {
     if (busy) return;
@@ -253,19 +256,21 @@ export function MergeReview({
           )}
           {phase.at === "loading" && !error && <LoadingBar label={t("office.review.reviewLoading")} />}
           {phase.at === "shown" && (
-            <p className="office-review-status" role="status">
-              {t(phase.behind ? "office.review.reviewBehind" : "office.review.reviewFits")}
+            <p className="office-review-status">
+              <output>{t(phase.behind ? "office.review.reviewBehind" : "office.review.reviewFits")}</output>
             </p>
           )}
           {phase.at === "conflict" && (
-            <p className="office-review-status office-review-status-warn" role="status">
-              {t("office.review.reviewConflict")}
-              {phase.message ? ` (${phase.message})` : ""}
+            <p className="office-review-status office-review-status-warn">
+              <output>
+                {t("office.review.reviewConflict")}
+                {phase.message ? ` (${phase.message})` : ""}
+              </output>
             </p>
           )}
           {phase.at === "merged" && (
-            <p className="office-review-status" role="status">
-              {t("office.review.reviewMerged")}
+            <p className="office-review-status">
+              <output>{t("office.review.reviewMerged")}</output>
             </p>
           )}
           <h3 id={`${id}-changes`}>{t("office.review.reviewChanges")}</h3>

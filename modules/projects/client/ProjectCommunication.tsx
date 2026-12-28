@@ -16,9 +16,11 @@ import {
 } from "@open-workspace/client-core/ui/icons";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { anchorQuoteOf } from "@open-workspace/core/anchors";
-import { projectCommunicationHref, type GoalBinding, type ProjectRecord } from "@open-workspace/core/projects";
+import { projectCommunicationHref } from "@open-workspace/core/projects";
+import type { GoalBinding, ProjectRecord } from "@open-workspace/core/projects";
 import { useState } from "react";
-import { projectRetention, type ProjectRow } from "./project-sources";
+import { projectRetention } from "./project-sources";
+import type { ProjectRow } from "./project-sources";
 import { TaskDiscussion } from "./TaskDiscussion";
 import "./project-communication.css";
 

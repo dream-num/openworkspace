@@ -1,7 +1,8 @@
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { useEffect, useState } from "react";
-import { formsApi, type FormListItem } from "./api";
+import { formsApi } from "./api";
+import type { FormListItem } from "./api";
 
 export function useFormList() {
   const scope = sessionScope(useSession());

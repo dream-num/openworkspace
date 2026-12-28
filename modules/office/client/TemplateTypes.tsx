@@ -9,14 +9,13 @@ import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Archive, Layers, Pencil, Plus, RotateCcw, X } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  defaultCategoryPosition,
-  STARTER_KINDS,
-  type HiddenStarter,
-  type LibraryManagement,
-  type LibraryType,
-  type OrgTemplateSummary,
-  type StarterKind,
+import { defaultCategoryPosition, STARTER_KINDS } from "@open-workspace/core/document-management";
+import type {
+  HiddenStarter,
+  LibraryManagement,
+  LibraryType,
+  OrgTemplateSummary,
+  StarterKind,
 } from "@open-workspace/core/document-management";
 import { useState } from "react";
 import { CategoryEditor } from "./CategoryEditor";
@@ -216,12 +215,12 @@ function CategoryBrowser({
         {t("office.admin.library.newCategory")}
       </Button>
       {notice && (
-        <p className="ad-message" role="status">
-          {notice}
+        <p className="ad-message">
+          <output>{notice}</output>
         </p>
       )}
       <div className="odm-browser">
-        <div className="odm-rail" role="group" aria-label={t("office.admin.library.manage")}>
+        <fieldset className="odm-rail ow-group" aria-label={t("office.admin.library.manage")}>
           <h2>{t("office.admin.library.manage")}</h2>
           {rows.map(({ category, count }) => (
             <button
@@ -237,7 +236,7 @@ function CategoryBrowser({
               {category.type?.archived ? <small>{t("office.admin.library.retired")}</small> : <span>{count}</span>}
             </button>
           ))}
-        </div>
+        </fieldset>
         {current && (
           <div className="odm-collection">
             <div className="odm-collection-head">

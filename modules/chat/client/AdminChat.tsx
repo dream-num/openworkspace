@@ -5,6 +5,7 @@ import { formatWhen } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -191,7 +192,7 @@ export default function AdminChat({ panel }: { panel?: string }) {
       );
     if (needsRooms && !conversations) void readConversations();
   }, [readConversations, needsRooms, panel, conversations]);
-  useEffect(load, [load]);
+  useEffect(() => scheduleLoad(load), [load]);
   const act = (work: Promise<unknown>) =>
     void work.then(
       () => readConversations(),
@@ -285,7 +286,7 @@ export default function AdminChat({ panel }: { panel?: string }) {
                     <th>{t("chat.adminKind")}</th>
                     <th>{t("chat.adminMembers")}</th>
                     <th>{t("chat.adminActivity")}</th>
-                    <th />
+                    <th aria-label={t("chat.moreMessageActions")} />
                   </tr>
                 </thead>
                 <tbody>

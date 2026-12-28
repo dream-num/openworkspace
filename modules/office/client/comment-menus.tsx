@@ -9,7 +9,8 @@ import { Popover } from "@open-workspace/client-core/shell";
 import { EllipsisVertical } from "@open-workspace/client-core/ui/icons";
 import { memo, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { createRoot, type Root } from "react-dom/client";
+import { createRoot } from "react-dom/client";
+import type { Root } from "react-dom/client";
 import { buildOfficeCommentEvidenceTarget } from "./evidence-anchor";
 import type { EditorSession } from "./session";
 

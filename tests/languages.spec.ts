@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { preferences, resetOrganizationLanguage, resetPreferences, setLanguage } from "./support/localization";
 import { startEmpty } from "./support/workspace";
 
@@ -197,7 +198,7 @@ test("shows Drive, the app homes and every editor in Chinese with no text missin
   ]) {
     await page.goto(address);
     await expect(page.locator(".ad-main h1")).toBeVisible();
-    await expect(page.locator(".ad-main :is([role=status], .ow-loading-bar)")).toHaveCount(0);
+    await expect(page.locator(".ad-main :is([role=status], output, .ow-loading-bar)")).toHaveCount(0);
     if (address === "/#/admin/p/console.apps") {
       const running = page.locator(".ad-table tbody tr").filter({ has: page.locator(".ad-status.running") });
       const names = (await running.locator("td:first-child").allInnerTexts()).map((text) => text.split("\n")[0]);

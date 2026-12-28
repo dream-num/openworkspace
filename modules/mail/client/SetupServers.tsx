@@ -5,15 +5,13 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import {
-  hostAllowed,
-  mailImapServersKey,
-  type MailConnectOption,
-  type MailServerPreset,
-} from "@open-workspace/mail-contracts";
-import { useEffect, useState, type ReactNode } from "react";
+import { hostAllowed, mailImapServersKey } from "@open-workspace/mail-contracts";
+import type { MailConnectOption, MailServerPreset } from "@open-workspace/mail-contracts";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { mailApi } from "./api";
-import { workMailProvider, type workMailProviders } from "./provider-brands";
+import { workMailProvider } from "./provider-brands";
+import type { workMailProviders } from "./provider-brands";
 
 /** The same public defaults go to everyone. Permission to use the servers remains a separate decision. */
 export function SetupServers({
@@ -184,7 +182,7 @@ export function SetupServers({
               </p>
             );
           return (
-            <div className="ml-setup-pair" role="group" key={key} aria-label={label}>
+            <fieldset className="ml-setup-pair ow-group" key={key} aria-label={label}>
               <label className="ad-field">
                 {label} · {t("mail.add.port")}
                 <TextField
@@ -214,7 +212,7 @@ export function SetupServers({
                   <option value="starttls">{t("mail.add.starttls")}</option>
                 </SelectControl>
               </label>
-            </div>
+            </fieldset>
           );
         })}
         {children}
@@ -252,7 +250,11 @@ export function SetupServers({
           {error}
         </p>
       )}
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <p>
+          <output>{notice}</output>
+        </p>
+      )}
     </form>
   );
 }

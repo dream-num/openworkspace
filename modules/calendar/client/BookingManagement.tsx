@@ -5,8 +5,10 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Modal } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Check, Users, Video, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { bookingSummary, bookingZone } from "./format";
 
 function AppointmentCard({
@@ -96,19 +98,23 @@ export function BookingManagement({
   const [saving, save] = useState(false);
   const keep = useRef<HTMLButtonElement>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    setError(undefined);
-    void request("get", reference, controller.signal).then(
-      (result) => {
-        if (!controller.signal.aborted) setBooking(result);
-      },
-      (reason) => {
-        if (!controller.signal.aborted) setError(Number(reason) || 503);
-      },
-    );
-    return () => controller.abort();
-  }, [reference, request, attempt]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        setError(undefined);
+        void request("get", reference, controller.signal).then(
+          (result) => {
+            if (!controller.signal.aborted) setBooking(result);
+          },
+          (reason) => {
+            if (!controller.signal.aborted) setError(Number(reason) || 503);
+          },
+        );
+        return () => controller.abort();
+      }),
+    [reference, request, attempt],
+  );
   async function cancel() {
     save(true);
     setError(undefined);

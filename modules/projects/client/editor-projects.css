@@ -107,7 +107,7 @@
   outline: 2px solid var(--ow-color-focus-ring);
   outline-offset: -2px;
 }
-.prj-editor-panel > :is([role="status"], [role="alert"]) {
+.prj-editor-panel > :is([role="status"], output, [role="alert"]) {
   padding: 6px 8px;
   font-size: var(--ow-font-size-13);
 }

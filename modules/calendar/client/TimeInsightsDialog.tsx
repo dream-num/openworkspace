@@ -3,10 +3,12 @@ import { displayNumber } from "@open-workspace/client-core/localization";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Modal } from "@open-workspace/client-core/shell";
 import { ChartColumn, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { Instant, TimeZoneId } from "@open-workspace/core/localization";
 import { useCallback, useEffect, useId, useState } from "react";
-import { calendarApi, type TimeInsightsView } from "./api";
+import { calendarApi } from "./api";
+import type { TimeInsightsView } from "./api";
 
 function formatHours(minutes: number): string {
   const hours = Math.round((minutes / 60) * 10) / 10;
@@ -56,9 +58,13 @@ export function TimeInsightsDialog({
     [from, to, zone],
   );
 
-  useEffect(() => {
-    void load(targetInput);
-  }, [load, targetInput]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load(targetInput);
+      }),
+    [load, targetInput],
+  );
 
   const totalCategory = data
     ? Math.max(
@@ -134,7 +140,7 @@ export function TimeInsightsDialog({
 
             <section aria-label={t("calendar.insights.breakdown")}>
               <h3>{t("calendar.insights.breakdown")}</h3>
-              <div className="cal-insights-bar" role="img" aria-label={t("calendar.insights.breakdown")}>
+              <div className="cal-insights-bar" aria-hidden="true">
                 <span
                   className="cal-seg-1on1"
                   style={{ width: `${(data.breakdown.oneOnOneMinutes / totalCategory) * 100}%` }}

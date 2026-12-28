@@ -5,14 +5,13 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { RefreshCw, Search, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import {
-  MAIL_AI_QUESTION_LIMIT,
-  type MailAiAskResult,
-  type MailAiCrmContextResult,
-} from "@open-workspace/mail-contracts";
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { MAIL_AI_QUESTION_LIMIT } from "@open-workspace/mail-contracts";
+import type { MailAiAskResult, MailAiCrmContextResult } from "@open-workspace/mail-contracts";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { mailApi } from "./api";
 
 /*
@@ -116,7 +115,7 @@ export function MailAiContent({
     [mailbox, messageId],
   );
 
-  useEffect(() => loadCrm(), [loadCrm]);
+  useEffect(() => scheduleLoad(() => loadCrm()), [loadCrm]);
 
   async function submitQuestion(event: FormEvent) {
     event.preventDefault();
@@ -153,7 +152,7 @@ export function MailAiContent({
     <div className="ml-ai-panel-body">
       <section className="ml-ai-section" aria-label={t("mail.ai.ask.title")}>
         {messageId && (
-          <div className="ml-ai-scope" role="group" aria-label={t("mail.ai.ask.scope")}>
+          <fieldset className="ml-ai-scope ow-group" aria-label={t("mail.ai.ask.scope")}>
             <button
               type="button"
               className={`ml-ai-chip ${scope === "thread" ? "active" : ""}`}
@@ -172,7 +171,7 @@ export function MailAiContent({
             >
               {t("mail.ai.ask.scopeMailbox")}
             </button>
-          </div>
+          </fieldset>
         )}
         {scope === "thread" && subject && (
           <p className="ml-muted ml-ai-context-label">{t("mail.ai.ask.openThread", { subject })}</p>

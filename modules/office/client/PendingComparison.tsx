@@ -4,12 +4,10 @@ import type { EditorDialogProps } from "@open-workspace/client-core/editor/sessi
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { officeReviewCapabilities as ids, type DocumentWorktree } from "@open-workspace/core/office-review";
-import {
-  DRIVE_FILE_TARGET_KIND,
-  pendingChangeCapabilities as pcIds,
-  type PendingChangeView,
-} from "@open-workspace/core/pending-changes";
+import { officeReviewCapabilities as ids } from "@open-workspace/core/office-review";
+import type { DocumentWorktree } from "@open-workspace/core/office-review";
+import { DRIVE_FILE_TARGET_KIND, pendingChangeCapabilities as pcIds } from "@open-workspace/core/pending-changes";
+import type { PendingChangeView } from "@open-workspace/core/pending-changes";
 import { useEffect, useState } from "react";
 import CompareDraft from "./comparison/Draft";
 import { MergeReview } from "./MergeReview";

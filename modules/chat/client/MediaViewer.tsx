@@ -1,10 +1,11 @@
 import type { FileCard } from "@open-workspace/chat-contracts";
 import { useT } from "@open-workspace/client-core/i18n";
 import { formatBytes } from "@open-workspace/client-core/model";
-import { Crop, Download, ExternalLink, Fit, Play, X, ZoomIn, ZoomOut } from "@open-workspace/client-core/ui/icons";
+import { Crop, ExternalLink, Fit, Play, X, ZoomIn, ZoomOut } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { routes } from "@open-workspace/core/api";
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
+import { useLayoutEffect, useCallback, useEffect, useRef, useState } from "react";
+import type { PointerEvent, RefObject } from "react";
 import { createPortal } from "react-dom";
 
 /*
@@ -61,9 +62,13 @@ export function ImageLightbox({
   const stageRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const scaleRef = useRef(scale);
-  scaleRef.current = scale;
+  useLayoutEffect(() => {
+    scaleRef.current = scale;
+  });
   const offsetRef = useRef(offset);
-  offsetRef.current = offset;
+  useLayoutEffect(() => {
+    offsetRef.current = offset;
+  });
 
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const dragState = useRef<{
@@ -247,6 +252,7 @@ export function ImageLightbox({
     <div
       ref={dialogRef}
       className="ch-lightbox"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The lightbox manages its own fullscreen layer and restores focus to the attachment.
       role="dialog"
       aria-modal="true"
       aria-label={t("chat.media.imageViewer", { name })}
@@ -353,6 +359,7 @@ export function ImageLightbox({
             )}
           </div>
         ) : (
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Double-click is a pointer shortcut for the separate keyboard-accessible zoom controls.
           <img
             className="ch-lightbox-image"
             src={src}
@@ -484,6 +491,7 @@ export function InlineVideoCard({
           ) : (
             <>
               {!metadataReady && <LoadingBar placement="overlay" label={t("chat.loading")} />}
+              {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- The player previews a user-provided video without an associated caption track. */}
               <video
                 ref={videoRef}
                 className="ch-video-player"
@@ -511,11 +519,13 @@ export function InlineVideoCard({
                 }}
               />
               {rangeUnsupported && (
-                <p className="ch-video-notice" role="status">
-                  {t("chat.media.videoNoRange")}{" "}
-                  <a href={driveHref} target="_blank" rel="noopener noreferrer">
-                    {t("chat.media.openInDrive")}
-                  </a>
+                <p className="ch-video-notice">
+                  <output>
+                    {t("chat.media.videoNoRange")}{" "}
+                    <a href={driveHref} target="_blank" rel="noopener noreferrer">
+                      {t("chat.media.openInDrive")}
+                    </a>
+                  </output>
                 </p>
               )}
             </>

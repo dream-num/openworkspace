@@ -1,11 +1,6 @@
 import { useSession } from "@open-workspace/client-core/account";
-import {
-  widgetSource,
-  widgetText,
-  WidgetHostContext,
-  type WidgetHost,
-  type WidgetReport,
-} from "@open-workspace/client-core/desk";
+import { useMinute, widgetSource, widgetText, WidgetHostContext } from "@open-workspace/client-core/desk";
+import type { WidgetHost, WidgetReport } from "@open-workspace/client-core/desk";
 import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { Button } from "@open-workspace/client-core/ui/Button";
@@ -24,7 +19,8 @@ import {
   Plus,
 } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
+import { Menu } from "@open-workspace/client-core/ui/Menu";
+import type { MenuEntry } from "@open-workspace/client-core/ui/Menu";
 import { Snackbar } from "@open-workspace/client-core/ui/Snackbar";
 import type { IconProps } from "@open-workspace/client-core/ui/symbol";
 import type {
@@ -34,18 +30,8 @@ import type {
   WidgetDeclaration,
   WidgetSize,
 } from "@open-workspace/core/desk";
-import {
-  forwardRef,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type RefObject,
-} from "react";
+import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties, KeyboardEvent, RefObject } from "react";
 import { ManagementEntry, useWaitingForMe } from "../Entry";
 import { areaOffered } from "../offered";
 import { AddWidget } from "./AddWidget";
@@ -54,8 +40,10 @@ import { moved, moveTargets, place, reordered, resized, spanOf } from "./layout"
 import { Looks, same } from "./Looks";
 import { dropPicture } from "./own-store";
 import { appColor, Shape, spanStyle, WidgetBody } from "./Tile";
-import { useDesk, type DeskLook } from "./useDesk";
-import { useDrag, type Grid } from "./useDrag";
+import { useDesk } from "./useDesk";
+import type { DeskLook } from "./useDesk";
+import { useDrag } from "./useDrag";
+import type { Grid } from "./useDrag";
 import { useOwn } from "./useOwn";
 import "./desk.css";
 
@@ -86,6 +74,7 @@ function useGrid(board: RefObject<HTMLElement | null>): (Grid & { compact: boole
 }
 
 export default function Desk({ requests, groups }: { requests: boolean; groups: boolean }) {
+  const clock = useMinute();
   const t = useT();
   const session = useSession();
   const waiting = useWaitingForMe(requests, groups);
@@ -112,34 +101,6 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
 
   /* What the widgets say about themselves: that they have nothing to show, or the line for the top of the page. */
   const [reports, setReports] = useState<ReadonlyMap<string, WidgetReport>>(new Map());
-  const hosts = useRef(new Map<string, WidgetHost>());
-  const hostOf = useCallback(
-    (id: string) => {
-      let host = hosts.current.get(id);
-      if (!host) {
-        hosts.current.set(
-          id,
-          (host = {
-            say: ({ text, undo }) =>
-              setNote({
-                text,
-                undo: undo && (() => void undo().catch(() => setNote({ text: t("workspace.widget.undone") }))),
-              }),
-            report: (next) =>
-              setReports((now) => {
-                const before = now.get(id);
-                return before?.empty === next.empty && before?.headline === next.headline
-                  ? now
-                  : new Map(now).set(id, next);
-              }),
-          }),
-        );
-      }
-      return host;
-    },
-    [t],
-  );
-
   const known = useMemo(
     () =>
       new Map(
@@ -156,6 +117,29 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
   const configured = useMemo(
     () => (desk?.widgets ?? []).filter(({ widget }) => known.has(widget)),
     [desk?.widgets, known],
+  );
+  const hosts = useMemo(
+    () =>
+      new Map(
+        configured.map(({ widget: id }): [string, WidgetHost] => [
+          id,
+          {
+            say: ({ text, undo }) =>
+              setNote({
+                text,
+                undo: undo && (() => undo().catch(() => setNote({ text: t("workspace.widget.undone") }))),
+              }),
+            report: (next) =>
+              setReports((now) => {
+                const before = now.get(id);
+                return before?.empty === next.empty && before?.headline === next.headline
+                  ? now
+                  : new Map(now).set(id, next);
+              }),
+          },
+        ]),
+      ),
+    [configured, t],
   );
   const shown = useMemo(() => configured.filter(({ widget }) => !reports.get(widget)?.empty), [configured, reports]);
   const name = (id: string) => widgetText(known.get(id)!, "label", locale);
@@ -326,6 +310,7 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
   }, [given]);
   useGlass(board, frosted);
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape ends widget editing from any tile and returns focus to the edit control.
     <main
       className="wd"
       data-picture={painted}
@@ -350,7 +335,7 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
           <h1>{t("workbench.desk.title")}</h1>
           {editing && <span className="wd-hold">{t("workbench.desk.hold")}</span>}
         </div>
-        <time>{displayDate(Date.now(), locale, { month: "long", day: "numeric", weekday: "long" })}</time>
+        <time>{displayDate(clock, locale, { month: "long", day: "numeric", weekday: "long" })}</time>
         {editing ? (
           <p className="wd-now wd-arrange">{t("workbench.desk.arrange")}</p>
         ) : (
@@ -361,10 +346,10 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
           {desk && editing && (
             <>
               {saveState && (
-                <span className="wd-saved" role="status">
+                <output className="wd-saved">
                   {saveState === "saved" ? <CloudCheck size={18} aria-hidden /> : <CloudUpload size={18} aria-hidden />}
                   <span>{t(saveState === "saving" ? "workspace.saving" : "workspace.embedSaved")}</span>
-                </span>
+                </output>
               )}
               <Button
                 className="wd-tool"
@@ -429,6 +414,7 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
               const label = name(widget);
               const spot = places.get(widget);
               return (
+                // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- In editing mode each tile can be moved with the keyboard or pointer.
                 <article
                   key={widget}
                   className="wd-tile"
@@ -438,6 +424,7 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
                   data-held={drag ? "move" : undefined}
                   aria-label={label}
                   aria-describedby={editing ? "wd-help" : undefined}
+                  // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The tile itself is the keyboard move target only while arranging widgets.
                   tabIndex={editing ? 0 : undefined}
                   style={
                     {
@@ -456,7 +443,7 @@ export default function Desk({ requests, groups }: { requests: boolean; groups: 
                 >
                   <div className="wd-body" inert={editing}>
                     {frosted && <Glass scene={scene} />}
-                    <WidgetHostContext value={hostOf(widget)}>
+                    <WidgetHostContext value={hosts.get(widget)!}>
                       <WidgetBody id={widget} size={size} columns={columns} compact={grid.compact} />
                     </WidgetHostContext>
                   </div>

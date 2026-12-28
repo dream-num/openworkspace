@@ -4,6 +4,7 @@ import { displayNumber } from "@open-workspace/client-core/localization";
 import { displayDate, displayDateTime } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type {
   BitemporalFact,
@@ -68,9 +69,13 @@ export default function KnowledgeConflicts({ workspace }: { workspace: string })
     }
   }, []);
 
-  useEffect(() => {
-    void load(filter);
-  }, [workspace, filter, load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load(filter);
+      }),
+    [workspace, filter, load],
+  );
 
   async function resolve(conflict: KnowledgeConflict, winningFactId: string) {
     setBusyId(conflict.id);
@@ -139,8 +144,8 @@ export default function KnowledgeConflicts({ workspace }: { workspace: string })
         </p>
       )}
       {notice && (
-        <p role="status" className="ad-conflicts-notice">
-          {notice}
+        <p className="ad-conflicts-notice">
+          <output>{notice}</output>
         </p>
       )}
 
@@ -148,7 +153,9 @@ export default function KnowledgeConflicts({ workspace }: { workspace: string })
         <LoadingBar label={t("admin.conflicts.loading")} />
       ) : conflicts.length === 0 ? (
         <div className="ad-card">
-          <p role="status">{t("admin.conflicts.empty")}</p>
+          <p>
+            <output>{t("admin.conflicts.empty")}</output>
+          </p>
         </div>
       ) : (
         <div className="ad-conflicts-list">

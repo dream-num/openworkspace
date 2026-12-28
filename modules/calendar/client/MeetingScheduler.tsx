@@ -6,13 +6,16 @@ import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { PROJECT_CAPABILITIES, type ProjectRecord } from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import type { ProjectRecord } from "@open-workspace/core/projects";
 import { createTimeService } from "@open-workspace/intl/time";
 import { useEffect, useState } from "react";
 import { calendarApi } from "./api";
 import { nextAppointment } from "./availability";
-import { EventDialog, type Draft } from "./EventDialog";
+import { EventDialog } from "./EventDialog";
+import type { Draft } from "./EventDialog";
 import { useEventServices } from "./EventFields";
 import "./calendar.css";
 import "./booking.css";
@@ -67,21 +70,25 @@ export default function MeetingScheduler({ request, onClose, onSaved }: MeetingS
   const services = useEventServices(true);
   const [result, setResult] = useState<Awaited<ReturnType<typeof prepare>>>();
   const [problem, setProblem] = useState<string>();
-  useEffect(() => {
-    let live = true;
-    setProblem(undefined);
-    void prepare(request, me, zone).then(
-      (answer) => {
-        if (live) setResult(answer);
-      },
-      (reason) => {
-        if (live) setProblem(errorText(reason));
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [request, me, zone, attempt]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setProblem(undefined);
+        void prepare(request, me, zone).then(
+          (answer) => {
+            if (live) setResult(answer);
+          },
+          (reason) => {
+            if (live) setProblem(errorText(reason));
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [request, me, zone, attempt],
+  );
   const unavailable = services.ready && !services.canAddMeet && !callsOff;
   if (problem || unavailable || typeof result === "string")
     return (

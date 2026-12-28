@@ -12,7 +12,8 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { groupBusinessEvents } from "@open-workspace/core/groups";
 import { conversationRoute } from "@open-workspace/core/navigation";
-import { PROJECT_CAPABILITIES, PROJECT_EVENTS, type ProjectRecord } from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES, PROJECT_EVENTS } from "@open-workspace/core/projects";
+import type { ProjectRecord } from "@open-workspace/core/projects";
 import { useEffect, useRef, useState } from "react";
 import { projectApi } from "./project-api";
 import { available } from "./project-groups";
@@ -157,8 +158,8 @@ export function TaskDiscussion({ goal, taskId, reload, compact }: Props) {
         </div>
       </header>
       {submitted && (
-        <p className="pc-facts" role="status">
-          {t("projects.collab.queued")}
+        <p className="pc-facts">
+          <output>{t("projects.collab.queued")}</output>
         </p>
       )}
       {!!history?.length && (
@@ -203,7 +204,9 @@ export function TaskDiscussion({ goal, taskId, reload, compact }: Props) {
               {root &&
                 !page &&
                 (page === null ? (
-                  <p role="status">{t("projects.panel.unavailable")}</p>
+                  <p>
+                    <output>{t("projects.panel.unavailable")}</output>
+                  </p>
                 ) : (
                   <LoadingBar label={t("projects.loading")} />
                 ))}

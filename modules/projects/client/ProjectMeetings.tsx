@@ -1,5 +1,6 @@
 import { useSession } from "@open-workspace/client-core/account";
-import { appById, type ScheduleSurfaceProps } from "@open-workspace/client-core/apps";
+import { appById } from "@open-workspace/client-core/apps";
+import type { ScheduleSurfaceProps } from "@open-workspace/client-core/apps";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
@@ -8,17 +9,15 @@ import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { ExternalLink, Video } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  DISCUSSION_EVENT,
-  DISCUSSION_ROOM,
-  type ProjectRecord,
-  type TaskDiscussion,
-} from "@open-workspace/core/projects";
+import { DISCUSSION_EVENT, DISCUSSION_ROOM } from "@open-workspace/core/projects";
+import type { ProjectRecord, TaskDiscussion } from "@open-workspace/core/projects";
 import { calendarDays, createTimeService, epochMilliseconds, instant } from "@open-workspace/intl/time";
 import { Suspense, useCallback, useMemo, useState } from "react";
 import { projectApi } from "./project-api";
-import { openProjectRoom, readSource, sourceBinding, type ProjectItem } from "./project-sources";
+import { openProjectRoom, readSource, sourceBinding } from "./project-sources";
+import type { ProjectItem } from "./project-sources";
 import { orderDiscussions } from "./task-schedule";
 
 export const hasRoom = (item: ProjectItem) =>
@@ -97,7 +96,7 @@ function InstantRoom({
           <label>
             {t("projects.plan.subject")}
             <input
-              autoFocus
+              ref={focusOnMount}
               value={title}
               required
               maxLength={200}

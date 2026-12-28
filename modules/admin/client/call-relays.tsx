@@ -2,7 +2,8 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { translateParts, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 interface Profile {
   urls: string[];
@@ -220,7 +221,11 @@ export function RelaySettings({ onSaved }: { onSaved(): void }) {
           {error}
         </p>
       )}
-      {saved && <p role="status">{t("admin.calls.relays.saved")}</p>}
+      {saved && (
+        <p>
+          <output>{t("admin.calls.relays.saved")}</output>
+        </p>
+      )}
       {probeReport && (
         <div className="rg-relay-results" data-testid="admin-turn-test-results">
           <p className="rg-relay-summary">

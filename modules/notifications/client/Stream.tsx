@@ -1,11 +1,6 @@
 import { useSession } from "@open-workspace/client-core/account";
-import {
-  apps,
-  appName,
-  notificationFeeds,
-  type AppManifest,
-  type NotificationStreamProps,
-} from "@open-workspace/client-core/apps";
+import { apps, appName, notificationFeeds } from "@open-workspace/client-core/apps";
+import type { AppManifest, NotificationStreamProps } from "@open-workspace/client-core/apps";
 import { openAttentionDetail } from "@open-workspace/client-core/attention";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { activityCalendar, formatWhen } from "@open-workspace/client-core/model";
@@ -13,10 +8,13 @@ import { ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Bell, Check, Mail } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { matchesNotification, type NotificationView } from "@open-workspace/core/notification";
-import { Fragment, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { matchesNotification } from "@open-workspace/core/notification";
+import type { NotificationView } from "@open-workspace/core/notification";
+import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { addressOf, documentTarget, mark, readPage, refresh, useVersion } from "./data";
 import "./notifications.css";
 import "./stream.css";
@@ -149,11 +147,14 @@ export default function Stream({ appId, title, mentions, historyApp, emptyHistor
   const feeds = useMemo(() => notificationFeeds(session?.servicesOff), [session?.servicesOff]);
   const filter = appId || source;
   const depth = useRef(pageSize);
+  if (useInputsChanged(filter, unread)) {
+    setVisible(new Set());
+    setRows(undefined);
+  }
   useEffect(() => {
     depth.current = pageSize;
     seen.current.clear();
-    setVisible(new Set());
-    setRows(undefined);
+
     list.current?.scrollTo(0, 0);
   }, [filter, unread]);
   useEffect(() => {
@@ -250,14 +251,14 @@ export default function Stream({ appId, title, mentions, historyApp, emptyHistor
     <section className="nt-stream" aria-label={title}>
       <header>
         <h1>{title}</h1>
-        <div className="nt-filter" role="group" aria-label={t("notifications.show")}>
+        <fieldset className="ow-group nt-filter" aria-label={t("notifications.show")}>
           <button type="button" aria-pressed={!unread} onClick={() => setUnread(false)}>
             {t("notifications.all")}
           </button>
           <button type="button" aria-pressed={unread} onClick={() => setUnread(true)}>
             {t("notifications.unread")}
           </button>
-        </div>
+        </fieldset>
         {mentions && (
           <SelectControl
             className="nt-kind-select"

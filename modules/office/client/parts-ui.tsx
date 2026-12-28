@@ -1,20 +1,17 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { Subject } from "@open-workspace/core/access";
-import {
-  IAuthzIoService,
-  ICommandService,
-  LocaleService,
-  ObjectPermissionService,
-  type Injector,
-  type IObjectPermissionPolicy,
-  type Univer,
-} from "@univerjs/core";
-import { UnitAction, UnitObject, UnitRole, type ICollaborator } from "@univerjs/protocol";
-import { ComponentManager, openObjectPermissionDialog, type IObjectPermissionButtonProps } from "@univerjs/ui";
-import { useEffect, useState, type ComponentType } from "react";
+import { IAuthzIoService, ICommandService, LocaleService, ObjectPermissionService } from "@univerjs/core";
+import type { Injector, IObjectPermissionPolicy, Univer } from "@univerjs/core";
+import { UnitAction, UnitObject, UnitRole } from "@univerjs/protocol";
+import type { ICollaborator } from "@univerjs/protocol";
+import { ComponentManager, openObjectPermissionDialog } from "@univerjs/ui";
+import type { IObjectPermissionButtonProps } from "@univerjs/ui";
+import { useEffect, useState } from "react";
+import type { ComponentType } from "react";
 import type { OfficeKind } from "./kinds";
-import { PartPeople, type NamedSubject } from "./parts-people";
+import { PartPeople } from "./parts-people";
+import type { NamedSubject } from "./parts-people";
 
 /*
  * The people of a protection, in the editors' own panels (PP1; decision 0095). The SDK's panels choose them from a list
@@ -159,6 +156,7 @@ function permissionDialog(injector: Injector) {
     const whole = target.objectId === target.unitId;
     const locked = !can.manage || busy;
     return (
+      // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- The SDK closes the permission popup on unhandled clicks from its nested controls.
       <div className="part-dialog" onClick={(event) => event.stopPropagation()}>
         <p className="parts-name">{name}</p>
         {!policy && !error && <LoadingBar label={t("office.parts.loading")} />}

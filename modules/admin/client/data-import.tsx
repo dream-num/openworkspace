@@ -1,5 +1,6 @@
 import { callCapability as capability } from "@open-workspace/client-core/capabilities";
-import ImportWizard, { type ImportTargetMember } from "@open-workspace/client-core/export-import";
+import ImportWizard from "@open-workspace/client-core/export-import";
+import type { ImportTargetMember } from "@open-workspace/client-core/export-import";
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { Member } from "@open-workspace/core/organization";

@@ -3,21 +3,23 @@ import { appById, turnedOff } from "@open-workspace/client-core/apps";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
-import { PeoplePicker, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
+import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
+import type { PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
 import { errorText } from "@open-workspace/client-core/shell";
 import { limitedInput, UserText } from "@open-workspace/client-core/text";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { ProjectRecord } from "@open-workspace/core/projects";
 import { createTimeService } from "@open-workspace/intl/time";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { projectApi } from "./project-api";
 import { available, createProjectGroup, groupCreationAllowed, groupDefaults } from "./project-groups";
-import { reminderInstant } from "./project-sources";
-import { projectBindings } from "./project-sources";
+import { reminderInstant, projectBindings } from "./project-sources";
 import { ProjectReferencePlan } from "./ProjectSections";
 import { ProjectTemplate, templateFor } from "./ProjectTemplate";
 
@@ -159,7 +161,7 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
     return (
       <Dialog title={t("projects.head.discardTitle")} className="prj-dialog" onClose={() => setDiscard(false)}>
         <div className="dialog-actions">
-          <button autoFocus type="button" className="text-button" onClick={() => setDiscard(false)}>
+          <button ref={focusOnMount} type="button" className="text-button" onClick={() => setDiscard(false)}>
             {t("projects.head.keepEditing")}
           </button>
           <button type="button" className="primary" onClick={close}>
@@ -191,7 +193,7 @@ export function ProjectForm({ workspaceId, currentUserId, project, close, saved 
             {t("projects.name")}
             <input
               disabled={busy}
-              autoFocus
+              ref={focusOnMount}
               required
               dir="auto"
               value={title}

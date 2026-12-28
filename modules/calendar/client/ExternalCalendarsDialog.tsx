@@ -4,10 +4,13 @@ import { Modal } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Globe, Plus, RefreshCw, ShieldCheck, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { TimeZoneId } from "@open-workspace/core/localization";
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { calendarApi, type CalendarExternalAccountView, type CalendarProviderConnectionView } from "./api";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import type { FormEvent } from "react";
+import { calendarApi } from "./api";
+import type { CalendarExternalAccountView, CalendarProviderConnectionView } from "./api";
 import { appointmentTime } from "./format";
 
 /*
@@ -80,37 +83,67 @@ export function ExternalCalendarsDialog({
     }
   };
 
-  useEffect(() => {
-    void load();
-  }, [load]);
-  const handled = useRef(false);
-  useEffect(() => {
-    if (handled.current || !connections.length) return;
-    const account = accounts.find((item) => item.id === (reconnect ?? accountId));
-    if ((reconnect || accountId) && !account) return;
-    handled.current = true;
-    if (
-      reconnect &&
-      account?.autoRefresh &&
-      account.status === "reconnect_required" &&
-      connections.some((c) => c.id === account.connectionId && c.googleOAuth)
-    ) {
-      void authorize(account.connectionId, account.userWriteEnabled && account.orgWriteAllowed, account.id);
-    } else if (result === "connected" && account?.autoRefresh) {
-      setNotice(t("calendar.coex.oauth.connected"));
-      void syncAccount(account);
-    } else if (result) {
-      setProblem(
-        t(
-          result === "denied"
-            ? "calendar.coex.oauth.denied"
-            : result === "changed"
-              ? "calendar.coex.oauth.changed"
-              : "calendar.coex.oauth.failed",
-        ),
-      );
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
+  const syncAccount = async (account: CalendarExternalAccountView) => {
+    setSyncingId(account.id);
+    setProblem(undefined);
+    setNotice(undefined);
+    try {
+      if (account.meetingSyncEnabled && account.canWrite) await calendarApi.syncMeetings(account.id);
+      const res = await calendarApi.syncExternalAccount({ accountId: account.id });
+      const count = res.synced[0]?.spanCount ?? 0;
+      const refreshed = (await load())?.find((item) => item.id === account.id);
+      if (!refreshed) return;
+      let msg = t("calendar.coex.syncedToast", { count });
+      if (refreshed.pendingMeetings) msg = t("calendar.coex.pendingMeetings", { count: refreshed.pendingMeetings });
+      else if (account.meetingSyncEnabled && account.canWrite) msg = t("calendar.coex.meetingsRefreshed");
+      if (!refreshed.pendingMeetings) setNotice(msg);
+      onChanged(msg);
+    } catch (failure) {
+      await load();
+      setProblem(failure instanceof Error ? failure.message : String(failure));
+    } finally {
+      setSyncingId(undefined);
     }
-  }, [connections, accounts, reconnect, result, accountId]);
+  };
+  const handled = useRef(false);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (handled.current || !connections.length) return;
+        const account = accounts.find((item) => item.id === (reconnect ?? accountId));
+        if ((reconnect || accountId) && !account) return;
+        handled.current = true;
+        if (
+          reconnect &&
+          account?.autoRefresh &&
+          account.status === "reconnect_required" &&
+          connections.some((c) => c.id === account.connectionId && c.googleOAuth)
+        ) {
+          void authorize(account.connectionId, account.userWriteEnabled && account.orgWriteAllowed, account.id);
+        } else if (result === "connected" && account?.autoRefresh) {
+          setNotice(t("calendar.coex.oauth.connected"));
+          void syncAccount(account);
+        } else if (result) {
+          setProblem(
+            t(
+              result === "denied"
+                ? "calendar.coex.oauth.denied"
+                : result === "changed"
+                  ? "calendar.coex.oauth.changed"
+                  : "calendar.coex.oauth.failed",
+            ),
+          );
+        }
+      }),
+    [connections, accounts, reconnect, result, accountId],
+  );
 
   const selectedConn = connections.find((c) => c.id === connectionId);
 
@@ -126,7 +159,9 @@ export function ExternalCalendarsDialog({
         externalAccountLabel: accountLabel.trim(),
         ...(selectedConn?.kind === "caldav"
           ? { ...(username.trim() ? { username: username.trim() } : {}), ...(password ? { password } : {}) }
-          : { ...(accessToken.trim() ? { accessToken: accessToken.trim() } : {}) }),
+          : accessToken.trim()
+            ? { accessToken: accessToken.trim() }
+            : {}),
         userWriteEnabled,
         syncNow: true,
       });
@@ -184,29 +219,6 @@ export function ExternalCalendarsDialog({
     }
   };
 
-  const syncAccount = async (account: CalendarExternalAccountView) => {
-    setSyncingId(account.id);
-    setProblem(undefined);
-    setNotice(undefined);
-    try {
-      if (account.meetingSyncEnabled && account.canWrite) await calendarApi.syncMeetings(account.id);
-      const res = await calendarApi.syncExternalAccount({ accountId: account.id });
-      const count = res.synced[0]?.spanCount ?? 0;
-      const refreshed = (await load())?.find((item) => item.id === account.id);
-      if (!refreshed) return;
-      let msg = t("calendar.coex.syncedToast", { count });
-      if (refreshed.pendingMeetings) msg = t("calendar.coex.pendingMeetings", { count: refreshed.pendingMeetings });
-      else if (account.meetingSyncEnabled && account.canWrite) msg = t("calendar.coex.meetingsRefreshed");
-      if (!refreshed.pendingMeetings) setNotice(msg);
-      onChanged(msg);
-    } catch (failure) {
-      await load();
-      setProblem(failure instanceof Error ? failure.message : String(failure));
-    } finally {
-      setSyncingId(undefined);
-    }
-  };
-
   const disconnect = async (account: CalendarExternalAccountView) => {
     setProblem(undefined);
     setNotice(undefined);
@@ -243,8 +255,8 @@ export function ExternalCalendarsDialog({
           </p>
         )}
         {notice && (
-          <p className="cal-admin-notice" role="status">
-            {notice}
+          <p className="cal-admin-notice">
+            <output>{notice}</output>
           </p>
         )}
 
@@ -270,9 +282,7 @@ export function ExternalCalendarsDialog({
                         : t("calendar.coex.awaitingSync")}
                     </span>
                     {account.pendingMeetings ? (
-                      <span role="status">
-                        {t("calendar.coex.pendingMeetings", { count: account.pendingMeetings })}
-                      </span>
+                      <output>{t("calendar.coex.pendingMeetings", { count: account.pendingMeetings })}</output>
                     ) : null}
                     {account.autoRefresh && account.status === "connected" && (
                       <span className="cal-muted">
@@ -342,6 +352,7 @@ export function ExternalCalendarsDialog({
                           type="checkbox"
                           role="switch"
                           checked={Boolean(account.meetingSyncEnabled)}
+                          aria-checked={Boolean(account.meetingSyncEnabled)}
                           disabled={
                             Boolean(syncingId) ||
                             (!account.meetingSyncEnabled &&
@@ -374,6 +385,7 @@ export function ExternalCalendarsDialog({
                         type="checkbox"
                         role="switch"
                         checked={account.userWriteEnabled}
+                        aria-checked={account.userWriteEnabled}
                         disabled={Boolean(
                           account.autoRefresh && (busy || account.status !== "connected" || !account.orgWriteAllowed),
                         )}

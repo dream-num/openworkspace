@@ -67,14 +67,7 @@ export function BookingQuestions({
       </Button>
       {item && (
         <Modal className={`cs-option${item.type === "text" ? " cs-wide" : ""}`} labelledBy={heading} onClose={close}>
-          <div
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
-                e.preventDefault();
-                save();
-              }
-            }}
-          >
+          <div>
             <h2 id={heading}>{t(adding ? "calendar.schedule.addItem" : "calendar.schedule.editItem")}</h2>
             <Select
               aria-label={t("calendar.schedule.itemType")}
@@ -86,6 +79,12 @@ export function BookingQuestions({
             </Select>
             {item.type === "text" && (
               <TextField
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    save();
+                  }
+                }}
                 aria-label={t("calendar.schedule.question")}
                 maxLength={120}
                 value={item.label}
@@ -200,17 +199,16 @@ export function BookingReminders({ leads, change }: { leads: number[]; change: (
       )}
       {custom !== undefined && (
         <Modal className="cs-option cs-wide" labelledBy={heading} onClose={close}>
-          <div
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && e.target instanceof HTMLInputElement) {
-                e.preventDefault();
-                if (valid) replace(custom, value);
-              }
-            }}
-          >
+          <div>
             <h2 id={heading}>{t("calendar.schedule.customReminder")}</h2>
             <div className="cs-lead">
               <TextField
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    if (valid) replace(custom, value);
+                  }
+                }}
                 type="number"
                 min={0}
                 max={40320 / unit}

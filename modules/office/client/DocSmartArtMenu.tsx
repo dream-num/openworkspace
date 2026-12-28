@@ -10,9 +10,10 @@ import {
   isSmartArtShapeData,
   parseSmartArtCategory,
   SmartArtOperationTypeEnum,
-  type SmartArtOperation,
 } from "@univerjs-pro/engine-shape";
-import { IPermissionService, IUniverInstanceService, type DocumentDataModel } from "@univerjs/core";
+import type { SmartArtOperation } from "@univerjs-pro/engine-shape";
+import { IPermissionService, IUniverInstanceService } from "@univerjs/core";
+import type { DocumentDataModel } from "@univerjs/core";
 import {
   canEditDocumentTargets,
   getDocumentDrawingSegmentId,

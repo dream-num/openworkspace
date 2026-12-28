@@ -5,29 +5,28 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayMoney, displayNumber } from "@open-workspace/client-core/localization";
 import { displayDateTime } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { adminPrivilegeIds, type AdminMeResult } from "@open-workspace/core/admin-roles";
+import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
+import type { AdminMeResult } from "@open-workspace/core/admin-roles";
 import { administers } from "@open-workspace/core/organization";
-import {
-  STAGE_TIME_CLASSES,
-  type GradedOutcomeSummary,
-  type ProcessStageSummary,
-  type StageTimeClass,
-} from "@open-workspace/core/outcomes-stages";
+import { STAGE_TIME_CLASSES } from "@open-workspace/core/outcomes-stages";
+import type { GradedOutcomeSummary, ProcessStageSummary, StageTimeClass } from "@open-workspace/core/outcomes-stages";
 import type {
   ModelCallTraceRecord,
   ProcessCatalogEntry,
   ProcessOutcomeMetrics,
 } from "@open-workspace/core/process-ops";
-import {
-  PROCESS_STANDARDS_FORMATS,
-  type ProcessStandardsExportResult,
-  type ProcessStandardsFormat,
-  type ProcessStandardsImportRecord,
-  type ProcessStandardsImportResult,
+import { PROCESS_STANDARDS_FORMATS } from "@open-workspace/core/process-standards";
+import type {
+  ProcessStandardsExportResult,
+  ProcessStandardsFormat,
+  ProcessStandardsImportRecord,
+  ProcessStandardsImportResult,
 } from "@open-workspace/core/process-standards";
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import "./models.css";
 
 interface DeptSummary {
@@ -152,9 +151,13 @@ export default function ProcessesPage(_props: AdminPageProps) {
     }
   }, [selectedSlug]);
 
-  useEffect(() => {
-    void loadList();
-  }, [loadList]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadList();
+      }),
+    [loadList],
+  );
 
   const loadMap = useCallback(async () => {
     if (!selectedSlug) {
@@ -186,9 +189,13 @@ export default function ProcessesPage(_props: AdminPageProps) {
     }
   }, [selectedSlug, selectedDeptId]);
 
-  useEffect(() => {
-    void loadMap();
-  }, [loadMap]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadMap();
+      }),
+    [loadMap],
+  );
 
   const loadTraces = useCallback(async () => {
     if (!canReadTraces || !tracesOpen) return;
@@ -209,9 +216,13 @@ export default function ProcessesPage(_props: AdminPageProps) {
     }
   }, [canReadTraces, tracesOpen, traceScope, selectedSlug, selectedDeptId, traceStatus]);
 
-  useEffect(() => {
-    void loadTraces();
-  }, [loadTraces]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadTraces();
+      }),
+    [loadTraces],
+  );
 
   async function inspectTrace(id: string) {
     setTraceBusy(true);
@@ -390,7 +401,7 @@ export default function ProcessesPage(_props: AdminPageProps) {
   const nodes = mapData?.nodes ?? [];
 
   return (
-    <div className="md-learning" role="region" aria-label={t("models.processes.title")}>
+    <section className="md-learning" aria-label={t("models.processes.title")}>
       <div className="md-heading">
         <div>
           <h1>{t("models.processes.title")}</h1>
@@ -413,8 +424,8 @@ export default function ProcessesPage(_props: AdminPageProps) {
         </p>
       )}
       {statusNote && (
-        <p className="md-notice" role="status">
-          {statusNote}
+        <p className="md-notice">
+          <output>{statusNote}</output>
         </p>
       )}
 
@@ -500,7 +511,7 @@ export default function ProcessesPage(_props: AdminPageProps) {
                   <p className="md-hint">
                     {t("models.learning.cohortPeople", { name: mapData.process.name, count: mapData.headcount })}
                   </p>
-                  <div className="md-kpi-grid" role="region" aria-label={t("models.processes.metricsTitle")}>
+                  <section className="md-kpi-grid" aria-label={t("models.processes.metricsTitle")}>
                     <div className="md-kpi">
                       <span className="md-kpi-label">{t("models.processes.cycleTime")}</span>
                       <span className="md-kpi-value">{formatDuration(mapData.metrics.cycleTimeMs)}</span>
@@ -525,7 +536,7 @@ export default function ProcessesPage(_props: AdminPageProps) {
                       <span className="md-kpi-label">{t("models.processes.satisfaction")}</span>
                       <span className="md-kpi-value">{mapData.metrics.satisfactionScore ?? "—"}</span>
                     </div>
-                  </div>
+                  </section>
                 </>
               )}
 
@@ -538,6 +549,7 @@ export default function ProcessesPage(_props: AdminPageProps) {
                     <>
                       <div
                         className="md-stage-bar"
+                        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The stacked chart is drawn from multiple proportional segments.
                         role="img"
                         aria-label={t("models.processes.stagesBarLabel")}
                         data-testid="process-stage-stacked-bar"
@@ -1014,7 +1026,7 @@ export default function ProcessesPage(_props: AdminPageProps) {
       {canReadTraces && tracesOpen && (
         <section
           className="ad-card md-learning-card"
-          role="region"
+
           aria-label={t("models.processes.tracesTitle")}
           data-trace-viewer="open"
         >
@@ -1115,9 +1127,9 @@ export default function ProcessesPage(_props: AdminPageProps) {
             </table>
           )}
           {selectedTrace && (
-            <div
+            <section
               className="md-impact"
-              role="region"
+
               aria-label={t("models.processes.traceDetailTitle")}
               data-trace-detail={selectedTrace.id}
             >
@@ -1154,10 +1166,10 @@ export default function ProcessesPage(_props: AdminPageProps) {
               ) : (
                 <p className="md-hint">{t("models.processes.traceIoWithheld")}</p>
               )}
-            </div>
+            </section>
           )}
         </section>
       )}
-    </div>
+    </section>
   );
 }

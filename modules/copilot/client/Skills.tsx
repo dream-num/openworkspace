@@ -10,15 +10,8 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { readSkillFlows, writeSkillFlows } from "@open-workspace/copilot-contracts";
 import { administers } from "@open-workspace/core/organization";
-import {
-  SKILL_LIMITS,
-  skillCapabilities as ids,
-  skillTemplateCategories,
-  type SkillTemplate,
-  type SkillTemplateCategory,
-  type SkillText,
-  type SkillView,
-} from "@open-workspace/core/skills";
+import { SKILL_LIMITS, skillCapabilities as ids, skillTemplateCategories } from "@open-workspace/core/skills";
+import type { SkillTemplate, SkillTemplateCategory, SkillText, SkillView } from "@open-workspace/core/skills";
 import { useEffect, useState } from "react";
 import { changeSkill, loadSkills, localizedSkillTemplate, useSkills } from "./skill-store";
 import { SkillFlows } from "./SkillFlows";
@@ -145,7 +138,13 @@ export function SkillEditor({
   if (!skill)
     return (
       <section className="cp-skill">
-        {error ? <p role="status">{error}</p> : <LoadingBar label={t("copilot.loading")} />}
+        {error ? (
+          <p>
+            <output>{error}</output>
+          </p>
+        ) : (
+          <LoadingBar label={t("copilot.loading")} />
+        )}
       </section>
     );
   const changed =
@@ -170,6 +169,7 @@ export function SkillEditor({
           <input
             type="checkbox"
             role="switch"
+            aria-checked={skill.state === "on"}
             checked={skill.state === "on"}
             aria-label={t("copilot.skills.turnOnNamed", { name: skill.name })}
             onChange={(event) =>
@@ -198,8 +198,8 @@ export function SkillEditor({
       >
         <SkillForm text={text} onChange={setText} disabled={!skill.canEdit} />
         {note && (
-          <p className="cp-outcome" role="status">
-            {note}
+          <p className="cp-outcome">
+            <output>{note}</output>
           </p>
         )}
         {error && (
@@ -337,7 +337,11 @@ function Describe({ onDrafted, onCancel }: { onDrafted(text: SkillText): void; o
           onChange={(event) => setWords(event.target.value)}
         />
       </div>
-      {busy && <p role="status">{t("copilot.skills.drafting")}</p>}
+      {busy && (
+        <p>
+          <output>{t("copilot.skills.drafting")}</output>
+        </p>
+      )}
       {error && (
         <p className="cp-error" role="alert">
           {error}
@@ -386,7 +390,7 @@ function Templates({ onPick, onCancel }: { onPick(text: SkillText & { template: 
   return (
     <section className="cp-skill" aria-label={t("copilot.skills.templates")}>
       <h3>{t("copilot.skills.templates")}</h3>
-      <div className="cp-category-pills" role="group" aria-label={t("copilot.skillPicker.categories")}>
+      <fieldset className="ow-group cp-category-pills" aria-label={t("copilot.skillPicker.categories")}>
         {(["all", ...skillTemplateCategories] as const).map((entry) => (
           <button
             key={entry}
@@ -401,7 +405,7 @@ function Templates({ onPick, onCancel }: { onPick(text: SkillText & { template: 
             {entry === "all" ? t("copilot.skillPicker.category.all") : t(`copilot.skillPicker.category.${entry}`)}
           </button>
         ))}
-      </div>
+      </fieldset>
       {error && (
         <p className="cp-error" role="alert">
           {error}
@@ -515,8 +519,8 @@ export function Skills({
   if (!modelsConfigured) {
     return (
       <div className="cp-skills" data-testid="skills-no-model">
-        <p className="cp-note" role="status">
-          {t("copilot.bp29.common.modelUnavailable")}
+        <p className="cp-note">
+          <output>{t("copilot.bp29.common.modelUnavailable")}</output>
         </p>
       </div>
     );
@@ -566,7 +570,7 @@ export function Skills({
   return (
     <div className="cp-skills">
       <p className="cp-intro">{t("copilot.skills.intro")}</p>
-      <div className="cp-skills-new" role="group" aria-label={t("copilot.skills.newTitle")}>
+      <fieldset className="ow-group cp-skills-new" aria-label={t("copilot.skills.newTitle")}>
         {!onOpen && (
           <>
             <button type="button" className="secondary" onClick={() => setEditing({ kind: "new", text: blank })}>
@@ -583,7 +587,7 @@ export function Skills({
           <AgentEntryMark size={18} />
           {t("copilot.skills.describe")}
         </button>
-      </div>
+      </fieldset>
       {error && (
         <p className="cp-error" role="alert">
           {error}
@@ -610,6 +614,7 @@ export function Skills({
                     <input
                       type="checkbox"
                       role="switch"
+                      aria-checked={skill.state === "on"}
                       checked={skill.state === "on"}
                       aria-label={t("copilot.skills.turnOnNamed", { name: skill.name })}
                       onChange={(event) =>

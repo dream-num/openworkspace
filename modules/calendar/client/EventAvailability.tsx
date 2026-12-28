@@ -4,10 +4,13 @@ import { useFormatLocale, useLocalizationPreferences } from "@open-workspace/cli
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { ChevronLeft, ChevronRight } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import type { PlainDate, TimeZoneId, WeekDay } from "@open-workspace/core/localization";
 import { addDays, createTimeService, localMilliseconds } from "@open-workspace/intl/time";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { calendarApi, type BusyAnswer } from "./api";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
+import { calendarApi } from "./api";
+import type { BusyAnswer } from "./api";
 import { dateText, datesText, hourText, offsetLabel } from "./format";
 import { busyWallTimes, daysOf, snapMinutes, step } from "./layout";
 import "./schedule-editor.css";
@@ -46,34 +49,40 @@ export function EventAvailability({
   const today = time.today(zone);
   const from = time.dayBounds(days[0], zone).start,
     to = time.dayBounds(days[days.length - 1], zone).end;
-  useEffect(() => {
+  const [slotDate, setSlotDate] = useState(slot.date);
+  if (slotDate !== slot.date) {
+    setSlotDate(slot.date);
     setAnchor(slot.date);
-  }, [slot.date]);
-  useEffect(() => {
-    let live = true;
-    setAnswers(undefined);
-    const people = guests.map((guest) => guest.id).filter((id) => !id.startsWith("google-guest:"));
-    // The capability accepts at most fifty people per request.
-    async function load() {
-      const rows = await calendarApi.freeBusy({
-        calendars: [calendar],
-        people: people.slice(0, 50),
-        from,
-        to,
-        timeZone: zone,
-      });
-      for (let i = 50; live && i < people.length; i += 50) {
-        rows.push(...(await calendarApi.freeBusy({ people: people.slice(i, i + 50), from, to, timeZone: zone })));
-      }
-      if (live) setAnswers(rows);
-    }
-    void load().catch(() => {
-      if (live) setAnswers([{ calendar, error: "unavailable" }]);
-    });
-    return () => {
-      live = false;
-    };
-  }, [calendar, guests, from, to, zone]);
+  }
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setAnswers(undefined);
+        const people = guests.map((guest) => guest.id).filter((id) => !id.startsWith("google-guest:"));
+        // The capability accepts at most fifty people per request.
+        async function load() {
+          const rows = await calendarApi.freeBusy({
+            calendars: [calendar],
+            people: people.slice(0, 50),
+            from,
+            to,
+            timeZone: zone,
+          });
+          for (let i = 50; live && i < people.length; i += 50) {
+            rows.push(...(await calendarApi.freeBusy({ people: people.slice(i, i + 50), from, to, timeZone: zone })));
+          }
+          if (live) setAnswers(rows);
+        }
+        void load().catch(() => {
+          if (live) setAnswers([{ calendar, error: "unavailable" }]);
+        });
+        return () => {
+          live = false;
+        };
+      }),
+    [calendar, guests, from, to, zone],
+  );
   const busy = useMemo(
     () =>
       answers?.flatMap((answer) =>
@@ -128,10 +137,10 @@ export function EventAvailability({
           ))}
         </div>
       </header>
-      <div
+      <section
         className="cs-week"
         ref={grid}
-        role="region"
+
         aria-label={t("calendar.timeGrid")}
         style={{ "--days": days.length } as CSSProperties}
       >
@@ -163,6 +172,7 @@ export function EventAvailability({
                 key={day}
                 className="cs-column"
                 tabIndex={0}
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Each day supports keyboard selection and pointer ranges with block-level busy intervals.
                 role="button"
                 aria-label={t("calendar.chooseTime", { date: dateText(day, locale, { dateStyle: "full" }) })}
                 onKeyDown={(e) => {
@@ -217,8 +227,12 @@ export function EventAvailability({
             );
           })}
         </div>
-      </div>
-      {answers?.some((row) => row.error) && <footer role="status">{t("calendar.schedule.busyError")}</footer>}
+      </section>
+      {answers?.some((row) => row.error) && (
+        <footer>
+          <output>{t("calendar.schedule.busyError")}</output>
+        </footer>
+      )}
     </section>
   );
 }

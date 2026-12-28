@@ -2,11 +2,13 @@ import { useSession } from "@open-workspace/client-core/account";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Download, Upload } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { type ActivationEmailDelivery, type IssuedActivationCode } from "@open-workspace/core/accounts";
+import type { ActivationEmailDelivery, IssuedActivationCode } from "@open-workspace/core/accounts";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
-import { memberCsvImportCapability, parseCsvTable, type MemberCsvImportResult } from "@open-workspace/core/csv-import";
+import { memberCsvImportCapability, parseCsvTable } from "@open-workspace/core/csv-import";
+import type { MemberCsvImportResult } from "@open-workspace/core/csv-import";
 import type { MailSenderView } from "@open-workspace/core/notification";
-import { useEffect, useId, useMemo, useState, type ChangeEvent } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
+import type { ChangeEvent } from "react";
 import { capability, Failure, Heading, useDate, useReader, useRefusal } from "./shared";
 import {
   ActivationEmailBanner,
@@ -343,12 +345,12 @@ export default function CsvImport() {
             )}
           </div>
           {requireEmployeeId && missingEmployeeIdCount > 0 && missingEmployeeIdCount < createdMembers.length && (
-            <p className="og-lock-banner" role="status">
+            <output className="og-lock-banner">
               {t("organization.activation.partialEmployeeIdWarning", {
                 missing: missingEmployeeIdCount,
                 total: createdMembers.length,
               })}
-            </p>
+            </output>
           )}
 
           <div className="og-check-group">
@@ -448,7 +450,7 @@ export default function CsvImport() {
                             <code className="ad-code">{entry.link}</code>
                           </td>
                           <td>{date(entry.expiresAt)}</td>
-                          <td className="og-row-actions">
+                          <td aria-label={t("organization.actions")} className="og-row-actions">
                             <div className="og-users-actions">
                               <button
                                 type="button"
@@ -495,15 +497,17 @@ export default function CsvImport() {
           <h2 id={`${id}-preview`}>
             {t(result.dryRun ? "organization.csv.previewHeading" : "organization.csv.appliedHeading")}
           </h2>
-          <p className="ad-message" role="status">
-            {t(result.dryRun ? "organization.csv.previewSummary" : "organization.csv.appliedSummary", {
-              total: result.totalRows,
-              created: result.created,
-              updated: result.updated,
-              suspended: result.suspended,
-              reactivated: result.reactivated,
-              errors: result.errors,
-            })}
+          <p className="ad-message">
+            <output>
+              {t(result.dryRun ? "organization.csv.previewSummary" : "organization.csv.appliedSummary", {
+                total: result.totalRows,
+                created: result.created,
+                updated: result.updated,
+                suspended: result.suspended,
+                reactivated: result.reactivated,
+                errors: result.errors,
+              })}
+            </output>
           </p>
           <div className="og-csv-stats" aria-hidden="true">
             {result.created > 0 && (

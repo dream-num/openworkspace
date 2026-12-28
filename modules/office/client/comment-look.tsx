@@ -1,11 +1,13 @@
-import { translateText, useT, type Locale } from "@open-workspace/client-core/i18n";
+import { translateText, useT } from "@open-workspace/client-core/i18n";
+import type { Locale } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
 import { readCard } from "@open-workspace/client-core/people/directory";
 import { MentionChip, PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { Avatar } from "@open-workspace/client-core/PersonAvatar";
 import { ChevronDown, ChevronUp } from "@open-workspace/client-core/ui/icons";
 import { OFFICE_MENTION_WITHOUT_NOTIFYING } from "@open-workspace/core/office-mention";
-import { CustomRangeType, LocaleService, type ILanguagePack, type Univer } from "@univerjs/core";
+import { CustomRangeType, LocaleService } from "@univerjs/core";
+import type { ILanguagePack, Univer } from "@univerjs/core";
 import type { FUniver } from "@univerjs/core/facade";
 import { ThreadCommentModel } from "@univerjs/thread-comment";
 import {
@@ -13,9 +15,11 @@ import {
   THREAD_COMMENT_HEADER_COMPONENT,
   THREAD_COMMENT_LINK_COMPONENT,
   ThreadCommentEditor,
-  type IThreadCommentEditorInstance,
-  type IThreadCommentEditorProps,
-  type IThreadCommentHeaderProps,
+} from "@univerjs/thread-comment-ui";
+import type {
+  IThreadCommentEditorInstance,
+  IThreadCommentEditorProps,
+  IThreadCommentHeaderProps,
 } from "@univerjs/thread-comment-ui";
 import {
   DefaultUserInfo,
@@ -23,10 +27,8 @@ import {
   ISidebarService,
   USER_INFO_COMPONENT,
   useDependency,
-  type ISidebarMethodOptions,
-  type IUniverUIConfig,
-  type IUserInfoProps,
 } from "@univerjs/ui";
+import type { ISidebarMethodOptions, IUniverUIConfig, IUserInfoProps } from "@univerjs/ui";
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 import { univerLocale } from "./commands";
 import { CommentLink, CommentLinkDraft, markCommentLinks } from "./comment-links";

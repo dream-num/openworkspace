@@ -2,13 +2,13 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { APPROVAL_REQUEST_RESOURCE } from "@open-workspace/core/approvals";
 import { conversationRoute } from "@open-workspace/core/navigation";
-import {
-  PROJECT_RESOURCE_TYPE,
-  type ProjectRecord,
-  type ProjectTaskSchedule,
-  type ProjectActionSource,
-  type GoalBinding,
-  type GoalBindingRole,
+import { PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
+import type {
+  ProjectRecord,
+  ProjectTaskSchedule,
+  ProjectActionSource,
+  GoalBinding,
+  GoalBindingRole,
 } from "@open-workspace/core/projects";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { TaskState } from "@open-workspace/core/task";

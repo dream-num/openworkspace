@@ -10,11 +10,8 @@ import {
   SheetTypes,
   VerticalAlign,
   WrapStrategy,
-  type Injector,
-  type IRange,
-  type IWorkbookData,
-  type Workbook as WorkbookModel,
 } from "@univerjs/core";
+import type { Injector, IRange, IWorkbookData, Workbook as WorkbookModel } from "@univerjs/core";
 import { MessageType } from "@univerjs/design";
 import { IDrawingManagerService } from "@univerjs/drawing";
 import { SheetsPivotTableConfigModel } from "@univerjs/preset-sheets-advanced";
@@ -23,7 +20,8 @@ import { createUniver } from "@univerjs/presets";
 import { expandToContinuousRange, isSingleCellSelection, SheetsSelectionsService } from "@univerjs/sheets";
 import { IMessageService } from "@univerjs/ui";
 import { createElement, Fragment } from "react";
-import { AlternatingColorsPanel, type AlternatingColorsControls } from "./AlternatingColorsPanel";
+import { AlternatingColorsPanel } from "./AlternatingColorsPanel";
+import type { AlternatingColorsControls } from "./AlternatingColorsPanel";
 import { commandBridge, packLanguage, univerLocale, watermarkControl } from "./commands";
 import { dressComments } from "./comment-look";
 import { resolveLicense } from "./license";
@@ -31,10 +29,12 @@ import { parseSheetRangeTarget } from "./link-target";
 import { editorLocale, markContentLanguage } from "./locale";
 import { focusMentionShape, shapeTexts } from "./mention-shapes";
 import { holdsMention } from "./mention-text";
-import { SheetSpellingPanel, type PanelToggleControls } from "./OfficeSpellingPanel";
+import { SheetSpellingPanel } from "./OfficeSpellingPanel";
+import type { PanelToggleControls } from "./OfficeSpellingPanel";
 import { watchPermissionAlerts } from "./permission-alerts";
 import { phoneFor, pluginsForPhone, presetsForPhone } from "./phone";
-import { inlineTextFormat, selectionTools, shapeFormatTabs, type SelectionTools } from "./SelectionMenu";
+import { inlineTextFormat, selectionTools, shapeFormatTabs } from "./SelectionMenu";
+import type { SelectionTools } from "./SelectionMenu";
 import type { EditorSession, MountEditor } from "./session";
 import { focusedObject, focusedShape, formatShapeText } from "./shapes";
 import { isRangeConvertibleToTable } from "./sheet-table-guard";

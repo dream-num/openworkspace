@@ -16,11 +16,8 @@ import { filesChanged, markFreshFile, sharingHere } from "@open-workspace/client
 import { UserText } from "@open-workspace/client-core/text";
 import { Search, X } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  isOrgTemplateKind,
-  type CreationPolicy,
-  type OrgTemplateSummary,
-} from "@open-workspace/core/document-management";
+import { isOrgTemplateKind } from "@open-workspace/core/document-management";
+import type { CreationPolicy, OrgTemplateSummary } from "@open-workspace/core/document-management";
 import { useEffect, useState } from "react";
 import "./pickers.css";
 
@@ -189,8 +186,8 @@ export function TemplatePickerDialog({ file, onClose, app }: EditorDialogProps &
       </div>
 
       {disabledReason && (
-        <p className="office-tools-note" role="status">
-          {disabledReason}
+        <p className="office-tools-note">
+          <output>{disabledReason}</output>
         </p>
       )}
       {error && (
@@ -204,8 +201,8 @@ export function TemplatePickerDialog({ file, onClose, app }: EditorDialogProps &
         {tab === "general" &&
           starters.gallery &&
           (general.length === 0 ? (
-            <p className="office-tools-note" role="status">
-              {t("workspace.templates.noMatches")}
+            <p className="office-tools-note">
+              <output>{t("workspace.templates.noMatches")}</output>
             </p>
           ) : (
             <div className="office-template-grid" data-frame={frame}>
@@ -238,8 +235,12 @@ export function TemplatePickerDialog({ file, onClose, app }: EditorDialogProps &
           (orgTemplates === undefined ? (
             <LoadingBar label={t("office.templates.loading")} />
           ) : orgShown.length === 0 ? (
-            <p className="office-tools-note" role="status">
-              {t(orgTemplates.length === 0 ? "workspace.templates.organizationEmpty" : "workspace.templates.noMatches")}
+            <p className="office-tools-note">
+              <output>
+                {t(
+                  orgTemplates.length === 0 ? "workspace.templates.organizationEmpty" : "workspace.templates.noMatches",
+                )}
+              </output>
             </p>
           ) : (
             <div className="office-template-grid" data-frame={frame}>

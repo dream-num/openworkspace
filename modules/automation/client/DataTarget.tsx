@@ -1,9 +1,5 @@
-import {
-  dataConnectionKinds,
-  isSqlService,
-  type DataConnectionConfig,
-  type DataConnectionKind,
-} from "@open-workspace/automation-contracts/data-sync";
+import { dataConnectionKinds, isSqlService } from "@open-workspace/automation-contracts/data-sync";
+import type { DataConnectionConfig, DataConnectionKind } from "@open-workspace/automation-contracts/data-sync";
 import { useT } from "@open-workspace/client-core/i18n";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { useState } from "react";
@@ -128,6 +124,7 @@ export function useDataTarget(personal: boolean, write = false, sqlOnly = false)
             type="checkbox"
             role="switch"
             checked={values.tls === "yes"}
+            aria-checked={values.tls === "yes"}
             onChange={(e) => setValues({ ...values, tls: e.target.checked ? "yes" : "no" })}
           />
           {t("flows.hub.tls")}

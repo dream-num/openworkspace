@@ -1,5 +1,7 @@
-import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
-import { IPermissionService, PermissionStatus, type Univer } from "@univerjs/core";
+import { can } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
+import { IPermissionService, PermissionStatus } from "@univerjs/core";
+import type { Univer } from "@univerjs/core";
 import { UnitAction, UnitObject } from "@univerjs/protocol";
 import type { OfficeMountOptions } from "./session";
 

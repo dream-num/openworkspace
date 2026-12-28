@@ -7,19 +7,14 @@ import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { ImagePlus } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Switch } from "@open-workspace/client-core/ui/Switch";
-import {
-  deskBackdrops,
-  deskPictureTypes,
-  MAX_DESK_PICTURE_BYTES,
-  type DeskBackdrop,
-  type DeskTemplate,
-  type DeskWidget,
-  type WidgetDeclaration,
-} from "@open-workspace/core/desk";
+import { deskBackdrops, deskPictureTypes, MAX_DESK_PICTURE_BYTES } from "@open-workspace/core/desk";
+import type { DeskBackdrop, DeskTemplate, DeskWidget, WidgetDeclaration } from "@open-workspace/core/desk";
 import { contentRevision } from "@open-workspace/core/files";
-import { useLayoutEffect, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import { Backdrop, builtIn, Glass, thumbnail } from "./Backdrop";
-import { place, type Columns } from "./layout";
+import { place } from "./layout";
+import type { Columns } from "./layout";
 import { appColor, spanStyle, WidgetBody } from "./Tile";
 import type { DeskLook } from "./useDesk";
 import type { Grid } from "./useDrag";
@@ -153,11 +148,7 @@ export function Looks({
       closeLabel={t("workspace.close")}
       actions={
         <>
-          {other && (
-            <span className="wd-notice" role="status">
-              {t("workbench.desk.replace")}
-            </span>
-          )}
+          {other && <output className="wd-notice">{t("workbench.desk.replace")}</output>}
           <Button
             variant="filled"
             disabled={unchanged || (mine && !scene)}
@@ -202,6 +193,7 @@ export function Looks({
           className="wd-scene"
           data-picture={scene ? "" : undefined}
           style={scene?.style}
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The appearance preview combines a scene and live widget layout into one image.
           role="img"
           aria-label={t("workbench.desk.preview", {
             template: label,

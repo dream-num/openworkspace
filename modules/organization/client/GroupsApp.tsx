@@ -33,28 +33,30 @@ import {
   Users,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged, scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Tabs } from "@open-workspace/client-core/ui/Tabs";
-import {
-  defaultGroupSettings,
-  groupRoles,
-  groupSubscriptions,
-  type ExpandedGroupMember,
-  type GroupDetail,
-  type GroupJoinRequest,
-  type GroupRole,
-  type GroupSettingsValues,
-  type GroupSubscription,
-  type GroupTopic,
+import { defaultGroupSettings, groupRoles, groupSubscriptions } from "@open-workspace/core/groups";
+import type {
+  ExpandedGroupMember,
+  GroupDetail,
+  GroupJoinRequest,
+  GroupRole,
+  GroupSettingsValues,
+  GroupSubscription,
+  GroupTopic,
 } from "@open-workspace/core/groups";
-import { administers, type GroupMember } from "@open-workspace/core/organization";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { administers } from "@open-workspace/core/organization";
+import type { GroupMember } from "@open-workspace/core/organization";
+import { useEffect, useId, useState } from "react";
+import type { FormEvent } from "react";
 import { Favorite, GroupEmpty, GroupError, Subscription, updatePreference } from "./GroupActions";
 import { ConversationsTab, ModerationTab, matchesTopic, useConversationDrafts } from "./GroupConversations";
 import { GroupPerson, GroupPreview, GroupRoster, MembershipView, useGroupPictures } from "./GroupRoster";
 import { AvatarEditor, GroupPolicies, SettingsTab } from "./GroupSettings";
-import { ChatChoiceField, GroupSpaces, type ChatChoice } from "./GroupSpaces";
+import { ChatChoiceField, GroupSpaces } from "./GroupSpaces";
+import type { ChatChoice } from "./GroupSpaces";
 import { FormDialog, useAnswer, useDate } from "./shared";
 import "./groups-app.css";
 
@@ -78,32 +80,37 @@ export default function GroupsApp({ app, route }: AppPageProps) {
   const [creating, setCreating] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [canCreate, setCanCreate] = useState(false);
-  useEffect(() => {
-    let active = true;
-    setCanCreate(false);
-    if (session?.principal?.workspace?.role === "guest") return;
-    void callCapability<{ allowed: boolean }>("organization.group.creation", {}).then(
-      (result) => {
-        if (active) setCanCreate(result.allowed);
-      },
-      () => undefined,
-    );
-    return () => {
-      active = false;
-    };
-  }, [session?.principal?.workspace?.id, session?.principal?.workspace?.role]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setCanCreate(false);
+        if (session?.principal?.workspace?.role === "guest") return;
+        void callCapability<{ allowed: boolean }>("organization.group.creation", {}).then(
+          (result) => {
+            if (active) setCanCreate(result.allowed);
+          },
+          () => undefined,
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [session?.principal?.workspace?.id, session?.principal?.workspace?.role],
+  );
   useEffect(() => {
     const [path, query] = route.split("?");
     const params = new URLSearchParams(query);
+    // oxlint-disable-next-line react/set-state-in-effect -- Consume a browse or create command from the URL only after permissions are known.
     if (params.get("browse") === "1") setView("all");
     else if (canCreate && params.get("create") === "group") setCreating(true);
     else return;
     window.history.replaceState(null, "", "#" + path);
   }, [route, canCreate]);
-  useEffect(() => {
+  if (useInputsChanged(route)) {
     setSearch("");
     setSelectedTab(undefined);
-  }, [route]);
+  }
   const selectTab = (next: DetailTab) => {
     if (next !== tab) setSearch("");
     setSelectedTab(next);
@@ -276,44 +283,48 @@ function AllGroupsView({
   const [reverse, setReverse] = useState(false);
   const [page, setPage] = useState(0);
 
-  useEffect(() => {
-    let live = true;
-    setPartial(false);
-    void callCapability<GroupDetail[]>("organization.group.browse", { filter: view === "my_groups" ? view : "all" })
-      .then(async (entries) => {
-        if (view === "stars") {
-          const topics: GroupTopic[] = [];
-          let failed = false;
-          for (const group of entries) {
-            if (!group.preference?.starred?.length || !live) continue;
-            const list = await callCapability<GroupTopic[]>("organization.group.topic.list", {
-              groupId: group.id,
-            }).catch(() => {
-              failed = true;
-              return [];
-            });
-            topics.push(...list.filter((topic) => group.preference?.starred?.includes(topic.id)));
-          }
-          if (live) {
-            setPartial(failed);
-            setStars(topics.sort((a, b) => b.lastPostAt - a.lastPostAt));
-          }
-        }
-        if (live) setGroups(entries);
-      })
-      .catch((cause) => {
-        if (live) setError(errorText(cause));
-      });
-    return () => {
-      live = false;
-    };
-  }, [revision, view]);
-  useEffect(() => {
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setPartial(false);
+        void callCapability<GroupDetail[]>("organization.group.browse", { filter: view === "my_groups" ? view : "all" })
+          .then(async (entries) => {
+            if (view === "stars") {
+              const topics: GroupTopic[] = [];
+              let failed = false;
+              for (const group of entries) {
+                if (!group.preference?.starred?.length || !live) continue;
+                const list = await callCapability<GroupTopic[]>("organization.group.topic.list", {
+                  groupId: group.id,
+                }).catch(() => {
+                  failed = true;
+                  return [];
+                });
+                topics.push(...list.filter((topic) => group.preference?.starred?.includes(topic.id)));
+              }
+              if (live) {
+                setPartial(failed);
+                setStars(topics.sort((a, b) => b.lastPostAt - a.lastPostAt));
+              }
+            }
+            if (live) setGroups(entries);
+          })
+          .catch((cause) => {
+            if (live) setError(errorText(cause));
+          });
+        return () => {
+          live = false;
+        };
+      }),
+    [revision, view],
+  );
+  if (useInputsChanged(query, managed, reverse)) {
     setPage(0);
-  }, [query, managed, reverse]);
-  useEffect(() => {
+  }
+  if (useInputsChanged(page, query, managed, reverse)) {
     setSelected([]);
-  }, [page, query, managed, reverse]);
+  }
 
   const select = (ids: string[]) => {
     setNotice("");
@@ -487,7 +498,9 @@ function AllGroupsView({
             disabled={busy}
             onClick={() => setSelected([])}
           />
-          <strong role="status">{t("organization.groups.selected", { count: selected.length })}</strong>
+          <strong>
+            <output>{t("organization.groups.selected", { count: selected.length })}</output>
+          </strong>
           <SelectControl
             aria-label={t("organization.groups.bulk")}
             value=""
@@ -776,7 +789,13 @@ function CreateGroupModal({
             <AvatarEditor name={name} value={avatar} change={setAvatar} reading={reading} setReading={setReading} />
             <label className="grp-field">
               {t("organization.name")}
-              <input value={name} onChange={(e) => setName(e.target.value)} autoFocus maxLength={160} required />
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                ref={focusOnMount}
+                maxLength={160}
+                required
+              />
             </label>
             <label className="grp-field">
               {t("organization.groups.address")}
@@ -919,21 +938,25 @@ function GroupDetailView({
     setPortrait((value) => value + 1);
   };
 
-  useEffect(() => {
-    let live = true;
-    setError("");
-    void callCapability<GroupDetail>("organization.group.get", { id }).then(
-      (result) => {
-        if (live) setGroup(result);
-      },
-      (cause) => {
-        if (live) setError(errorText(cause));
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [id, refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setError("");
+        void callCapability<GroupDetail>("organization.group.get", { id }).then(
+          (result) => {
+            if (live) setGroup(result);
+          },
+          (cause) => {
+            if (live) setError(errorText(cause));
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [id, refresh],
+  );
 
   const manages = Boolean(group && (isOrgAdmin || group.myRole === "owner" || group.myRole === "manager"));
   const owns = Boolean(group && (isOrgAdmin || group.myRole === "owner"));
@@ -1088,10 +1111,10 @@ function GroupDetailView({
             />
           )}
           {membershipBlocked && (
-            <div className="grp-lock-banner" role="status">
+            <output className="grp-lock-banner">
               <Lock size={16} />
               <span>{t("organization.groups.managedMembers")}</span>
-            </div>
+            </output>
           )}
 
           <Tabs

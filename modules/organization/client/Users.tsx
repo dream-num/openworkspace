@@ -24,34 +24,26 @@ import {
   UserMinus,
   UserPlus,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Menu, type MenuEntry } from "@open-workspace/client-core/ui/Menu";
+import { Menu } from "@open-workspace/client-core/ui/Menu";
+import type { MenuEntry } from "@open-workspace/client-core/ui/Menu";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Tabs } from "@open-workspace/client-core/ui/Tabs";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import {
-  accountCapabilities,
-  OWN_ACCOUNTS,
-  passwordReport,
-  type ActivationSummary,
-  type PasswordReportRow,
-} from "@open-workspace/core/accounts";
+import { accountCapabilities, OWN_ACCOUNTS, passwordReport } from "@open-workspace/core/accounts";
+import type { ActivationSummary, PasswordReportRow } from "@open-workspace/core/accounts";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
-import { departmentCapabilities, type Department } from "@open-workspace/core/departments";
+import { departmentCapabilities } from "@open-workspace/core/departments";
+import type { Department } from "@open-workspace/core/departments";
 import type {
   DirectoryAttributeDefinition,
   DirectoryAttributeValue,
   SeatOverview,
 } from "@open-workspace/core/directory-admin";
 import type { MailSenderView } from "@open-workspace/core/notification";
-import {
-  administers,
-  isStarterTeamMember,
-  workspaceRoles,
-  type Invitation,
-  type Member,
-  type WorkspaceRole,
-} from "@open-workspace/core/organization";
+import { administers, isStarterTeamMember, workspaceRoles } from "@open-workspace/core/organization";
+import type { Invitation, Member, WorkspaceRole } from "@open-workspace/core/organization";
 import { peopleCapabilities } from "@open-workspace/core/people";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FormerMembersPanel, OffboardDialog, useHandover } from "./FormerMembers";
@@ -175,9 +167,13 @@ export default function Users() {
       .catch(() => undefined);
   }, [reader.administers, own]);
 
-  useEffect(() => {
-    reloadOnboarding();
-  }, [reloadOnboarding, members.answer]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        reloadOnboarding();
+      }),
+    [reloadOnboarding, members.answer],
+  );
 
   const unactivatedUserIds = useMemo(() => {
     const ids = new Set<string>();
@@ -233,11 +229,9 @@ export default function Users() {
     [members.answer, own, unactivatedUserIds, reader.id, reader.owner],
   );
 
-  useEffect(() => {
-    if (memberFilter === "pending_activation" && pendingActivationMembers.length === 0) {
-      setMemberFilter("all");
-    }
-  }, [memberFilter, pendingActivationMembers.length]);
+  if (memberFilter === "pending_activation" && pendingActivationMembers.length === 0) {
+    setMemberFilter("all");
+  }
 
   const visibleMembers = useMemo(() => {
     const base =
@@ -320,8 +314,8 @@ export default function Users() {
     setInvitationBusy(invitation.id, true);
     capability<{ revoked: string }>("organization.invitation.revoke", { id: invitation.id })
       .then(() => invitations.reload())
-      .catch((error: unknown) => setFailure(refusal(error)))
-      .finally(() => setInvitationBusy(invitation.id, false));
+      .finally(() => setInvitationBusy(invitation.id, false))
+      .catch((error: unknown) => setFailure(refusal(error)));
   };
   const renewInvitation = (invitation: Invitation, asLink: boolean) => {
     setFailure("");
@@ -347,8 +341,8 @@ export default function Users() {
           setNotice(t("organization.invitations.resentNotice", { email: invitation.email }));
         }
       })
-      .catch((error: unknown) => setFailure(refusal(error)))
-      .finally(() => setInvitationBusy(invitation.id, false));
+      .finally(() => setInvitationBusy(invitation.id, false))
+      .catch((error: unknown) => setFailure(refusal(error)));
   };
 
   return (
@@ -367,11 +361,7 @@ export default function Users() {
         )}
       </Heading>
       <Failure text={members.failure || failure} />
-      {notice && (
-        <p className="og-info-banner" role="status">
-          {notice}
-        </p>
-      )}
+      {notice && <output className="og-info-banner">{notice}</output>}
       {reader.administers && (
         <Tabs
           className="og-directory-tabs"
@@ -402,7 +392,7 @@ export default function Users() {
       ) : (
         <>
           {seats.answer && (
-            <div className="og-seat-banner" role="region" aria-label={t("organization.seats.title")}>
+            <section className="og-seat-banner" aria-label={t("organization.seats.title")}>
               <div className="og-seat-bar-head">
                 <div className="og-seat-bar-lead">
                   {seats.answer.limit === 0 ? (
@@ -428,11 +418,11 @@ export default function Users() {
                   </a>
                 )}
               </div>
-            </div>
+            </section>
           )}
 
           {own && reader.administers && pendingActivationMembers.length > 0 && (
-            <div className="og-onboarding-banner" role="region" aria-label={t("organization.users.pendingBannerLabel")}>
+            <section className="og-onboarding-banner" aria-label={t("organization.users.pendingBannerLabel")}>
               <div className="og-onboarding-banner-text">
                 <strong>
                   {t("organization.users.pendingBannerTitle", { count: pendingActivationMembers.length })}
@@ -450,13 +440,13 @@ export default function Users() {
                   {t("organization.users.issueBatchActivation")}
                 </button>
               </div>
-            </div>
+            </section>
           )}
 
           {!members.answer && !members.failure && <LoadingBar label={t("organization.loading")} />}
           {members.answer && (
             <div className="og-users-toolbar">
-              <div className="og-inline" role="group" aria-label={t("organization.users.filterByManager")}>
+              <fieldset className="ow-group og-inline" aria-label={t("organization.users.filterByManager")}>
                 <Chip selected={memberFilter === "all"} onClick={() => setMemberFilter("all")}>
                   {t("organization.users.filterAll", { count: members.answer.length })}
                 </Chip>
@@ -471,7 +461,7 @@ export default function Users() {
                     {t("organization.users.filterPendingActivation", { count: pendingActivationMembers.length })}
                   </Chip>
                 )}
-              </div>
+              </fieldset>
               <TextField
                 type="search"
                 className="og-users-search"
@@ -1203,9 +1193,11 @@ function Remove({
           )}
           <p className="og-hint">{t("organization.users.transferLead")}</p>
           {handed && (
-            <p role="status">
-              {t("organization.users.transferred", { files: handed.files, drives: handed.drives })}
-              {handed.more > 0 && ` ${t("organization.users.transferredMore", { count: handed.more })}`}
+            <p>
+              <output>
+                {t("organization.users.transferred", { files: handed.files, drives: handed.drives })}
+                {handed.more > 0 && ` ${t("organization.users.transferredMore", { count: handed.more })}`}
+              </output>
             </p>
           )}
         </fieldset>
@@ -1277,7 +1269,13 @@ function DirectoryProfileDialog({
         <input value={location} maxLength={120} onChange={(event) => setLocation(event.target.value)} />
       </label>
       <label className="og-check">
-        <input type="checkbox" role="switch" checked={hidden} onChange={(event) => setHidden(event.target.checked)} />
+        <input
+          type="checkbox"
+          role="switch"
+          checked={hidden}
+          aria-checked={hidden}
+          onChange={(event) => setHidden(event.target.checked)}
+        />
         <span>{t("organization.users.hideFromDirectory")}</span>
       </label>
       {attributes.map((attr) => (

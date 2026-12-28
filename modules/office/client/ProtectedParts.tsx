@@ -10,7 +10,8 @@ import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { Subject } from "@open-workspace/core/access";
 import type { Part } from "@open-workspace/core/parts";
 import { useCallback, useEffect, useState } from "react";
-import { PartPeople, type NamedSubject } from "./parts-people";
+import { PartPeople } from "./parts-people";
+import type { NamedSubject } from "./parts-people";
 import "./settings.css";
 
 /*

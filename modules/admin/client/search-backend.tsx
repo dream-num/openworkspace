@@ -4,7 +4,8 @@ import { displayNumber } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { KnowledgeSearchBackend } from "@open-workspace/core/knowledge";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { ImpactDialog } from "./ImpactDialog";
 
 const reference = [
@@ -180,7 +181,11 @@ export default function SearchBackend({
                 </button>
               )}
             </div>
-            {result && <p role="status">{t(`admin.searchBackend.result.${result}`)}</p>}
+            {result && (
+              <p>
+                <output>{t(`admin.searchBackend.result.${result}`)}</output>
+              </p>
+            )}
             {error && <p role="alert">{error}</p>}
           </div>
         </section>
@@ -202,18 +207,20 @@ export default function SearchBackend({
               </button>
             </div>
             {ocr && (
-              <p role="status">
-                {t(
-                  ocr === "ready"
-                    ? mode === "local"
-                      ? "admin.ocr.localReady"
-                      : "admin.ocr.ready"
-                    : ocr === "not_configured"
+              <p>
+                <output>
+                  {t(
+                    ocr === "ready"
                       ? mode === "local"
-                        ? "admin.ocr.localMissing"
-                        : "admin.ocr.missing"
-                      : "admin.ocr.failed",
-                )}
+                        ? "admin.ocr.localReady"
+                        : "admin.ocr.ready"
+                      : ocr === "not_configured"
+                        ? mode === "local"
+                          ? "admin.ocr.localMissing"
+                          : "admin.ocr.missing"
+                        : "admin.ocr.failed",
+                  )}
+                </output>
               </p>
             )}
           </div>

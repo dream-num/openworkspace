@@ -3,16 +3,15 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  postureCategories,
-  postureSeverities,
-  securityPostureCapability,
-  type PostureCategory,
-  type PostureSeverity,
-  type SecurityPostureCheck,
-  type SecurityPostureReport,
+import { postureCategories, postureSeverities, securityPostureCapability } from "@open-workspace/core/security-posture";
+import type {
+  PostureCategory,
+  PostureSeverity,
+  SecurityPostureCheck,
+  SecurityPostureReport,
 } from "@open-workspace/core/security-posture";
 import { useCallback, useEffect, useState } from "react";
 import "./posture.css";
@@ -50,9 +49,13 @@ export default function SecurityPosture() {
     }
   }, [category, severity, locale]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   const formatTime = (ms: number) => displayDate(ms, locale, { dateStyle: "medium", timeStyle: "short" });
 
@@ -75,6 +78,7 @@ export default function SecurityPosture() {
           <section className="sp-hero" aria-label={t("admin.posture.scoreLabel")}>
             <div
               className="sp-gauge"
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The SVG gauge and its formatted score share a single accessible description.
               role="img"
               aria-label={t("admin.posture.scoreAria", { score: report.score, maximum: 100 })}
             >

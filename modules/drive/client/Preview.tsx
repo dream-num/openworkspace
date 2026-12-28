@@ -1,10 +1,12 @@
 import { useSession } from "@open-workspace/client-core/account";
-import { appById, appName, appOfKind, returnLabel, type FileViewProps } from "@open-workspace/client-core/apps";
+import { appById, appName, appOfKind, returnLabel } from "@open-workspace/client-core/apps";
+import type { FileViewProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { useT } from "@open-workspace/client-core/i18n";
 import { currentPack } from "@open-workspace/client-core/interface";
-import { can, formatBytes, type Kind } from "@open-workspace/client-core/model";
+import { can, formatBytes } from "@open-workspace/client-core/model";
+import type { Kind } from "@open-workspace/client-core/model";
 import { AppPanels, PanelButtons } from "@open-workspace/client-core/panels";
 import { download, errorText, FileDialog, Popover, ProductIcon } from "@open-workspace/client-core/shell";
 import { readUpload, updateFile } from "@open-workspace/client-core/storage";
@@ -21,6 +23,7 @@ import {
   Trash2,
   StarFilled,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { PreviewMedia } from "@open-workspace/client-core/ui/PreviewMedia";
 import {
@@ -72,33 +75,37 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   const [previewSnapshot, setPreviewSnapshot] = useState<unknown>(undefined);
   const [copyKind, setCopyKind] = useState<Kind>();
   const hash = location.hash;
-  useEffect(() => {
-    let live = true;
-    const params = new URLSearchParams(hash.split("?")[1]),
-      id = params.get("passage"),
-      revision = params.get("revision");
-    setCitation(undefined);
-    if (id && revision)
-      void callCapability<KnowledgePassage>("knowledge.passage.get", { id }).then(
-        (hit) => {
-          if (live)
-            setCitation(
-              hit.resource.workspace === workspace &&
-                hit.resource.type === FILE_RESOURCE &&
-                hit.resource.id === file.id &&
-                hit.revision === revision
-                ? { passage: hit }
-                : { stale: true },
-            );
-        },
-        () => {
-          if (live) setCitation({ stale: true });
-        },
-      );
-    return () => {
-      live = false;
-    };
-  }, [hash, file.id, file.savedAt, workspace]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        const params = new URLSearchParams(hash.split("?")[1]),
+          id = params.get("passage"),
+          revision = params.get("revision");
+        setCitation(undefined);
+        if (id && revision)
+          void callCapability<KnowledgePassage>("knowledge.passage.get", { id }).then(
+            (hit) => {
+              if (live)
+                setCitation(
+                  hit.resource.workspace === workspace &&
+                    hit.resource.type === FILE_RESOURCE &&
+                    hit.resource.id === file.id &&
+                    hit.revision === revision
+                    ? { passage: hit }
+                    : { stale: true },
+                );
+            },
+            () => {
+              if (live) setCitation({ stale: true });
+            },
+          );
+        return () => {
+          live = false;
+        };
+      }),
+    [hash, file.id, file.savedAt, workspace],
+  );
   const page = citation?.passage?.anchor.kind === "page" ? citation.passage.anchor.page : undefined;
   const [renaming, setRenaming] = useState(false);
   const [undecoded, setUndecoded] = useState<string>();
@@ -124,51 +131,53 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   const save = blob && canDownload ? () => download(blob, file.name) : undefined;
   const Icon = uploadIcon(file);
 
-  useEffect(() => {
-    let live = true;
-    let objectUrl: string | undefined;
-    setBlob(undefined);
-    setText(undefined);
-    setUrl(undefined);
-    setPreviewSnapshot(undefined);
-    setError("");
-    setWaiting(false);
-    if (restricted) return;
-    void readUpload(file.id)
-      .then(async (stored) => {
-        if (!live) return;
-        if (stored === undefined) {
-          setWaiting(true);
-          return;
-        }
-        const media = viewer === "pdf" ? await pdfForPreview(stored) : stored;
-        if (!live) return;
-        setBlob(stored);
-        if (!media) {
-          setUndecoded(revision);
-          return;
-        }
-        if (viewer === "markdown" || viewer === "text") {
-          const content = await stored.slice(0, TEXT_LIMIT).text();
-          if (live) setText(content);
-        } else if (viewer !== "none") {
-          objectUrl = URL.createObjectURL(media);
-          setUrl(objectUrl);
-        }
-      })
-      .catch((error: unknown) => {
-        if (live) setError(errorText(error));
-      });
-    return () => {
-      live = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [file.id, revision, viewer, restricted]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        let objectUrl: string | undefined;
+        setBlob(undefined);
+        setText(undefined);
+        setUrl(undefined);
+        setPreviewSnapshot(undefined);
+        setError("");
+        setWaiting(false);
+        if (restricted) return;
+        void readUpload(file.id)
+          .then(async (stored) => {
+            if (!live) return;
+            if (stored === undefined) {
+              setWaiting(true);
+              return;
+            }
+            const media = viewer === "pdf" ? await pdfForPreview(stored) : stored;
+            if (!live) return;
+            setBlob(stored);
+            if (!media) {
+              setUndecoded(revision);
+              return;
+            }
+            if (viewer === "markdown" || viewer === "text") {
+              const content = await stored.slice(0, TEXT_LIMIT).text();
+              if (live) setText(content);
+            } else if (viewer !== "none") {
+              objectUrl = URL.createObjectURL(media);
+              setUrl(objectUrl);
+            }
+          })
+          .catch((error: unknown) => {
+            if (live) setError(errorText(error));
+          });
+        return () => {
+          live = false;
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+        };
+      }),
+    [file.id, revision, viewer, restricted],
+  );
 
-  useEffect(() => {
-    if (!canDuplicate) setCopyKind(undefined);
-    if (!canRename) setRenaming(false);
-  }, [canDuplicate, canRename]);
+  if (!canDuplicate && copyKind !== undefined) setCopyKind(undefined);
+  if (!canRename && renaming) setRenaming(false);
 
   useEffect(() => {
     if (viewer !== "pdf" || file.trashedAt || restricted || broken) return;
@@ -220,6 +229,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
               <ArrowLeft size={20} className="ow-mirror" />
             </a>
           )}
+          {/* oxlint-disable-next-line react/static-components -- The preview header uses the shared icon registry for the active file type. */}
           <Icon size={20} className="dv-kind" aria-hidden />
           <h1 title={file.name} aria-label={file.name}>
             <UserText>{name}</UserText>
@@ -318,8 +328,8 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
           </Popover>
         </header>
         {citation?.stale && (
-          <p role="status" className="dv-note">
-            {t("drive.citationChanged")}
+          <p className="dv-note">
+            <output>{t("drive.citationChanged")}</output>
           </p>
         )}
         {error && (
@@ -329,11 +339,11 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
         )}
         {restricted ? (
           <div className="dv-stage">
-            <div className="dv-card" role="status">
+            <output className="dv-card">
               <Lock size={48} aria-hidden />
               <strong>{t("drive.preview.restricted")}</strong>
               <span>{notAllowed}</span>
-            </div>
+            </output>
           </div>
         ) : (
           <div className={`dv-stage ${officePreview ? "dv-office" : `dv-${broken ? "none" : viewer}`}`}>
@@ -345,6 +355,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
             )}
             {viewer === "audio" && url && !broken && (
               <div className="dv-card">
+                {/* oxlint-disable-next-line react/static-components -- The restricted viewer uses the file type icon from the shared attachment registry. */}
                 <Icon size={48} />
                 <PreviewMedia kind="audio" src={url} name={file.name} onError={failed} />
               </div>
@@ -388,6 +399,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
             )}
             {(viewer === "none" || broken) && !officePreview && !waiting && (
               <div className="dv-card">
+                {/* oxlint-disable-next-line react/static-components -- The fallback viewer selects a stable icon from the attachment registry. */}
                 <Icon size={48} />
                 <strong>{t("drive.noPreviewAvailable")}</strong>
                 <span>{formatBytes(file.size ?? 0)}</span>

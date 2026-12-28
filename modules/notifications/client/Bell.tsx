@@ -5,8 +5,10 @@ import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { Bell as BellIcon, ChevronRight, Moon, Settings } from "@open-workspace/client-core/ui/icons";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { ATTENTION_FILTER_KINDS } from "@open-workspace/core/attention";
-import { useState, type MouseEvent } from "react";
-import { mark, notificationRoute, refresh, setPauseDialog, useUnread, type AttentionFilterStatus } from "./data";
+import { useState } from "react";
+import type { MouseEvent } from "react";
+import { mark, notificationRoute, refresh, setPauseDialog, useUnread } from "./data";
+import type { AttentionFilterStatus } from "./data";
 import { NotificationFilters, NotificationList } from "./List";
 import "./notifications.css";
 
@@ -62,6 +64,7 @@ export default function Bell() {
             <Settings size={20} />
           </a>
         </div>
+        {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Prevent the surrounding popover from closing on clicks in the filter controls. */}
         <div className="nt-bell-filters" onClick={(event) => event.stopPropagation()}>
           <NotificationFilters status={status} onChange={setStatus} />
           <SelectControl

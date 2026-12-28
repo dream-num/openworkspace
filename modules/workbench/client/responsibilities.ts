@@ -1,5 +1,6 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { can } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { filePath } from "@open-workspace/client-core/shell";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import type { AdminMeResult } from "@open-workspace/core/admin-roles";

@@ -1,5 +1,6 @@
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import { callCapability } from "@open-workspace/client-core/capabilities";
+import { useMinute } from "@open-workspace/client-core/desk";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
@@ -24,24 +25,17 @@ import {
   Users,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { PROJECT_CAPABILITIES, type ProjectRecord, type ProjectSuggestion } from "@open-workspace/core/projects";
-import {
-  Component,
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import type { ProjectRecord, ProjectSuggestion } from "@open-workspace/core/projects";
+import { Component, lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { overlap } from "./booking-overlap";
 import { projectApi } from "./project-api";
-import { projectPaths, relations, type Category, type Connection, type Path } from "./project-relations";
+import { projectPaths, relations } from "./project-relations";
+import type { Category, Connection, Path } from "./project-relations";
 import "./project-graph.css";
 
 const LargeProjectGraph = lazy(() => import("./LargeProjectGraph"));
@@ -279,9 +273,15 @@ function Candidates({ id, choose }: { id: string; choose(id: string): void }) {
     <div className="pg-candidates">
       {!items && !error && <LoadingBar label={t("projects.summary.loading")} />}
       {!items?.length && (error || items) && (
-        <p role="status">{t(error ? "projects.graph.error" : "projects.graph.none")}</p>
+        <p>
+          <output>{t(error ? "projects.graph.error" : "projects.graph.none")}</output>
+        </p>
       )}
-      {items?.length === 200 && <p role="status">{t("projects.graph.limit")}</p>}
+      {items?.length === 200 && (
+        <p>
+          <output>{t("projects.graph.limit")}</output>
+        </p>
+      )}
       {items?.map((row) => (
         <div key={row.id}>
           <FolderKanban size={18} />
@@ -315,6 +315,7 @@ function layout(count: number, comparing: boolean) {
 }
 
 export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh(): void }) {
+  const clock = useMinute();
   const t = useT();
   const container = useRef<HTMLElement>(null);
   const heading = useId();
@@ -351,38 +352,43 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
     setPage(0);
   }, []);
   const [selected, setSelected] = useState<string | undefined>(requested);
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    // A focus refresh should keep the current scroll position only while the same bindings remain visible.
-    setData((current) => {
-      const previous = current?.projects[0];
-      if (!previous || previous.version !== goal.version || previous.bindings.length !== goal.bindings.length) return;
-      return previous.bindings.every((item, i) => item.id === goal.bindings[i].id) ? current : undefined;
-    });
-    setFailed(false);
-    const load = async () => {
-      const projects = [goal];
-      if (other) projects.push(await projectApi.getGoal(other, displayTimeZone()));
-      const paths: Path[] = [];
-      const edges: Connection[] = [];
-      let incomplete = false;
-      for (const project of projects) {
-        if (signal.aborted) return;
-        const result = await projectPaths(project, signal);
-        paths.push(...result.paths);
-        edges.push(...result.edges);
-        incomplete ||= result.incomplete;
-      }
-      if (!signal.aborted) setData({ projects, paths, incomplete, edges });
-    };
-    void load().catch(() => {
-      if (signal.aborted) return;
-      setData(undefined);
-      setFailed(true);
-    });
-    return () => controller.abort();
-  }, [goal, other]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        // A focus refresh should keep the current scroll position only while the same bindings remain visible.
+        setData((current) => {
+          const previous = current?.projects[0];
+          if (!previous || previous.version !== goal.version || previous.bindings.length !== goal.bindings.length)
+            return;
+          return previous.bindings.every((item, i) => item.id === goal.bindings[i].id) ? current : undefined;
+        });
+        setFailed(false);
+        const load = async () => {
+          const projects = [goal];
+          if (other) projects.push(await projectApi.getGoal(other, displayTimeZone()));
+          const paths: Path[] = [];
+          const edges: Connection[] = [];
+          let incomplete = false;
+          for (const project of projects) {
+            if (signal.aborted) return;
+            const result = await projectPaths(project, signal);
+            paths.push(...result.paths);
+            edges.push(...result.edges);
+            incomplete ||= result.incomplete;
+          }
+          if (!signal.aborted) setData({ projects, paths, incomplete, edges });
+        };
+        void load().catch(() => {
+          if (signal.aborted) return;
+          setData(undefined);
+          setFailed(true);
+        });
+        return () => controller.abort();
+      }),
+    [goal, other],
+  );
   function firstPage() {
     setInspected(undefined);
     setPage(0);
@@ -397,7 +403,7 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
     firstPage();
     setSelected(undefined);
   }
-  const since = useMemo(() => (period ? Date.now() - period * day : 0), [period, data]);
+  const since = period ? clock - period * day : 0;
   const matches = useMemo(() => relations(data?.paths ?? [], "", since, common), [data, since, common]);
   const references = useMemo(() => new Map(matches.map((group) => [group.item.key, group.item])), [matches]);
   const connections = useMemo(
@@ -502,7 +508,7 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
   return (
     <section ref={container} className="pg" aria-label={t("projects.nav.graph")}>
       <div className="pg-bar">
-        <div className="pg-toggle" role="group" aria-label={t("projects.graph.view")}>
+        <fieldset className="ow-group pg-toggle" aria-label={t("projects.graph.view")}>
           {[false, true].map((value) => (
             <button
               type="button"
@@ -517,7 +523,7 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
               {t(value ? "projects.graph.list" : "projects.graph.map")}
             </button>
           ))}
-        </div>
+        </fieldset>
         {((data?.paths.length ?? 0) > 6 || query || dense) && (
           <label className="pg-search">
             <Search size={16} />
@@ -607,13 +613,13 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
           {!!connections.length && (
             <>
               {!list && (
-                <div className="pg-toggle" role="group" aria-label={t("projects.graph.mode")}>
+                <fieldset className="ow-group pg-toggle" aria-label={t("projects.graph.mode")}>
                   {(["overview", "focus", "every"] as const).map((value) => (
                     <button type="button" key={value} aria-pressed={mode === value} onClick={() => setMode(value)}>
                       {t(`projects.graph.${value}`)}
                     </button>
                   ))}
-                </div>
+                </fieldset>
               )}
               <SelectControl
                 className="ow-ui-select"
@@ -662,34 +668,42 @@ export function ProjectGraph({ goal, refresh }: { goal: ProjectRecord; refresh()
       {!list && lines.some((edge) => edge.inferred) && (
         <small className="pg-inferred">{t("projects.graph.hint")}</small>
       )}
-      {unavailable && <p role="status">{t("projects.graph.fallback")}</p>}
+      {unavailable && (
+        <p>
+          <output>{t("projects.graph.fallback")}</output>
+        </p>
+      )}
       {(failed || data?.incomplete) && (
-        <p role="status">
-          {t("projects.graph.error")}{" "}
-          <button type="button" onClick={refresh}>
-            {t("projects.graph.retry")}
-          </button>
+        <p>
+          <output>
+            {t("projects.graph.error")}{" "}
+            <button type="button" onClick={refresh}>
+              {t("projects.graph.retry")}
+            </button>
+          </output>
         </p>
       )}
       {!data && !failed && <LoadingBar label={t("projects.summary.loading")} />}
       {data && !groups.length && (
-        <p role="status">
-          {t("projects.graph.empty")}
-          {(filterCount > 0 || query || common) && (
-            <button
-              type="button"
-              onClick={() => {
-                setCategory("");
-                setQuery("");
-                setKind("");
-                setPeriod(0);
-                setCommon(false);
-                firstPage();
-              }}
-            >
-              {t("projects.graph.clear")}
-            </button>
-          )}
+        <p>
+          <output>
+            {t("projects.graph.empty")}
+            {(filterCount > 0 || query || common) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setCategory("");
+                  setQuery("");
+                  setKind("");
+                  setPeriod(0);
+                  setCommon(false);
+                  firstPage();
+                }}
+              >
+                {t("projects.graph.clear")}
+              </button>
+            )}
+          </output>
         </p>
       )}
       {data && focus && (

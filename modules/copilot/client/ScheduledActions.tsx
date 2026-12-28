@@ -15,6 +15,7 @@ import {
   StopCircle,
   Trash2,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Select } from "@open-workspace/client-core/ui/Select";
 import { TextArea } from "@open-workspace/client-core/ui/TextArea";
@@ -24,7 +25,8 @@ import type { ScheduledActionList, ScheduledActionView } from "@open-workspace/c
 import type { DstPolicy } from "@open-workspace/core/localization";
 import { taskStates } from "@open-workspace/core/task";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { cronFor, type Preset } from "./schedule-time";
+import { cronFor } from "./schedule-time";
+import type { Preset } from "./schedule-time";
 
 const RUN_STATES = new Set<string>([...taskStates, "suppressed"]);
 const PRESETS: Preset[] = ["daily", "weekdays", "weekly", "monthly", "custom"];
@@ -87,13 +89,17 @@ export function ScheduledActions() {
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-    void callCapability<{ zones: string[] }>("calendar.timezone.list").then(
-      (result) => setZonesList(result.zones),
-      () => undefined,
-    );
-  }, [load, locale]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+        void callCapability<{ zones: string[] }>("calendar.timezone.list").then(
+          (result) => setZonesList(result.zones),
+          () => undefined,
+        );
+      }),
+    [load, locale],
+  );
 
   const zones = useMemo(() => {
     const set = new Set<string>([displayTimeZone(), ...(zonesList?.length ? zonesList : fallbackZones())]);
@@ -101,31 +107,35 @@ export function ScheduledActions() {
     return [...set].sort();
   }, [zonesList, timeZone]);
 
-  useEffect(() => {
-    setPreview(undefined);
-    setPreviewError("");
-    if (!creating || !cron.trim()) return;
-    let active = true;
-    void callCapability<PreviewResponse>("automation.schedule.preview", {
-      cron: cron.trim(),
-      timeZone,
-      dst: { skipped: dstSkipped, repeated: dstRepeated },
-      count: 3,
-    }).then(
-      (result) => {
-        if (active) setPreview(result);
-      },
-      (error: unknown) => {
-        if (active) {
-          setPreview(undefined);
-          setPreviewError(error instanceof Error ? error.message : String(error));
-        }
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [creating, cron, timeZone, dstSkipped, dstRepeated]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setPreview(undefined);
+        setPreviewError("");
+        if (!creating || !cron.trim()) return;
+        let active = true;
+        void callCapability<PreviewResponse>("automation.schedule.preview", {
+          cron: cron.trim(),
+          timeZone,
+          dst: { skipped: dstSkipped, repeated: dstRepeated },
+          count: 3,
+        }).then(
+          (result) => {
+            if (active) setPreview(result);
+          },
+          (error: unknown) => {
+            if (active) {
+              setPreview(undefined);
+              setPreviewError(error instanceof Error ? error.message : String(error));
+            }
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [creating, cron, timeZone, dstSkipped, dstRepeated],
+  );
 
   const upcoming = (local: string) =>
     displayFormats()?.localDateTime(local, {
@@ -220,8 +230,8 @@ export function ScheduledActions() {
             <Clock3 size={20} aria-hidden />
             {t("copilot.scheduled.title")}
             {data && (
-              <span className="ag-chip" role="status">
-                {t("copilot.scheduled.quota", { active: data.activeCount, limit: data.limit })}
+              <span className="ag-chip">
+                <output>{t("copilot.scheduled.quota", { active: data.activeCount, limit: data.limit })}</output>
               </span>
             )}
           </h2>
@@ -245,10 +255,10 @@ export function ScheduledActions() {
 
       {!data && !problem && <LoadingBar label={t("copilot.scheduled.title")} />}
       {data && !ready && (
-        <p className="ag-scheduled-disabled" role="status">
+        <output className="ag-scheduled-disabled">
           <Info size={18} aria-hidden />
           {data.availability.reason ?? t("copilot.scheduled.unavailable")}
-        </p>
+        </output>
       )}
       {atLimit && ready && (
         <p className="ag-detail" role="note">
@@ -285,7 +295,7 @@ export function ScheduledActions() {
             value={name}
             maxLength={120}
             required
-            autoFocus
+            inputRef={focusOnMount}
             placeholder={t("copilot.scheduled.namePlaceholder")}
             onChange={(event) => setName(event.target.value)}
           />

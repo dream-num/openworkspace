@@ -9,16 +9,16 @@ import { Pencil, Plus, Search, Trash2, Upload } from "@open-workspace/client-cor
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
-import { departmentCapabilities, type Department } from "@open-workspace/core/departments";
-import {
-  ORG_ROLE_REASON_MAX,
-  orgRoleCapabilities,
-  type OrgRoleCsvImportResult,
-  type OrganizationRole,
-  type OrganizationRoleConflict,
-  type OrganizationRoleHolder,
-  type OrganizationRoleScope,
-  type ResolvedRoleHolders,
+import { departmentCapabilities } from "@open-workspace/core/departments";
+import type { Department } from "@open-workspace/core/departments";
+import { ORG_ROLE_REASON_MAX, orgRoleCapabilities } from "@open-workspace/core/org-roles";
+import type {
+  OrgRoleCsvImportResult,
+  OrganizationRole,
+  OrganizationRoleConflict,
+  OrganizationRoleHolder,
+  OrganizationRoleScope,
+  ResolvedRoleHolders,
 } from "@open-workspace/core/org-roles";
 import type { Member } from "@open-workspace/core/organization";
 import { useEffect, useMemo, useState } from "react";
@@ -344,6 +344,7 @@ export default function OrgRoles({ roleAssignments }: AdminPageProps) {
             </div>
             <Failure text={resolveError} />
             {resolved && (
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The access resolution status groups the summary and contributing roles. Output only permits phrasing content.
               <div className="og-csv-preview" role="status">
                 <p className="og-csv-summary">
                   {t("organization.orgRoles.resolveResult", {

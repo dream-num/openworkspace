@@ -5,14 +5,10 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import {
-  hostAllowed,
-  type MailOverview,
-  type MailServerPreset,
-  type MailService,
-  type MailServiceDirectory,
-} from "@open-workspace/mail-contracts";
-import { useEffect, useState, type ReactNode } from "react";
+import { hostAllowed } from "@open-workspace/mail-contracts";
+import type { MailOverview, MailServerPreset, MailService, MailServiceDirectory } from "@open-workspace/mail-contracts";
+import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { mailApi } from "./api";
 import { MailMember } from "./MailMember";
 import { SetupServers } from "./SetupServers";
@@ -375,6 +371,7 @@ export function MailServices({ overview, reload, add }: Props & { add?: ReactNod
             type="checkbox"
             role="switch"
             checked={directory.additional}
+            aria-checked={directory.additional}
             disabled={locked}
             onChange={(event) => void save({ ...directory, additional: event.target.checked })}
           />

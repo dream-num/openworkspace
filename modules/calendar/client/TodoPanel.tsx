@@ -25,19 +25,22 @@ import {
   Users,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { PlainDate, TimeZoneId } from "@open-workspace/core/localization";
 import { scheduleProjectId } from "@open-workspace/core/projects";
 import { spaceIdOfTodoList } from "@open-workspace/core/space-todos";
 import { addDays, createTimeService, daysBetween } from "@open-workspace/intl/time";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { CalendarRefusal } from "./api";
 import { dateText } from "./format";
 import { repeatChoices } from "./layout";
 import { ScheduleHistory } from "./ScheduleHistory";
 import { TaskAssistant } from "./TaskAssistant";
 import { startsAfterDue } from "./tasks-layout";
-import { dueInput, todosApi, type Todo, type TodoChanges, type TodoList } from "./todos";
+import { dueInput, todosApi } from "./todos";
+import type { Todo, TodoChanges, TodoList } from "./todos";
 import { TodoSourceLink } from "./TodoSourceLink";
 
 /*
@@ -85,10 +88,12 @@ export function TodoPanel({
   const heading = useId();
   const [todo, setTodo] = useState(given);
   const [starred, setStarred] = useState(given?.starred ?? false);
-  useEffect(() => {
+  const [givenTodo, setGivenTodo] = useState(given);
+  if (givenTodo !== given) {
+    setGivenTodo(given);
     setTodo(given);
     setStarred(given?.starred ?? false);
-  }, [given]);
+  }
   const editable = !todo || todo.access !== "read";
   const managing = !todo || todo.access === "manage";
   const [title, setTitle] = useState(todo?.title ?? "");
@@ -155,27 +160,31 @@ export function TodoPanel({
       (entry.owner.id === (todo?.owner.id ?? me) && entry.access === "manage"),
   );
 
-  useEffect(() => {
-    if (!todo || todo.parent || !todo.steps.total) {
-      setSteps([]);
-      return;
-    }
-    let active = true;
-    void todosApi.items({}).then(
-      (found) => {
-        if (active)
-          setSteps(
-            found.filter((item) => item.parent === todo.id).sort((left, right) => left.position - right.position),
-          );
-      },
-      () => {
-        if (active) setSteps([]);
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [todo]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!todo || todo.parent || !todo.steps.total) {
+          setSteps([]);
+          return;
+        }
+        let active = true;
+        void todosApi.items({}).then(
+          (found) => {
+            if (active)
+              setSteps(
+                found.filter((item) => item.parent === todo.id).sort((left, right) => left.position - right.position),
+              );
+          },
+          () => {
+            if (active) setSteps([]);
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [todo],
+  );
   const fail = (failure: unknown) => setProblem(failure instanceof Error ? failure.message : String(failure));
   async function refresh(message: string, updatePlan = false) {
     if (!todo) return;
@@ -375,11 +384,11 @@ export function TodoPanel({
             value={title}
             disabled={!editable && !waitsForMe}
             onChange={(change) => setTitle(change.target.value)}
-            autoFocus={!todo}
+            ref={!todo ? focusOnMount : undefined}
           />
         </div>
         {pending && (
-          <div className="cal-todo-pending" role="status">
+          <output className="cal-todo-pending">
             {todo?.acceptedInMeeting && (
               <span className="cal-date-chip cal-accepted-chip" data-testid="accepted-in-meeting">
                 {t("calendar.tasks.acceptedInMeeting")}
@@ -442,7 +451,7 @@ export function TodoPanel({
                 </button>
               </span>
             )}
-          </div>
+          </output>
         )}
         <div className="cal-row">
           <AlignLeft size={20} aria-hidden />

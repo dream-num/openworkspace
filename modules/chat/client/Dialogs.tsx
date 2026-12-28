@@ -1,22 +1,18 @@
-import {
-  CHAT_SECTION_MAX_NAME,
-  type ChatPerson,
-  type ChatSectionView,
-  type ConversationView,
-  type EphemeralPolicy,
-  type HistoryGrant,
-  type HistoryMode,
+import { CHAT_SECTION_MAX_NAME } from "@open-workspace/chat-contracts";
+import type {
+  ChatPerson,
+  ChatSectionView,
+  ConversationView,
+  EphemeralPolicy,
+  HistoryGrant,
+  HistoryMode,
 } from "@open-workspace/chat-contracts";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { FileAccessDialog } from "@open-workspace/client-core/files/FileAccessDialog";
 import { useT } from "@open-workspace/client-core/i18n";
 import { rememberPick } from "@open-workspace/client-core/people/directory";
-import {
-  PeopleList,
-  PeoplePopup,
-  usePeopleSearch,
-  type PickerEntry,
-} from "@open-workspace/client-core/people/PeoplePicker";
+import { PeopleList, PeoplePopup, usePeopleSearch } from "@open-workspace/client-core/people/PeoplePicker";
+import type { PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { inspectPerson, PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { RecipientPicker } from "@open-workspace/client-core/people/RecipientPicker";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
@@ -24,23 +20,17 @@ import { composing } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { X } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import type { FileAccessCheck } from "@open-workspace/core/file-sending";
 import type { Recipient } from "@open-workspace/core/recipient";
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-  type KeyboardEvent,
-  type ReactNode,
-  type RefObject,
-} from "react";
-import { chatApi, openRecipient, type FileCheck, type Member } from "./api";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { FormEvent, KeyboardEvent, ReactNode, RefObject } from "react";
+import { chatApi, openRecipient } from "./api";
+import type { FileCheck, Member } from "./api";
 import { ConversationCoverEditor } from "./ConversationCoverEditor";
 import { Avatar, External, personCardOf } from "./Message";
-import { chatExternalPolicy, chatSuggestions, type ChatPickerEntry } from "./people";
+import { chatExternalPolicy, chatSuggestions } from "./people";
+import type { ChatPickerEntry } from "./people";
 import { SpaceAgentMember } from "./SpaceAgent";
 import "./chat.css";
 
@@ -63,7 +53,7 @@ export function Dialog({
   className?: string;
   focus?: RefObject<HTMLElement | null>;
 }) {
-  const id = useMemo(() => `ch-dialog-${Math.random().toString(36).slice(2)}`, []);
+  const id = useId();
   if (navigation)
     return (
       <Modal className="ch-dialog ch-manage" labelledBy={id} onClose={onClose} focus={focus}>
@@ -133,7 +123,11 @@ export function PeopleField({
     ...results.filter((entry) => entry.kind === "group"),
   ];
   const [expanding, setExpanding] = useState(false);
-  useEffect(() => setActive(0), [results]);
+  const [activeResults, setActiveResults] = useState(results);
+  if (!Object.is(activeResults, results)) {
+    setActiveResults(results);
+    setActive(0);
+  }
 
   const pick = (entry: PickerEntry) => {
     if (expanding) return;
@@ -230,7 +224,7 @@ export function PeopleField({
           placeholder={label}
           value={query}
           autoComplete="off"
-          autoFocus
+          ref={focusOnMount}
           aria-expanded={visible}
           aria-controls={visible ? listId : undefined}
           aria-autocomplete="list"
@@ -246,8 +240,8 @@ export function PeopleField({
         />
       </div>
       {externalNotice && (
-        <p className="ch-warning" role="status">
-          {externalNotice}
+        <p className="ch-warning">
+          <output>{externalNotice}</output>
         </p>
       )}
       {visible && (
@@ -376,7 +370,7 @@ export function FindChatDialog({ onClose, onFound }: { onClose: () => void; onFo
         placeholder={t("chat.find.label")}
         kinds={["me", "member", "conversation"]}
         onPick={(recipient) => void go(recipient)}
-        autoFocus
+        initialFocus
       />
       {error && (
         <p className="ch-error" role="alert">
@@ -398,6 +392,7 @@ export function NewSpaceDialog({
   onClose: () => void;
   onMade: (conversation: ConversationView) => void;
 }) {
+  const controlId = useId();
   const t = useT();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -440,7 +435,13 @@ export function NewSpaceDialog({
       <form onSubmit={make}>
         <label className="ch-label">
           {t("chat.spaceName")}
-          <input value={name} maxLength={128} onChange={(event) => setName(event.target.value)} required autoFocus />
+          <input
+            value={name}
+            maxLength={128}
+            onChange={(event) => setName(event.target.value)}
+            required
+            ref={focusOnMount}
+          />
         </label>
         <label className="ch-label">
           {t("chat.spaceDescription")}
@@ -453,8 +454,9 @@ export function NewSpaceDialog({
           allowExternal={externalSpacesAllowed && allowsGuests}
           label={t("chat.addPeopleField")}
         />
-        <label className="ch-check">
+        <label aria-labelledby={`${controlId}-guests-label`} htmlFor={`${controlId}-guests`} className="ch-check">
           <input
+            id={`${controlId}-guests`}
             type="checkbox"
             checked={allowsGuests && externalSpacesAllowed}
             disabled={!externalSpacesAllowed}
@@ -464,19 +466,24 @@ export function NewSpaceDialog({
               if (!checked) setPeople((previous) => previous.filter((person) => !person.external));
             }}
           />
-          <span>
+          <span id={`${controlId}-guests-label`}>
             <strong>{t("chat.allowGuests")}</strong>
             <small>{externalSpacesAllowed ? t("chat.allowGuestsMeans") : t("chat.why.externalSpacesOff")}</small>
           </span>
         </label>
-        <label className="ch-check">
+        <label
+          aria-labelledby={`${controlId}-discoverable-label`}
+          htmlFor={`${controlId}-discoverable`}
+          className="ch-check"
+        >
           <input
+            id={`${controlId}-discoverable`}
             type="checkbox"
             checked={discoverable && !allowsGuests}
             disabled={allowsGuests}
             onChange={(event) => setDiscoverable(event.target.checked)}
           />
-          <span>
+          <span id={`${controlId}-discoverable-label`}>
             <strong>{t("chat.discoverable")}</strong>
             <small>{allowsGuests ? t("chat.discoverableNoGuests") : t("chat.discoverableMeans")}</small>
           </span>
@@ -519,9 +526,7 @@ export function AddPeopleDialog({
   const [count, setCount] = useState(policy.count);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (!policy.offers.includes(mode)) setMode(policy.mode);
-  }, [policy, mode]);
+  if (mode !== policy.mode && !policy.offers.includes(mode)) setMode(policy.mode);
   const blocked = guests && !conversation.may.addGuests.allowed ? conversation.may.addGuests : undefined;
   async function add(event: FormEvent) {
     event.preventDefault();
@@ -726,7 +731,9 @@ export function MembersDialog({
       </ul>
       {successor && conversation.may.manageRoles.allowed && (
         <div>
-          <p role="status">{t("chat.confirmOwner", { name: successor.name })}</p>
+          <p>
+            <output>{t("chat.confirmOwner", { name: successor.name })}</output>
+          </p>
           <div className="dialog-actions">
             <Button variant="text" onClick={() => setSuccessor(undefined)}>
               {t("chat.cancel")}
@@ -795,6 +802,7 @@ export function SpaceSettingsDialog({
   onChanged(): void;
   onForwardRules(): void;
 }) {
+  const controlId = useId();
   const t = useT();
   const [name, setName] = useState(conversation.name);
   const [description, setDescription] = useState(conversation.description ?? "");
@@ -916,40 +924,47 @@ export function SpaceSettingsDialog({
             <span>{t("chat.spaceQuestion.extractTopics")}</span>
           </label>
         )}
-        <label className="ch-check">
+        <label
+          aria-labelledby={`${controlId}-discoverable-label`}
+          htmlFor={`${controlId}-discoverable`}
+          className="ch-check"
+        >
           <input
+            id={`${controlId}-discoverable`}
             type="checkbox"
             checked={discoverable}
             disabled={!settings.allowed || conversation.allowsGuests}
             onChange={(event) => setDiscoverable(event.target.checked)}
           />
-          <span>
+          <span id={`${controlId}-discoverable-label`}>
             <strong>{t("chat.discoverable")}</strong>
             <small>{conversation.allowsGuests ? t("chat.discoverableNoGuests") : t("chat.discoverableMeans")}</small>
           </span>
         </label>
         {discoverable && !conversation.allowsGuests && (
-          <label className="ch-check">
+          <label aria-labelledby={`${controlId}-approval-label`} htmlFor={`${controlId}-approval`} className="ch-check">
             <input
+              id={`${controlId}-approval`}
               type="checkbox"
               checked={joinApproval}
               disabled={!settings.allowed}
               onChange={(event) => setJoinApproval(event.target.checked)}
             />
-            <span>
+            <span id={`${controlId}-approval-label`}>
               <strong>{t("chat.joinApproval")}</strong>
               <small>{t("chat.joinApprovalMeans")}</small>
             </span>
           </label>
         )}
-        <label className="ch-check">
+        <label aria-labelledby={`${controlId}-history-label`} htmlFor={`${controlId}-history`} className="ch-check">
           <input
+            id={`${controlId}-history`}
             type="checkbox"
             checked={historyEnabled}
             disabled={!toggleHistory.allowed}
             onChange={(event) => setHistoryEnabled(event.target.checked)}
           />
-          <span>
+          <span id={`${controlId}-history-label`}>
             <strong>{t("chat.history.setting")}</strong>
             <small>
               {!toggleHistory.allowed ? t(`chat.why.${toggleHistory.why}`) : t("chat.history.settingMeans")}
@@ -1088,7 +1103,13 @@ export function MakeSpaceDialog({
         <p>{t("chat.makeSpaceText")}</p>
         <label className="ch-label">
           {t("chat.spaceName")}
-          <input value={name} maxLength={128} onChange={(event) => setName(event.target.value)} required autoFocus />
+          <input
+            value={name}
+            maxLength={128}
+            onChange={(event) => setName(event.target.value)}
+            required
+            ref={focusOnMount}
+          />
         </label>
         {error && (
           <p className="ch-error" role="alert">
@@ -1382,7 +1403,7 @@ export function SectionDialog({
             maxLength={CHAT_SECTION_MAX_NAME}
             placeholder={t("chat.sections.namePlaceholder")}
             onChange={(event) => setName(event.target.value)}
-            autoFocus
+            ref={focusOnMount}
             required
           />
         </label>

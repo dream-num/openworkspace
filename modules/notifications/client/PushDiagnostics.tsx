@@ -1,7 +1,8 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { pushServices, type PushService, type PushTestDelivery } from "@open-workspace/core/notification";
+import { pushServices } from "@open-workspace/core/notification";
+import type { PushService, PushTestDelivery } from "@open-workspace/core/notification";
 import { useEffect, useState } from "react";
 import { sendTest } from "./data";
 
@@ -158,8 +159,8 @@ export default function PushDiagnostics() {
               </button>
             </div>
             {gateway && (
-              <p className="ad-message" role="status">
-                {t(`notifications.push.gateway.${gateway}`)}
+              <p className="ad-message">
+                <output>{t(`notifications.push.gateway.${gateway}`)}</output>
               </p>
             )}
           </>
@@ -192,6 +193,7 @@ export default function PushDiagnostics() {
           </p>
         )}
         {status?.test && (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The status announces a structured list of per-device results. Output only permits phrasing content.
           <div className="ad-message" role="status">
             {status.test.length ? (
               <ul>

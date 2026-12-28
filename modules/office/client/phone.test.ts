@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
+import type * as BoardsResourcesUiModule from "@univerjs-pro/boards-resources-ui";
 import type { Plugin, PluginCtor, Univer } from "@univerjs/core";
-import { phonePlugins, pluginsForPhone, presetsForPhone, registerForPhone, type PhonePlugins } from "./phone.ts";
+import type * as PresetDocsCoreModule from "@univerjs/preset-docs-core";
+import type * as PresetSheetsCoreModule from "@univerjs/preset-sheets-core";
+import type * as UiModule from "@univerjs/ui";
+import { phonePlugins, pluginsForPhone, presetsForPhone, registerForPhone } from "./phone.ts";
+import type { PhonePlugins } from "./phone.ts";
 
 /*
  * The editors on a phone (MW2): each desktop plugin is swapped for its mobile part by name, a plugin without an
@@ -36,10 +41,9 @@ test("a phone swaps an interface for its mobile part, keeps what draws nothing a
 });
 
 test("the native Docs and Sheets workbenches expose their compact editing history while desktop keeps its own toolbar", () => {
-  const { UniverUIPlugin, UniverMobileUIPlugin } = require("@univerjs/ui") as typeof import("@univerjs/ui");
-  const { UniverDocsCorePreset } = require("@univerjs/preset-docs-core") as typeof import("@univerjs/preset-docs-core");
-  const { UniverSheetsCorePreset } =
-    require("@univerjs/preset-sheets-core") as typeof import("@univerjs/preset-sheets-core");
+  const { UniverUIPlugin, UniverMobileUIPlugin } = require("@univerjs/ui") as typeof UiModule;
+  const { UniverDocsCorePreset } = require("@univerjs/preset-docs-core") as typeof PresetDocsCoreModule;
+  const { UniverSheetsCorePreset } = require("@univerjs/preset-sheets-core") as typeof PresetSheetsCoreModule;
   const phone = phonePlugins([], { desktop: UniverUIPlugin, mobile: UniverMobileUIPlugin });
   const container = "office-history";
   const presets = [
@@ -111,7 +115,7 @@ test("Docs formula and Board resources plugins map cleanly for mobile", async ()
   const { UniverDocsFormulaUIPlugin, UniverDocsFormulaMobileUIPlugin } = await import("@univerjs-pro/docs-formula-ui");
   const { UniverResourcesUIPlugin } = await import("@univerjs-pro/resources-ui");
   const { UniverBoardsResourcesUIPlugin, UniverBoardsResourcesMobileUIPlugin } =
-    require("@univerjs-pro/boards-resources-ui") as typeof import("@univerjs-pro/boards-resources-ui");
+    require("@univerjs-pro/boards-resources-ui") as typeof BoardsResourcesUiModule;
   assert.deepEqual(pluginsForPhone(docs, [UniverDocsFormulaUIPlugin]), [UniverDocsFormulaMobileUIPlugin]);
   const board = phonePlugins([UniverResourcesUIPlugin, UniverBoardsResourcesMobileUIPlugin]);
   assert.deepEqual(pluginsForPhone(board, [UniverResourcesUIPlugin, UniverBoardsResourcesUIPlugin]), [
@@ -144,7 +148,7 @@ test("the installed Univer has no mobile part for what a phone leaves out", () =
       const from = through[name] ? createRequire(require.resolve(through[name])) : require;
       const exports = Object.keys(from(name) as object);
       assert.ok(
-        exports.some((key) => /UIPlugin$/.test(key)),
+        exports.some((key) => key.endsWith("UIPlugin")),
         `${name} has a desktop interface`,
       );
       assert.deepEqual(

@@ -40,7 +40,7 @@ export function OrgTemplatesModal({
     };
   }, [t]);
 
-  async function useTemplate(tpl: OrgTemplateSummary) {
+  async function createFromTemplate(tpl: OrgTemplateSummary) {
     setBusy(true);
     setError("");
     try {
@@ -107,7 +107,7 @@ export function OrgTemplatesModal({
                   className="primary"
                   disabled={busy || Boolean(disabledReason)}
                   title={disabledReason}
-                  onClick={() => void useTemplate(tpl)}
+                  onClick={() => createFromTemplate(tpl)}
                 >
                   {t("drive.orgTemplates.use")}
                 </button>

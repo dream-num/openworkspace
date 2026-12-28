@@ -1,7 +1,8 @@
 import { kindById } from "@open-workspace/client-core/apps";
 import { useOfficePreview } from "@open-workspace/client-core/editor/office-preview";
 import { useT } from "@open-workspace/client-core/i18n";
-import { can, formatBytes, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { can, formatBytes } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { fileAsNow, readContent } from "@open-workspace/client-core/storage";
 import { ExternalLink, Play, ProgressActivity, X } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
@@ -14,7 +15,7 @@ import {
   viewerFor,
 } from "@open-workspace/client-core/uploads";
 import { routes } from "@open-workspace/core/api";
-import { useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ImageLightbox, releaseMediaElement } from "./MediaViewer";
 import type { QueuedAttachment } from "./upload-queue";
@@ -117,7 +118,11 @@ function DocumentPreview({ file, local }: { file: WorkspaceFile; local?: File })
         {content.truncated && <p>{t("chat.media.truncated")}</p>}
       </article>
     );
-  return <p role="status">{t("chat.media.noPreview")}</p>;
+  return (
+    <p>
+      <output>{t("chat.media.noPreview")}</output>
+    </p>
+  );
 }
 
 function PreviewDialog({
@@ -147,6 +152,7 @@ function PreviewDialog({
     return () => releaseMediaElement(media ?? null);
   }, [src]);
   return createPortal(
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events -- Only a backdrop click closes the preview here. Escape uses the native cancel event.
     <dialog
       ref={dialog}
       className="ch-file-preview"
@@ -182,7 +188,9 @@ function PreviewDialog({
         {state === "checking" ? (
           <LoadingBar placement="overlay" label={t("chat.loading")} />
         ) : state === "unavailable" ? (
-          <p role="status">{t("chat.media.noPreview")}</p>
+          <p>
+            <output>{t("chat.media.noPreview")}</output>
+          </p>
         ) : failed ? (
           <p role="alert">{t(video ? "chat.media.videoError" : "chat.media.noPreview")}</p>
         ) : !src ? (
@@ -290,7 +298,7 @@ export function AttachmentButton({
           ) : entry.state === "uploading" ? (
             <ProgressActivity size={16} className="ch-spin" />
           ) : (
-            <Icon size={18} />
+            createElement(Icon, { size: 18 })
           )}
           {video && thumbnail && (
             <span className="ch-queue-play">
@@ -301,8 +309,10 @@ export function AttachmentButton({
         <span className="ch-queue-meta">
           <span className="ch-queue-name">{name}</span>
           {entry.state === "uploading" && (
-            <small className="ch-queue-status" role="status">
-              {t("chat.uploading")} {entry.progress !== undefined && entry.progress + "%"}
+            <small className="ch-queue-status">
+              <output>
+                {t("chat.uploading")} {entry.progress !== undefined && entry.progress + "%"}
+              </output>
             </small>
           )}
           {entry.state === "ready" && (

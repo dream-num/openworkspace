@@ -3,9 +3,11 @@ import { useFormatLocale } from "@open-workspace/client-core/localization";
 import { Modal } from "@open-workspace/client-core/shell";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Mail, RefreshCw, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import type { TimeZoneId } from "@open-workspace/core/localization";
 import { useCallback, useEffect, useId, useState } from "react";
-import { calendarApi, type MailPreferenceView, type MailSyncResult } from "./api";
+import { calendarApi } from "./api";
+import type { MailPreferenceView, MailSyncResult } from "./api";
 import { eventStartText } from "./format";
 
 export function EventsFromMailDialog({
@@ -35,9 +37,13 @@ export function EventsFromMailDialog({
     }
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   const toggle = async (next: boolean) => {
     setSavingPref(true);
@@ -113,6 +119,7 @@ export function EventsFromMailDialog({
         </div>
 
         {result && (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The scan result announces a paragraph and a list of created events.
           <div className="cal-mail-result" role="status">
             <p>
               {t("calendar.mail.scanSummary", {

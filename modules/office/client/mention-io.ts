@@ -1,5 +1,6 @@
 import { searchPeople } from "@open-workspace/client-core/people/directory";
-import { MentionType, type IListMentionParam, type IListMentionResponse, type IMentionIOService } from "@univerjs/core";
+import { MentionType } from "@univerjs/core";
+import type { IListMentionParam, IListMentionResponse, IMentionIOService } from "@univerjs/core";
 
 /*
  * The SDK's source of people to mention, answered from the workspace's directory (MN2, decision 0030). The collaboration

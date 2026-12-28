@@ -1,14 +1,10 @@
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import type { AnchorResolutionResult, PinnedAnchor } from "@open-workspace/core/anchors";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
-import { knowledgeCapabilities, type KnowledgePassage } from "@open-workspace/core/knowledge";
-import {
-  MAIL_MESSAGE_RESOURCE,
-  mailPartAnchorHref,
-  parseMailPartAnchorQuery,
-  type MailPartAnchor,
-  type ParsedMailPartQuery,
-} from "@open-workspace/mail-contracts";
+import { knowledgeCapabilities } from "@open-workspace/core/knowledge";
+import type { KnowledgePassage } from "@open-workspace/core/knowledge";
+import { MAIL_MESSAGE_RESOURCE, mailPartAnchorHref, parseMailPartAnchorQuery } from "@open-workspace/mail-contracts";
+import type { MailPartAnchor, ParsedMailPartQuery } from "@open-workspace/mail-contracts";
 import { mailApi } from "./api.ts";
 
 /*

@@ -72,8 +72,11 @@ export async function loadMediaDevice(options: MediaDeviceOptions = {}): Promise
 
   /** A transport's connection is asked of the server the first time the transport is used; a failed one is reported once. */
   function wire(transport: types.Transport, handlers: TransportHandlers) {
-    transport.on("connect", ({ dtlsParameters }, done, failed) => {
-      handlers.connect(dtlsParameters as unknown as MediaDtlsParameters).then(done, failed);
+    transport.on("connect", ({ dtlsParameters }, connected, failed) => {
+      handlers
+        .connect(dtlsParameters as unknown as MediaDtlsParameters)
+        .then(connected)
+        .catch(failed);
     });
     // The session decides: `disconnected` may come back by itself, `failed` does not; both may be restarted in place.
     transport.on("connectionstatechange", (state) => {
@@ -117,10 +120,11 @@ export async function loadMediaDevice(options: MediaDeviceOptions = {}): Promise
     sendTransport(description, handlers) {
       const transport = device.createSendTransport(optionsOf(description));
       wire(transport, handlers);
-      transport.on("produce", ({ rtpParameters, appData }, done, failed) => {
+      transport.on("produce", ({ rtpParameters, appData }, connected, failed) => {
         handlers
           .produce(appData.source as TrackSource, rtpParameters as unknown as MediaRtpParameters)
-          .then((id) => done({ id }), failed);
+          .then((id) => connected({ id }))
+          .catch(failed);
       });
       return {
         async produce(track, source) {

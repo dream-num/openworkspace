@@ -1,4 +1,5 @@
-import { useAdminList, type AdminPageProps } from "@open-workspace/client-core/admin";
+import { useAdminList } from "@open-workspace/client-core/admin";
+import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { useT } from "@open-workspace/client-core/i18n";
 import { forgetCards } from "@open-workspace/client-core/people/directory";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
@@ -17,11 +18,13 @@ import {
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
-import { collaborationGroup, type ExpandedGroupMember } from "@open-workspace/core/groups";
+import { collaborationGroup } from "@open-workspace/core/groups";
+import type { ExpandedGroupMember } from "@open-workspace/core/groups";
 import type { Group, GroupMember } from "@open-workspace/core/organization";
 import { useEffect, useId, useState } from "react";
 import { DepartmentMail } from "./DepartmentMail";
-import { DynamicGroupDialog, type DynamicGroupDetail } from "./DynamicGroupRuleEditor";
+import { DynamicGroupDialog } from "./DynamicGroupRuleEditor";
+import type { DynamicGroupDetail } from "./DynamicGroupRuleEditor";
 import { GroupError } from "./GroupActions";
 import { GroupPreview, GroupRoster, MembershipView } from "./GroupRoster";
 import { GroupSpaces } from "./GroupSpaces";
@@ -88,7 +91,7 @@ function GroupList() {
           </>
         )}
       </Heading>
-      <div className="og-group-purposes" role="group" aria-label={t("organization.groups.title")}>
+      <fieldset className="ow-group og-group-purposes" aria-label={t("organization.groups.title")}>
         {(["collaboration", "policy", "departments"] as const).map((kind) => {
           if (kind === "departments" && !groups.answer?.some((group) => group.kind === "department")) return null;
           const Icon = kind === "departments" ? Building : kind === "policy" ? ShieldCheck : GroupIcon;
@@ -108,7 +111,7 @@ function GroupList() {
             </button>
           );
         })}
-      </div>
+      </fieldset>
       <div className="og-group-search">
         <label>
           <Search size={18} />
@@ -452,13 +455,13 @@ function GroupPage({ id }: { id: string }) {
         <DepartmentMail key={group.email} group={group} saved={reload} />
       )}
       {isDepartmentGroup && (
-        <div className="og-info-banner" role="status">
+        <output className="og-info-banner">
           <Building size={16} />
           <span>{t("organization.groups.departmentManaged")}</span>
-        </div>
+        </output>
       )}
       {isDynamicGroup && (
-        <div className="og-info-banner" role="status">
+        <output className="og-info-banner">
           <Bolt size={16} />
           <span>
             {t("organization.groups.dynamicManaged")}
@@ -469,15 +472,15 @@ function GroupPage({ id }: { id: string }) {
               </>
             )}
           </span>
-        </div>
+        </output>
       )}
       {group?.membershipLocked && (
-        <div className="og-lock-banner" role="status">
+        <output className="og-lock-banner">
           <Lock size={16} />
           <span>
             {t("organization.groups.membershipLocked", { settings: (group.membershipLockSettings ?? []).join(", ") })}
           </span>
-        </div>
+        </output>
       )}
       <div className="og-group-members">
         <h2>{t("organization.groups.members")}</h2>

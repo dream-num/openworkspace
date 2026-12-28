@@ -12,10 +12,11 @@ import {
   PageElementTypeEnum,
   SlideBackgroundTypeEnum,
   SlidePageLayoutTypeEnum,
-  type ISlidePageElement,
 } from "@univerjs-pro/slides";
+import type { ISlidePageElement } from "@univerjs-pro/slides";
 import { BooleanNumber, generateRandomId, HorizontalAlign, ImageSourceType, VerticalAlign } from "@univerjs/core";
-import { printedPhoto, type Photograph } from "./starter-photos";
+import { printedPhoto } from "./starter-photos";
+import type { Photograph } from "./starter-photos";
 
 interface Lettering {
   color?: string;

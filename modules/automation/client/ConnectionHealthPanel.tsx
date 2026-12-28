@@ -115,8 +115,8 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
       </div>
 
       {feedback && (
-        <p className="fl-health-notice" role="status">
-          {feedback}
+        <p className="fl-health-notice">
+          <output>{feedback}</output>
         </p>
       )}
       {problem && (
@@ -135,7 +135,7 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
       ) : !healthList.length ? (
         <p className="ad-message">{t("flows.health.empty")}</p>
       ) : (
-        <div className="fl-health-grid" role="list" aria-labelledby="fl-health-heading">
+        <ul className="fl-health-grid" aria-labelledby="fl-health-heading">
           {healthList.map((item) => {
             const badgeClass =
               item.breakerState === "open"
@@ -145,12 +145,7 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
                   : "fl-health-badge closed";
             const stewardNames = (item.stewards ?? []).map((s) => s.name || s.userId);
             return (
-              <article
-                key={item.connectionId}
-                className="fl-health-card"
-                role="listitem"
-                data-testid={`health-card-${item.connectionId}`}
-              >
+              <li key={item.connectionId} className="fl-health-card" data-testid={`health-card-${item.connectionId}`}>
                 <div className="fl-health-card-head">
                   <div>
                     <strong>{item.connectionName ?? item.connectionId}</strong>
@@ -197,10 +192,10 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
                   <div>
                     <span className="fl-health-metric-label">{t("flows.health.signalsCol")}</span>
                     {item.credentialIssueKind !== "none" ? (
-                      <span className="fl-health-cred-alert" role="status">
+                      <output className="fl-health-cred-alert">
                         <TriangleAlert size={14} />
                         {t(`flows.health.cred.${item.credentialIssueKind}`)}
-                      </span>
+                      </output>
                     ) : (
                       <span className="fl-conn-sub">{t("flows.health.cred.none")}</span>
                     )}
@@ -256,10 +251,10 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
                     </button>
                   )}
                 </div>
-              </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       <div className="fl-health-telemetry-section">

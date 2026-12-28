@@ -1,12 +1,7 @@
 import { translate } from "@open-workspace/client-core/i18n";
 import type { MenuAction } from "@open-workspace/client-core/ui/menu";
-import {
-  SmartArtColorGallery,
-  SmartArtLayoutGallery,
-  SmartArtQuickStyleGallery,
-  type ISmartArtRibbonControlProps,
-  type SMART_ART_LAYOUT_GALLERY_CATALOG,
-} from "@univerjs-pro/shape-editor-ui";
+import { SmartArtColorGallery, SmartArtLayoutGallery, SmartArtQuickStyleGallery } from "@univerjs-pro/shape-editor-ui";
+import type { ISmartArtRibbonControlProps, SMART_ART_LAYOUT_GALLERY_CATALOG } from "@univerjs-pro/shape-editor-ui";
 import type { Injector } from "@univerjs/core";
 import { MessageType } from "@univerjs/design";
 import { connectInjector, IMessageService } from "@univerjs/ui";

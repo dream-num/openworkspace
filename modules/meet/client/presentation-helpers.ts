@@ -1,10 +1,10 @@
 import type { PresentationDeckState } from "@open-workspace/client-core/editor/session";
 import type { FileCapabilities } from "@open-workspace/core/access";
-import {
-  activePresentationPageId,
-  type PresentableKind,
-  type PresentationEffectiveRights,
-  type PresentationViewState,
+import { activePresentationPageId } from "@open-workspace/core/call-presentation";
+import type {
+  PresentableKind,
+  PresentationEffectiveRights,
+  PresentationViewState,
 } from "@open-workspace/core/call-presentation";
 
 /** Converts a 0-based spreadsheet column index into A1 column letters (0 -> "A", 25 -> "Z", 26 -> "AA"). */

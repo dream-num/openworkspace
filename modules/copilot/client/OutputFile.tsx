@@ -5,7 +5,8 @@ import { openFileDraft } from "@open-workspace/client-core/files/draft";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { Miniature } from "@open-workspace/client-core/Miniature";
-import { can, contentRevision, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { can, contentRevision } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { download, useOfferedApp } from "@open-workspace/client-core/shell";
 import { fileAsNow, readContent } from "@open-workspace/client-core/storage";
 import { UserText } from "@open-workspace/client-core/text";
@@ -18,7 +19,8 @@ import { coverTargetFor, routes } from "@open-workspace/core/api";
 import type { FileLabelSummary } from "@open-workspace/core/document-management";
 import { portableSnapshot } from "@open-workspace/core/files";
 import { conversationRoute, documentRoute } from "@open-workspace/core/navigation";
-import { officeReviewCapabilities, type DocumentWorktree } from "@open-workspace/core/office-review";
+import { officeReviewCapabilities } from "@open-workspace/core/office-review";
+import type { DocumentWorktree } from "@open-workspace/core/office-review";
 import { Suspense, useEffect, useState } from "react";
 import { AttachmentIcon, attachmentMeta } from "./AttachmentCards";
 
@@ -168,11 +170,21 @@ export function OutputFile({ id, worktree }: { id: string; worktree?: string }) 
       active = false;
     };
   }, [id, scope, worktree, version]);
-  if (resolved === null) return <span role="status">{t("copilot.output.unavailable")}</span>;
+  if (resolved === null)
+    return (
+      <span>
+        <output>{t("copilot.output.unavailable")}</output>
+      </span>
+    );
   if (!resolved || resolved.scope !== scope || resolved.file.id !== id)
     return <LoadingBar label={t("copilot.loading")} />;
   const { file, branch } = resolved;
-  if (branch?.state === "discarded") return <span role="status">{t("copilot.output.discarded")}</span>;
+  if (branch?.state === "discarded")
+    return (
+      <span>
+        <output>{t("copilot.output.discarded")}</output>
+      </span>
+    );
   if (branch && branch.state !== "merged") {
     const submitted = branch.state === "submitted";
     const status = branch.siblingConflict

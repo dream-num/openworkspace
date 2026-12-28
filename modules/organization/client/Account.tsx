@@ -9,18 +9,11 @@ import {
   MIN_SEAT_LIMIT,
   MIN_SEAT_WARNING_PERCENT,
   seatEnforcements,
-  type SeatEnforcement,
-  type SeatOverview,
 } from "@open-workspace/core/directory-admin";
-import {
-  groupMembersVisibilities,
-  joinPolicies,
-  type GroupMembersVisibility,
-  type JoinPolicy,
-  type Member,
-  type Organization,
-} from "@open-workspace/core/organization";
-import { useEffect, useState } from "react";
+import type { SeatEnforcement, SeatOverview } from "@open-workspace/core/directory-admin";
+import { groupMembersVisibilities, joinPolicies } from "@open-workspace/core/organization";
+import type { GroupMembersVisibility, JoinPolicy, Member, Organization } from "@open-workspace/core/organization";
+import { useId, useState } from "react";
 import { capability, Failure, HeadsDialog, Heading, useAnswer, useDate, useReader, useRefusal } from "./shared";
 
 /**
@@ -29,6 +22,7 @@ import { capability, Failure, HeadsDialog, Heading, useAnswer, useDate, useReade
  * everyone the deployment admits is the deployment administrators' choice; the others see it and cannot pick it.
  */
 export default function Account() {
+  const controlId = useId();
   const t = useT();
   const date = useDate();
   const reader = useReader(adminPrivilegeIds.organizationDirectoryManage);
@@ -47,19 +41,25 @@ export default function Account() {
   const [seatBusy, setSeatBusy] = useState(false);
   const [seatFailure, setSeatFailure] = useState("");
   const [seatSaved, setSeatSaved] = useState(false);
-  useEffect(() => {
-    if (!organization.answer) return;
-    setName(organization.answer.name);
-    setPolicy(organization.answer.joinPolicy);
-    setGroupMembers(organization.answer.groupMembers ?? "organization");
-  }, [organization.answer]);
-  useEffect(() => {
-    if (!seats.answer) return;
-    setLimited(seats.answer.limit > 0);
-    setSeatLimit(seats.answer.limit || MAX_SEAT_LIMIT);
-    setSeatEnforcement(seats.answer.enforcement);
-    setSeatWarning(seats.answer.warningPercent);
-  }, [seats.answer]);
+  const [previousOrganization, setPreviousOrganization] = useState<typeof organization.answer>();
+  if (organization.answer !== previousOrganization) {
+    setPreviousOrganization(organization.answer);
+    if (organization.answer) {
+      setName(organization.answer.name);
+      setPolicy(organization.answer.joinPolicy);
+      setGroupMembers(organization.answer.groupMembers ?? "organization");
+    }
+  }
+  const [previousSeats, setPreviousSeats] = useState<typeof seats.answer>();
+  if (seats.answer !== previousSeats) {
+    setPreviousSeats(seats.answer);
+    if (seats.answer) {
+      setLimited(seats.answer.limit > 0);
+      setSeatLimit(seats.answer.limit || MAX_SEAT_LIMIT);
+      setSeatEnforcement(seats.answer.enforcement);
+      setSeatWarning(seats.answer.warningPercent);
+    }
+  }
   const seatChanged =
     seats.answer &&
     ((limited ? seatLimit : 0) !== seats.answer.limit ||
@@ -125,8 +125,9 @@ export default function Account() {
               <fieldset className="ad-setting-body og-choices" disabled={!reader.administers}>
                 <legend className="og-hidden">{t("organization.account.joining")}</legend>
                 {joinPolicies.map((each) => (
-                  <label key={each} className="og-choice">
+                  <label aria-labelledby={controlId + "-join-" + each} key={each} className="og-choice">
                     <input
+                      aria-labelledby={controlId + "-join-" + each}
                       type="radio"
                       name="join"
                       value={each}
@@ -134,7 +135,7 @@ export default function Account() {
                       disabled={each === "anyone" && !reader.deployment}
                       onChange={() => setPolicy(each)}
                     />
-                    <span>
+                    <span id={controlId + "-join-" + each}>
                       <strong>{t(`organization.join.${each}`)}</strong>
                       <small>{t(`organization.join.${each}.lead`)}</small>
                     </span>
@@ -150,15 +151,16 @@ export default function Account() {
               <fieldset className="ad-setting-body og-choices" disabled={!reader.administers}>
                 <legend className="og-hidden">{t("organization.account.groupMembers")}</legend>
                 {groupMembersVisibilities.map((each) => (
-                  <label key={each} className="og-choice">
+                  <label aria-labelledby={controlId + "-groupMembers-" + each} key={each} className="og-choice">
                     <input
+                      aria-labelledby={controlId + "-groupMembers-" + each}
                       type="radio"
                       name="groupMembers"
                       value={each}
                       checked={groupMembers === each}
                       onChange={() => setGroupMembers(each)}
                     />
-                    <span>
+                    <span id={controlId + "-groupMembers-" + each}>
                       <strong>{t(`organization.groupMembers.${each}`)}</strong>
                       <small>{t(`organization.groupMembers.${each}.lead`)}</small>
                     </span>
@@ -170,11 +172,7 @@ export default function Account() {
           {reader.administers && (
             <div className="og-form-actions">
               <Failure text={failure} />
-              {saved && !changed && (
-                <span className="ad-hint" role="status">
-                  {t("organization.saved")}
-                </span>
-              )}
+              {saved && !changed && <output className="ad-hint">{t("organization.saved")}</output>}
               <button className="ad-button primary" disabled={!changed || !name.trim()}>
                 {t("organization.save")}
               </button>
@@ -209,13 +207,13 @@ export default function Account() {
                     {t(`organization.seats.status.${seats.answer.status}`)}
                   </span>
                 </div>
-                <div
-                  className="og-seat-meter"
-                  role="progressbar"
-                  aria-valuenow={seats.answer.utilizationPercent}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                >
+                <progress
+                  className="og-hidden"
+                  aria-label={t("organization.seats.title")}
+                  max={100}
+                  value={Math.min(100, seats.answer.utilizationPercent)}
+                />
+                <div className="og-seat-meter" aria-hidden="true">
                   <div
                     className={`og-seat-fill og-seat-${seats.answer.status}`}
                     style={{ width: `${Math.min(100, seats.answer.utilizationPercent)}%` }}
@@ -249,8 +247,8 @@ export default function Account() {
                   setSeatSaved(true);
                   seats.reload();
                 })
-                .catch((error: unknown) => setSeatFailure(refusal(error)))
-                .finally(() => setSeatBusy(false));
+                .finally(() => setSeatBusy(false))
+                .catch((error: unknown) => setSeatFailure(refusal(error)));
             }}
           >
             <div className="ad-settings-group">
@@ -291,15 +289,20 @@ export default function Account() {
                     <fieldset className="ad-setting-body og-choices" disabled={!reader.administers || seatBusy}>
                       <legend className="og-hidden">{t("organization.seats.enforcementLabel")}</legend>
                       {seatEnforcements.map((mode) => (
-                        <label key={mode} className="og-choice">
+                        <label
+                          aria-labelledby={controlId + "-seat-enforcement-" + mode}
+                          key={mode}
+                          className="og-choice"
+                        >
                           <input
+                            aria-labelledby={controlId + "-seat-enforcement-" + mode}
                             type="radio"
                             name="seat-enforcement"
                             value={mode}
                             checked={seatEnforcement === mode}
                             onChange={() => setSeatEnforcement(mode)}
                           />
-                          <span>
+                          <span id={controlId + "-seat-enforcement-" + mode}>
                             <strong>{t(`organization.seats.enforcement.${mode}`)}</strong>
                             <small>{t(`organization.seats.enforcement.${mode}.lead`)}</small>
                           </span>
@@ -332,11 +335,7 @@ export default function Account() {
             {reader.administers && (
               <div className="og-form-actions">
                 <Failure text={seatFailure} />
-                {seatSaved && !seatChanged && (
-                  <span className="ad-hint" role="status">
-                    {t("organization.saved")}
-                  </span>
-                )}
+                {seatSaved && !seatChanged && <output className="ad-hint">{t("organization.saved")}</output>}
                 <button type="submit" className="ad-button primary" disabled={!seatChanged || seatBusy}>
                   {t("organization.seats.save")}
                 </button>

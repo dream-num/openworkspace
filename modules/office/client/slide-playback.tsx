@@ -1,6 +1,7 @@
 import type { SlideModel } from "@univerjs-pro/slides";
 import { ISlidePlaybackService, ObjectProvider, SlideThumbnailItem } from "@univerjs-pro/slides-ui";
-import { IUniverInstanceService, UniverInstanceType, type Injector } from "@univerjs/core";
+import { IUniverInstanceService, UniverInstanceType } from "@univerjs/core";
+import type { Injector } from "@univerjs/core";
 import { RediContext } from "@univerjs/ui";
 
 /** Keep both renders on the mounted unit, with its image resolver, fonts and drawing adaptors. */

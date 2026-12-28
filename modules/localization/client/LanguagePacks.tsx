@@ -3,18 +3,20 @@ import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/c
 import { englishMessages, localeNames, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { refreshLocalization } from "@open-workspace/client-core/localization";
 import { formatWhen } from "@open-workspace/client-core/model";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  catalogCapabilities as capabilities,
-  type CatalogList,
-  type LanguagePackVersion,
-  type LanguagePackView,
-  type PackEntry,
-  type PackFinding,
-  type PackValidation,
+import { catalogCapabilities as capabilities } from "@open-workspace/core/language-packs";
+import type {
+  CatalogList,
+  LanguagePackVersion,
+  LanguagePackView,
+  PackEntry,
+  PackFinding,
+  PackValidation,
 } from "@open-workspace/core/language-packs";
 import { coverage } from "@open-workspace/intl/packs";
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import "./packs.css";
 
 /*
@@ -82,7 +84,7 @@ function Overview() {
                   <th>{t("localization.packs.language")}</th>
                   <th>{t("localization.packs.release")}</th>
                   <th>{t("localization.packs.organizationPack")}</th>
-                  <th />
+                  <th scope="col" aria-label={t("localization.packs.manage")} />
                 </tr>
               </thead>
               <tbody>
@@ -159,10 +161,14 @@ function Language({ locale }: { locale: string }) {
     setGlossary(answer?.current.glossary ?? "");
     setChecked(undefined);
   }, [locale]);
-  useEffect(() => {
-    void englishMessages().then(setEnglish);
-    load().catch((failure: unknown) => setError(packError(failure)));
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void englishMessages().then(setEnglish);
+        load().catch((failure: unknown) => setError(packError(failure)));
+      }),
+    [load],
+  );
 
   const expectedVersion = view?.current.version ?? 0;
   const draft = () => ({ locale, entries, ...(glossary.trim() ? { glossary: glossary.trim() } : {}) });
@@ -291,8 +297,8 @@ function Language({ locale }: { locale: string }) {
         </p>
       )}
       {notice && (
-        <p className="ad-message" role="status">
-          {notice}
+        <p className="ad-message">
+          <output>{notice}</output>
         </p>
       )}
       {view === undefined && !error && <LoadingBar label={t("localization.packs.loading")} />}
@@ -345,7 +351,9 @@ function Language({ locale }: { locale: string }) {
               </label>
               <datalist id="lp-ids">
                 {[...(english?.keys() ?? [])].slice(0, 5000).map((message) => (
-                  <option key={message} value={message} />
+                  <option key={message} value={message}>
+                    {message}
+                  </option>
                 ))}
               </datalist>
               <label className="ad-field lp-text">
@@ -389,7 +397,7 @@ function Language({ locale }: { locale: string }) {
                       <th>{t("localization.packs.messageId")}</th>
                       <th>{t("localization.packs.sourceColumn")}</th>
                       <th>{t("localization.packs.text")}</th>
-                      <th />
+                      <th scope="col" aria-label={t("localization.packs.remove")} />
                     </tr>
                   </thead>
                   <tbody>
@@ -456,6 +464,7 @@ function Language({ locale }: { locale: string }) {
               </div>
             </div>
             {checked && (
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The validation summary includes a list of language pack findings. Output only permits phrasing content.
               <div className="lp-findings" role="status">
                 <p className="ad-message">
                   {checked.valid
@@ -503,7 +512,7 @@ function Language({ locale }: { locale: string }) {
                 <th>{t("localization.packs.publishedBy")}</th>
                 <th>{t("localization.packs.publishedAt")}</th>
                 <th>{t("localization.packs.textsColumn")}</th>
-                <th />
+                <th scope="col" aria-label={t("localization.packs.restore")} />
               </tr>
             </thead>
             <tbody>

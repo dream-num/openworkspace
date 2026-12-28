@@ -1,14 +1,14 @@
 import { currentSession, session, sessionScope } from "@open-workspace/client-core/account";
 import { sha256Of } from "@open-workspace/client-core/sha256";
-import { providerId, type SurfaceDescription } from "@open-workspace/client-core/surface";
-import {
-  pinnedContext,
-  samePinnedContent,
-  type ChatAction,
-  type ResolvedContext,
-  type RunAttachment,
-  type RunView,
-  type SessionView,
+import { providerId } from "@open-workspace/client-core/surface";
+import type { SurfaceDescription } from "@open-workspace/client-core/surface";
+import { pinnedContext, samePinnedContent } from "@open-workspace/copilot-contracts";
+import type {
+  ChatAction,
+  ResolvedContext,
+  RunAttachment,
+  RunView,
+  SessionView,
 } from "@open-workspace/copilot-contracts";
 import { attachmentReadCapability } from "@open-workspace/core/drive-ai";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";

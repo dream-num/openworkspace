@@ -1,9 +1,5 @@
-import {
-  holdsPrivilege,
-  useAdminGrants,
-  useOrganizationAdminLink,
-  type AdminPageProps,
-} from "@open-workspace/client-core/admin";
+import { holdsPrivilege, useAdminGrants, useOrganizationAdminLink } from "@open-workspace/client-core/admin";
+import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import { pickLocalized, useLocale, useT } from "@open-workspace/client-core/i18n";
@@ -12,6 +8,7 @@ import { displayDate, displayStorageBytes } from "@open-workspace/client-core/mo
 import { DepartmentSelect } from "@open-workspace/client-core/people/DepartmentPicker";
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
@@ -25,9 +22,8 @@ import {
   WAKE_SCHEDULE_SETTING,
   wakeConcurrency,
   wakeIntervalMinutes,
-  type AgentView,
-  type WakePreview,
 } from "@open-workspace/copilot-contracts";
+import type { AgentView, WakePreview } from "@open-workspace/copilot-contracts";
 import { adminPrivilegeIds } from "@open-workspace/core/admin-privileges";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ConfigLayer, SettingTranslation } from "@open-workspace/core/configuration";
@@ -41,9 +37,8 @@ import {
   pendingChangeCapabilities,
   WORKTREE_STALE_DISCARD_DAYS_SETTING,
   WORKTREE_STALE_RESYNC_DAYS_SETTING,
-  type PromptInjectionFlagView,
-  type WorktreeStorageSummary,
 } from "@open-workspace/core/pending-changes";
+import type { PromptInjectionFlagView, WorktreeStorageSummary } from "@open-workspace/core/pending-changes";
 import { useCallback, useEffect, useRef, useMemo, useState } from "react";
 import { OrganizationAgents } from "./OrganizationAgents";
 import "./copilot.css";
@@ -218,9 +213,16 @@ function PolicyControlsPanel({
   }, [featureIds, locale]);
 
   // Keep unsaved input when only the translated descriptions change.
-  useEffect(() => {
+  const [draftScope, setDraftScope] = useState([scope, departmentId, groupId, area] as const);
+  if (
+    !Object.is(draftScope[0], scope) ||
+    !Object.is(draftScope[1], departmentId) ||
+    !Object.is(draftScope[2], groupId) ||
+    !Object.is(draftScope[3], area)
+  ) {
+    setDraftScope([scope, departmentId, groupId, area] as const);
     setDrafts({});
-  }, [scope, departmentId, groupId, area]);
+  }
   const settingsRequest = useRef(0);
   const load = useCallback(async () => {
     const request = ++settingsRequest.current;
@@ -241,9 +243,13 @@ function PolicyControlsPanel({
     }
   }, [scope, departmentId, groupId, ruleKeys, limitKeys, locale]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   const byKey = useMemo(() => new Map((settings ?? []).map((entry) => [entry.key, entry])), [settings]);
 
@@ -340,6 +346,7 @@ function PolicyControlsPanel({
               <input
                 type="checkbox"
                 role="switch"
+                aria-checked={effectiveVal !== false}
                 aria-label={labelOf(key)}
                 checked={effectiveVal !== false}
                 disabled={isBusy || lockedAbove}
@@ -490,8 +497,8 @@ function PolicyControlsPanel({
         </p>
       )}
       {savedNotice && (
-        <p className="ad-message" role="status">
-          {savedNotice}
+        <p className="ad-message">
+          <output>{savedNotice}</output>
         </p>
       )}
       {!settings && !error && <LoadingBar label={t("copilot.adminControls.loading")} />}
@@ -618,9 +625,13 @@ function PendingSafetyPanel() {
     setFlags(injFlags);
   }, []);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   async function runSweep() {
     setBusy("sweep");
@@ -677,8 +688,8 @@ function PendingSafetyPanel() {
         </p>
       )}
       {notice && (
-        <p className="ad-message" role="status">
-          {notice}
+        <p className="ad-message">
+          <output>{notice}</output>
         </p>
       )}
 
@@ -847,47 +858,55 @@ function WakeCadencePanel() {
     }
   }, [scope, targetId]);
 
-  useEffect(() => {
-    void loadSettings();
-  }, [loadSettings]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadSettings();
+      }),
+    [loadSettings],
+  );
 
   const parsedMinutes = Number(wakeMinutes);
   const parsedConcurrency = Number(concurrency);
-  useEffect(() => {
-    if (
-      !Number.isInteger(parsedMinutes) ||
-      parsedMinutes < wakeIntervalMinutes.minimum ||
-      parsedMinutes > wakeIntervalMinutes.maximum
-    ) {
-      setPreview(undefined);
-      return;
-    }
-    if (scope !== "organization" && !targetId) {
-      setPreview(undefined);
-      return;
-    }
-    let cancelled = false;
-    void callCapability<WakePreview>("copilot.wake.preview", {
-      scope,
-      ...(scope !== "organization" ? { targetId } : {}),
-      wakeMinutes: parsedMinutes,
-      ...(Number.isInteger(parsedConcurrency) &&
-      parsedConcurrency >= wakeConcurrency.minimum &&
-      parsedConcurrency <= wakeConcurrency.maximum
-        ? { concurrency: parsedConcurrency }
-        : {}),
-    }).then(
-      (res) => {
-        if (!cancelled) setPreview(res);
-      },
-      () => {
-        if (!cancelled) setPreview(undefined);
-      },
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [scope, targetId, parsedMinutes, parsedConcurrency]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (
+          !Number.isInteger(parsedMinutes) ||
+          parsedMinutes < wakeIntervalMinutes.minimum ||
+          parsedMinutes > wakeIntervalMinutes.maximum
+        ) {
+          setPreview(undefined);
+          return;
+        }
+        if (scope !== "organization" && !targetId) {
+          setPreview(undefined);
+          return;
+        }
+        let cancelled = false;
+        void callCapability<WakePreview>("copilot.wake.preview", {
+          scope,
+          ...(scope !== "organization" ? { targetId } : {}),
+          wakeMinutes: parsedMinutes,
+          ...(Number.isInteger(parsedConcurrency) &&
+          parsedConcurrency >= wakeConcurrency.minimum &&
+          parsedConcurrency <= wakeConcurrency.maximum
+            ? { concurrency: parsedConcurrency }
+            : {}),
+        }).then(
+          (res) => {
+            if (!cancelled) setPreview(res);
+          },
+          () => {
+            if (!cancelled) setPreview(undefined);
+          },
+        );
+        return () => {
+          cancelled = true;
+        };
+      }),
+    [scope, targetId, parsedMinutes, parsedConcurrency],
+  );
 
   async function saveCadence() {
     if (
@@ -1015,8 +1034,8 @@ function WakeCadencePanel() {
         </p>
       )}
       {notice && (
-        <p className="ad-message" role="status">
-          {notice}
+        <p className="ad-message">
+          <output>{notice}</output>
         </p>
       )}
       <div className="ad-section">
@@ -1216,22 +1235,26 @@ export default function AdminAgents({ route = "" }: Partial<AdminPageProps>) {
     activeTab.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [tab]);
 
-  useEffect(() => {
-    if (tab !== "members") return;
-    let active = true;
-    setError("");
-    void callCapability<AgentView[]>("copilot.agent.list").then(
-      (items) => {
-        if (active) setAgents(items);
-      },
-      (failure) => {
-        if (active) setError(errorText(failure));
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [tab]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (tab !== "members") return;
+        let active = true;
+        setError("");
+        void callCapability<AgentView[]>("copilot.agent.list").then(
+          (items) => {
+            if (active) setAgents(items);
+          },
+          (failure) => {
+            if (active) setError(errorText(failure));
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [tab],
+  );
 
   return (
     <>

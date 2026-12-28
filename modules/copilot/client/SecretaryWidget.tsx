@@ -14,12 +14,13 @@ import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
 import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
-import { Check, ChevronRight, Pencil, StopCircle, Undo2 } from "@open-workspace/client-core/ui/icons";
+import { ChevronRight, Pencil, StopCircle, Undo2 } from "@open-workspace/client-core/ui/icons";
 import { QuickField, Widget } from "@open-workspace/client-core/widget-kit";
 import type { AgentFace } from "@open-workspace/copilot-contracts";
 import { ATTENTION_LIVE_EVENTS } from "@open-workspace/core/attention";
 import { calendarDays } from "@open-workspace/intl/time";
-import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { useAgent } from "./agent-store";
 import { AgentFaceView } from "./face";
 import {
@@ -36,12 +37,8 @@ import {
   stopRun,
   waitingOf,
   wake,
-  type Deed,
-  type Excerpt,
-  type Secretary,
-  type Waiting,
-  type Work,
 } from "./secretary-data";
+import type { Deed, Excerpt, Secretary, Waiting, Work } from "./secretary-data";
 import { workEvents } from "./work-store";
 import "./secretary-widget.css";
 
@@ -285,7 +282,7 @@ export default function SecretaryWidget(props: WidgetProps) {
   const { size, compact, preview } = props;
   const t = useT();
   const locale = useLocale();
-  const { view, sample, main, work, setAsked, again } = useSecretary(props);
+  const { view, sample, main, setAsked, again } = useSecretary(props);
   const { busy, run } = useWidgetAction();
   const [front, setFront] = useState<string>();
   const [noting, setNoting] = useState<string>();
@@ -529,10 +526,12 @@ export default function SecretaryWidget(props: WidgetProps) {
           <UserText>{running.title}</UserText>
         </a>
         {soft && (
-          <p className="wk-text" data-lines="1" role="status">
-            {running.more
-              ? t("copilot.desk.alsoRunning", { count: running.more })
-              : (running.step ?? t("copilot.desk.starting"))}
+          <p className="wk-text" data-lines="1">
+            <output>
+              {running.more
+                ? t("copilot.desk.alsoRunning", { count: running.more })
+                : (running.step ?? t("copilot.desk.starting"))}
+            </output>
           </p>
         )}
       </>
@@ -678,8 +677,8 @@ export default function SecretaryWidget(props: WidgetProps) {
             <a className="wk-head" data-lines="1" href={preview ? undefined : "#/copilot/tasks"}>
               <UserText>{running.title}</UserText>
             </a>
-            <span className="wk-note" role="status">
-              {running.step ?? t("copilot.desk.starting")}
+            <span className="wk-note">
+              <output>{running.step ?? t("copilot.desk.starting")}</output>
             </span>
           </div>
           {halt}

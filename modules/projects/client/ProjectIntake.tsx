@@ -6,17 +6,13 @@ import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
-import {
-  PROJECT_RESOURCE_TYPE,
-  PROJECT_CAPABILITIES,
-  PROJECT_INTAKE_EVENT,
-  type ProjectActionSource,
-  type ProjectRecord,
-} from "@open-workspace/core/projects";
+import { PROJECT_RESOURCE_TYPE, PROJECT_CAPABILITIES, PROJECT_INTAKE_EVENT } from "@open-workspace/core/projects";
+import type { ProjectActionSource, ProjectRecord } from "@open-workspace/core/projects";
 import { addDays, calendarDays } from "@open-workspace/intl/time";
 import { useEffect, useState } from "react";
 import { projectApi } from "./project-api";
@@ -429,20 +425,24 @@ export function Intake({ goal, reload }: Props) {
     );
     return () => controller.abort();
   }, []);
-  useEffect(() => {
-    setData(undefined);
-    if (!id) return;
-    setError("");
-    const controller = new AbortController();
-    void callCapability<ResponsePage>(
-      "forms.response.list",
-      { formId: id, limit: 5, offset },
-      { signal: controller.signal },
-    ).then(setData, (reason) => {
-      if (!controller.signal.aborted) setError(errorText(reason));
-    });
-    return () => controller.abort();
-  }, [id, offset]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setData(undefined);
+        if (!id) return;
+        setError("");
+        const controller = new AbortController();
+        void callCapability<ResponsePage>(
+          "forms.response.list",
+          { formId: id, limit: 5, offset },
+          { signal: controller.signal },
+        ).then(setData, (reason) => {
+          if (!controller.signal.aborted) setError(errorText(reason));
+        });
+        return () => controller.abort();
+      }),
+    [id, offset],
+  );
   async function draft() {
     if (busy || !form || !goal.scheduleId) return;
     setError("");

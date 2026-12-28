@@ -4,9 +4,12 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { agentPersonaIds, firstFace, type AgentPersona } from "@open-workspace/core/agent-face";
-import { sharedAgentCapabilities, type SharedAgent } from "@open-workspace/core/service-account";
-import { useEffect, useState, type FormEvent } from "react";
+import { agentPersonaIds, firstFace } from "@open-workspace/core/agent-face";
+import type { AgentPersona } from "@open-workspace/core/agent-face";
+import { sharedAgentCapabilities } from "@open-workspace/core/service-account";
+import type { SharedAgent } from "@open-workspace/core/service-account";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { FaceControls } from "./FaceControls";
 
 interface Space {
@@ -53,7 +56,11 @@ export function OrganizationAgents({ manage }: { manage?: string }) {
           {error}
         </p>
       )}
-      {saved && <p role="status">{t("copilot.agent.saved")}</p>}
+      {saved && (
+        <p>
+          <output>{t("copilot.agent.saved")}</output>
+        </p>
+      )}
       {editing ? (
         <Editor
           key={editing.id}

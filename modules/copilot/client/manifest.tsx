@@ -1,5 +1,6 @@
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { modelFeature, type AppManifest } from "@open-workspace/client-core/apps";
+import { modelFeature } from "@open-workspace/client-core/apps";
+import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import {
   Assistant,

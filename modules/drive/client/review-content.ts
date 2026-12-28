@@ -1,5 +1,6 @@
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
-import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { can } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { readContent, readUpload } from "@open-workspace/client-core/storage";
 import type { FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
 

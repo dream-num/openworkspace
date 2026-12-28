@@ -129,7 +129,11 @@ export function DriveOrganizePanel({
         </div>
       </form>
 
-      {previewing && <p role="status">{t("copilot.driveOrganize.previewing")}</p>}
+      {previewing && (
+        <p>
+          <output>{t("copilot.driveOrganize.previewing")}</output>
+        </p>
+      )}
 
       {plan && (
         <article className="cp-spoken-card" aria-label={t("copilot.driveOrganize.previewCard")}>
@@ -200,7 +204,12 @@ export function DriveOrganizePanel({
       )}
 
       {applied && (
-        <article className="cp-spoken-card" role="status" aria-label={t("copilot.driveOrganize.appliedCard")}>
+        <article
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The live card contains block content that cannot go inside the phrasing-only output element.
+          role="status"
+          className="cp-spoken-card"
+          aria-label={t("copilot.driveOrganize.appliedCard")}
+        >
           <p className="cp-drive-answer">
             {t("copilot.driveOrganize.appliedSummary", {
               moved: applied.moved.length,

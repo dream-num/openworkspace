@@ -2,10 +2,12 @@ import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/c
 import { translate } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { createFromUpload, filesChanged, partsHere, readFile, readUpload } from "@open-workspace/client-core/storage";
-import { finished, type TaskView } from "@open-workspace/core/task";
+import { finished } from "@open-workspace/core/task";
+import type { TaskView } from "@open-workspace/core/task";
 import { IMAGE_KIND } from "@open-workspace/media-contracts/image";
 import { sniffed } from "@open-workspace/media-contracts/pictures";
-import { importImage, ImportRefused, type Refusal } from "./render";
+import { importImage, ImportRefused } from "./render";
+import type { Refusal } from "./render";
 
 /*
  * An uploaded picture as it is about to become an image file, when a person chooses Edit in Drive: checked before

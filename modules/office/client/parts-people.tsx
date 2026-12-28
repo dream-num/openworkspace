@@ -1,5 +1,6 @@
 import { useT } from "@open-workspace/client-core/i18n";
-import { PeoplePicker, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
+import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
+import type { PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { Users, X } from "@open-workspace/client-core/ui/icons";
 import type { Subject } from "@open-workspace/core/access";

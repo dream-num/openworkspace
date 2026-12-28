@@ -12,6 +12,7 @@ export function CommentFileIcon({
 }) {
   if (file.kind === "upload") {
     const Icon = uploadIcon(file);
+    // oxlint-disable-next-line react/static-components -- The upload registry returns a predeclared file icon.
     return <Icon size={size} aria-hidden />;
   }
   if (file.kind === "project" || file.kind === "folder") {

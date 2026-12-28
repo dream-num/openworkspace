@@ -11,12 +11,15 @@ import {
   dynamicGroupLeafOperators,
   formatDynamicRuleCel,
   parseDynamicRuleCel,
-  type DynamicGroupBuiltInAttribute,
-  type DynamicGroupLeafOperator,
-  type DynamicGroupRule,
+} from "@open-workspace/core/dynamic-groups";
+import type {
+  DynamicGroupBuiltInAttribute,
+  DynamicGroupLeafOperator,
+  DynamicGroupRule,
 } from "@open-workspace/core/dynamic-groups";
 import type { Group, Member } from "@open-workspace/core/organization";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { GroupPerson } from "./GroupRoster";
 import { capability, Failure, useAnswer, useRefusal } from "./shared";
 
@@ -186,19 +189,22 @@ export function DynamicGroupDialog({
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState("");
 
-  useEffect(() => {
-    if (!initialRecord) return;
-    setCelText(initialRecord.expression);
-    const visual = decomposeRuleForVisual(initialRecord.rule);
-    if (visual) {
-      setMode("visual");
-      setCombinator(visual.combinator);
-      setNegated(visual.negated);
-      setRows(visual.rows);
-    } else {
-      setMode("cel");
+  const [previousInitialRecord, setPreviousInitialRecord] = useState<typeof initialRecord>();
+  if (initialRecord !== previousInitialRecord) {
+    setPreviousInitialRecord(initialRecord);
+    if (initialRecord) {
+      setCelText(initialRecord.expression);
+      const visual = decomposeRuleForVisual(initialRecord.rule);
+      if (visual) {
+        setMode("visual");
+        setCombinator(visual.combinator);
+        setNegated(visual.negated);
+        setRows(visual.rows);
+      } else {
+        setMode("cel");
+      }
     }
-  }, [initialRecord]);
+  }
 
   const builtRule = useMemo<DynamicGroupRule | undefined>(() => {
     const parsed = rows.map(rowToRule).filter((item): item is DynamicGroupRule => Boolean(item));
@@ -568,7 +574,7 @@ export function DynamicGroupDialog({
           </div>
         </fieldset>
         {preview && (
-          <div className="og-csv-preview" role="region" aria-label={t("organization.dynamic.previewResultHeading")}>
+          <section className="og-csv-preview" aria-label={t("organization.dynamic.previewResultHeading")}>
             <p className="og-csv-summary">{t("organization.dynamic.previewCount", { count: preview.matchCount })}</p>
             <p className="og-hint">
               <code className="ad-code">{preview.expression}</code>
@@ -606,7 +612,7 @@ export function DynamicGroupDialog({
                 </table>
               </div>
             )}
-          </div>
+          </section>
         )}
 
         <div className="dialog-actions">

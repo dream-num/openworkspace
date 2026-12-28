@@ -13,9 +13,11 @@ import {
   Undo2,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { workOperators, type WorkView } from "@open-workspace/core/projects";
+import { workOperators } from "@open-workspace/core/projects";
+import type { WorkView } from "@open-workspace/core/projects";
 import { useState } from "react";
 import type { ProjectItem } from "./project-sources";
 import type { Work } from "./use-work";
@@ -62,7 +64,7 @@ function SaveView({ w, close }: Props) {
       >
         <label>
           {label("viewName")}
-          <input value={name} maxLength={100} autoFocus onChange={(e) => setName(e.target.value)} />
+          <input value={name} maxLength={100} ref={focusOnMount} onChange={(e) => setName(e.target.value)} />
         </label>
         {repeated && <small role="alert">{label("duplicate")}</small>}
         <SelectControl

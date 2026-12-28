@@ -1,13 +1,6 @@
 import { isColorMark, namedLinks, textColors } from "@open-workspace/chat-contracts/text";
-import {
-  Fragment,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ClipboardEvent,
-  type KeyboardEvent,
-  type RefObject,
-} from "react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import type { ClipboardEvent, KeyboardEvent, RefObject } from "react";
 import { EmojiGlyph } from "./AnimatedEmoji";
 import type { emojiDraft } from "./emoji-draft";
 import type { RichDraft } from "./rich-draft";
@@ -153,6 +146,7 @@ export function RichEditor({
   onSelect,
   onBlur,
   composing,
+  onComposing,
 }: {
   editor: RefObject<HTMLDivElement | null>;
   draft: RichDraft;
@@ -162,6 +156,7 @@ export function RichEditor({
   controls?: string;
   selected?: string;
   composing: RefObject<boolean>;
+  onComposing(active: boolean): void;
   onPaste(event: ClipboardEvent<HTMLElement>): void;
   onKeyDown(event: KeyboardEvent<HTMLElement>): void;
   onEdit(start: number, end: number, value: string): void;
@@ -227,8 +222,10 @@ export function RichEditor({
 
   return (
     <div
+      tabIndex={disabled ? -1 : 0}
       ref={editor}
       className="ch-rich"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Inline formatting and selection ranges need a contenteditable host with textbox semantics.
       role="textbox"
       aria-label={label}
       aria-multiline="true"
@@ -250,12 +247,12 @@ export function RichEditor({
         if (range) onSelect(range);
       }}
       onCompositionStart={(event) => {
-        composing.current = true;
+        onComposing(true);
         ime.current = readRange(event.currentTarget);
         onBlur();
       }}
       onCompositionEnd={(event) => {
-        composing.current = false;
+        onComposing(false);
         const range = ime.current;
         ime.current = undefined;
         reset((value) => value + 1);

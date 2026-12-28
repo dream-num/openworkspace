@@ -37,6 +37,7 @@ import { ISidebarService, UniverUIPlugin } from "@univerjs/ui";
 import { UniverWatermarkPlugin, WatermarkService } from "@univerjs/watermark";
 import { basePeopleProvider } from "./base-people";
 import { loadBaseTexts } from "./base-texts";
+// oxlint-disable-next-line import/default -- Vite generates a default URL export for the worker query.
 import baseWorkerUrl from "./base.worker.ts?worker&url";
 import { commandBridge, packLanguage, watermarkControl } from "./commands";
 import { commentSidebar, dressComments } from "./comment-look";

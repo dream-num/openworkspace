@@ -2,16 +2,18 @@ import {
   DEFAULT_MAX_CONCURRENT_QUERIES,
   DEFAULT_ROW_LIMIT,
   DEFAULT_RUN_DETAILS_RETENTION_DAYS,
-  type CallerBindingTarget,
-  type DataConnectionAccessMode,
-  type DataConnectionView,
-  type DataNodeAccessMode,
-  type DataNodeAdminView,
-  type DataNodeGrantSubjectKind,
-  type DataNodeGrantView,
-  type DataNodeHttpSpec,
-  type DataNodeParameterField,
-  type DataNodeVersionView,
+} from "@open-workspace/automation-contracts/data-sync";
+import type {
+  CallerBindingTarget,
+  DataConnectionAccessMode,
+  DataConnectionView,
+  DataNodeAccessMode,
+  DataNodeAdminView,
+  DataNodeGrantSubjectKind,
+  DataNodeGrantView,
+  DataNodeHttpSpec,
+  DataNodeParameterField,
+  DataNodeVersionView,
 } from "@open-workspace/automation-contracts/data-sync";
 import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { callCapability } from "@open-workspace/client-core/capabilities";
@@ -22,10 +24,12 @@ import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
 import { Check, History, Pencil, Plus, RotateCw, ShieldCheck, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { OrganizationRole } from "@open-workspace/core/org-roles";
-import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { api, useAutomationAdminPrivileges } from "./api";
 import { useDataTarget } from "./DataTarget";
 import "./flows.css";
@@ -213,9 +217,13 @@ export default function AdminDataSync({ delegatedScopes }: AdminPageProps) {
     }
   }, [isOrgAdmin]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   const act = async (work: () => Promise<unknown>, okMessage?: string) => {
     setProblem("");
@@ -275,8 +283,8 @@ export default function AdminDataSync({ delegatedScopes }: AdminPageProps) {
         </p>
       )}
       {notice && (
-        <p className="ad-message" role="status">
-          {notice}
+        <p className="ad-message">
+          <output>{notice}</output>
         </p>
       )}
 
@@ -766,7 +774,13 @@ function CreateConnectionModal({
         </label>
       </div>
       <label className="fl-conn-check">
-        <input type="checkbox" role="switch" checked={useWindow} onChange={(e) => setUseWindow(e.target.checked)} />
+        <input
+          type="checkbox"
+          role="switch"
+          checked={useWindow}
+          aria-checked={useWindow}
+          onChange={(e) => setUseWindow(e.target.checked)}
+        />
         {t("flows.datasync.enableRunWindow")}
       </label>
       {useWindow && (
@@ -791,6 +805,7 @@ function CreateConnectionModal({
             type="checkbox"
             role="switch"
             checked={allowAdhocSql}
+            aria-checked={allowAdhocSql}
             onChange={(e) => setAllowAdhocSql(e.target.checked)}
           />
           {t("flows.datasync.allowAdhocSql")}

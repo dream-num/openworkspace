@@ -7,8 +7,8 @@ import {
   readyAttachmentIds,
   restoreAttachments,
   savedAttachments,
-  type QueuedAttachment,
 } from "./upload-queue.ts";
+import type { QueuedAttachment } from "./upload-queue.ts";
 
 test("only draft references survive a reload and expired or interrupted uploads block sending", () => {
   const staged = { id: "session", fileId: "report", expiresAt: Date.now() + 60_000, size: 32 };

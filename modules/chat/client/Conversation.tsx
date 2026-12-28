@@ -4,11 +4,13 @@ import {
   DEFAULT_HISTORY_OFF_EXPIRY_HOURS,
   MESSAGE_CREATED,
   quoteOf,
-  type ChatMessage,
-  type ChatPerson,
-  type ConversationView,
-  type EphemeralPolicy,
-  type RecalledText,
+} from "@open-workspace/chat-contracts";
+import type {
+  ChatMessage,
+  ChatPerson,
+  ConversationView,
+  EphemeralPolicy,
+  RecalledText,
 } from "@open-workspace/chat-contracts";
 import { openedPartnerPlace, useFeatureSuite, useSession } from "@open-workspace/client-core/account";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
@@ -20,7 +22,8 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { liveChannel, useLiveEvents } from "@open-workspace/client-core/live";
 import { deviceTimeZone, displayFormats } from "@open-workspace/client-core/localization";
 import { useMeetingScheduler } from "@open-workspace/client-core/meeting-scheduler";
-import { displayDate, displayDateFormatter, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { displayDate, displayDateFormatter } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { MentionNotice, mentionMade } from "@open-workspace/client-core/people/MentionNotice";
 import {
   hasProjectCommunicationPicker,
@@ -58,6 +61,7 @@ import {
   Users,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import {
@@ -70,11 +74,13 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type ReactNode,
 } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { chatApi, type Draft, type Page, type VoiceDraft } from "./api";
-import { lastReached, linkedPage, threadSummaries, timelineArrivals, type HistoryGap } from "./arrivals";
+import { chatApi } from "./api";
+import type { Draft, Page, VoiceDraft } from "./api";
+import { lastReached, linkedPage, threadSummaries, timelineArrivals } from "./arrivals";
+import type { HistoryGap } from "./arrivals";
 import { Board, MemberPanel } from "./Board";
 import { CatchUpOffer } from "./CatchUp";
 import type { useChatCalls } from "./ChatCalls";
@@ -94,24 +100,17 @@ import {
   MembersDialog,
   SpaceSettingsDialog,
 } from "./Dialogs";
-import { DirectActions, type DirectAction } from "./DirectActions";
+import { DirectActions } from "./DirectActions";
+import type { DirectAction } from "./DirectActions";
 import { buildChatMessageEvidenceTarget } from "./evidence-anchor";
 import { ForwardDialog } from "./ForwardDialog";
 import { ConversationRules } from "./ForwardRules";
 import { ConversationAvatar } from "./GroupAvatar";
 import { conversationHref, searchHref, useHomePane } from "./home-pane";
-import { messageId, type ChatStorage, type Pending } from "./local";
-import {
-  AuthorName,
-  Avatar,
-  Card,
-  External,
-  MessageView,
-  removedNoticeText,
-  type DisplayMessage,
-  type MessageActions,
-  type Translation,
-} from "./Message";
+import { messageId } from "./local";
+import type { ChatStorage, Pending } from "./local";
+import { AuthorName, Avatar, Card, External, MessageView, removedNoticeText } from "./Message";
+import type { DisplayMessage, MessageActions, Translation } from "./Message";
 import { VisibleReceipts } from "./Receipts";
 import { GroupSecretarySetting, SecretaryReviews, SecretaryShortcut } from "./Secretary";
 import { SpaceAgentDialog, SpaceAgentEntry } from "./SpaceAgent";
@@ -135,9 +134,9 @@ import { useTimelineCards } from "./timeline-cards";
 function ConversationMenuGroup({ label, children }: { label: string; children: ReactNode }) {
   if (!Children.toArray(children).length) return null;
   return (
-    <div className="ch-menu-group" role="group" aria-label={label}>
+    <fieldset className="ow-group ch-menu-group" aria-label={label}>
       {children}
-    </div>
+    </fieldset>
   );
 }
 
@@ -155,7 +154,11 @@ function usePending(
 ) {
   const [pending, setPending] = useState<Pending[]>(() => outbox.of(conversation, thread));
   const refresh = useCallback(() => setPending(outbox.of(conversation, thread)), [outbox, conversation, thread]);
-  useEffect(refresh, [refresh]);
+  const [pendingSource, setPendingSource] = useState(() => refresh);
+  if (pendingSource !== refresh) {
+    setPendingSource(() => refresh);
+    refresh();
+  }
   const confirmed = useMemo(() => {
     const ids = new Set<string>();
     if (!pending.length) return ids;
@@ -175,6 +178,7 @@ function usePending(
   useEffect(() => {
     if (!confirmed.size) return;
     for (const id of confirmed) outbox.remove(id);
+    // oxlint-disable-next-line react/set-state-in-effect -- Re-read the persisted outbox after removing delivered messages, including sends from other tabs.
     refresh();
   }, [confirmed, outbox, refresh]);
   return { pending: confirmed.size ? pending.filter((entry) => !confirmed.has(entry.id)) : pending, refresh };
@@ -269,6 +273,7 @@ function Timeline({
     const today = breaks.get(message.id);
     if (today) {
       shown.push(
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Timeline separators contain visible text that a void hr cannot host.
         <div key={`day-${today}-${message.id}`} className="ch-day" role="separator">
           <span>{displayDate(message.sentAt, locale, { weekday: "long", month: "long", day: "numeric" })}</span>
         </div>,
@@ -285,6 +290,7 @@ function Timeline({
     ) {
       marked = true;
       shown.push(
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Timeline separators contain visible text that a void hr cannot host.
         <div key="unread" className="ch-unread-line" role="separator">
           <span>{t("chat.unread")}</span>
         </div>,
@@ -477,6 +483,7 @@ export function Conversation({
   const [view, setView] = useState<ConversationView | undefined>(thread || message ? undefined : initialView);
   const [unavailable, setUnavailable] = useState("");
   const [banner, setBanner] = useState("");
+  const firstScroll = useRef(true);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [older, setOlder] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -500,7 +507,7 @@ export function Conversation({
     useFeatureSuite(FEATURE_SUITES.projectsCore) && projectIdentity.loaded && !!projectIdentity.snapshot;
   const meetingPicker = useRef<(() => void) | null>(null);
   const appPicker = useRef<(() => void) | null>(null);
-  const [addingTask, setAddingTask] = useState(false);
+  const [addingTask, setAddingTask] = useState(requestedTool === "tasks");
   const [dialog, setDialog] = useState<
     | "apps"
     | "members"
@@ -518,14 +525,19 @@ export function Conversation({
     | "ephemeralTimers"
     | "endEphemeral"
   >();
+  const showMembers = !!(manageMembers && view?.id === id && view.role === "manager");
+  const [requestedMembers, setRequestedMembers] = useState(false);
+  if (requestedMembers !== showMembers) {
+    setRequestedMembers(showMembers);
+    if (showMembers) setDialog("members");
+  }
   useEffect(() => {
     if (!manageMembers || !view || view.id !== id) return;
-    if (view.role === "manager") setDialog("members");
     window.history.replaceState(null, "", window.location.hash.split("?")[0]);
     window.dispatchEvent(new Event("hashchange"));
   }, [manageMembers, view, id]);
   type Panel = ComposerTool | "threads" | "files" | "pins" | "members";
-  const [panel, setPanel] = useState<Panel>();
+  const [panel, setPanel] = useState<Panel | undefined>(requestedTool);
   const [wide, setWide] = useState(false);
   const preview = inHome && !narrow;
   const compact = preview || !!popup;
@@ -538,13 +550,17 @@ export function Conversation({
   function startTool(tool: ComposerTool) {
     setSide(tool, tool === "tasks");
   }
-  useLayoutEffect(() => {
+  const [lastTool, setLastTool] = useState(requestedTool);
+  if (lastTool !== requestedTool) {
+    setLastTool(requestedTool);
     if (requestedTool) startTool(requestedTool);
-  }, [requestedTool]);
+  }
   // A thread temporarily occupies the panel slot. Returning to the space restores its previous tool.
-  useEffect(() => {
+  const [compactMode, setCompactMode] = useState(compact);
+  if (!Object.is(compactMode, compact)) {
+    setCompactMode(compact);
     if (compact) setSide(undefined);
-  }, [compact]);
+  }
   const [offline, setOffline] = useState(() => typeof navigator !== "undefined" && !navigator.onLine);
   const askRoute = (address?: string) => {
     location.hash = conversationHref({ conversation: id, thread, message, ask: address }, inHome);
@@ -594,11 +610,11 @@ export function Conversation({
   const mainCovered = openThread ? compact || narrow : !!side && (wide || narrow);
   const [replyTarget, setReplyTarget] = useState<string>();
   const [root, setRoot] = useState<ChatMessage>();
+  const firstThreadScroll = useRef(true);
   const [replies, setReplies] = useState<ChatMessage[]>([]);
   const scroller = useRef<HTMLDivElement>(null);
   const timelineContent = useRef<HTMLDivElement>(null);
   const threadScroller = useRef<HTMLDivElement>(null);
-  const readFrom = useRef<number>(undefined);
   const { outbox } = storage;
   const [voiceMode, setVoiceMode] = useState(storage.voiceMode.get);
   function chooseVoiceMode(mode: typeof voiceMode) {
@@ -640,6 +656,7 @@ export function Conversation({
 
   type Arrivals = ReturnType<typeof timelineArrivals<ChatMessage>>;
   const mainArrivals = useRef<Arrivals>(undefined);
+  const reportSummary = useCallback((active: boolean) => mainArrivals.current?.readingSummary(active), []);
   const threadArrivals = useRef<Arrivals>(undefined);
   const summaries = useRef<ReturnType<typeof threadSummaries>>(undefined);
   const loadedRoots = useRef(new Set<string>());
@@ -648,9 +665,13 @@ export function Conversation({
   const displayAcked = useRef(new Set<string>());
   const displayInFlight = useRef(false);
   const activeThread = useRef(openThread);
-  activeThread.current = openThread;
+  useLayoutEffect(() => {
+    activeThread.current = openThread;
+  });
   const covered = useRef(mainCovered);
-  covered.current = mainCovered;
+  useLayoutEffect(() => {
+    covered.current = mainCovered;
+  });
 
   async function mainPage(input: Parameters<typeof chatApi.messages>[0], signal?: AbortSignal, previous?: Page) {
     // A reply can arrive after the server read a page but before React has displayed its root.
@@ -682,7 +703,8 @@ export function Conversation({
         if (!which) for (const entry of newMessages) loadedRoots.current.add(entry.id);
         const element = (which ? threadScroller : scroller).current;
         const stay = element && element.scrollHeight - element.scrollTop - element.clientHeight < 120;
-        (which ? setReplies : setMessages)((current) => merge(current, newMessages));
+        if (which) setReplies((current) => merge(current, newMessages));
+        else setMessages((current) => merge(current, newMessages));
         if (stay)
           requestAnimationFrame(() => {
             if (element.isConnected) element.scrollTop = element.scrollHeight;
@@ -700,158 +722,163 @@ export function Conversation({
   }
 
   // Opening the conversation, or a link into it.
-  useEffect(() => {
-    let live = true;
-    const controller = new AbortController();
-    const { signal } = controller;
-    let cursor: number | undefined;
-    let release: (() => void) | undefined;
-    let channel: Awaited<ReturnType<typeof liveChannel>> | undefined;
-    function focus() {
-      if (!channel || !live || cursor === undefined || document.hidden || !document.hasFocus()) {
-        release?.();
-        release = undefined;
-        return;
-      }
-      release = channel.focus({ type: MESSAGE_CREATED, subject: id, after: cursor });
-    }
-    const stream = arrivals(undefined, (position) => {
-      cursor = position;
-      focus();
-    });
-    window.addEventListener("focus", focus);
-    window.addEventListener("blur", focus);
-    document.addEventListener("visibilitychange", focus);
-    mainArrivals.current = stream;
-    const roots = threadSummaries((root) => refreshMessage(root, null));
-    summaries.current = roots;
-    loadedRoots.current.clear();
-    const changes = new Set<string>();
-    openingChanges.current = changes;
-    setLoading(true);
-    setUnavailable("");
-    setBanner("");
-    setMessages([]);
-    setEditing(undefined);
-    setQuotePick(undefined);
-    setRecalledDrafts({});
-    setReeditPick(undefined);
-    setBridgeWarning("");
-    displayAcked.current.clear();
-    displayInFlight.current = false;
-    readFrom.current = undefined;
-    setUnreadFromState(undefined);
-    setUnreadExplicit(false);
-    void (async () => {
-      try {
-        const linked = Boolean(thread || message);
-        const cached = linked ? undefined : storage.timelines.lookup(id);
-        // A known change can be reconciled alongside the header, without waiting for a failed revision check.
-        const latest = async () => {
-          const previous = await cached?.read();
-          return mainPage(
-            { conversation: id, limit: 50, deferCards: true, windowToken: previous?.windowToken ?? "" },
-            signal,
-            previous,
-          );
-        };
-        const [found, first] = await Promise.all([
-          chatApi.conversation(id, { checkTimeline: cached?.checkTimeline, omitPreview: true }, signal),
-          linked || cached?.checkTimeline ? undefined : latest(),
-        ]);
-        if (!live) return;
-        setView(found);
-        if (found.kind === "space") void openedPartnerPlace({ type: "chat.conversation", id });
-        readFrom.current = found.readPosition;
-        setUnreadFromState(found.readPosition);
-        setUnreadExplicit(Boolean(found.markedUnread));
-        let target = message;
-        let threadToOpen = thread;
-        if (thread || message) {
-          const where = await chatApi.locate({
-            conversation: id,
-            ...(thread ? { thread } : {}),
-            ...(message ? { message } : {}),
-          });
-          if (!live) return;
-          if (where.conversation !== "ok") {
-            setUnavailable(where.reason ?? t("chat.unavailable"));
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        const controller = new AbortController();
+        const { signal } = controller;
+        let cursor: number | undefined;
+        let release: (() => void) | undefined;
+        let channel: Awaited<ReturnType<typeof liveChannel>> | undefined;
+        function focus() {
+          if (!channel || !live || cursor === undefined || document.hidden || !document.hasFocus()) {
+            release?.();
+            release = undefined;
             return;
           }
-          // A removed message opens its thread; a removed thread, the conversation, with the reason (CHAT-044).
-          if (where.thread === "missing" || (where.thread === "removed" && where.message !== "ok")) {
-            threadToOpen = undefined;
-            target = undefined;
-          }
-          if (where.message === "removed" || where.message === "missing") target = undefined;
-          if (where.reason) setBanner(where.reason);
+          release = channel.focus({ type: MESSAGE_CREATED, subject: id, after: cursor });
         }
-        setOpenThread(threadToOpen);
-        setReplyTarget(threadToOpen && target !== threadToOpen ? target : undefined);
-        let restored = first ? undefined : await cached?.restore(found);
-        if (!live) return;
-        const readPage = () =>
-          linked
-            ? linkedPage((around) => mainPage({ conversation: id, around, limit: 50 }, signal), threadToOpen ?? target)
-            : latest();
-        let page: Page & { gap?: HistoryGap } = restored ?? first ?? (await readPage());
-        // The list may finish before the header. An edit or recall in between cannot be
-        // applied to the still-empty timeline. Reconcile affected rows before showing or caching it.
-        while (
-          live &&
-          changes.size &&
-          page.messages.some(
-            (row) => changes.has(row.id) || (row.quote?.state === "available" && changes.has(row.quote.message)),
-          )
-        ) {
-          changes.clear();
-          restored = undefined;
-          page = await readPage();
-        }
-        if (!live) return;
-        if (restored) {
-          for (const entry of restored.messages) loadedRoots.current.add(entry.id);
-        } else if (!linked) storage.timelines.keep(found, page);
-        setMessages(page.messages);
-        setMainGap(page.gap);
-        setOlder(page.older);
-        stream.start(page.messages, found.readPosition);
-        if (found.kind !== "ephemeral" && !found.encrypted) {
-          void liveChannel()
-            .then((current) => {
-              if (live) {
-                channel = current;
-                focus();
+        const stream = arrivals(undefined, (position) => {
+          cursor = position;
+          focus();
+        });
+        window.addEventListener("focus", focus);
+        window.addEventListener("blur", focus);
+        document.addEventListener("visibilitychange", focus);
+        mainArrivals.current = stream;
+        const roots = threadSummaries((root) => refreshMessage(root, null));
+        summaries.current = roots;
+        loadedRoots.current.clear();
+        const changes = new Set<string>();
+        openingChanges.current = changes;
+        setLoading(true);
+        setUnavailable("");
+        setBanner("");
+        setMessages([]);
+        setEditing(undefined);
+        setQuotePick(undefined);
+        setRecalledDrafts({});
+        setReeditPick(undefined);
+        setBridgeWarning("");
+        displayAcked.current.clear();
+        displayInFlight.current = false;
+        setUnreadFromState(undefined);
+        setUnreadExplicit(false);
+        void (async () => {
+          try {
+            const linked = Boolean(thread || message);
+            const cached = linked ? undefined : storage.timelines.lookup(id);
+            // A known change can be reconciled alongside the header, without waiting for a failed revision check.
+            const latest = async () => {
+              const previous = await cached?.read();
+              return mainPage(
+                { conversation: id, limit: 50, deferCards: true, windowToken: previous?.windowToken ?? "" },
+                signal,
+                previous,
+              );
+            };
+            const [found, first] = await Promise.all([
+              chatApi.conversation(id, { checkTimeline: cached?.checkTimeline, omitPreview: true }, signal),
+              linked || cached?.checkTimeline ? undefined : latest(),
+            ]);
+            if (!live) return;
+            setView(found);
+            if (found.kind === "space") void openedPartnerPlace({ type: "chat.conversation", id });
+            setUnreadFromState(found.readPosition);
+            setUnreadExplicit(Boolean(found.markedUnread));
+            let target = message;
+            let threadToOpen = thread;
+            if (thread || message) {
+              const where = await chatApi.locate({
+                conversation: id,
+                ...(thread ? { thread } : {}),
+                ...(message ? { message } : {}),
+              });
+              if (!live) return;
+              if (where.conversation !== "ok") {
+                setUnavailable(where.reason ?? t("chat.unavailable"));
+                return;
               }
-            })
-            .catch(() => {});
-        }
-      } catch (failure) {
-        if (live) {
-          storage.timelines.forget(id);
-          setView(undefined);
-          refuse(failure);
-        }
-      } finally {
-        if (live) {
-          openingChanges.current = undefined;
-          setLoading(false);
-        }
-      }
-    })();
-    return () => {
-      live = false;
-      controller.abort();
-      olderRequest.current?.abort();
-      release?.();
-      window.removeEventListener("focus", focus);
-      window.removeEventListener("blur", focus);
-      document.removeEventListener("visibilitychange", focus);
-      stream.stop();
-      roots.stop();
-    };
+              // A removed message opens its thread; a removed thread, the conversation, with the reason (CHAT-044).
+              if (where.thread === "missing" || (where.thread === "removed" && where.message !== "ok")) {
+                threadToOpen = undefined;
+                target = undefined;
+              }
+              if (where.message === "removed" || where.message === "missing") target = undefined;
+              if (where.reason) setBanner(where.reason);
+            }
+            setOpenThread(threadToOpen);
+            setReplyTarget(threadToOpen && target !== threadToOpen ? target : undefined);
+            let restored = first ? undefined : await cached?.restore(found);
+            if (!live) return;
+            const readPage = () =>
+              linked
+                ? linkedPage(
+                    (around) => mainPage({ conversation: id, around, limit: 50 }, signal),
+                    threadToOpen ?? target,
+                  )
+                : latest();
+            let page: Page & { gap?: HistoryGap } = restored ?? first ?? (await readPage());
+            // The list may finish before the header. An edit or recall in between cannot be
+            // applied to the still-empty timeline. Reconcile affected rows before showing or caching it.
+            while (
+              live &&
+              changes.size &&
+              page.messages.some(
+                (row) => changes.has(row.id) || (row.quote?.state === "available" && changes.has(row.quote.message)),
+              )
+            ) {
+              changes.clear();
+              restored = undefined;
+              page = await readPage();
+            }
+            if (!live) return;
+            if (restored) {
+              for (const entry of restored.messages) loadedRoots.current.add(entry.id);
+            } else if (!linked) storage.timelines.keep(found, page);
+            setMessages(page.messages);
+            setMainGap(page.gap);
+            setOlder(page.older);
+            stream.start(page.messages, found.readPosition);
+            if (found.kind !== "ephemeral" && !found.encrypted) {
+              void liveChannel()
+                .then((current) => {
+                  if (live) {
+                    channel = current;
+                    focus();
+                  }
+                })
+                .catch(() => {});
+            }
+          } catch (failure) {
+            if (live) {
+              storage.timelines.forget(id);
+              setView(undefined);
+              refuse(failure);
+            }
+          } finally {
+            if (live) {
+              openingChanges.current = undefined;
+              setLoading(false);
+            }
+          }
+        })();
+        return () => {
+          live = false;
+          controller.abort();
+          olderRequest.current?.abort();
+          release?.();
+          window.removeEventListener("focus", focus);
+          window.removeEventListener("blur", focus);
+          document.removeEventListener("visibilitychange", focus);
+          stream.stop();
+          roots.stop();
+        };
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+    [id],
+  );
   // A link to another thread or message of the same conversation.
   useEffect(() => {
     if (loading) return;
@@ -897,42 +924,46 @@ export function Conversation({
   }, [loading, thread, message]);
 
   // The thread beside the timeline.
-  useEffect(() => {
-    const version = ++historyVersion.current;
-    setRoot(undefined);
-    setReplies([]);
-    setThreadEditing(undefined);
-    setQuotePick((current) => (current?.thread ? undefined : current));
-    threadArrivals.current = undefined;
-    if (!openThread) return;
-    let live = true;
-    const stream = arrivals(openThread);
-    threadArrivals.current = stream;
-    void linkedPage(
-      (around) => chatApi.messages({ conversation: id, thread: openThread, around, limit: 200 }),
-      replyTarget,
-    ).then(
-      (page) => {
-        if (!live || version !== historyVersion.current) return;
-        setRoot(page.root);
-        setReplyGap(page.gap);
-        setReplies(page.messages);
-        firstThreadScroll.current = true;
-        stream.start(page.messages);
-      },
-      (failure) => {
-        if (live) refuse(failure);
-      },
-    );
-    return () => {
-      live = false;
-      stream.stop();
-    };
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const version = ++historyVersion.current;
+        setRoot(undefined);
+        setReplies([]);
+        setThreadEditing(undefined);
+        setQuotePick((current) => (current?.thread ? undefined : current));
+        threadArrivals.current = undefined;
+        if (!openThread) return;
+        let live = true;
+        const stream = arrivals(openThread);
+        threadArrivals.current = stream;
+        void linkedPage(
+          (around) => chatApi.messages({ conversation: id, thread: openThread, around, limit: 200 }),
+          replyTarget,
+        ).then(
+          (page) => {
+            if (!live || version !== historyVersion.current) return;
+            setRoot(page.root);
+            setReplyGap(page.gap);
+            setReplies(page.messages);
+            firstThreadScroll.current = true;
+            stream.start(page.messages);
+          },
+          (failure) => {
+            if (live) refuse(failure);
+          },
+        );
+        return () => {
+          live = false;
+          stream.stop();
+        };
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, openThread, replyTarget]);
+    [id, openThread, replyTarget],
+  );
 
   // Where the reader is looking: the message a link names, or the newest.
-  const firstScroll = useRef(true);
+
   const pinnedBottom = useRef(true);
   const lastTop = useRef(0);
   const restorePosition = useRef<() => void>(undefined);
@@ -1000,7 +1031,7 @@ export function Conversation({
     if (row.bottom <= box.top || row.top >= box.bottom || !openThread) target.scrollIntoView({ block: "center" });
     lastTop.current = element.scrollTop;
   }, [messages, message, openThread]);
-  const firstThreadScroll = useRef(true);
+
   useEffect(() => {
     const element = threadScroller.current;
     if (!element || !openThread || !replies.length || replies[0].thread !== openThread || !firstThreadScroll.current)
@@ -1011,11 +1042,11 @@ export function Conversation({
     else element.scrollTop = element.scrollHeight;
   }, [replies, openThread, replyTarget]);
 
-  const merge = (list: ChatMessage[], updated: ChatMessage[]) => {
+  function merge(list: ChatMessage[], updated: ChatMessage[]) {
     const byId = new Map(list.map((entry) => [entry.id, entry]));
     for (const entry of updated) byId.set(entry.id, entry);
     return [...byId.values()].sort((left, right) => left.position - right.position);
-  };
+  }
   // Keep a bounded, explicitly pageable gap between a linked message and the latest page.
   async function fillGap(which?: string) {
     const version = historyVersion.current;
@@ -1144,16 +1175,6 @@ export function Conversation({
     const entries = Object.entries(recalledDrafts);
     if (!entries.length) return;
     const now = Date.now();
-    if (entries.some(([, entry]) => entry.expiresAt <= now)) {
-      setRecalledDrafts((current) => {
-        const next: Record<string, RecalledDraft> = {};
-        for (const [key, value] of Object.entries(current)) {
-          if (value.expiresAt > now) next[key] = value;
-        }
-        return next;
-      });
-      return;
-    }
     const earliest = Math.min(...entries.map(([, entry]) => entry.expiresAt));
     const timer = window.setTimeout(
       () => {
@@ -1166,7 +1187,7 @@ export function Conversation({
           return next;
         });
       },
-      Math.max(0, earliest - now) + 50,
+      Math.max(0, earliest - now + 50),
     );
     return () => window.clearTimeout(timer);
   }, [recalledDrafts]);
@@ -1500,7 +1521,7 @@ export function Conversation({
     window.addEventListener("offline", onOffline);
     window.addEventListener("online", resend);
     if (navigator.onLine) resend();
-    else setOffline(true);
+
     return () => {
       window.removeEventListener("offline", onOffline);
       window.removeEventListener("online", resend);
@@ -1615,7 +1636,6 @@ export function Conversation({
         const write = async () => {
           const res = await chatApi.markUnread(id, entry.id, entry.thread);
           if (!entry.thread) {
-            readFrom.current = res.position;
             setUnreadFromState(res.position);
             setUnreadExplicit(true);
           }
@@ -1766,7 +1786,8 @@ export function Conversation({
   const huddle = initialView ? initialView.huddle : view.huddle;
   const directUnavailable = !view.may.post.allowed && view.may.post.why === "directUnavailable";
   const unavailableBanner = (
-    <div className="ch-readonly-banner" role="status">
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The live card contains block content that cannot go inside the phrasing-only output element.
+    <div role="status" className="ch-readonly-banner">
       {view.blockedByMe ? (
         <>
           {t("chat.dm.blocked", { name })}{" "}
@@ -2248,6 +2269,7 @@ export function Conversation({
                         type="button"
                         className="ch-icon-button"
                         aria-label={t("chat.call.start")}
+                        // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- aria-description is a global ARIA attribute and supplies extra context without changing the accessible name.
                         aria-description={refused(view.may.call)}
                         title={refused(view.may.call) ?? t("chat.call.start")}
                         disabled={calling || !view.may.call.allowed}
@@ -2331,7 +2353,8 @@ export function Conversation({
             {!popup && calls.placement}
             <div className="ch-main" inert={mainCovered}>
               {view.kind === "ephemeral" && view.ephemeral && (
-                <div className="ch-banner ch-ephemeral-banner" data-testid="chat-ephemeral-banner" role="status">
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The live card contains block content that cannot go inside the phrasing-only output element.
+                <div role="status" className="ch-banner ch-ephemeral-banner" data-testid="chat-ephemeral-banner">
                   <Clock3 size={18} />
                   <div className="ch-ephemeral-banner-text">
                     {view.ephemeral.endedAt !== undefined ? (
@@ -2354,13 +2377,15 @@ export function Conversation({
                 </div>
               )}
               {offline && (
-                <p className="ch-banner ch-offline-banner" role="status">
-                  {t(
-                    main.pending.length + threadPending.pending.length > 0
-                      ? "chat.offline.queued"
-                      : "chat.offline.banner",
-                    { count: main.pending.length + threadPending.pending.length },
-                  )}
+                <p className="ch-banner ch-offline-banner">
+                  <output>
+                    {t(
+                      main.pending.length + threadPending.pending.length > 0
+                        ? "chat.offline.queued"
+                        : "chat.offline.banner",
+                      { count: main.pending.length + threadPending.pending.length },
+                    )}
+                  </output>
                 </p>
               )}
               {view.external && (
@@ -2369,30 +2394,32 @@ export function Conversation({
                 </p>
               )}
               {view.kind !== "self" && view.kind !== "ephemeral" && !view.historyEnabled && (
-                <p className="ch-banner ch-history-banner" role="status">
-                  {t("chat.history.offBanner", {
-                    hours: view.historyOffExpiryHours ?? DEFAULT_HISTORY_OFF_EXPIRY_HOURS,
-                  })}
+                <p className="ch-banner ch-history-banner">
+                  <output>
+                    {t("chat.history.offBanner", {
+                      hours: view.historyOffExpiryHours ?? DEFAULT_HISTORY_OFF_EXPIRY_HOURS,
+                    })}
+                  </output>
                 </p>
               )}
               {translationRefused && (
-                <p className="ch-banner" role="status">
+                <output className="ch-banner">
                   {t("chat.translationRefused", { reason: translationRefused })}
                   <button type="button" aria-label={t("chat.dismiss")} onClick={() => setTranslationRefused("")}>
                     <X size={16} />
                   </button>
-                </p>
+                </output>
               )}
               {banner && (
-                <p className="ch-banner" role="status">
+                <output className="ch-banner">
                   {banner}
                   <button type="button" aria-label={t("chat.dismiss")} onClick={() => setBanner("")}>
                     <X size={16} />
                   </button>
-                </p>
+                </output>
               )}
               {bridgeWarning && (
-                <p className="ch-banner ch-bridge-warning" role="status">
+                <output className="ch-banner ch-bridge-warning">
                   {bridgeWarning}
                   <button
                     type="button"
@@ -2401,7 +2428,7 @@ export function Conversation({
                   >
                     <X size={16} />
                   </button>
-                </p>
+                </output>
               )}
               {error && (
                 <p className="ch-error" role="alert">
@@ -2447,7 +2474,8 @@ export function Conversation({
                 )}
                 <div ref={timelineContent}>
                   <Timeline
-                    readingSummary={mainArrivals.current?.readingSummary}
+                    readingSummary={reportSummary}
+                    // oxlint-disable-next-line react/refs -- The pending rows retain retry callbacks. They read the sender refs only on activation.
                     messages={withPending(messages, main.pending, sender, retry)}
                     gap={mainGap}
                     fillGap={() => void fillGap()}
@@ -2457,7 +2485,7 @@ export function Conversation({
                     people={people}
                     actions={actions(false)}
                     highlight={openThread ?? message}
-                    unreadFrom={unreadFromState ?? readFrom.current}
+                    unreadFrom={unreadFromState}
                     unreadExplicit={unreadExplicit}
                     meetReady={meetReady}
                     threadLink={threadLink}
@@ -2469,8 +2497,8 @@ export function Conversation({
               {directUnavailable ? (
                 unavailableBanner
               ) : peerDeparted ? (
-                <div className="ch-readonly-banner" role="status" data-testid="chat-departed-readonly-banner">
-                  {peerErased ? t("chat.readonly.erased") : t("chat.readonly.departed", { name })}
+                <div className="ch-readonly-banner" data-testid="chat-departed-readonly-banner">
+                  <output>{peerErased ? t("chat.readonly.erased") : t("chat.readonly.departed", { name })}</output>
                 </div>
               ) : (
                 <Composer
@@ -2569,8 +2597,8 @@ export function Conversation({
                     </button>
                   )}
                   {root && root.replies?.resolved ? (
-                    <span className="ch-chip ch-resolved" role="status">
-                      {t("chat.thread.resolved")}
+                    <span className="ch-chip ch-resolved">
+                      <output>{t("chat.thread.resolved")}</output>
                     </span>
                   ) : (
                     root &&
@@ -2640,6 +2668,7 @@ export function Conversation({
                   <div className="ch-reply-count">
                     {t("chat.replies", { count: root?.replies?.replies ?? replies.length })}
                   </div>
+                  {/* oxlint-disable-next-line react/refs -- The pending rows retain retry callbacks. They read the sender refs only on activation. */}
                   {withPending(replies, threadPending.pending, sender, retry, root).map((reply, index) => (
                     <Fragment key={reply.id}>
                       {!reply.delivery &&
@@ -2672,8 +2701,8 @@ export function Conversation({
                 {directUnavailable ? (
                   unavailableBanner
                 ) : peerDeparted ? (
-                  <div className="ch-readonly-banner" role="status" data-testid="chat-departed-readonly-banner">
-                    {peerErased ? t("chat.readonly.erased") : t("chat.readonly.departed", { name })}
+                  <div className="ch-readonly-banner" data-testid="chat-departed-readonly-banner">
+                    <output>{peerErased ? t("chat.readonly.erased") : t("chat.readonly.departed", { name })}</output>
                   </div>
                 ) : (
                   <Composer
@@ -3041,8 +3070,8 @@ export function Conversation({
           )}
           {toast &&
             createPortal(
-              <div className="ch-toast" role="status" aria-live="polite" data-testid="chat-toast">
-                {toast}
+              <div className="ch-toast" data-testid="chat-toast">
+                <output>{toast}</output>
               </div>,
               getAppShellElement() ?? document.body,
             )}
@@ -3131,31 +3160,35 @@ function SidePanel({
     },
     refresh,
   );
-  useEffect(() => {
-    let current = true;
-    if (kind === "threads") {
-      setThreads(undefined);
-      void chatApi.threads({ conversation: conversation.id, filter }).then(
-        (result) => {
-          if (current) setThreads(result);
-        },
-        () => {
-          if (current) setThreads([]);
-        },
-      );
-    } else
-      void chatApi.files(conversation.id).then(
-        (result) => {
-          if (current) setFiles(result);
-        },
-        () => {
-          if (current) setFiles([]);
-        },
-      );
-    return () => {
-      current = false;
-    };
-  }, [kind, filter, conversation.id, revision]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let current = true;
+        if (kind === "threads") {
+          setThreads(undefined);
+          void chatApi.threads({ conversation: conversation.id, filter }).then(
+            (result) => {
+              if (current) setThreads(result);
+            },
+            () => {
+              if (current) setThreads([]);
+            },
+          );
+        } else
+          void chatApi.files(conversation.id).then(
+            (result) => {
+              if (current) setFiles(result);
+            },
+            () => {
+              if (current) setFiles([]);
+            },
+          );
+        return () => {
+          current = false;
+        };
+      }),
+    [kind, filter, conversation.id, revision],
+  );
   const people = new Map(conversation.people.map((person) => [person.id, person]));
   const title = kind === "threads" ? t("chat.threads") : t("chat.sharedFiles");
   return (

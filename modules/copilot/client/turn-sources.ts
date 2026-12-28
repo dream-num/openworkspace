@@ -3,14 +3,11 @@ import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { BookOpen, ClipboardList, ExternalLink, FileAudio } from "@open-workspace/client-core/ui/icons";
-import {
-  meetingPreviewSourceChanges,
-  secretarySourceChanges,
-  type RunSourceSelection,
-} from "@open-workspace/copilot-contracts";
+import { meetingPreviewSourceChanges, secretarySourceChanges } from "@open-workspace/copilot-contracts";
+import type { RunSourceSelection } from "@open-workspace/copilot-contracts";
 import { PROJECT_EVENTS } from "@open-workspace/core/projects";
 import { CONTEXT_MAX_RESOURCES } from "@open-workspace/core/surface";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useCallback, useEffect, useRef, useState } from "react";
 import { isComposerApp } from "./composer-apps";
 import type { PromptToken } from "./project-references";
 import type { conversationStore } from "./store";
@@ -242,7 +239,9 @@ export function useTurnSources(identity: string | undefined, requested: boolean)
   const t = useT(),
     locale = useLocale();
   const translate = useRef(t);
-  translate.current = t;
+  useLayoutEffect(() => {
+    translate.current = t;
+  });
   const [catalog, setCatalog] = useState<Awaited<ReturnType<typeof options>>>();
   const [selected, setSelected] = useState<RunSourceSelection[]>([]);
   const scope = requested || selected.length ? identity : undefined;

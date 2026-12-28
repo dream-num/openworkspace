@@ -6,8 +6,8 @@ import {
   mailImportOAuthStart,
   mailImportPrivateSourceRoute,
   mailPersonalImportPrivateSourceRoute,
-  type MailImportView,
 } from "@open-workspace/core/mail-import";
+import type { MailImportView } from "@open-workspace/core/mail-import";
 import { useState } from "react";
 import { MailProviderMark } from "./ProviderMark";
 

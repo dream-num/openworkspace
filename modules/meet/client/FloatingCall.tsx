@@ -1,8 +1,10 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { Avatar } from "@open-workspace/client-core/PersonAvatar";
 import type { ParticipantView } from "@open-workspace/core/call";
-import { useEffect, useRef, type ReactNode } from "react";
-import { MiniCall, type MiniCallProps } from "./MiniCall";
+import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
+import { MiniCall } from "./MiniCall";
+import type { MiniCallProps } from "./MiniCall";
 
 /*
  * The call in picture-in-picture (MC2, RTC-064), following Google Meet's: Back to tab at the top, the people and what
@@ -84,8 +86,10 @@ export function FloatingCall({
         ))}
       </div>
       {caption && (
-        <p className="mc-float-caption" role="status">
-          <strong>{caption.name}</strong> {caption.text}
+        <p className="mc-float-caption">
+          <output>
+            <strong>{caption.name}</strong> {caption.text}
+          </output>
         </p>
       )}
       <MiniCall title={title} floating {...controls} />

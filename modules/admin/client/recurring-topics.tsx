@@ -1,6 +1,7 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type { OntologyMappingState, TopicSuggestions } from "@open-workspace/core/knowledge";
 import { conversationRoute } from "@open-workspace/core/navigation";
@@ -23,22 +24,26 @@ export default function RecurringTopics({
     [busy, setBusy] = useState(false);
   const [after, setAfter] = useState<string>(),
     [refresh, setRefresh] = useState(0);
-  useEffect(() => {
-    let current = true;
-    setPage(undefined);
-    setFailure("");
-    void callCapability<TopicSuggestions>("knowledge.ontology.suggestions", { after }).then(
-      (result) => {
-        if (current) setPage(result);
-      },
-      (reason) => {
-        if (current) setFailure(errorText(reason));
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [workspace, after, refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let current = true;
+        setPage(undefined);
+        setFailure("");
+        void callCapability<TopicSuggestions>("knowledge.ontology.suggestions", { after }).then(
+          (result) => {
+            if (current) setPage(result);
+          },
+          (reason) => {
+            if (current) setFailure(errorText(reason));
+          },
+        );
+        return () => {
+          current = false;
+        };
+      }),
+    [workspace, after, refresh],
+  );
   async function draft(label: string) {
     setBusy(true);
     setFailure("");

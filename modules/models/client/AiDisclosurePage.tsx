@@ -5,22 +5,24 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Lock, ShieldCheck } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { adminPrivilegeIds, type AdminMeResult } from "@open-workspace/core/admin-roles";
-import {
-  aiContentKinds,
-  aiExplicitPlacements,
-  type AiContentKind,
-  type AiDisclosureRecord,
-  type AiDisclosureStyleConfig,
-  type AiExplicitPlacement,
-  type AiExplicitStyle,
-  type AiTextMark,
-  type EffectiveAiDisclosurePolicy,
+import { adminPrivilegeIds } from "@open-workspace/core/admin-roles";
+import type { AdminMeResult } from "@open-workspace/core/admin-roles";
+import { aiContentKinds, aiExplicitPlacements } from "@open-workspace/core/ai-disclosure";
+import type {
+  AiContentKind,
+  AiDisclosureRecord,
+  AiDisclosureStyleConfig,
+  AiExplicitPlacement,
+  AiExplicitStyle,
+  AiTextMark,
+  EffectiveAiDisclosurePolicy,
 } from "@open-workspace/core/ai-disclosure";
 import { administers } from "@open-workspace/core/organization";
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import "./models.css";
 
 interface PolicyResponse extends EffectiveAiDisclosurePolicy {
@@ -138,9 +140,13 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
     }
   }, [canManage, applyPolicy]);
 
-  useEffect(() => {
-    if (adminMe !== undefined && canManage) void load();
-  }, [adminMe, canManage, load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (adminMe !== undefined && canManage) void load();
+      }),
+    [adminMe, canManage, load],
+  );
 
   async function savePolicy(event: FormEvent) {
     event.preventDefault();
@@ -241,8 +247,8 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
       </header>
 
       {!modelsConfigured && (
-        <p className="md-notice" role="status" data-testid="ai-disclosure-no-model-notice">
-          {t("models.disclosure.noModelNotice")}
+        <p className="md-notice" data-testid="ai-disclosure-no-model-notice">
+          <output>{t("models.disclosure.noModelNotice")}</output>
         </p>
       )}
 
@@ -252,8 +258,8 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
         </p>
       )}
       {notice && (
-        <p className="ad-notice" role="status" data-testid="ai-disclosure-notice">
-          {notice}
+        <p className="ad-notice" data-testid="ai-disclosure-notice">
+          <output>{notice}</output>
         </p>
       )}
 
@@ -300,6 +306,7 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
                 role="switch"
                 data-testid="ai-disclosure-toggle-explicit"
                 checked={explicitEnabled}
+                aria-checked={explicitEnabled}
                 disabled={busy || Boolean(locks?.explicitLocked || locks?.publishedExplicitLocked)}
                 onChange={(e) => setExplicitEnabled(e.target.checked)}
               />
@@ -320,6 +327,7 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
                 role="switch"
                 data-testid="ai-disclosure-toggle-implicit"
                 checked={implicitEnabled}
+                aria-checked={implicitEnabled}
                 disabled={busy || Boolean(locks?.implicitLocked)}
                 onChange={(e) => setImplicitEnabled(e.target.checked)}
               />
@@ -340,6 +348,7 @@ export default function AiDisclosurePage(_props: AdminPageProps) {
                 role="switch"
                 data-testid="ai-disclosure-toggle-interaction"
                 checked={interactionEnabled}
+                aria-checked={interactionEnabled}
                 disabled={busy || Boolean(locks?.interactionLocked)}
                 onChange={(e) => setInteractionEnabled(e.target.checked)}
               />

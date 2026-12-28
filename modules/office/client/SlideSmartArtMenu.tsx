@@ -5,9 +5,10 @@ import {
   SmartArtDirectionEnum,
   SmartArtInsertPositionEnum,
   SmartArtOperationTypeEnum,
-  type SmartArtOperation,
 } from "@univerjs-pro/engine-shape";
-import { getSmartArtNodeEditState, type ISmartArtRibbonControlProps } from "@univerjs-pro/shape-editor-ui";
+import type { SmartArtOperation } from "@univerjs-pro/engine-shape";
+import { getSmartArtNodeEditState } from "@univerjs-pro/shape-editor-ui";
+import type { ISmartArtRibbonControlProps } from "@univerjs-pro/shape-editor-ui";
 import {
   canEditSlideTargets,
   getSlideElementEditPermissionObjectIds,
@@ -19,7 +20,8 @@ import {
 import { ISlideDrawingStateService } from "@univerjs-pro/slides-ui";
 import { IPermissionService } from "@univerjs/core";
 import { ComponentManager, connectInjector } from "@univerjs/ui";
-import { createContext, useContext, useMemo, type ComponentType, type ReactNode } from "react";
+import { createContext, useContext, useMemo } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { EditorContext } from "./session";
 import type { SlideSession } from "./slide";
 import { designGalleries, diagramTools } from "./SmartArtGallery";
@@ -66,6 +68,7 @@ function DesignPanel({
   return (
     <DesignContext.Provider value={render}>
       <div className="office-smart-art-actions">
+        {/* oxlint-disable-next-line react/static-components -- The SDK binds the registered design control once per editor injector. */}
         <Design ControlComponent={DesignItems} />
       </div>
     </DesignContext.Provider>

@@ -1,13 +1,11 @@
-import {
-  CONVERSATION,
-  chatRoute,
-  searchMessageTypes,
-  type ChatAuthor,
-  type ChatMessage,
-  type ChatPerson,
-  type ConversationView,
-  type SearchMessageType,
-  type StarredMessageView,
+import { CONVERSATION, chatRoute, searchMessageTypes } from "@open-workspace/chat-contracts";
+import type {
+  ChatAuthor,
+  ChatMessage,
+  ChatPerson,
+  ConversationView,
+  SearchMessageType,
+  StarredMessageView,
 } from "@open-workspace/chat-contracts";
 import { snippet } from "@open-workspace/chat-contracts/text";
 import { useSession } from "@open-workspace/client-core/account";
@@ -33,8 +31,10 @@ import {
   Search,
   StarFilled,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { chatApi } from "./api";
 import { ChatLoading } from "./ChatLoading";
 import { nameOf } from "./Conversation";
@@ -44,6 +44,7 @@ import { conversationHref, searchHref } from "./home-pane";
 import { AuthorName, Avatar, External } from "./Message";
 import { threadTitle } from "./ThreadNavigation";
 import { useHomeThreads } from "./useHomeThreads";
+import { useBeforeDeadline } from "./useNotificationPause";
 
 /*
  * Chat's lists, as Google Chat's Home, Mentions and Starred show them, browsing spaces, and search (CHAT-031,
@@ -130,7 +131,8 @@ export function ConversationRow({
   const unread = count > 0 || threadUnread > 0;
   const other =
     view.kind === "direct" || view.kind === "ephemeral" ? view.people.find((person) => person.id !== me) : undefined;
-  const last = view.last?.expiresAt !== undefined && view.last.expiresAt <= Date.now() ? undefined : view.last;
+  const beforeExpiry = useBeforeDeadline(view.last?.expiresAt);
+  const last = view.last?.expiresAt !== undefined && !beforeExpiry ? undefined : view.last;
   // A removed root needs a live reply target to open its thread (CHAT-044).
   const latest = thread?.replies?.latestReply;
   const message = thread?.removed && latest?.state === "available" ? latest.message : undefined;
@@ -157,8 +159,8 @@ export function ConversationRow({
             <Avatar person={other ?? view.people[0]} size={40} />
           )}
           {thread && (
-            <span className="ch-row-thread" role="img" aria-label={t("chat.thread")}>
-              <MessageCircleReply size={14} />
+            <span className="ch-row-thread">
+              <MessageCircleReply aria-label={t("chat.thread")} size={14} />
             </span>
           )}
         </span>
@@ -337,9 +339,11 @@ export function HomeList({
       "editor",
     );
   }, [panel, source, workspace, conversationName]);
-  useEffect(() => {
+  const [selectionPanel, setSelectionPanel] = useState(panel);
+  if (!Object.is(selectionPanel, panel)) {
+    setSelectionPanel(panel);
     if (panel !== "copilot") setSelected(undefined);
-  }, [panel]);
+  }
   function askUnread(id: string) {
     setSelected(id);
     if (panel !== "copilot") togglePanel("copilot");
@@ -408,6 +412,7 @@ export function HomeList({
           <input
             type="checkbox"
             role="switch"
+            aria-checked={unreadOnly}
             checked={unreadOnly}
             onChange={(event) => setUnreadOnly(event.target.checked)}
           />
@@ -722,8 +727,8 @@ export function BrowseSpaces({ onJoined }: { onJoined: (id: string) => void }) {
                 </a>
               ) : space.joinApproval ? (
                 requested.has(space.id) ? (
-                  <span className="ch-chip" role="status">
-                    {t("chat.joinRequested")}
+                  <span className="ch-chip">
+                    <output>{t("chat.joinRequested")}</output>
                   </span>
                 ) : (
                   <button
@@ -807,26 +812,30 @@ export function SearchView({
     ...(place.after ? { after: day(place.after) } : {}),
     ...(place.before ? { before: (day(place.before) ?? 0) + 86_400_000 } : {}),
   };
-  useEffect(() => {
-    setResults(undefined);
-    setCursor(undefined);
-    setError("");
-    if (!hasSearch) {
-      setResults([]);
-      return;
-    }
-    void chatApi.search(input).then(
-      (found) => {
-        setResults(found.results);
-        setCursor(found.cursor);
-      },
-      (failure) => {
-        setResults([]);
-        setError(errorText(failure));
-      },
-    );
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setResults(undefined);
+        setCursor(undefined);
+        setError("");
+        if (!hasSearch) {
+          setResults([]);
+          return;
+        }
+        void chatApi.search(input).then(
+          (found) => {
+            setResults(found.results);
+            setCursor(found.cursor);
+          },
+          (failure) => {
+            setResults([]);
+            setError(errorText(failure));
+          },
+        );
+      }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [place.query, place.type, place.conversation, place.sender, place.after, place.before]);
+    [place.query, place.type, place.conversation, place.sender, place.after, place.before],
+  );
   function navigate(nextType: SearchMessageType | undefined) {
     const params = new URLSearchParams();
     if (query) params.set("q", query);
@@ -847,7 +856,7 @@ export function SearchView({
       <header className="ch-list-head">
         <h1>{t("chat.searchResults")}</h1>
       </header>
-      <div className="ch-search-chips" role="group" aria-label={t("chat.searchType.label")}>
+      <fieldset className="ow-group ch-search-chips" aria-label={t("chat.searchType.label")}>
         {typeChoices.map((choice) => {
           const active = place.type === choice;
           const label = choice ? t(`chat.searchType.${choice}`) : t("chat.searchType.all");
@@ -863,8 +872,9 @@ export function SearchView({
             </button>
           );
         })}
-      </div>
-      <form className="ch-search-form" role="search" onSubmit={submit}>
+      </fieldset>
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- This form owns Enter submission and the interface packs size the search landmark itself. */}
+      <form role="search" className="ch-search-form" onSubmit={submit}>
         <input
           aria-label={t("chat.searchWords")}
           placeholder={t("chat.searchWords")}

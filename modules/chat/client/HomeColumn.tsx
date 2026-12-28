@@ -1,5 +1,6 @@
 import { useT } from "@open-workspace/client-core/i18n";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import type { ChatStorage } from "./local";
 
 const gutter = 16;
@@ -55,7 +56,9 @@ export function HomeColumn({
       {split && (
         <div
           className="ch-home-divider"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The adjustable splitter handles drag and arrow keys and must expose its value and orientation.
           role="separator"
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Arrow keys resize this focusable splitter.
           tabIndex={0}
           aria-orientation="vertical"
           aria-label={label}

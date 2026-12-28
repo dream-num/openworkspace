@@ -1,8 +1,10 @@
 import { refreshSession, useSession } from "@open-workspace/client-core/account";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { getLocale, pickLocalized, useLocale, useT } from "@open-workspace/client-core/i18n";
-import { Typed, type SetupStepProps } from "@open-workspace/client-core/setup";
+import { Typed } from "@open-workspace/client-core/setup";
+import type { SetupStepProps } from "@open-workspace/client-core/setup";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type { EffectiveSetting, StoredSettingState } from "@open-workspace/core/configuration";
 import { administers } from "@open-workspace/core/organization";
@@ -10,7 +12,8 @@ import { setupCapabilities } from "@open-workspace/core/setup";
 import { PERSONAL_SKILLS_SETTING } from "@open-workspace/core/skills";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { displayList, presetModelNote, presetText } from "./model-text";
-import { isFeatureReady, missingSelection, setupIssues, type SetupFeature } from "./setup-selection";
+import { isFeatureReady, missingSelection, setupIssues } from "./setup-selection";
+import type { SetupFeature } from "./setup-selection";
 import "./models.css";
 
 /*
@@ -619,6 +622,7 @@ export function Speech({ done, later }: SetupStepProps) {
           </p>
         )}
         {ttsVerified ? (
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The speech test result announces a title and a detail paragraph together.
           <div className="md-speech-verified" role="status">
             <strong>{t("models.setup.tts.verifiedTitle")}</strong>
             <p>
@@ -649,8 +653,8 @@ export function Speech({ done, later }: SetupStepProps) {
               </SelectControl>
             </label>
             {ttsSaved && (
-              <p className="setup-note" role="status">
-                {t("models.setup.tts.savedDetail", { model: ttsSaved })}
+              <p className="setup-note">
+                <output>{t("models.setup.tts.savedDetail", { model: ttsSaved })}</output>
               </p>
             )}
             {!ttsModels.length && ttsChoice !== CONNECT_TTS_SENTINEL && (
@@ -767,8 +771,8 @@ export function Speech({ done, later }: SetupStepProps) {
                   </>
                 )}
                 {ttsBusy && (
-                  <p className="setup-note" role="status">
-                    {t("models.setup.tts.probing")}
+                  <p className="setup-note">
+                    <output>{t("models.setup.tts.probing")}</output>
                   </p>
                 )}
                 <div className="setup-actions">
@@ -805,6 +809,7 @@ export function Speech({ done, later }: SetupStepProps) {
       )}
       {verified ? (
         <>
+          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The speech test result announces a title and a detail paragraph together. */}
           <div className="md-speech-verified" role="status">
             <strong>{t("models.setup.speech.verifiedTitle")}</strong>
             <p>
@@ -941,8 +946,8 @@ export function Speech({ done, later }: SetupStepProps) {
               </>
             )}
             {busy && (
-              <p className="setup-note" role="status">
-                {t("models.setup.speech.probing")}
+              <p className="setup-note">
+                <output>{t("models.setup.speech.probing")}</output>
               </p>
             )}
             <div className="setup-actions">
@@ -1105,7 +1110,8 @@ export function Features({ done, later }: SetupStepProps) {
   const locale = useLocale();
   const principal = useSession()?.principal;
   const workspace = principal?.workspace;
-  const isOrgAdmin = Boolean(administers(workspace?.role) || principal?.scopes.includes("admin"));
+  const scopes = principal?.scopes;
+  const isOrgAdmin = Boolean(administers(workspace?.role) || scopes?.includes("admin"));
 
   const fieldOf = (feature: Feature, field: "name" | "description") => {
     if (!feature.translations) return undefined;
@@ -1133,9 +1139,7 @@ export function Features({ done, later }: SetupStepProps) {
     );
     // Deployment consent is separate from AI activation. A host denial exposes no editable installation value.
     const recording = all.find((entry) => entry.key === "recording.allowed")?.deployment;
-    setOfferRecording(
-      Boolean(principal?.scopes.includes("admin") && recording?.own?.version === 0 && !recording.allowed),
-    );
+    setOfferRecording(Boolean(scopes?.includes("admin") && recording?.own?.version === 0 && !recording.allowed));
     const matched = BOUNDARY_KEYS.map((settingKey) => all.find((entry) => entry.key === settingKey)).filter(
       (entry): entry is OrgSetting => Boolean(entry),
     );
@@ -1146,7 +1150,7 @@ export function Features({ done, later }: SetupStepProps) {
       ),
     );
     setBoundaryPreviews({});
-  }, [isOrgAdmin, workspace, principal?.scopes]);
+  }, [isOrgAdmin, workspace, scopes]);
 
   useEffect(() => {
     void Promise.all([
@@ -1170,9 +1174,13 @@ export function Features({ done, later }: SetupStepProps) {
     );
   }, []);
 
-  useEffect(() => {
-    void loadBoundaries();
-  }, [loadBoundaries]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadBoundaries();
+      }),
+    [loadBoundaries],
+  );
 
   const missingNote = useMissingNote(roles);
   const readyOnDemand = useMemo(
@@ -1339,8 +1347,8 @@ export function Features({ done, later }: SetupStepProps) {
       )}
       {features && <RecommendedFeatures features={features} busy={busy} onEnable={(ids) => void confirm(ids)} />}
       {setupIssues(unavailable).map((issue) => (
-        <p key={issue} className="md-optional-callout" role="status">
-          {issue}
+        <p key={issue} className="md-optional-callout">
+          <output>{issue}</output>
         </p>
       ))}
       {features && readyTotal > 0 && (
@@ -1496,8 +1504,8 @@ export function Features({ done, later }: SetupStepProps) {
                   </SelectControl>
                 </label>
                 {preview ? (
-                  <p className="setup-note" role="status">
-                    {t("models.setup.boundaries.previewEffect", { value: valueLabel(preview.value) })}
+                  <p className="setup-note">
+                    <output>{t("models.setup.boundaries.previewEffect", { value: valueLabel(preview.value) })}</output>
                   </p>
                 ) : (
                   <p className="setup-note">
@@ -1518,15 +1526,17 @@ export function Features({ done, later }: SetupStepProps) {
       <div className="setup-actions">
         <Later later={later} />
         {missing && (
-          <p role="status">
-            {t("models.setup.features.alsoSelect", {
-              feature: pickLocalized(
-                missing.name,
-                fieldOf(missing, "name"),
-                locale,
-                `models.feature.${missing.id}.name`,
-              ),
-            })}
+          <p>
+            <output>
+              {t("models.setup.features.alsoSelect", {
+                feature: pickLocalized(
+                  missing.name,
+                  fieldOf(missing, "name"),
+                  locale,
+                  `models.feature.${missing.id}.name`,
+                ),
+              })}
+            </output>
           </p>
         )}
         <button

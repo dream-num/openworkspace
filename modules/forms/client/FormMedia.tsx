@@ -1,13 +1,7 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { Paperclip, X } from "@open-workspace/client-core/ui/icons";
-import {
-  isSafeHttpUrl,
-  validImageData,
-  type FormAttachment,
-  type FormImage,
-  type FormLayoutBlock,
-  type FormQuestion,
-} from "@open-workspace/forms-contracts";
+import { isSafeHttpUrl, validImageData } from "@open-workspace/forms-contracts";
+import type { FormAttachment, FormImage, FormLayoutBlock, FormQuestion } from "@open-workspace/forms-contracts";
 
 // Layout blocks occupy slots within a section. Shuffling changes only the questions in the remaining slots.
 export function sectionItems(questions: FormQuestion[], blocks: FormLayoutBlock[] = []) {
@@ -45,6 +39,7 @@ export function FormMedia({ block }: { block: FormLayoutBlock }) {
           referrerPolicy="strict-origin-when-cross-origin"
         />
       ) : (
+        // oxlint-disable-next-line jsx-a11y/media-has-caption -- The submitted video URL has no separate timed caption track in the form schema.
         <video className="fm-media" controls preload="metadata" src={block.url} />
       )}
       <a className="fm-media-link" href={block.url} target="_blank" rel="noreferrer">

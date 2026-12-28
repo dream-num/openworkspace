@@ -1,8 +1,10 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import type { Locale } from "@open-workspace/client-core/i18n";
-import { interfaceLanguages, type Direction } from "@open-workspace/core/localization";
+import { interfaceLanguages } from "@open-workspace/core/localization";
+import type { Direction } from "@open-workspace/core/localization";
 import type { LocalizationPreferencesView } from "@open-workspace/core/localization-settings";
-import { officeLocaleCapabilities, type DocumentLocaleSettings } from "@open-workspace/core/office-locale";
+import { officeLocaleCapabilities } from "@open-workspace/core/office-locale";
+import type { DocumentLocaleSettings } from "@open-workspace/core/office-locale";
 import { LocaleType } from "@univerjs/core";
 
 /*

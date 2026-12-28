@@ -5,18 +5,14 @@ import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { ArrowDown, ArrowUp } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
-import {
-  COMPANY_HOME,
-  homeLogoTypes,
-  SITE_KIND,
-  type CompanyHomeSettings,
-  type HomeSubject,
-  type SiteNavigationItem,
-} from "@open-workspace/sites-contracts";
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { COMPANY_HOME, homeLogoTypes, SITE_KIND } from "@open-workspace/sites-contracts";
+import type { CompanyHomeSettings, HomeSubject, SiteNavigationItem } from "@open-workspace/sites-contracts";
+import { useCallback, useEffect, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import "./sites.css";
 
 /*
@@ -102,37 +98,40 @@ function SiteRow({
     setEditing(false);
     onSaved(next);
   });
-  useEffect(() => {
-    if (!editing) return;
-    let live = true;
-    setSearchError("");
-    setMore(false);
-    if (!after) setFound(undefined);
-    // Drive's search for administrators finds a Site whoever made it, by its name. Looking is recorded there, so it is
-    // asked once the typing rests.
-    const asking = window.setTimeout(() => {
-      callCapability<Found[]>("drive.admin.file.search", {
-        query: query.trim(),
-        kind: SITE_KIND,
-        trashed: false,
-        limit: 21,
-        ...(after && { after }),
-      }).then(
-        (files) => {
-          if (!live) return;
-          setFound((previous) => [...(after ? (previous ?? []) : []), ...files.slice(0, 20)]);
-          setMore(files.length > 20);
-        },
-        (failure) => {
-          if (live) setSearchError(errorText(failure));
-        },
-      );
-    }, 300);
-    return () => {
-      live = false;
-      window.clearTimeout(asking);
-    };
-  }, [editing, query, after]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!editing) return;
+        let live = true;
+        setSearchError("");
+        setMore(false);
+        if (!after) setFound(undefined);
+        // Drive's search for administrators finds a Site whoever made it, by its name. Looking is recorded there, so it is
+        // asked once the typing rests.
+        const asking = window.setTimeout(() => {
+          callCapability<Found[]>("drive.admin.file.search", {
+            query: query.trim(),
+            kind: SITE_KIND,
+            trashed: false,
+            limit: 21,
+            ...(after && { after }),
+          })
+            .then((files) => {
+              if (!live) return;
+              setFound((previous) => [...(after ? (previous ?? []) : []), ...files.slice(0, 20)]);
+              setMore(files.length > 20);
+            })
+            .catch((failure) => {
+              if (live) setSearchError(errorText(failure));
+            });
+        }, 300);
+        return () => {
+          live = false;
+          window.clearTimeout(asking);
+        };
+      }),
+    [editing, query, after],
+  );
   return (
     <Row id="site" title={t("sites.admin.site")} hint={t("sites.admin.siteHint")}>
       {!editing && (
@@ -365,6 +364,7 @@ function LookRow({
               type="checkbox"
               role="switch"
               checked={Boolean(surface)}
+              aria-checked={Boolean(surface)}
               disabled={busy}
               onChange={(event) => setSurface(event.target.checked ? "#ffffff" : "")}
             />
@@ -607,30 +607,34 @@ function PeopleRow({
   const [offset, setOffset] = useState(0);
   const [added, setAdded] = useState<Member[]>([]);
   const [searchError, setSearchError] = useState("");
-  useEffect(() => {
-    if (!editing) return;
-    const controller = new AbortController();
-    setOptions([]);
-    setSearchError("");
-    const timer = setTimeout(() => {
-      void callCapability<Member[]>(
-        "organization.member.list",
-        { query: query.trim(), activeOnly: true, limit: peoplePageSize + 1, offset },
-        { signal: controller.signal },
-      ).then(
-        (rows) => {
-          if (!controller.signal.aborted) setOptions(rows);
-        },
-        (cause) => {
-          if (!controller.signal.aborted) setSearchError(errorText(cause));
-        },
-      );
-    }, 250);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [editing, query, offset]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!editing) return;
+        const controller = new AbortController();
+        setOptions([]);
+        setSearchError("");
+        const timer = setTimeout(() => {
+          void callCapability<Member[]>(
+            "organization.member.list",
+            { query: query.trim(), activeOnly: true, limit: peoplePageSize + 1, offset },
+            { signal: controller.signal },
+          ).then(
+            (rows) => {
+              if (!controller.signal.aborted) setOptions(rows);
+            },
+            (cause) => {
+              if (!controller.signal.aborted) setSearchError(errorText(cause));
+            },
+          );
+        }, 250);
+        return () => {
+          clearTimeout(timer);
+          controller.abort();
+        };
+      }),
+    [editing, query, offset],
+  );
   const { busy, error, save, clear } = useSaving((next) => {
     setEditing(false);
     onSaved(next);
@@ -831,18 +835,17 @@ export default function AdminSites() {
   const [members, setMembers] = useState<Member[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   const load = useCallback(() => {
-    callCapability<CompanyHomeSettings>("sites.home.settings.get").then(
-      (found) => {
+    callCapability<CompanyHomeSettings>("sites.home.settings.get")
+      .then((found) => {
         setSettings(found);
         setFailure("");
-      },
-      (error: unknown) => {
+      })
+      .catch((error: unknown) => {
         if (error instanceof CapabilityRefusal && error.code === "not_found") {
           setSettings(null);
           setFailure("");
         } else setFailure(errorText(error));
-      },
-    );
+      });
   }, []);
   useEffect(load, [load]);
   useEffect(() => {

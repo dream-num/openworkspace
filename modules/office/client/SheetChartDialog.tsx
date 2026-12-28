@@ -2,17 +2,11 @@ import type { EditorDialogProps } from "@open-workspace/client-core/editor/sessi
 import { useT } from "@open-workspace/client-core/i18n";
 import { Modal } from "@open-workspace/client-core/shell";
 import { ChartColumn, X } from "@open-workspace/client-core/ui/icons";
-import { CHART_TYPE_CATALOG, chartTypeToIcon, type IChartTypeCatalogEntry } from "@univerjs-pro/chart-ui";
+import { CHART_TYPE_CATALOG, chartTypeToIcon } from "@univerjs-pro/chart-ui";
+import type { IChartTypeCatalogEntry } from "@univerjs-pro/chart-ui";
 import { ChartThemeService } from "@univerjs-pro/engine-chart";
-import {
-  generateRandomId,
-  IUniverInstanceService,
-  isValidRange,
-  LocaleService,
-  SheetTypes,
-  type IRange,
-  type Workbook as WorkbookModel,
-} from "@univerjs/core";
+import { generateRandomId, IUniverInstanceService, isValidRange, LocaleService, SheetTypes } from "@univerjs/core";
+import type { IRange, Workbook as WorkbookModel } from "@univerjs/core";
 import { deserializeRangeWithSheet, serializeRange } from "@univerjs/engine-formula";
 import { expandToContinuousRange, isSingleCellSelection, SheetsSelectionsService } from "@univerjs/sheets";
 import { useMemo, useState } from "react";
@@ -282,6 +276,7 @@ export function SheetChartDialog({ session, onClose }: EditorDialogProps & { ses
         </p>
       )}
 
+      {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The chart chooser displays a gallery of rendered thumbnails that select cannot contain. */}
       <div className="office-chart-gallery" role="listbox" aria-label={t("office.chart.typeLabel")}>
         {CHART_CATEGORIES.map((category) => {
           const items = category.labelIds
@@ -300,6 +295,7 @@ export function SheetChartDialog({ session, onClose }: EditorDialogProps & { ses
                     <button
                       key={key}
                       type="button"
+                      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The chart option renders a thumbnail and handles both selection and double-click insertion.
                       role="option"
                       aria-selected={active}
                       data-chart-type={key}

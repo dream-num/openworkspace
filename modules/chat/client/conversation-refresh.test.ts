@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { conversationRefresh, type Activity } from "./conversation-refresh.ts";
+import { conversationRefresh } from "./conversation-refresh.ts";
+import type { Activity } from "./conversation-refresh.ts";
 
 const update = (id: string, lastActivityAt = 0): Activity => ({
   id,

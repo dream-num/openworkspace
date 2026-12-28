@@ -27,10 +27,12 @@ import {
   Users,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { chatApi } from "./api";
 import { ConfirmDialog } from "./Dialogs";
 import { conversationHref, useHomePane } from "./home-pane";
@@ -541,7 +543,7 @@ function TaskEditor({
       )}
       <input
         className="ch-tasks-input"
-        autoFocus
+        ref={focusOnMount}
         required
         value={title}
         maxLength={1024}

@@ -7,9 +7,11 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import { ChevronDown, ChevronRight, MessageSquare, Search, Star, X } from "@open-workspace/client-core/ui/icons";
+import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState } from "react";
+import type { ReactNode } from "react";
 import { chatApi } from "./api";
 import { Dialog } from "./Dialogs";
 import { conversationHref } from "./home-pane";
@@ -52,13 +54,8 @@ function threadLink(root: ChatMessage, inHome = false) {
 export function FollowedStar() {
   const t = useT();
   return (
-    <span
-      className="ch-thread-star"
-      role="img"
-      title={t("chat.thread.followed")}
-      aria-label={t("chat.thread.followed")}
-    >
-      <Star size={16} filled />
+    <span className="ch-thread-star" title={t("chat.thread.followed")}>
+      <Star aria-label={t("chat.thread.followed")} size={16} filled />
     </span>
   );
 }
@@ -84,10 +81,12 @@ export function ThreadBranch({
   const revision = useThreadRevision(view.id, expanded);
   const [preview, setPreview] = useState<ChatMessage[]>();
   const [error, setError] = useState("");
-  useEffect(() => {
+  const [previewSource, setPreviewSource] = useState([expanded, revision] as const);
+  if (!Object.is(previewSource[0], expanded) || !Object.is(previewSource[1], revision)) {
+    setPreviewSource([expanded, revision] as const);
     setPreview(undefined);
     setError("");
-  }, [expanded, revision]);
+  }
   useEffect(() => {
     if (!expanded) return;
     let current = true;
@@ -172,6 +171,7 @@ export function ThreadBrowser({
   onClose(): void;
   onNavigate?(): void;
 }) {
+  const controlId = useId();
   const t = useT();
   const [query, setQuery] = useState("");
   const [resolution, setResolution] = useState<ThreadFilters["resolution"]>();
@@ -188,18 +188,19 @@ export function ThreadBrowser({
         label={t("chat.close")}
         onClick={onClose}
       />
-      <label className="ch-thread-query">
+      <label htmlFor={`${controlId}-search`} className="ch-thread-query">
         <Search size={20} />
         <TextField
+          id={`${controlId}-search`}
           type="search"
-          autoFocus
+          inputRef={focusOnMount}
           aria-label={t("chat.thread.search")}
           placeholder={t("chat.thread.search")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
       </label>
-      <div className="ch-thread-options" role="group" aria-label={t("chat.threadFilter")}>
+      <fieldset className="ow-group ch-thread-options" aria-label={t("chat.threadFilter")}>
         <div className="ch-filters">
           {([undefined, "open", "resolved"] as const).map((state) => (
             <Button
@@ -229,7 +230,7 @@ export function ThreadBrowser({
         >
           {t("chat.unreadOnly")}
         </Button>
-      </div>
+      </fieldset>
       <ThreadResults
         blocked={blocked}
         inHome={inHome}

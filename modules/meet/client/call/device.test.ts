@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ProducerView, TrackSource } from "@open-workspace/core/call";
-import { supportedCodecs, type SignalingSnapshot } from "@open-workspace/core/call-signaling";
+import { supportedCodecs } from "@open-workspace/core/call-signaling";
+import type { SignalingSnapshot } from "@open-workspace/core/call-signaling";
 import type { MediaDtlsParameters, MediaRtpCapabilities, MediaRtpParameters } from "@open-workspace/core/media-service";
 import * as mediasoupClient from "mediasoup-client";
 import type { types } from "mediasoup-client";
 import { cameraProfile } from "./camera-layers.ts";
-import { loadMediaDevice, type MediaEngine } from "./device.ts";
+import { loadMediaDevice } from "./device.ts";
+import type { MediaEngine } from "./device.ts";
 import { startCallMedia } from "./session.ts";
 import type { Signaling, SignalingOptions } from "./signaling.ts";
 
@@ -458,7 +460,7 @@ test("loadMediaDevice forwards iceTransportPolicy: relay and iceServers to both 
               });
               return stubTransport();
             },
-          }) as unknown as Awaited<ReturnType<import("mediasoup-client").types.Device["load"]>> & never,
+          }) as unknown as Awaited<ReturnType<mediasoupClient.types.Device["load"]>> & never,
       },
     }),
   }))!;
@@ -514,7 +516,7 @@ test("auto relay fallback escalates device policy and reconnects via rejoin() wi
               seenPolicies.push(opts.iceTransportPolicy);
               return stubTransport();
             },
-          }) as unknown as Awaited<ReturnType<import("mediasoup-client").types.Device["load"]>> & never,
+          }) as unknown as Awaited<ReturnType<mediasoupClient.types.Device["load"]>> & never,
       },
     }),
   }))!;

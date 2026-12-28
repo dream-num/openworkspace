@@ -4,20 +4,18 @@ import type { EditorDialogProps } from "@open-workspace/client-core/editor/sessi
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayStorageBytes, formatWhen } from "@open-workspace/client-core/model";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import {
-  officeReviewCapabilities as ids,
-  type DocumentReviewSetting,
-  type DocumentWorktree,
-  type WorktreeParty,
-  type WorktreeStep,
+import { officeReviewCapabilities as ids } from "@open-workspace/core/office-review";
+import type {
+  DocumentReviewSetting,
+  DocumentWorktree,
+  WorktreeParty,
+  WorktreeStep,
 } from "@open-workspace/core/office-review";
-import {
-  DRIVE_FILE_TARGET_KIND,
-  pendingChangeCapabilities as pcIds,
-  type PendingChangeView,
-} from "@open-workspace/core/pending-changes";
+import { DRIVE_FILE_TARGET_KIND, pendingChangeCapabilities as pcIds } from "@open-workspace/core/pending-changes";
+import type { PendingChangeView } from "@open-workspace/core/pending-changes";
 import { useCallback, useEffect, useId, useState } from "react";
 import { MergeReview } from "./MergeReview";
 import "./settings.css";
@@ -83,15 +81,19 @@ export function AgentReviewDialog({ file, onClose }: EditorDialogProps) {
       setWorktrees(undefined);
     }
   }, [file.id]);
-  useEffect(() => {
-    let active = true;
-    load().catch((cause) => {
-      if (active) setError(messageOf(cause));
-    });
-    return () => {
-      active = false;
-    };
-  }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        load().catch((cause) => {
+          if (active) setError(messageOf(cause));
+        });
+        return () => {
+          active = false;
+        };
+      }),
+    [load],
+  );
 
   /** One change, then the dialog shows what the server keeps: the answer alone could be stale beside the list. */
   const change = (key: string, work: () => Promise<unknown>) =>

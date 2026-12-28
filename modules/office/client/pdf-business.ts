@@ -1,4 +1,5 @@
-import { dark, serif, white, type Publication } from "./pdf-layout";
+import { dark, serif, white } from "./pdf-layout";
+import type { Publication } from "./pdf-layout";
 import type { PdfTexts } from "./pdf-texts";
 
 export function specimen({ page }: Publication, { specimen: t }: PdfTexts) {

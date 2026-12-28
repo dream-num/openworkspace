@@ -1,13 +1,16 @@
-import { useOrganizationAdminLink, type AdminPageProps } from "@open-workspace/client-core/admin";
+import { useOrganizationAdminLink } from "@open-workspace/client-core/admin";
+import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { activityCalendar, displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Button } from "@open-workspace/client-core/ui/Button";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { importImapProviders } from "@open-workspace/core/mail-import";
-import { serviceAccountCapabilities, type ServiceAccount } from "@open-workspace/core/service-account";
+import { serviceAccountCapabilities } from "@open-workspace/core/service-account";
+import type { ServiceAccount } from "@open-workspace/core/service-account";
 import type {
   MailConnectKind,
   MailConnectionTest,
@@ -16,7 +19,8 @@ import type {
   SharedMailbox,
 } from "@open-workspace/mail-contracts";
 import { mailConnectKinds } from "@open-workspace/mail-contracts";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import { DeliverabilityAdmin } from "./AdminDeliverability";
 import { AccessPolicyAdmin, AliasesAdmin, GatewayAdmin, OrgRulesAdmin, SecurityPolicyAdmin } from "./AdminMailPolicies";
 import { mailApi } from "./api";
@@ -121,7 +125,11 @@ function RetainMailbox({ overview, onChange }: { overview: MailOverview; onChang
           {t("mail.admin.retain")}
         </button>
       </form>
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <p>
+          <output>{notice}</output>
+        </p>
+      )}
     </details>
   );
 }
@@ -158,7 +166,7 @@ function PeopleMailboxes({ overview, onChange }: { overview: MailOverview; onCha
             <tr>
               <th>{t("mail.admin.person")}</th>
               <th>{t("mail.admin.mailbox")}</th>
-              <th />
+              <th aria-label={t("mail.admin.rules.action")} />
             </tr>
           </thead>
           <tbody>
@@ -214,7 +222,9 @@ function PeopleMailboxes({ overview, onChange }: { overview: MailOverview; onCha
         </label>
         <datalist id="mail-admin-addresses">
           {overview.testMailboxes.map((mailbox) => (
-            <option key={mailbox.address} value={mailbox.address} />
+            <option key={mailbox.address} value={mailbox.address}>
+              {mailbox.address}
+            </option>
           ))}
         </datalist>
         <label className="ad-field">
@@ -225,7 +235,11 @@ function PeopleMailboxes({ overview, onChange }: { overview: MailOverview; onCha
           {t(provisionNew ? "mail.admin.createMailbox" : "mail.admin.give")}
         </button>
       </form>
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <p>
+          <output>{notice}</output>
+        </p>
+      )}
       <RetainMailbox overview={overview} onChange={onChange} />
       {error && (
         <p className="ad-error" role="alert">
@@ -354,24 +368,28 @@ function SharedMailboxes({ overview }: { overview: MailOverview }) {
     );
     return () => controller.abort();
   }, [offset, revision]);
-  useEffect(() => {
-    setRoster(undefined);
-    if (!selected) return;
-    const controller = new AbortController();
-    void callCapability<{ shared: SharedMailbox[] }>(
-      "mail.shared.list",
-      { address: selected, memberOffset, memberLimit: pageSize },
-      { signal: controller.signal },
-    ).then(
-      (answer) => {
-        if (!controller.signal.aborted) setRoster(answer.shared[0]);
-      },
-      (cause) => {
-        if (!controller.signal.aborted) setError(errorText(cause));
-      },
-    );
-    return () => controller.abort();
-  }, [selected, memberOffset, revision]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setRoster(undefined);
+        if (!selected) return;
+        const controller = new AbortController();
+        void callCapability<{ shared: SharedMailbox[] }>(
+          "mail.shared.list",
+          { address: selected, memberOffset, memberLimit: pageSize },
+          { signal: controller.signal },
+        ).then(
+          (answer) => {
+            if (!controller.signal.aborted) setRoster(answer.shared[0]);
+          },
+          (cause) => {
+            if (!controller.signal.aborted) setError(errorText(cause));
+          },
+        );
+        return () => controller.abort();
+      }),
+    [selected, memberOffset, revision],
+  );
   const run = async (work: () => Promise<unknown>) => {
     setError("");
     try {
@@ -443,7 +461,7 @@ function SharedMailboxes({ overview }: { overview: MailOverview }) {
                   <th>{t("mail.admin.read")}</th>
                   <th>{t("mail.admin.sendAs")}</th>
                   <th>{t("mail.admin.manage")}</th>
-                  <th />
+                  <th aria-label={t("mail.admin.rules.action")} />
                 </tr>
               </thead>
               <tbody>
@@ -582,10 +600,12 @@ function ProviderPolicy({ connected, onChange }: ConnectedProps) {
   const [selectedProviders, setSelectedProviders] = useState<MailConnectKind[]>(
     connected.allowedProviders ?? [...mailConnectKinds],
   );
-  useEffect(() => {
+  const [providerPolicy, setProviderPolicy] = useState([connected.allowed, connected.allowedProviders] as const);
+  if (providerPolicy[0] !== connected.allowed || providerPolicy[1] !== connected.allowedProviders) {
+    setProviderPolicy([connected.allowed, connected.allowedProviders] as const);
     setAllowed(connected.allowed ?? true);
     if (connected.allowedProviders) setSelectedProviders(connected.allowedProviders);
-  }, [connected.allowed, connected.allowedProviders]);
+  }
   useEffect(() => {
     void mailApi.externalPolicy().then(
       (policy) => {
@@ -626,12 +646,13 @@ function ProviderPolicy({ connected, onChange }: ConnectedProps) {
   };
   return (
     <>
-      <div className="ad-filters" role="group" aria-label={t("mail.admin.external.policy")}>
+      <fieldset className="ad-filters ow-group" aria-label={t("mail.admin.external.policy")}>
         <label className="ad-switch">
           <input
             type="checkbox"
             role="switch"
             checked={allowed}
+            aria-checked={allowed}
             disabled={busy}
             onChange={(event) => void updatePolicy({ allowed: event.target.checked })}
           />
@@ -652,9 +673,13 @@ function ProviderPolicy({ connected, onChange }: ConnectedProps) {
             </label>
           );
         })}
-      </div>
+      </fieldset>
       <SyncSettings />
-      {notice && <p role="status">{notice}</p>}
+      {notice && (
+        <p>
+          <output>{notice}</output>
+        </p>
+      )}
       <div className="ad-value">
         <span>{t("mail.admin.redirectUri")}</span> <code className="ad-code">{connected.redirectUri}</code>
       </div>
@@ -841,24 +866,24 @@ function DeliverySearch() {
   const rows = found?.sends.flatMap((send) => send.recipients.map((record) => ({ send, record }))) ?? [];
   return (
     <>
-      <form
-        className="ad-filters ad-audit-filters"
-        role="search"
-        aria-label={t("mail.admin.delivery.search")}
-        onSubmit={(event) => {
-          event.preventDefault();
-          void search();
-        }}
-      >
-        {field("from", t("mail.admin.delivery.from"))}
-        {field("recipient", t("mail.admin.delivery.recipient"))}
-        {field("messageId", t("mail.admin.delivery.messageId"))}
-        {field("after", t("mail.admin.delivery.after"), "date")}
-        {field("before", t("mail.admin.delivery.before"), "date")}
-        <button type="submit" className="ad-button" disabled={searching}>
-          {t("mail.admin.delivery.find")}
-        </button>
-      </form>
+      <search aria-label={t("mail.admin.delivery.search")}>
+        <form
+          className="ad-filters ad-audit-filters"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void search();
+          }}
+        >
+          {field("from", t("mail.admin.delivery.from"))}
+          {field("recipient", t("mail.admin.delivery.recipient"))}
+          {field("messageId", t("mail.admin.delivery.messageId"))}
+          {field("after", t("mail.admin.delivery.after"), "date")}
+          {field("before", t("mail.admin.delivery.before"), "date")}
+          <button type="submit" className="ad-button" disabled={searching}>
+            {t("mail.admin.delivery.find")}
+          </button>
+        </form>
+      </search>
       {error && (
         <p className="ad-error" role="alert">
           {error}
@@ -956,40 +981,44 @@ function MailPanel({ panel, settingsRevision }: Pick<AdminPageProps, "panel" | "
   const [department, setDepartment] = useState("");
   const [provider, setProvider] = useState("");
   const [connection, setConnection] = useState("");
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    setError("");
-    const timer = setTimeout(
-      () => {
-        void callCapability<MailOverview>(
-          "mail.admin.overview.get",
-          {
-            view,
-            query: query.trim(),
-            offset,
-            limit: pageSize,
-            ...(department && { department }),
-            ...(provider && { provider }),
-            ...(connection && { state: connection }),
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        setError("");
+        const timer = setTimeout(
+          () => {
+            void callCapability<MailOverview>(
+              "mail.admin.overview.get",
+              {
+                view,
+                query: query.trim(),
+                offset,
+                limit: pageSize,
+                ...(department && { department }),
+                ...(provider && { provider }),
+                ...(connection && { state: connection }),
+              },
+              { signal },
+            ).then(
+              (result) => {
+                if (!signal.aborted) setOverview(result);
+              },
+              (failure) => {
+                if (!signal.aborted) setError(errorText(failure));
+              },
+            );
           },
-          { signal },
-        ).then(
-          (result) => {
-            if (!signal.aborted) setOverview(result);
-          },
-          (failure) => {
-            if (!signal.aborted) setError(errorText(failure));
-          },
+          query ? 250 : 0,
         );
-      },
-      query ? 250 : 0,
-    );
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [view, query, department, connection, provider, offset, revision, settingsRevision]);
+        return () => {
+          clearTimeout(timer);
+          controller.abort();
+        };
+      }),
+    [view, query, department, connection, provider, offset, revision, settingsRevision],
+  );
 
   async function test() {
     setTesting(true);

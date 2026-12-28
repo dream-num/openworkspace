@@ -60,7 +60,7 @@ test("A private admin handoff requires an explicit send, delivers once and close
     await turn.getByRole("button", { name: "Confirm and send" }).click();
     const link = turn.getByRole("link", { name: "Open the request" });
     await expect(link).toBeVisible();
-    await expect(turn.locator(".cp-review [role=status]")).toHaveText("Waiting for a decision");
+    await expect(turn.locator(".cp-review").getByRole("status")).toHaveText("Waiting for a decision");
     const pending = await requests();
     expect(pending).toHaveLength(1);
     const { id } = pending[0];
@@ -97,7 +97,7 @@ test("A private admin handoff requires an explicit send, delivers once and close
     await expect(member.getByText("Result verified", { exact: true })).toBeVisible();
     expect(await requests()).toHaveLength(0);
     await visit(member, "#/chat/agent");
-    await expect(turn.locator(".cp-review [role=status]")).toHaveText("Result verified");
+    await expect(turn.locator(".cp-review").getByRole("status")).toHaveText("Result verified");
 
     // Only the administrator can choose which delivered notice closes this second request.
     const notice = member.locator(".cp-turn[data-state]").filter({ hasText: "PRIVATE-NOTE" }).last();
@@ -106,7 +106,7 @@ test("A private admin handoff requires an explicit send, delivers once and close
     await notice.getByRole("button", { name: "Ask an administrator" }).click({ timeout: 10000 });
     await expect(notice.locator(".cp-review")).not.toContainText("PRIVATE-NOTE");
     await notice.getByRole("button", { name: "Confirm and send" }).click();
-    await expect(notice.locator(".cp-review [role=status]")).toHaveText("Waiting for a decision");
+    await expect(notice.locator(".cp-review").getByRole("status")).toHaveText("Waiting for a decision");
     const [announcement] = await requests();
     const announcementPath = "#/requests/" + announcement.id;
     await visit(admin, announcementPath);
@@ -137,14 +137,14 @@ test("A private admin handoff requires an explicit send, delivers once and close
     await verify.click();
     await expect(admin.getByText("Result verified", { exact: true })).toBeVisible();
     await member.reload();
-    await expect(notice.locator(".cp-review [role=status]")).toHaveText("Result verified");
+    await expect(notice.locator(".cp-review").getByRole("status")).toHaveText("Result verified");
     expect(await requests()).toHaveLength(0);
     const { notices } = await call<{ notices: { title: string }[] }>(admin, "notifications.notice.list");
     expect(notices.map((item) => item.title)).toEqual([title]);
 
     await setAccountLanguage(member, "zh-CN");
     await member.reload();
-    await expect(notice.locator(".cp-review [role=status]")).toHaveText("已核实结果");
+    await expect(notice.locator(".cp-review").getByRole("status")).toHaveText("已核实结果");
     await notice.getByRole("link").click();
     await expect(member.locator(".rq-page")).toContainText("已核实结果");
     await expect(member.locator(".rq-page")).not.toContainText("PRIVATE-NOTE");

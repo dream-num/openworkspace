@@ -6,14 +6,11 @@ import { displayDate } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
 import { ArrowLeft, ChevronRight, Copy } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  PROJECT_CAPABILITIES,
-  PROJECT_EVENTS,
-  type ProjectWorkQuery,
-  type ProjectWorkResult,
-} from "@open-workspace/core/projects";
+import { PROJECT_CAPABILITIES, PROJECT_EVENTS } from "@open-workspace/core/projects";
+import type { ProjectWorkQuery, ProjectWorkResult } from "@open-workspace/core/projects";
 import { calendarDays } from "@open-workspace/intl/time";
 import { useEffect, useState } from "react";
 import { projectApi } from "./project-api";
@@ -57,26 +54,30 @@ export function WorkReview({ projects, personal = false }: { projects: Project[]
     reload();
   };
   useLiveEvents(["authorization.access.changed", "projects.project.*", "todos.item.*"], reset, reset);
-  useEffect(() => {
-    const controller = new AbortController();
-    fail("");
-    const timer = setTimeout(() => {
-      void callCapability<ProjectWorkResult>(PROJECT_CAPABILITIES.workQuery, JSON.parse(key), {
-        signal: controller.signal,
-      }).then(
-        (result) => {
-          if (!controller.signal.aborted) set({ result, key });
-        },
-        (error) => {
-          if (!controller.signal.aborted) fail(errorText(error));
-        },
-      );
-    }, 100);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [key, revision]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        fail("");
+        const timer = setTimeout(() => {
+          void callCapability<ProjectWorkResult>(PROJECT_CAPABILITIES.workQuery, JSON.parse(key), {
+            signal: controller.signal,
+          }).then(
+            (result) => {
+              if (!controller.signal.aborted) set({ result, key });
+            },
+            (error) => {
+              if (!controller.signal.aborted) fail(errorText(error));
+            },
+          );
+        }, 100);
+        return () => {
+          clearTimeout(timer);
+          controller.abort();
+        };
+      }),
+    [key, revision],
+  );
   const maximum = Math.max(1, ...(result?.workload.map((row) => row.plannedMinutes) ?? []));
   return (
     <section className="pr-focus" aria-label={t("projects.pulse.work")}>
@@ -125,7 +126,11 @@ export function WorkReview({ projects, personal = false }: { projects: Project[]
         <LoadingBar placement="list" label={t("projects.loading")} />
       ) : (
         <>
-          {result.partial && <small role="status">{t("projects.summary.unavailable")}</small>}
+          {result.partial && (
+            <small>
+              <output>{t("projects.summary.unavailable")}</output>
+            </small>
+          )}
           {filter === "workload" ? (
             <div className="pr-load">
               <small>{t("projects.pulse.loadHelp")}</small>
@@ -259,45 +264,49 @@ export function FocusPage({ hub }: { hub?: string }) {
     refresh,
     refresh,
   );
-  useEffect(() => {
-    let active = true;
-    fail("");
-    async function load() {
-      if (hub) {
-        const goal = await projectApi.getGoal(hub);
-        return [
-          { id: goal.id, title: goal.title },
-          ...goal.bindings.flatMap((b) =>
-            sourceKind(b) === "dependency" && b.title ? [{ id: b.resource.id, title: b.title }] : [],
-          ),
-        ];
-      }
-      const items: Project[] = [];
-      let cursor;
-      do {
-        const result = await projectApi.listCards({
-          state: "active",
-          scope: "all",
-          limit: 100,
-          suggestionCursor: cursor,
-        });
-        items.push(...result.cards);
-        cursor = result.nextCursor;
-      } while (active && cursor);
-      return items;
-    }
-    void load().then(
-      (rows) => {
-        if (active) setData(rows);
-      },
-      (reason) => {
-        if (active) fail(errorText(reason));
-      },
-    );
-    return () => {
-      active = false;
-    };
-  }, [hub, rev]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        fail("");
+        async function load() {
+          if (hub) {
+            const goal = await projectApi.getGoal(hub);
+            return [
+              { id: goal.id, title: goal.title },
+              ...goal.bindings.flatMap((b) =>
+                sourceKind(b) === "dependency" && b.title ? [{ id: b.resource.id, title: b.title }] : [],
+              ),
+            ];
+          }
+          const items: Project[] = [];
+          let cursor;
+          do {
+            const result = await projectApi.listCards({
+              state: "active",
+              scope: "all",
+              limit: 100,
+              suggestionCursor: cursor,
+            });
+            items.push(...result.cards);
+            cursor = result.nextCursor;
+          } while (active && cursor);
+          return items;
+        }
+        void load().then(
+          (rows) => {
+            if (active) setData(rows);
+          },
+          (reason) => {
+            if (active) fail(errorText(reason));
+          },
+        );
+        return () => {
+          active = false;
+        };
+      }),
+    [hub, rev],
+  );
   const title = hub ? t("projects.pulse.link") : t("projects.pulse.focus");
   const offset = Math.max(0, Math.min(group, Math.ceil((data?.length ?? 0) / 50) - 1)) * 50;
   return (

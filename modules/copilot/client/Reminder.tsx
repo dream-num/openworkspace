@@ -9,16 +9,21 @@ import { UserText } from "@open-workspace/client-core/text";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { CalendarDays, ChevronRight, ListChecks } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { conversationChanged, copilotSessionRemoved, type AgentConversation } from "@open-workspace/copilot-contracts";
-import { pendingChangeCapabilities, type PendingChangeView } from "@open-workspace/core/pending-changes";
+import { conversationChanged, copilotSessionRemoved } from "@open-workspace/copilot-contracts";
+import type { AgentConversation } from "@open-workspace/copilot-contracts";
+import { pendingChangeCapabilities } from "@open-workspace/core/pending-changes";
+import type { PendingChangeView } from "@open-workspace/core/pending-changes";
 import { useEffect, useState } from "react";
 import { MeetingPreview } from "./MeetingPreview";
 import { focusOf } from "./next-steps";
-import { NextSteps, stepIcons, type DirectReview } from "./NextSteps";
+import { NextSteps, stepIcons } from "./NextSteps";
+import type { DirectReview } from "./NextSteps";
 import { ProjectAgenda } from "./NoticeCard";
 import { PendingChangesPanel, usePendingChanges } from "./PendingChangesPanel";
-import { receipt, receiptKey, recordReceipt, reminderItems, type ReminderItem } from "./reminder-items";
+import { receipt, receiptKey, recordReceipt, reminderItems } from "./reminder-items";
+import type { ReminderItem } from "./reminder-items";
 import { ReminderSummary } from "./ReminderSummary";
 import { MinutesReview, suggestedTime } from "./ReviewMaterials";
 import "./copilot.css";
@@ -44,39 +49,43 @@ export default function Reminder({ reference, placement, open, later, onEmpty }:
   const [attempt, retry] = useState(0);
   const reload = () => retry((value) => value + 1);
   useLiveEvents([conversationChanged, copilotSessionRemoved], reload, reload);
-  useEffect(() => {
-    if (!scope) return;
-    let live = true;
-    fail(false);
-    void read(scope).then(
-      async (view) => {
-        if (!live) return;
-        const rows = reminderItems(view.notices, reference);
-        // A person may have closed this review and finished in a separate Office tab.
-        await Promise.all(
-          rows.map(async (row) => {
-            const key = receiptKey(scope, row);
-            const { pending } = receipt(key);
-            if (!pending) return;
-            const result = await callCapability<{ item: PendingChangeView }>(pendingChangeCapabilities.get, {
-              id: pending,
-            }).catch(() => undefined);
-            if (!live || sessionScope(currentSession()) !== scope || receipt(key).pending !== pending) return;
-            const status = result?.item.status;
-            if (status === "confirmed" || status === "discarded" || status === "expired")
-              recordReceipt(key, { finished: true });
-          }),
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!scope) return;
+        let live = true;
+        fail(false);
+        void read(scope).then(
+          async (view) => {
+            if (!live) return;
+            const rows = reminderItems(view.notices, reference);
+            // A person may have closed this review and finished in a separate Office tab.
+            await Promise.all(
+              rows.map(async (row) => {
+                const key = receiptKey(scope, row);
+                const { pending } = receipt(key);
+                if (!pending) return;
+                const result = await callCapability<{ item: PendingChangeView }>(pendingChangeCapabilities.get, {
+                  id: pending,
+                }).catch(() => undefined);
+                if (!live || sessionScope(currentSession()) !== scope || receipt(key).pending !== pending) return;
+                const status = result?.item.status;
+                if (status === "confirmed" || status === "discarded" || status === "expired")
+                  recordReceipt(key, { finished: true });
+              }),
+            );
+            if (live) setItems(rows);
+          },
+          () => {
+            if (live) fail(true);
+          },
         );
-        if (live) setItems(rows);
-      },
-      () => {
-        if (live) fail(true);
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [scope, reference, attempt]);
+        return () => {
+          live = false;
+        };
+      }),
+    [scope, reference, attempt],
+  );
   const rows = scope ? items?.filter((row) => !receipt(receiptKey(scope, row)).finished) : undefined;
   const empty = !failed && rows?.length === 0 && placement === "card";
   useEffect(() => {
@@ -88,7 +97,11 @@ export default function Reminder({ reference, placement, open, later, onEmpty }:
   const card = placement === "card";
   return (
     <div className={card ? "cp-reminder" : "cp-reminder cp-reminder-list"}>
-      {!rows.length && <span role="status">{t("copilot.reminder.caughtUp")}</span>}
+      {!rows.length && (
+        <span>
+          <output>{t("copilot.reminder.caughtUp")}</output>
+        </span>
+      )}
       {(card ? rows.slice(0, 1) : rows).map((row) => {
         const { source, slot, plan } = row;
         const key = receiptKey(scope, row);

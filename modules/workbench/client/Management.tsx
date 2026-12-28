@@ -17,6 +17,7 @@ import {
   Users,
   Workflow,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { adminRoleEvents } from "@open-workspace/core/admin-roles";
@@ -25,7 +26,8 @@ import { groupBusinessEvents } from "@open-workspace/core/groups";
 import { requestEvents } from "@open-workspace/core/request";
 import { serviceAccountEvents } from "@open-workspace/core/service-account";
 import { useCallback, useEffect, useState } from "react";
-import { managementReaders, type Duty, type ManagementData, type ManagementSource } from "./responsibilities";
+import { managementReaders } from "./responsibilities";
+import type { Duty, ManagementData, ManagementSource } from "./responsibilities";
 import "./management.css";
 
 const icons = {
@@ -63,22 +65,26 @@ function useResponsibilities(sources: ManagementSource[], files: WorkspaceFile[]
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
   }, [refresh]);
-  useEffect(() => {
-    const controller = new AbortController();
-    const readers = managementReaders(me, files, controller.signal, t("workbench.untitled"));
-    const queue = [...sources];
-    setData({});
-    async function next() {
-      let source;
-      while (!controller.signal.aborted && (source = queue.shift())) {
-        const id = source;
-        const result = await readers[id]().catch(() => null);
-        if (!controller.signal.aborted) setData((current) => ({ ...current, [id]: result }));
-      }
-    }
-    void Promise.all([next(), next(), next()]);
-    return () => controller.abort();
-  }, [sources, files, revision, me, t]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const controller = new AbortController();
+        const readers = managementReaders(me, files, controller.signal, t("workbench.untitled"));
+        const queue = [...sources];
+        setData({});
+        async function next() {
+          let source;
+          while (!controller.signal.aborted && (source = queue.shift())) {
+            const id = source;
+            const result = await readers[id]().catch(() => null);
+            if (!controller.signal.aborted) setData((current) => ({ ...current, [id]: result }));
+          }
+        }
+        void Promise.all([next(), next(), next()]);
+        return () => controller.abort();
+      }),
+    [sources, files, revision, me, t],
+  );
   return { data, refresh };
 }
 
@@ -204,7 +210,9 @@ export function Management({ sources, me, files, query, clearQuery }: Props) {
             <span className="wb-symbol wb-calendar">
               <ClipboardList size={24} aria-hidden />
             </span>
-            <p role="status">{t(term ? "workbench.manage.noMatch" : "workbench.manage.empty")}</p>
+            <p>
+              <output>{t(term ? "workbench.manage.noMatch" : "workbench.manage.empty")}</output>
+            </p>
             {term ? (
               <button
                 type="button"

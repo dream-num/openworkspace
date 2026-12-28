@@ -1,8 +1,8 @@
-import {
-  descriptionText,
-  type AppointmentSchedule,
-  type AppointmentSettings,
-  type BookingWindow,
+import { descriptionText } from "@open-workspace/calendar-contracts/booking";
+import type {
+  AppointmentSchedule,
+  AppointmentSettings,
+  BookingWindow,
 } from "@open-workspace/calendar-contracts/booking";
 import { useSession } from "@open-workspace/client-core/account";
 import { appById, turnedOff } from "@open-workspace/client-core/apps";
@@ -27,7 +27,8 @@ import {
 import { Select } from "@open-workspace/client-core/ui/Select";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import type { PlainDate, WeekDay } from "@open-workspace/core/localization";
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { additionalPeriod, AdjustedHours, PeriodFields, workday } from "./AdjustedHours";
 import type { CalendarView } from "./api";
 import { DescriptionEditor } from "./BookingDescription";
@@ -107,7 +108,7 @@ function WeekHours({ windows, change }: { windows: BookingWindow[]; change: (nex
           />
         );
         return (
-          <div role="group" aria-label={names[day - 1]} key={day} className="cs-day">
+          <fieldset aria-label={names[day - 1]} key={day} className="cs-day ow-group">
             <span>{names[day - 1]}</span>
             {!last && (
               <div className="cs-period">
@@ -166,7 +167,7 @@ function WeekHours({ windows, change }: { windows: BookingWindow[]; change: (nex
                 </Button>
               </div>
             )}
-          </div>
+          </fieldset>
         );
       })}
     </div>

@@ -1,5 +1,7 @@
-import { imageEmojiUrl, type ChatPerson } from "@open-workspace/chat-contracts";
-import { blocks, textColors, type Inline, type Mention } from "@open-workspace/chat-contracts/text";
+import { imageEmojiUrl } from "@open-workspace/chat-contracts";
+import type { ChatPerson } from "@open-workspace/chat-contracts";
+import { blocks, textColors } from "@open-workspace/chat-contracts/text";
+import type { Inline, Mention } from "@open-workspace/chat-contracts/text";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import type { ReactNode } from "react";
 import { animatedEmoji, emojiText } from "./AnimatedEmoji";

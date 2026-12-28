@@ -1,6 +1,8 @@
 import { ProductIcon } from "@open-workspace/client-core/shell";
-import { Fragment, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
-import { serializePrompt, type Mention, type PromptToken } from "./project-references";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import type { ClipboardEvent, KeyboardEvent } from "react";
+import { serializePrompt } from "./project-references";
+import type { Mention, PromptToken } from "./project-references";
 import { ProjectChip } from "./ProjectMentions";
 import { SkillChip } from "./SkillChip";
 
@@ -265,6 +267,7 @@ export function PromptField({
           {...props}
           ref={editor}
           className="cp-prompt-field"
+          // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Inline formatting and selection ranges need a contenteditable host with textbox semantics.
           role="textbox"
           aria-multiline="true"
           aria-placeholder={suggestion}

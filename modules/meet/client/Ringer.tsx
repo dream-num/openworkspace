@@ -8,6 +8,7 @@ import { errorText } from "@open-workspace/client-core/shell";
 import { startWorkspaceSoundLoop, warmSoundEngine } from "@open-workspace/client-core/sound";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Phone, SupportAgent, Video } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { Snackbar } from "@open-workspace/client-core/ui/Snackbar";
 import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { InvitationView } from "@open-workspace/core/call";
@@ -101,27 +102,31 @@ function IncomingCalls() {
   useEffect(() => {
     if (currentCall) return startWorkspaceSoundLoop("call-ring");
   }, [currentCall]);
-  useEffect(() => {
-    setProblem("");
-    setAgentBusy(false);
-    if (currentCall && "vibrate" in navigator) navigator.vibrate?.([400, 200, 400]);
-    if (!currentCall) {
-      setAgentAvail(undefined);
-      return;
-    }
-    let active = true;
-    // Check strict dual gate (admin feature enabled + AI model configured + active personal agent).
-    void callCapability<AttendingAvailability>("meet.attendee.agent.availability", {})
-      .then((res) => {
-        if (active) setAgentAvail(res);
-      })
-      .catch(() => {
-        if (active) setAgentAvail(undefined);
-      });
-    return () => {
-      active = false;
-    };
-  }, [currentCall]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setProblem("");
+        setAgentBusy(false);
+        if (currentCall && "vibrate" in navigator) navigator.vibrate?.([400, 200, 400]);
+        if (!currentCall) {
+          setAgentAvail(undefined);
+          return;
+        }
+        let active = true;
+        // Check strict dual gate (admin feature enabled + AI model configured + active personal agent).
+        void callCapability<AttendingAvailability>("meet.attendee.agent.availability", {})
+          .then((res) => {
+            if (active) setAgentAvail(res);
+          })
+          .catch(() => {
+            if (active) setAgentAvail(undefined);
+          });
+        return () => {
+          active = false;
+        };
+      }),
+    [currentCall],
+  );
   if (!current) return null;
   const answer = async (accept: boolean) => {
     if (accept) {

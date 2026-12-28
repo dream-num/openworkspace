@@ -2,12 +2,8 @@ import { useFeatureSuite } from "@open-workspace/client-core/account";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { registerProjectCommunicationPicker } from "@open-workspace/client-core/project-communication";
-import {
-  registerTaskDiscussion,
-  type TaskDiscussionProps,
-  registerEditorGoalSlot,
-  type EditorGoalSlotProps,
-} from "@open-workspace/client-core/project-identity";
+import { registerTaskDiscussion, registerEditorGoalSlot } from "@open-workspace/client-core/project-identity";
+import type { TaskDiscussionProps, EditorGoalSlotProps } from "@open-workspace/client-core/project-identity";
 import { Flag } from "@open-workspace/client-core/ui/icons";
 import { loadDialog } from "@open-workspace/client-core/ui/LoadingBar";
 import { artworkIcon } from "@open-workspace/client-core/ui/symbol";

@@ -1,7 +1,8 @@
 import { sessionScope, useSession } from "@open-workspace/client-core/account";
 import { translateParts, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayNumber, displayTimeZone } from "@open-workspace/client-core/localization";
-import { displayDate, formatWhen, trashedIds, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { displayDate, formatWhen, trashedIds } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import {
   ChevronRight,
@@ -14,19 +15,18 @@ import {
   MessagesSquare,
   Users,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  DISCUSSION_EVENT,
-  type GoalWatch,
-  type ProjectRecord,
-  type ProjectSignal,
-} from "@open-workspace/core/projects";
+import { DISCUSSION_EVENT } from "@open-workspace/core/projects";
+import type { GoalWatch, ProjectRecord, ProjectSignal } from "@open-workspace/core/projects";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { addDays, calendarDays, epochMilliseconds, instant } from "@open-workspace/intl/time";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
 import { available, projectPeople } from "./project-groups";
 import { graphLink } from "./project-relations";
-import { projectRows, scheduledItems, sourceKind, type ProjectItem, type ProjectRow } from "./project-sources";
+import { projectRows, scheduledItems, sourceKind } from "./project-sources";
+import type { ProjectItem, ProjectRow } from "./project-sources";
 import { useApprovalRows } from "./ProjectApprovals";
 import { BriefSignals, useProjectDigest } from "./ProjectBrief";
 import { ProjectChat } from "./ProjectChat";
@@ -66,45 +66,49 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
   const chat = available("chat");
   const [result] = useApprovalRows(goal);
   const [schedule, setSchedule] = useState<{ rows: ProjectRow[]; now: number; until: number }>();
-  useEffect(() => {
-    let controller: AbortController;
-    let timer: number | undefined;
-    function refresh() {
-      window.clearTimeout(timer);
-      controller?.abort();
-      controller = new AbortController();
-      const { signal } = controller;
-      const now = Date.now();
-      const dates = calendarDays(zone, now);
-      const until = dates.start(addDays(dates.today, 30));
-      const range = { from: instant(dates.start(dates.today)), to: instant(until), timeZone: zone };
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let controller: AbortController;
+        let timer: number | undefined;
+        function refresh() {
+          window.clearTimeout(timer);
+          controller?.abort();
+          controller = new AbortController();
+          const { signal } = controller;
+          const now = Date.now();
+          const dates = calendarDays(zone, now);
+          const until = dates.start(addDays(dates.today, 30));
+          const range = { from: instant(dates.start(dates.today)), to: instant(until), timeZone: zone };
 
-      void projectRows(
-        goal,
-        ["task", "calendar", "event", "meeting", "conversation", "reference"],
-        0,
-        signal,
-        range,
-      ).then((rows) => {
-        if (signal.aborted) return;
-        setSchedule({ rows, now, until });
-        let next = dates.start(addDays(dates.today, 1));
-        for (const { item } of rows) {
-          if (item?.kind === "task" && item.status === "open" && item.due !== undefined && item.due >= now)
-            next = Math.min(next, item.due);
+          void projectRows(
+            goal,
+            ["task", "calendar", "event", "meeting", "conversation", "reference"],
+            0,
+            signal,
+            range,
+          ).then((rows) => {
+            if (signal.aborted) return;
+            setSchedule({ rows, now, until });
+            let nearest = dates.start(addDays(dates.today, 1));
+            for (const { item } of rows) {
+              if (item?.kind === "task" && item.status === "open" && item.due !== undefined && item.due >= now)
+                nearest = Math.min(nearest, item.due);
+            }
+            timer = window.setTimeout(refresh, nearest - Date.now() + 50);
+          });
         }
-        timer = window.setTimeout(refresh, next - Date.now() + 50);
-      });
-    }
-    setSchedule(undefined);
-    refresh();
-    window.addEventListener("focus", refresh);
-    return () => {
-      window.clearTimeout(timer);
-      controller.abort();
-      window.removeEventListener("focus", refresh);
-    };
-  }, [goal, zone]);
+        setSchedule(undefined);
+        refresh();
+        window.addEventListener("focus", refresh);
+        return () => {
+          window.clearTimeout(timer);
+          controller.abort();
+          window.removeEventListener("focus", refresh);
+        };
+      }),
+    [goal, zone],
+  );
 
   const ready = !!schedule && !!result;
   const approvals = result ?? [];
@@ -362,8 +366,8 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
         <LoadingBar label={t("projects.summary.loading")} />
       ) : (
         (approvals.some((row) => !row.request) || rows.some((row) => !row.item)) && (
-          <p role="status" className="prj-muted">
-            {t("projects.summary.unavailable")}
+          <p className="prj-muted">
+            <output>{t("projects.summary.unavailable")}</output>
           </p>
         )
       )}
@@ -447,7 +451,9 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
               </button>
             </div>
             {rows.some((row) => row.kind === "task" && !row.item) && (
-              <p role="status">{t("projects.panel.unavailable")}</p>
+              <p>
+                <output>{t("projects.panel.unavailable")}</output>
+              </p>
             )}
             {schedule && (tasks.length > 0 || !rows.some((row) => row.kind === "task")) && (
               <div className="po-counts">

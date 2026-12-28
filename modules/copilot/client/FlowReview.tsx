@@ -71,7 +71,9 @@ function EvidenceDetails({ entity }: { entity: string }) {
   }, [entity]);
   if (!evidence)
     return evidence === null ? (
-      <span role="status">{t("copilot.work.sourceUnavailable")}</span>
+      <span>
+        <output>{t("copilot.work.sourceUnavailable")}</output>
+      </span>
     ) : (
       <LoadingBar label={t("copilot.loading")} />
     );

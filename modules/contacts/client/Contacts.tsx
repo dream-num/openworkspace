@@ -5,7 +5,8 @@ import { PageSurface, SurfaceSearchBox, SurfaceSidebar } from "@open-workspace/c
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { useSidebarHeaderAction } from "@open-workspace/client-core/interface";
 import { displayDate } from "@open-workspace/client-core/model";
-import { PeoplePicker, type PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
+import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
+import type { PickerEntry } from "@open-workspace/client-core/people/PeoplePicker";
 import { PersonName } from "@open-workspace/client-core/people/PersonCard";
 import { Avatar } from "@open-workspace/client-core/PersonAvatar";
 import { workspaceOrigin } from "@open-workspace/client-core/server";
@@ -31,6 +32,7 @@ import {
   Users,
   X,
 } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import type {
@@ -165,20 +167,24 @@ export default function Contacts({ app, route }: AppPageProps) {
   const [refresh, setRefresh] = useState(0);
   const [selected, setSelected] = useState<Contact>();
   const [phoneEnabled, setPhoneEnabled] = useState(false);
-  useEffect(() => {
-    let active = true;
-    setPhoneEnabled(false);
-    if (selected?.phones.length)
-      void callCapability<{ enabled: boolean }>("rtc.phone.status").then(
-        (result) => {
-          if (active) setPhoneEnabled(result.enabled);
-        },
-        () => undefined,
-      );
-    return () => {
-      active = false;
-    };
-  }, [selected, session?.principal?.workspace?.id]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setPhoneEnabled(false);
+        if (selected?.phones.length)
+          void callCapability<{ enabled: boolean }>("rtc.phone.status").then(
+            (result) => {
+              if (active) setPhoneEnabled(result.enabled);
+            },
+            () => undefined,
+          );
+        return () => {
+          active = false;
+        };
+      }),
+    [selected, session?.principal?.workspace?.id],
+  );
   const [matches, setMatches] = useState<ContactMatch[]>([]);
   const [modal, setModal] = useState<ModalKind>();
   const [busy, setBusy] = useState(false);
@@ -235,21 +241,25 @@ export default function Contacts({ app, route }: AppPageProps) {
     }
   }
 
-  useEffect(() => {
-    const id = route.split("/")[2];
-    nextDetail.current++;
-    setSelected(undefined);
-    if (id) {
-      try {
-        void showContact(decodeURIComponent(id));
-      } catch {
-        setError(t("contacts.noSearch"));
-      }
-    }
-    return () => {
-      nextDetail.current++;
-    };
-  }, [route]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const id = route.split("/")[2];
+        nextDetail.current++;
+        setSelected(undefined);
+        if (id) {
+          try {
+            void showContact(decodeURIComponent(id));
+          } catch {
+            setError(t("contacts.noSearch"));
+          }
+        }
+        return () => {
+          nextDetail.current++;
+        };
+      }),
+    [route],
+  );
 
   // Keep labels, total personal contact count and duplicate pair counts fresh.
   useEffect(() => {
@@ -278,150 +288,158 @@ export default function Contacts({ app, route }: AppPageProps) {
   }, [refresh]);
 
   // Load active section list.
-  useEffect(() => {
-    const request = ++nextPage.current;
-    setLoading(true);
-    const timer = window.setTimeout(() => {
-      if (section === "contacts") {
-        void callCapability<ContactPage>("contacts.contact.list", {
-          query,
-          ...(activeLabelId ? { labelId: activeLabelId } : {}),
-        }).then(
-          (result) => {
-            if (request === nextPage.current) {
-              setPage(result);
-              if (!query && !activeLabelId && result.total !== undefined) setContactTotal(result.total);
-              setLoading(false);
-            }
-          },
-          (cause) => {
-            if (request === nextPage.current) {
-              setError(errorText(cause));
-              setLoading(false);
-            }
-          },
-        );
-      } else if (section === "trash") {
-        void callCapability<TrashedContact[]>("contacts.trash.list", {}).then(
-          (result) => {
-            if (request === nextPage.current) {
-              setTrash(result);
-              setLoading(false);
-            }
-          },
-          (cause) => {
-            if (request === nextPage.current) {
-              setError(errorText(cause));
-              setLoading(false);
-            }
-          },
-        );
-      } else if (section === "frequent") {
-        void callCapability<FrequentPerson[]>("contacts.frequent.list", { query }).then(
-          (rows) => {
-            if (request === nextPage.current) {
-              setFrequent(rows);
-              setLoading(false);
-            }
-          },
-          (cause) => {
-            if (request === nextPage.current) {
-              setError(errorText(cause));
-              setLoading(false);
-            }
-          },
-        );
-      } else if (section === "other") {
-        void callCapability<{ contacts: OtherContact[]; autoCaptureEnabled: boolean }>("contacts.other.list", {
-          query,
-        }).then(
-          (result) => {
-            if (request === nextPage.current) {
-              setOtherContacts(result.contacts);
-              setAutoCaptureEnabled(result.autoCaptureEnabled);
-              setLoading(false);
-            }
-          },
-          (cause) => {
-            if (request === nextPage.current) {
-              setError(errorText(cause));
-              setLoading(false);
-            }
-          },
-        );
-      } else if (section === "directory") {
-        void callCapability<DirectoryBrowseResult>("contacts.directory.list", {
-          ...(query ? { query } : {}),
-          ...(dirDepartmentId ? { departmentId: dirDepartmentId, includeDescendants: dirIncludeDescendants } : {}),
-          ...(dirGroupId ? { groupId: dirGroupId } : {}),
-        }).then(
-          (result) => {
-            if (request === nextPage.current) {
-              setDirectoryData(result);
-              setLoading(false);
-            }
-          },
-          (cause) => {
-            if (request === nextPage.current) {
-              setError(errorText(cause));
-              setLoading(false);
-            }
-          },
-        );
-      } else if (section === "external") {
-        void callCapability<ExternalPage>("contacts.external.list", { query }).then(
-          (result) => {
-            if (request === nextPage.current) {
-              setExternalPage(result);
-              setLoading(false);
-            }
-          },
-          (cause) => {
-            if (request === nextPage.current) {
-              setError(errorText(cause));
-              setLoading(false);
-            }
-          },
-        );
-      } else {
-        void callCapability<{ pairs: DuplicatePair[] }>("contacts.contact.duplicates.all", {}).then(
-          (result) => {
-            if (request === nextPage.current) {
-              setDuplicatePairs(result.pairs);
-              setLoading(false);
-            }
-          },
-          (cause) => {
-            if (request === nextPage.current) {
-              setError(errorText(cause));
-              setLoading(false);
-            }
-          },
-        );
-      }
-    }, 120);
-    return () => {
-      window.clearTimeout(timer);
-      nextPage.current++;
-    };
-  }, [section, activeLabelId, query, dirDepartmentId, dirIncludeDescendants, dirGroupId, refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const request = ++nextPage.current;
+        setLoading(true);
+        const timer = window.setTimeout(() => {
+          if (section === "contacts") {
+            void callCapability<ContactPage>("contacts.contact.list", {
+              query,
+              ...(activeLabelId ? { labelId: activeLabelId } : {}),
+            }).then(
+              (result) => {
+                if (request === nextPage.current) {
+                  setPage(result);
+                  if (!query && !activeLabelId && result.total !== undefined) setContactTotal(result.total);
+                  setLoading(false);
+                }
+              },
+              (cause) => {
+                if (request === nextPage.current) {
+                  setError(errorText(cause));
+                  setLoading(false);
+                }
+              },
+            );
+          } else if (section === "trash") {
+            void callCapability<TrashedContact[]>("contacts.trash.list", {}).then(
+              (result) => {
+                if (request === nextPage.current) {
+                  setTrash(result);
+                  setLoading(false);
+                }
+              },
+              (cause) => {
+                if (request === nextPage.current) {
+                  setError(errorText(cause));
+                  setLoading(false);
+                }
+              },
+            );
+          } else if (section === "frequent") {
+            void callCapability<FrequentPerson[]>("contacts.frequent.list", { query }).then(
+              (rows) => {
+                if (request === nextPage.current) {
+                  setFrequent(rows);
+                  setLoading(false);
+                }
+              },
+              (cause) => {
+                if (request === nextPage.current) {
+                  setError(errorText(cause));
+                  setLoading(false);
+                }
+              },
+            );
+          } else if (section === "other") {
+            void callCapability<{ contacts: OtherContact[]; autoCaptureEnabled: boolean }>("contacts.other.list", {
+              query,
+            }).then(
+              (result) => {
+                if (request === nextPage.current) {
+                  setOtherContacts(result.contacts);
+                  setAutoCaptureEnabled(result.autoCaptureEnabled);
+                  setLoading(false);
+                }
+              },
+              (cause) => {
+                if (request === nextPage.current) {
+                  setError(errorText(cause));
+                  setLoading(false);
+                }
+              },
+            );
+          } else if (section === "directory") {
+            void callCapability<DirectoryBrowseResult>("contacts.directory.list", {
+              ...(query ? { query } : {}),
+              ...(dirDepartmentId ? { departmentId: dirDepartmentId, includeDescendants: dirIncludeDescendants } : {}),
+              ...(dirGroupId ? { groupId: dirGroupId } : {}),
+            }).then(
+              (result) => {
+                if (request === nextPage.current) {
+                  setDirectoryData(result);
+                  setLoading(false);
+                }
+              },
+              (cause) => {
+                if (request === nextPage.current) {
+                  setError(errorText(cause));
+                  setLoading(false);
+                }
+              },
+            );
+          } else if (section === "external") {
+            void callCapability<ExternalPage>("contacts.external.list", { query }).then(
+              (result) => {
+                if (request === nextPage.current) {
+                  setExternalPage(result);
+                  setLoading(false);
+                }
+              },
+              (cause) => {
+                if (request === nextPage.current) {
+                  setError(errorText(cause));
+                  setLoading(false);
+                }
+              },
+            );
+          } else {
+            void callCapability<{ pairs: DuplicatePair[] }>("contacts.contact.duplicates.all", {}).then(
+              (result) => {
+                if (request === nextPage.current) {
+                  setDuplicatePairs(result.pairs);
+                  setLoading(false);
+                }
+              },
+              (cause) => {
+                if (request === nextPage.current) {
+                  setError(errorText(cause));
+                  setLoading(false);
+                }
+              },
+            );
+          }
+        }, 120);
+        return () => {
+          window.clearTimeout(timer);
+          nextPage.current++;
+        };
+      }),
+    [section, activeLabelId, query, dirDepartmentId, dirIncludeDescendants, dirGroupId, refresh],
+  );
 
-  useEffect(() => {
-    let current = true;
-    setMatches([]);
-    if (selected)
-      void callCapability<ContactMatch[]>("contacts.contact.duplicates", { id: selected.id }).then(
-        (result) => {
-          if (current) setMatches(result);
-        },
-        (cause) => {
-          if (current) setError(errorText(cause));
-        },
-      );
-    return () => {
-      current = false;
-    };
-  }, [selected, refresh]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let current = true;
+        setMatches([]);
+        if (selected)
+          void callCapability<ContactMatch[]>("contacts.contact.duplicates", { id: selected.id }).then(
+            (result) => {
+              if (current) setMatches(result);
+            },
+            (cause) => {
+              if (current) setError(errorText(cause));
+            },
+          );
+        return () => {
+          current = false;
+        };
+      }),
+    [selected, refresh],
+  );
 
   async function more() {
     const request = ++nextPage.current;
@@ -843,7 +861,7 @@ export default function Contacts({ app, route }: AppPageProps) {
         <Trash2 size={20} />
         {t("contacts.trash")}
       </button>
-      <div className="ct-nav-divider" role="separator" />
+      <hr className="ct-nav-divider" />
       <button onClick={() => open("import")}>
         <CloudUpload size={20} />
         {t("contacts.import")}
@@ -856,7 +874,7 @@ export default function Contacts({ app, route }: AppPageProps) {
         <Smartphone size={20} />
         {t("contacts.nav.carddav")}
       </button>
-      <div className="ct-nav-divider" role="separator" />
+      <hr className="ct-nav-divider" />
       <div className="ct-labels-head">
         <span>{t("contacts.labels.heading")}</span>
         <button type="button" onClick={() => open("createLabel")}>
@@ -951,7 +969,7 @@ export default function Contacts({ app, route }: AppPageProps) {
       <main className="ct-panel">
         {!modal && error && <p role="alert">{error}</p>}
         {notice && (
-          <div role="status" className="ct-notice">
+          <output className="ct-notice">
             {notice}
             {undoSave && (
               <button disabled={busy} onClick={() => void change(undoSavedContact)}>
@@ -972,7 +990,7 @@ export default function Contacts({ app, route }: AppPageProps) {
             >
               <X size={16} />
             </button>
-          </div>
+          </output>
         )}
 
         {selected ? (
@@ -1760,7 +1778,12 @@ export default function Contacts({ app, route }: AppPageProps) {
             </h2>
             <label>
               {t("contacts.labels.name")}
-              <input autoFocus maxLength={100} value={labelName} onChange={(e) => setLabelName(e.target.value)} />
+              <input
+                ref={focusOnMount}
+                maxLength={100}
+                value={labelName}
+                onChange={(e) => setLabelName(e.target.value)}
+              />
             </label>
             {error && <p role="alert">{error}</p>}
             <footer>

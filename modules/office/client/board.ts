@@ -4,11 +4,11 @@ import { capability, providerId } from "@open-workspace/client-core/surface";
 import type { MenuGroup } from "@open-workspace/client-core/ui/menu";
 import {
   BoardElementType,
-  type BoardModel,
   getBoardsEmptySnapshot,
   IBoardElementService,
   UniverBoardsPlugin,
 } from "@univerjs-pro/boards";
+import type { BoardModel } from "@univerjs-pro/boards";
 import { UniverBoardsChartPlugin } from "@univerjs-pro/boards-chart";
 import { UniverBoardsChartUIPlugin } from "@univerjs-pro/boards-chart-ui";
 import { UniverBoardsLatexUIPlugin } from "@univerjs-pro/boards-latex-ui";
@@ -35,6 +35,7 @@ import { UniverInkPlugin } from "@univerjs-pro/ink";
 import { UniverInkUIPlugin } from "@univerjs-pro/ink-ui";
 import { UniverResourcesPlugin } from "@univerjs-pro/resources";
 import { UniverResourcesUIPlugin } from "@univerjs-pro/resources-ui";
+import type { Univer } from "@univerjs/core";
 import { createInternalEditorID, IUniverInstanceService, ObjectPermissionService } from "@univerjs/core";
 import "@univerjs/docs-ui/lib/index.css";
 import "@univerjs/drawing-ui/lib/index.css";
@@ -67,7 +68,8 @@ import { boardResourceRegistrations } from "./board-resources";
 import { loadBoardTexts } from "./board-texts";
 import { commandBridge, packLanguage } from "./commands";
 import { commentSidebar, dressComments } from "./comment-look";
-import { shapeTexts, type ShapeText } from "./mention-shapes";
+import { shapeTexts } from "./mention-shapes";
+import type { ShapeText } from "./mention-shapes";
 import { watchPermissionAlerts } from "./permission-alerts";
 import { phoneFor } from "./phone";
 import { createProUniver } from "./pro";
@@ -493,12 +495,7 @@ export const chrome = "floating" as const;
 /** Univer's top-right toolbar and settings menu already provide Comments and Version history. */
 export const nativeReviewControls = { history: true, comments: true } as const;
 
-export function registerBoardCanvas(
-  univer: import("@univerjs/core").Univer,
-  container: HTMLElement,
-  locale: string,
-  review = false,
-) {
+export function registerBoardCanvas(univer: Univer, container: HTMLElement, locale: string, review = false) {
   // The Board keeps its own layout: the canvas tool strip and settings menu are the SDK's interface.
   univer.registerPlugin(UniverUIPlugin, {
     container,

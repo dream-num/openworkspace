@@ -1,11 +1,8 @@
 import { useT } from "@open-workspace/client-core/i18n";
-import {
-  CAMERA_BITS,
-  startRecording,
-  type ActiveRecording,
-  type Recording,
-} from "@open-workspace/client-core/recorder";
+import { CAMERA_BITS, startRecording } from "@open-workspace/client-core/recorder";
+import type { ActiveRecording, Recording } from "@open-workspace/client-core/recorder";
 import { Pause, Play, StopCircle, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { useEffect, useRef, useState } from "react";
 import { clock } from "./capture-recording";
@@ -47,40 +44,44 @@ export function VideoMessage({
   const timer = useRef<number | undefined>(undefined);
 
   // The camera and the microphone, opened by the person's own act of choosing Video message; again for a re-record.
-  useEffect(() => {
-    let live = true;
-    let opened: MediaStream | undefined;
-    setPhase({ at: "opening" });
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setPhase({ at: "failed", problem: "noCamera" });
-      return;
-    }
-    async function open() {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      });
-      opened = stream;
-      if (!live) {
-        stream.getTracks().forEach((track) => track.stop());
-        return;
-      }
-      setCamera(stream);
-      setPhase({ at: "ready" });
-    }
-    void open().catch((error: unknown) => {
-      if (!live) return;
-      const name = (error as DOMException)?.name;
-      if (name === "NotAllowedError" || name === "SecurityError") setPhase({ at: "failed", problem: "denied" });
-      else if (name === "NotReadableError" || name === "AbortError") setPhase({ at: "failed", problem: "busy" });
-      else setPhase({ at: "failed", problem: "noCamera" });
-    });
-    return () => {
-      live = false;
-      opened?.getTracks().forEach((track) => track.stop());
-    };
-    // Only a re-record opens the camera again: `t` changes with every drawing and must not close it.
-  }, [attempt]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        let opened: MediaStream | undefined;
+        setPhase({ at: "opening" });
+        if (!navigator.mediaDevices?.getUserMedia) {
+          setPhase({ at: "failed", problem: "noCamera" });
+          return;
+        }
+        async function open() {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          });
+          opened = stream;
+          if (!live) {
+            stream.getTracks().forEach((track) => track.stop());
+            return;
+          }
+          setCamera(stream);
+          setPhase({ at: "ready" });
+        }
+        void open().catch((error: unknown) => {
+          if (!live) return;
+          const name = (error as DOMException)?.name;
+          if (name === "NotAllowedError" || name === "SecurityError") setPhase({ at: "failed", problem: "denied" });
+          else if (name === "NotReadableError" || name === "AbortError") setPhase({ at: "failed", problem: "busy" });
+          else setPhase({ at: "failed", problem: "noCamera" });
+        });
+        return () => {
+          live = false;
+          opened?.getTracks().forEach((track) => track.stop());
+        };
+        // Only a re-record opens the camera again: `t` changes with every drawing and must not close it.
+      }),
+    [attempt],
+  );
   useEffect(() => {
     if (preview.current && camera) {
       preview.current.srcObject = camera;
@@ -161,6 +162,7 @@ export function VideoMessage({
       : undefined;
   const reviewing = phase.at === "review" || phase.at === "sending" ? phase : undefined;
   return (
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Escape is delegated from the recorder controls and disabled during submission.
     <div
       className="ch-video-backdrop"
       onKeyDown={(event) => {
@@ -169,6 +171,7 @@ export function VideoMessage({
     >
       <div
         className="ch-video-dialog"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The recorder uses a shared backdrop with Escape handling during capture and upload.
         role="dialog"
         aria-modal="true"
         aria-label={t("chat.video.title")}
@@ -190,6 +193,7 @@ export function VideoMessage({
         <div className="ch-video-frame">
           {/* Two elements, not one: the camera's stream would stay on a reused element and hide the recording. */}
           {reviewing ? (
+            // oxlint-disable-next-line jsx-a11y/media-has-caption -- This preview is a local camera recording with no caption file.
             <video
               key="review"
               src={reviewing.url}
@@ -231,7 +235,9 @@ export function VideoMessage({
             </>
           )}
           {phase.at === "countdown" && (
-            <span role="status">{t("chat.capture.countdown", { seconds: phase.left })}</span>
+            <span>
+              <output>{t("chat.capture.countdown", { seconds: phase.left })}</output>
+            </span>
           )}
           {reviewing && (
             <span>

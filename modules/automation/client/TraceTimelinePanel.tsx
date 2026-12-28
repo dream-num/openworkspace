@@ -4,14 +4,14 @@ import { displayNumber } from "@open-workspace/client-core/localization";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Clock3, ExternalLink, Globe } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged, scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { STAGE_TIME_CLASSES, type StageTimeClass } from "@open-workspace/core/outcomes-stages";
-import {
-  AUTOMATION_TRACE_CAPABILITIES,
-  type TraceSummaryEntry,
-  type UnifiedTraceTimeline,
-} from "@open-workspace/core/trace-propagation";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { STAGE_TIME_CLASSES } from "@open-workspace/core/outcomes-stages";
+import type { StageTimeClass } from "@open-workspace/core/outcomes-stages";
+import { AUTOMATION_TRACE_CAPABILITIES } from "@open-workspace/core/trace-propagation";
+import type { TraceSummaryEntry, UnifiedTraceTimeline } from "@open-workspace/core/trace-propagation";
+import { useEffect, useId, useState } from "react";
+import type { FormEvent } from "react";
 import { stepName } from "./Chart";
 import { DriverHandoverCard } from "./DriverHandoverCard";
 import { outsideRecordAnchorHref } from "./knowledge-navigation";
@@ -51,70 +51,78 @@ export function TraceTimelinePanel({
   const [loadingTimeline, setLoadingTimeline] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  if (useInputsChanged(initialTraceId, initialCorrelationId)) {
     setSelectedTraceId(initialTraceId ?? "");
     setSelectedCorrelationId(initialCorrelationId ?? "");
     if (initialTraceId || initialCorrelationId) {
       setQueryText(initialTraceId ?? initialCorrelationId ?? "");
     }
-  }, [initialTraceId, initialCorrelationId]);
+  }
 
   // Load recent rights-filtered traces when not pinned to one run/decision.
-  useEffect(() => {
-    if (flowRunId || decisionId) return;
-    let active = true;
-    setLoadingList(true);
-    void callCapability<{ traces: TraceSummaryEntry[] }>(AUTOMATION_TRACE_CAPABILITIES.list, { limit: 30 })
-      .then((res) => {
-        if (!active) return;
-        setTraces(res.traces);
-        if (!initialTraceId && !initialCorrelationId && res.traces[0]) {
-          setSelectedTraceId((prev) => prev || res.traces[0].traceId);
-        }
-      })
-      .catch((err) => {
-        if (active) setError(errorText(err));
-      })
-      .finally(() => {
-        if (active) setLoadingList(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [flowRunId, decisionId, initialTraceId, initialCorrelationId]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (flowRunId || decisionId) return;
+        let active = true;
+        setLoadingList(true);
+        void callCapability<{ traces: TraceSummaryEntry[] }>(AUTOMATION_TRACE_CAPABILITIES.list, { limit: 30 })
+          .then((res) => {
+            if (!active) return;
+            setTraces(res.traces);
+            if (!initialTraceId && !initialCorrelationId && res.traces[0]) {
+              setSelectedTraceId((prev) => prev || res.traces[0].traceId);
+            }
+          })
+          .catch((err) => {
+            if (active) setError(errorText(err));
+          })
+          .finally(() => {
+            if (active) setLoadingList(false);
+          });
+        return () => {
+          active = false;
+        };
+      }),
+    [flowRunId, decisionId, initialTraceId, initialCorrelationId],
+  );
 
   // Load unified timeline whenever active selector changes.
-  useEffect(() => {
-    const payload: Record<string, unknown> = {};
-    if (selectedTraceId) payload.traceId = selectedTraceId;
-    else if (selectedCorrelationId) payload.correlationId = selectedCorrelationId;
-    else if (flowRunId) payload.flowRunId = flowRunId;
-    else if (decisionId) payload.decisionId = decisionId;
-    else {
-      setTimeline(undefined);
-      return;
-    }
-
-    let active = true;
-    setLoadingTimeline(true);
-    setError("");
-    void callCapability<UnifiedTraceTimeline>(AUTOMATION_TRACE_CAPABILITIES.timeline, payload)
-      .then((res) => {
-        if (active) setTimeline(res);
-      })
-      .catch((err) => {
-        if (active) {
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const payload: Record<string, unknown> = {};
+        if (selectedTraceId) payload.traceId = selectedTraceId;
+        else if (selectedCorrelationId) payload.correlationId = selectedCorrelationId;
+        else if (flowRunId) payload.flowRunId = flowRunId;
+        else if (decisionId) payload.decisionId = decisionId;
+        else {
           setTimeline(undefined);
-          setError(errorText(err));
+          return;
         }
-      })
-      .finally(() => {
-        if (active) setLoadingTimeline(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [selectedTraceId, selectedCorrelationId, flowRunId, decisionId]);
+
+        let active = true;
+        setLoadingTimeline(true);
+        setError("");
+        void callCapability<UnifiedTraceTimeline>(AUTOMATION_TRACE_CAPABILITIES.timeline, payload)
+          .then((res) => {
+            if (active) setTimeline(res);
+          })
+          .catch((err) => {
+            if (active) {
+              setTimeline(undefined);
+              setError(errorText(err));
+            }
+          })
+          .finally(() => {
+            if (active) setLoadingTimeline(false);
+          });
+        return () => {
+          active = false;
+        };
+      }),
+    [selectedTraceId, selectedCorrelationId, flowRunId, decisionId],
+  );
 
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -161,35 +169,31 @@ export function TraceTimelinePanel({
       )}
 
       {!flowRunId && !decisionId && traces.length > 0 && (
-        <div
-          className="fl-trace-list"
-          role="list"
-          aria-label={t("flows.trace.recentList")}
-          data-testid="trace-recent-list"
-        >
+        <ul className="fl-trace-list" aria-label={t("flows.trace.recentList")} data-testid="trace-recent-list">
           {traces.map((entry) => (
-            <button
-              key={entry.traceId}
-              type="button"
-              className={`fl-trace-list-item ${timeline?.traceId === entry.traceId ? "active" : ""}`}
-              onClick={() => {
-                setSelectedCorrelationId("");
-                setSelectedTraceId(entry.traceId);
-                setQueryText(entry.traceId);
-              }}
-              data-testid={`trace-list-item-${entry.traceId}`}
-            >
-              <code className="fl-wh-mono">{entry.traceId.slice(0, 12)}</code>
-              <span className={`fl-badge ${entry.status === "error" ? "failed" : "done"}`}>
-                {t(`flows.trace.status.${entry.status}`)}
-              </span>
-              <span className="fl-field-hint">
-                {t("flows.trace.hopCount", { count: entry.spanCount })} ·{" "}
-                {runDuration(entry.totalDurationMs, displayNumber)}
-              </span>
-            </button>
+            <li key={entry.traceId}>
+              <button
+                type="button"
+                className={`fl-trace-list-item ${timeline?.traceId === entry.traceId ? "active" : ""}`}
+                onClick={() => {
+                  setSelectedCorrelationId("");
+                  setSelectedTraceId(entry.traceId);
+                  setQueryText(entry.traceId);
+                }}
+                data-testid={`trace-list-item-${entry.traceId}`}
+              >
+                <code className="fl-wh-mono">{entry.traceId.slice(0, 12)}</code>
+                <span className={`fl-badge ${entry.status === "error" ? "failed" : "done"}`}>
+                  {t(`flows.trace.status.${entry.status}`)}
+                </span>
+                <span className="fl-field-hint">
+                  {t("flows.trace.hopCount", { count: entry.spanCount })} ·{" "}
+                  {runDuration(entry.totalDurationMs, displayNumber)}
+                </span>
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {error && (

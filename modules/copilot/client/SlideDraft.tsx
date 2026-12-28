@@ -4,7 +4,8 @@ import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { useState } from "react";
 import { capability } from "./availability";
 import { DocumentSources } from "./DocumentSources";
-import { revisionNow, type OpenDeck } from "./PresentationPlan";
+import { revisionNow } from "./PresentationPlan";
+import type { OpenDeck } from "./PresentationPlan";
 
 /*
  * One slide drafted from instructions, in Slides' panel (BP19; GEN-003; docs/ui/copilot.md), as Gemini drafts a
@@ -83,7 +84,9 @@ export function SlideDraft({ deck, onClose }: { deck: OpenDeck; onClose(): void 
     return (
       <section className="cp-plan" aria-label={t("copilot.slideDraft.title")}>
         <h2 className="cp-plan-title">{t("copilot.slideDraft.title")}</h2>
-        <p role="status">{t(placed === "replace" ? "copilot.slideDraft.replaced" : "copilot.slideDraft.inserted")}</p>
+        <p>
+          <output>{t(placed === "replace" ? "copilot.slideDraft.replaced" : "copilot.slideDraft.inserted")}</output>
+        </p>
         <button type="button" className="cp-chip" onClick={onClose}>
           {t("copilot.deck.close")}
         </button>
@@ -144,7 +147,9 @@ export function SlideDraft({ deck, onClose }: { deck: OpenDeck; onClose(): void 
         </p>
       )}
       {busy && (
-        <p role="status">{t(busy === "drafting" ? "copilot.slideDraft.drafting" : "copilot.slideDraft.placing")}</p>
+        <p>
+          <output>{t(busy === "drafting" ? "copilot.slideDraft.drafting" : "copilot.slideDraft.placing")}</output>
+        </p>
       )}
       <div className="cp-plan-actions">
         <button

@@ -4,14 +4,8 @@ import { displayFormats, displayNumber } from "@open-workspace/client-core/local
 import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import {
-  restoreActions,
-  restoreSkips,
-  type JournalCheck,
-  type JournalProblem,
-  type RestoreReport,
-  type RestoreStep,
-} from "@open-workspace/core/operations";
+import { restoreActions, restoreSkips } from "@open-workspace/core/operations";
+import type { JournalCheck, JournalProblem, RestoreReport, RestoreStep } from "@open-workspace/core/operations";
 import { useCallback, useEffect, useState } from "react";
 
 /*
@@ -116,12 +110,12 @@ export default function BackupAndRestore() {
     t("admin.restore.itemCount", { label: t(`admin.restore.invalidated.${what}`), count }),
   );
   const load = useCallback(() => {
-    capability<RestoreReport | null>("workspace.restore.get").then(setReport, (error: unknown) =>
-      setFailure(errorText(error)),
-    );
-    capability<JournalCheck>("workspace.journal.check").then(setJournal, (error: unknown) =>
-      setFailure(errorText(error)),
-    );
+    capability<RestoreReport | null>("workspace.restore.get")
+      .then(setReport)
+      .catch((error: unknown) => setFailure(errorText(error)));
+    capability<JournalCheck>("workspace.journal.check")
+      .then(setJournal)
+      .catch((error: unknown) => setFailure(errorText(error)));
   }, []);
   useEffect(load, [load]);
 
@@ -166,15 +160,17 @@ export default function BackupAndRestore() {
         <section className="ad-section" aria-labelledby="rs-last">
           <h2 id="rs-last">{t("admin.restore.last")}</h2>
           {report.state === "held" ? (
-            <p className="rg-caution" role="status">
-              {t(report.apart ? "admin.restore.heldApart" : "admin.restore.held")}
+            <p className="rg-caution">
+              <output>{t(report.apart ? "admin.restore.heldApart" : "admin.restore.held")}</output>
             </p>
           ) : (
-            <p className="ad-message" role="status">
-              {t("admin.restore.released", {
-                when: when(report.releasedAt ?? report.restoredAt),
-                who: report.releasedBy ?? "",
-              })}
+            <p className="ad-message">
+              <output>
+                {t("admin.restore.released", {
+                  when: when(report.releasedAt ?? report.restoredAt),
+                  who: report.releasedBy ?? "",
+                })}
+              </output>
             </p>
           )}
           <table className="ad-table rg-facts" aria-label={t("admin.restore.facts")}>
@@ -236,7 +232,7 @@ export default function BackupAndRestore() {
                   {t("admin.restore.release")}
                 </button>
               ) : (
-                <div role="group" aria-label={t("admin.restore.release")}>
+                <fieldset className="ow-group" aria-label={t("admin.restore.release")}>
                   <p className="ad-hint">{t("admin.restore.releaseConfirm")}</p>
                   <button type="button" className="ad-button primary" disabled={busy} onClick={() => void release()}>
                     {t("admin.restore.releaseNow")}
@@ -244,7 +240,7 @@ export default function BackupAndRestore() {
                   <button type="button" className="ad-button" disabled={busy} onClick={() => setConfirming(false)}>
                     {t("admin.restore.cancel")}
                   </button>
-                </div>
+                </fieldset>
               )}
             </div>
           )}
@@ -284,8 +280,8 @@ export default function BackupAndRestore() {
               </table>
               {journal.problems.length === 0 ? (
                 journal.readable && (
-                  <p className="ad-message" role="status">
-                    {t("admin.restore.journalWhole")}
+                  <p className="ad-message">
+                    <output>{t("admin.restore.journalWhole")}</output>
                   </p>
                 )
               ) : (

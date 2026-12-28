@@ -5,7 +5,8 @@ import type { PendingAction } from "@open-workspace/client-core/ui/usePendingAct
 import type { TimeZoneId } from "@open-workspace/core/localization";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { appointmentTime } from "./format";
-import { todosApi, type RuleProposal, type RuleSettings, type TaskRule, type Todo } from "./todos";
+import { todosApi } from "./todos";
+import type { RuleProposal, RuleSettings, TaskRule, Todo } from "./todos";
 
 const rules: TaskRule[] = ["weeklyPlan", "organizedMeeting"];
 export function PersonalTaskRules() {
@@ -96,7 +97,7 @@ export function TaskRuleActions({
 }) {
   const t = useT(),
     locale = useFormatLocale();
-  const result = useRef<HTMLDivElement>(null);
+  const result = useRef<HTMLOutputElement>(null);
   useLayoutEffect(() => {
     result.current?.scrollIntoView({ block: "nearest" });
   }, [preview, proposal]);
@@ -129,7 +130,7 @@ export function TaskRuleActions({
         </div>
       ))}
       {preview && (
-        <div ref={result} className="cal-rule-action" role="status">
+        <output ref={result} className="cal-rule-action">
           {proposal === undefined && (
             <span>{t(todo.state === "pending" ? "calendar.tasks.ruleLoading" : "calendar.tasks.findOpening")}</span>
           )}
@@ -162,7 +163,7 @@ export function TaskRuleActions({
               </button>
             </>
           )}
-        </div>
+        </output>
       )}
     </>
   );

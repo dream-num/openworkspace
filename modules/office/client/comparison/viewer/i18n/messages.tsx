@@ -1,5 +1,6 @@
 import { LocaleType } from "@univerjs/core";
-import { createContext, useContext, useMemo, type ReactElement, type ReactNode } from "react";
+import { createContext, useContext, useMemo } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { enUSUnitComparisonViewerMessages, resolveUnitComparisonViewerMessages } from "./locale-registry.js";
 import type { IUnitComparisonViewerMessages, UnitComparisonViewerMessageOverrides } from "./types.js";
 

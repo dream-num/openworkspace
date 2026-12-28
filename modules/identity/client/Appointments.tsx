@@ -101,14 +101,13 @@ export function Appointments({ revision, attempt }: { revision: number; attempt(
   useEffect(() => {
     let active = true;
     // Where nothing keeps appointments, or the person may not read them here, the card is not shown.
-    callCapability<{ appointments: Appointment[] }>("identity.delegation.list").then(
-      (found) => {
+    callCapability<{ appointments: Appointment[] }>("identity.delegation.list")
+      .then((found) => {
         if (active) setAppointments(found.appointments);
-      },
-      () => {
+      })
+      .catch(() => {
         if (active) setAppointments([]);
-      },
-    );
+      });
     return () => {
       active = false;
     };

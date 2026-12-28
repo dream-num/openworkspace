@@ -6,16 +6,12 @@ import { useT } from "@open-workspace/client-core/i18n";
 import { registerPanelHold, setPanelHoldHint, setPanelVoiceState } from "@open-workspace/client-core/panels";
 import { describeSurface, focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import { Lock, LockOpen, Send, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import type * as VoiceModule from "@open-workspace/client-core/voice";
 import type { ListeningSession, VoicePhase, VoiceProblem } from "@open-workspace/client-core/voice";
-import {
-  COPILOT_VOICE_USE,
-  DEFAULT_VOICE_SHORTCUT,
-  VOICE_SHORTCUT_OFF,
-  VOICE_TIDY,
-  type VoiceState,
-  type VoiceTidied,
-} from "@open-workspace/core/voice";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { COPILOT_VOICE_USE, DEFAULT_VOICE_SHORTCUT, VOICE_SHORTCUT_OFF, VOICE_TIDY } from "@open-workspace/core/voice";
+import type { VoiceState, VoiceTidied } from "@open-workspace/core/voice";
+import { useLayoutEffect, useCallback, useEffect, useRef, useState } from "react";
 import { useAgent } from "./agent-store";
 import { useAvailability } from "./availability";
 import { say } from "./store";
@@ -87,10 +83,14 @@ export default function VoiceSummon() {
   const tokenRef = useRef(0);
   const enabledRef = useRef(false);
   const refreshRevision = useRef(0);
-  const voiceModuleRef = useRef<typeof import("@open-workspace/client-core/voice") | undefined>(undefined);
+  const voiceModuleRef = useRef<typeof VoiceModule | undefined>(undefined);
 
-  voiceRef.current = voice;
-  phaseRef.current = uiPhase;
+  useLayoutEffect(() => {
+    voiceRef.current = voice;
+  });
+  useLayoutEffect(() => {
+    phaseRef.current = uiPhase;
+  });
 
   const eligible = Boolean(
     who?.principal?.workspace && who.modelsConfigured && agent?.state === "active" && available === null,
@@ -110,28 +110,34 @@ export default function VoiceSummon() {
     }
   }, [eligible]);
 
-  useEffect(() => {
-    void refresh();
-    const onFocus = () => void refresh();
-    // Admin can change model roles or feature switches without changing the session identity.
-    const stopSession = subscribeSession(refresh);
-    const stopConfig = onVoiceConfigChanged((updated) => {
-      if (updated && updated.use === COPILOT_VOICE_USE) {
-        refreshRevision.current++;
-        setVoice(updated);
-      } else void refresh();
-    });
-    window.addEventListener("focus", onFocus);
-    return () => {
-      refreshRevision.current++;
-      stopConfig();
-      stopSession();
-      window.removeEventListener("focus", onFocus);
-    };
-  }, [refresh, who?.principal?.workspace?.id]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void refresh();
+        const onFocus = () => void refresh();
+        // Admin can change model roles or feature switches without changing the session identity.
+        const stopSession = subscribeSession(refresh);
+        const stopConfig = onVoiceConfigChanged((updated) => {
+          if (updated && updated.use === COPILOT_VOICE_USE) {
+            refreshRevision.current++;
+            setVoice(updated);
+          } else void refresh();
+        });
+        window.addEventListener("focus", onFocus);
+        return () => {
+          refreshRevision.current++;
+          stopConfig();
+          stopSession();
+          window.removeEventListener("focus", onFocus);
+        };
+      }),
+    [refresh, who?.principal?.workspace?.id],
+  );
 
   const enabled = eligible && voice?.state === "ready" && voice.engine === "server";
-  enabledRef.current = enabled;
+  useLayoutEffect(() => {
+    enabledRef.current = enabled;
+  });
 
   // Warm and cache the shared voice chunk once quick voice summon is eligible, keeping the initial entry bundle untouched.
   useEffect(() => {
@@ -229,7 +235,7 @@ export default function VoiceSummon() {
 
     const runToken = ++tokenRef.current;
     let startCuePlayed = false;
-    const startWithVoice = (voiceModule: typeof import("@open-workspace/client-core/voice")) => {
+    const startWithVoice = (voiceModule: typeof VoiceModule) => {
       if (runToken !== tokenRef.current) return;
       voiceModuleRef.current = voiceModule;
       const currentVoice = voiceRef.current;
@@ -349,33 +355,37 @@ export default function VoiceSummon() {
     onFinish: () => {},
     onCancel: () => {},
   });
-  callbacksRef.current = {
-    onStart: beginCapture,
-    onLock: () => {
-      setUiPhase("locked");
-      setLiveStatus(t("copilot.voiceSummon.locked"));
-    },
-    onFinish: finishCapture,
-    onCancel: () => cancelCapture(true),
-  };
+  useLayoutEffect(() => {
+    callbacksRef.current = {
+      onStart: beginCapture,
+      onLock: () => {
+        setUiPhase("locked");
+        setLiveStatus(t("copilot.voiceSummon.locked"));
+      },
+      onFinish: finishCapture,
+      onCancel: () => cancelCapture(true),
+    };
+  });
 
-  if (!controllerRef.current) {
-    controllerRef.current = createVoiceHoldController({
-      getShortcut: () => voiceRef.current?.shortcut ?? DEFAULT_VOICE_SHORTCUT,
-      canStart: () =>
-        enabledRef.current &&
-        phaseRef.current === "idle" &&
-        !sessionRef.current &&
-        !isBlockedRoute() &&
-        !isShortcutRecording() &&
-        !anotherVoiceActive(),
-      isStarting: () => phaseRef.current === "starting",
-      onStart: () => callbacksRef.current.onStart(),
-      onLock: () => callbacksRef.current.onLock(),
-      onFinish: () => callbacksRef.current.onFinish(),
-      onCancel: () => callbacksRef.current.onCancel(),
-    });
-  }
+  useLayoutEffect(() => {
+    if (!controllerRef.current) {
+      controllerRef.current = createVoiceHoldController({
+        getShortcut: () => voiceRef.current?.shortcut ?? DEFAULT_VOICE_SHORTCUT,
+        canStart: () =>
+          enabledRef.current &&
+          phaseRef.current === "idle" &&
+          !sessionRef.current &&
+          !isBlockedRoute() &&
+          !isShortcutRecording() &&
+          !anotherVoiceActive(),
+        isStarting: () => phaseRef.current === "starting",
+        onStart: () => callbacksRef.current.onStart(),
+        onLock: () => callbacksRef.current.onLock(),
+        onFinish: () => callbacksRef.current.onFinish(),
+        onCancel: () => callbacksRef.current.onCancel(),
+      });
+    }
+  }, []);
 
   // Global keyboard push-to-talk listener.
   useEffect(() => {
@@ -493,9 +503,8 @@ export default function VoiceSummon() {
         </span>
       )}
       {uiPhase !== "idle" && (
-        <div
+        <section
           className="cp-vs-root"
-          role="region"
           aria-label={t("copilot.voiceSummon.title")}
           data-testid="voice-summon-capsule"
           data-phase={uiPhase}
@@ -579,7 +588,7 @@ export default function VoiceSummon() {
               </div>
             </div>
           </div>
-        </div>
+        </section>
       )}
       {uiPhase === "idle" && notice && (
         <div className="cp-vs-root" data-testid="voice-summon-notice">

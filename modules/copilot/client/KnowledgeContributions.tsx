@@ -2,13 +2,11 @@ import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/c
 import { useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
-import {
-  speakerRelation,
-  type KnowledgeContribution,
-  type KnowledgeContributions as Page,
-} from "@open-workspace/core/knowledge";
+import { speakerRelation } from "@open-workspace/core/knowledge";
+import type { KnowledgeContribution, KnowledgeContributions as Page } from "@open-workspace/core/knowledge";
 import { conversationRoute, documentRoute } from "@open-workspace/core/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 
 function href({ source }: KnowledgeContribution) {
   const anchor = source.passage?.anchor;
@@ -157,7 +155,9 @@ export function KnowledgeContributions() {
                 ))}
               </ul>
             ) : (
-              <p role="status">{t("copilot.knowledge.noMatches")}</p>
+              <p>
+                <output>{t("copilot.knowledge.noMatches")}</output>
+              </p>
             ))}
         </>
       )}

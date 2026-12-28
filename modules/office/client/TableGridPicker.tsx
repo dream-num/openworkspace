@@ -1,5 +1,6 @@
 import { useT } from "@open-workspace/client-core/i18n";
-import { useState, type KeyboardEvent } from "react";
+import { useState } from "react";
+import type { KeyboardEvent } from "react";
 import "./pickers.css";
 
 const MIN_COLS = 11;

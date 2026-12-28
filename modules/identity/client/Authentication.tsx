@@ -3,6 +3,7 @@ import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { memberPasskeys, secondStepReset, signInRequirementKeys } from "@open-workspace/core/accounts";
@@ -76,12 +77,15 @@ export default function Authentication() {
     );
   }, []);
   useEffect(() => {
-    read().then(setSettings, (error: unknown) => setFailure(errorText(error)));
-    callCapability<Group[]>("organization.group.list").then(setGroups, () => setGroups([]));
-    callCapability<Member[]>("organization.member.list").then(
-      (listed) => setMembers(listed.filter((entry) => entry.state === undefined || entry.state === "active")),
-      () => setMembers([]),
-    );
+    read()
+      .then(setSettings)
+      .catch((error: unknown) => setFailure(errorText(error)));
+    callCapability<Group[]>("organization.group.list")
+      .then(setGroups)
+      .catch(() => setGroups([]));
+    callCapability<Member[]>("organization.member.list")
+      .then((listed) => setMembers(listed.filter((entry) => entry.state === undefined || entry.state === "active")))
+      .catch(() => setMembers([]));
   }, [read]);
   const readPasskeys = useCallback(async (userId: string) => {
     setPasskeys(undefined);
@@ -92,9 +96,13 @@ export default function Authentication() {
       setFailure(errorText(error));
     }
   }, []);
-  useEffect(() => {
-    void readPasskeys(member);
-  }, [member, readPasskeys]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void readPasskeys(member);
+      }),
+    [member, readPasskeys],
+  );
   async function removePasskey(passkey: MemberPasskey) {
     setBusy(true);
     setFailure("");
@@ -130,10 +138,17 @@ export default function Authentication() {
     if (without.length) setKeyless(without);
     else await change(authenticationKeys.securityKey, "required");
   }
-  useEffect(() => {
-    setGroupSettings(undefined);
-    if (group) read(group).then(setGroupSettings, (error: unknown) => setFailure(errorText(error)));
-  }, [group, read]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        setGroupSettings(undefined);
+        if (group)
+          read(group)
+            .then(setGroupSettings)
+            .catch((error: unknown) => setFailure(errorText(error)));
+      }),
+    [group, read],
+  );
 
   /** Saves one value, the organization's or the chosen group's; `undefined` takes the place's own value away. */
   async function change(key: string, value: string | number | boolean | undefined, groupId?: string) {
@@ -226,8 +241,8 @@ export default function Authentication() {
         </p>
       )}
       {saved && !failure && (
-        <p className="ad-message" role="status">
-          {saved}
+        <p className="ad-message">
+          <output>{saved}</output>
         </p>
       )}
       <section className="ad-section id-auth-card" aria-labelledby={`${id}-two`}>
@@ -309,6 +324,7 @@ export default function Authentication() {
                   type="checkbox"
                   role="switch"
                   checked={groupSettings[authenticationKeys.secondStepApplies]?.own?.value === false}
+                  aria-checked={groupSettings[authenticationKeys.secondStepApplies]?.own?.value === false}
                   disabled={Boolean(groupSettings[authenticationKeys.secondStepApplies]?.effective.locked)}
                   onChange={(event) =>
                     void change(authenticationKeys.secondStepApplies, event.target.checked ? false : undefined, group)

@@ -2,12 +2,8 @@ import type { MiniatureProps } from "@open-workspace/client-core/apps";
 import { useLocale } from "@open-workspace/client-core/i18n";
 import { PlainMiniature } from "@open-workspace/client-core/Miniature";
 import type { FormCoverContent } from "@open-workspace/core/api";
-import {
-  localizeStarter,
-  starterCatalog,
-  templateById,
-  type FormTemplateDefinition,
-} from "@open-workspace/forms-contracts";
+import { localizeStarter, starterCatalog, templateById } from "@open-workspace/forms-contracts";
+import type { FormTemplateDefinition } from "@open-workspace/forms-contracts";
 import { coverHeight, coverOf, coverWidth, headerHeight, paintCover } from "@open-workspace/forms-contracts/cover";
 import { use, useEffect, useMemo, useRef } from "react";
 import { artwork, imagePosition, templateName } from "./artwork";

@@ -184,7 +184,7 @@
     white-space: nowrap;
     font-size: var(--ow-font-size-18);
   }
-  .emb-editor header span[role="status"] {
+  .emb-editor header span:has(> output) {
     color: var(--ow-color-on-surface-variant);
   }
   /* The way back in an app's WebView (K5), by the phone editor's Back: 44×44 with 6px corners (docs/ui/editor.md, On a phone). */

@@ -45,7 +45,7 @@ export function LanguageChooser({
           if (!group.length) return null;
           const heading = "lr-choices-" + state;
           return (
-            <div key={state} role="group" aria-labelledby={heading} className="lr-choices">
+            <fieldset key={state} aria-labelledby={heading} className="ow-group lr-choices">
               <small id={heading}>{t(`localization.packs.state.${state}`)}</small>
               {group.map(({ tag, direction, name }) => (
                 <button
@@ -59,10 +59,14 @@ export function LanguageChooser({
                   {name}
                 </button>
               ))}
-            </div>
+            </fieldset>
           );
         })}
-        {!matches.length && <p role="status">{t("localization.noLanguages")}</p>}
+        {!matches.length && (
+          <p>
+            <output>{t("localization.noLanguages")}</output>
+          </p>
+        )}
       </div>
       <div className="dialog-actions">
         <button type="button" className="text-button" onClick={onClose}>

@@ -7,9 +7,11 @@ import { FileType } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { uploadIcon, uploadTone, viewerFor } from "@open-workspace/client-core/uploads";
 import type { MailAttachment, MailCard, MailSummary } from "@open-workspace/mail-contracts";
-import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FocusEvent, PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { attachmentBlob, useAttachment, type AttachmentTarget } from "./AttachmentPreview";
+import { attachmentBlob, useAttachment } from "./AttachmentPreview";
+import type { AttachmentTarget } from "./AttachmentPreview";
 import { cardIcon } from "./cards";
 
 type RowFile = { kind: "attachment"; file: MailAttachment } | { kind: "card"; card: MailCard };
@@ -115,9 +117,9 @@ export function ListFiles({
   const rect = hover?.anchor.getBoundingClientRect();
   const above = rect && rect.bottom + 148 > window.innerHeight;
   return (
-    <div
-      className="ml-row-files"
-      role="group"
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape closes the file list from a nested attachment button.
+    <fieldset
+      className="ml-row-files ow-group"
       aria-label={t("mail.web.attachments")}
       onKeyDown={(event) => {
         if (event.key === "Escape") stop();
@@ -215,6 +217,6 @@ export function ListFiles({
           </div>,
           document.body,
         )}
-    </div>
+    </fieldset>
   );
 }

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createTimeService, instant } from "@open-workspace/intl/time";
-import { meetingGuests, type EventDetails } from "./meeting-guests.ts";
+import { meetingGuests } from "./meeting-guests.ts";
+import type { EventDetails } from "./meeting-guests.ts";
 
 const time = createTimeService();
 

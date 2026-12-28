@@ -4,20 +4,18 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayFormats } from "@open-workspace/client-core/localization";
 import { PeopleSelect } from "@open-workspace/client-core/people/PeoplePicker";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad, focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { FILE_RESOURCE_TYPE } from "@open-workspace/core/files";
-import {
-  serviceAccountCapabilities as ops,
-  serviceScopes,
-  type ServiceAccount,
-  type ServiceAccountIssue,
-  type ServiceScope,
-} from "@open-workspace/core/service-account";
-import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
+import { serviceAccountCapabilities as ops, serviceScopes } from "@open-workspace/core/service-account";
+import type { ServiceAccount, ServiceAccountIssue, ServiceScope } from "@open-workspace/core/service-account";
+import { useCallback, useEffect, useId, useState } from "react";
+import type { FormEvent } from "react";
 import "./connect.css";
 import "./agents.css";
-import { ActivityList, type ReadTasks } from "./AgentActivity";
+import { ActivityList } from "./AgentActivity";
+import type { ReadTasks } from "./AgentActivity";
 
 /*
  * Security › App access control › Service accounts (K6, decision 0056): the organization's own callers, kept apart
@@ -80,18 +78,16 @@ export default function ServiceAccounts() {
 
   const load = useCallback(() => {
     setFailure("");
-    callCapability<{ accounts: ServiceAccount[] }>(ops.list.id, {}).then(
-      (answer) => setAccounts(answer.accounts),
-      (error: unknown) => setFailure(errorText(error)),
-    );
+    callCapability<{ accounts: ServiceAccount[] }>(ops.list.id, {})
+      .then((answer) => setAccounts(answer.accounts))
+      .catch((error: unknown) => setFailure(errorText(error)));
   }, []);
-  useEffect(load, [load]);
+  useEffect(() => scheduleLoad(load), [load]);
   // Whoever answers for an account is one of the organization's active members.
   useEffect(() => {
-    callCapability<Member[]>("organization.member.list", {}).then(
-      (list) => setMembers(list.filter((member) => member.state === "active" && member.role !== "guest")),
-      () => setMembers([]),
-    );
+    callCapability<Member[]>("organization.member.list", {})
+      .then((list) => setMembers(list.filter((member) => member.state === "active" && member.role !== "guest")))
+      .catch(() => setMembers([]));
   }, []);
 
   async function toggle(account: ServiceAccount) {
@@ -375,7 +371,7 @@ function Details({
           id={`${id}-name`}
           value={draft.name}
           maxLength={100}
-          autoFocus
+          ref={focusOnMount}
           required
           onChange={(event) => set({ name: event.target.value })}
         />

@@ -1,14 +1,7 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { PaintBucket, Plus, Trash2, X } from "@open-workspace/client-core/ui/icons";
-import {
-  BooleanNumber,
-  IUniverInstanceService,
-  isValidRange,
-  Rectangle,
-  type IRange,
-  type Nullable,
-  type Workbook as WorkbookModel,
-} from "@univerjs/core";
+import { BooleanNumber, IUniverInstanceService, isValidRange, Rectangle } from "@univerjs/core";
+import type { IRange, Nullable, Workbook as WorkbookModel } from "@univerjs/core";
 import { deserializeRangeWithSheet, serializeRange } from "@univerjs/engine-formula";
 import {
   AddTableThemeCommand,
@@ -24,8 +17,8 @@ import {
   SetRangeThemeMutation,
   SheetRangeThemeModel,
   SheetsSelectionsService,
-  type IRangeThemeStyleJSON,
 } from "@univerjs/sheets";
+import type { IRangeThemeStyleJSON } from "@univerjs/sheets";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { SheetSession } from "./sheet";
 import "./pickers.css";
@@ -289,7 +282,7 @@ function ColorRow({ label, value, onChange }: { label: string; value: string; on
           <span className="office-alt-color-dot" style={{ background: value }} />
         </button>
         {open && (
-          <div className="office-alt-color-popover" role="group" aria-label={label}>
+          <fieldset className="office-alt-color-popover ow-group" aria-label={label}>
             <div className="office-alt-mini-grid">
               {QUICK_SWATCHES.map((hex) => (
                 <button
@@ -309,7 +302,7 @@ function ColorRow({ label, value, onChange }: { label: string; value: string; on
               <input type="color" value={value} onChange={(event) => onChange(event.target.value)} />
               <span>{value.toUpperCase()}</span>
             </label>
-          </div>
+          </fieldset>
         )}
       </div>
     </div>
@@ -460,42 +453,46 @@ function AlternatingColorsBody({ session, controls }: { session: SheetSession; c
     [session],
   );
 
-  const applyRangeStyle = useCallback(
-    (nextColors: SwatchColors, nextHeader: boolean, nextFooter: boolean, nameHint: string, text = rangeText) => {
-      const resolved = resolveRange(text);
-      if (!resolved) {
-        setRangeError(t("office.chart.invalidRange"));
-        return;
-      }
-      setRangeError("");
-      if (appliedRef.current.theme) {
-        clearRangeTheme(appliedRef.current.subUnitId, appliedRef.current.range, appliedRef.current.theme);
-      }
-      clearRangeTheme(resolved.subUnitId, resolved.range);
-      const safeTag = nameHint.replace(/[^a-z0-9_-]/gi, "");
-      const themeName = `ow-alt-${safeTag}-${nextHeader ? "h1" : "h0"}-${nextFooter ? "f1" : "f0"}-${nextColors.header.slice(1)}-${nextColors.color1.slice(1)}-${nextColors.color2.slice(1)}-${nextColors.footer.slice(1)}`;
-      const styleJson = buildRangeThemeJson(nextColors, nextHeader, nextFooter);
-      if (!rangeThemeModel.getCustomRangeThemeStyle(unitId, themeName)) {
-        const style = session.workbook.createRangeThemeStyle(themeName, styleJson);
-        session.workbook.registerRangeTheme(style);
-      }
-      const sheet = session.workbook.getSheetBySheetId(resolved.subUnitId) ?? session.workbook.getActiveSheet();
-      sheet
-        .getRange(
-          resolved.range.startRow,
-          resolved.range.startColumn,
-          resolved.range.endRow - resolved.range.startRow + 1,
-          resolved.range.endColumn - resolved.range.startColumn + 1,
-        )
-        .useThemeStyle(themeName);
-      appliedRef.current = { range: resolved.range, subUnitId: resolved.subUnitId, theme: themeName };
-    },
-    [rangeText, resolveRange, clearRangeTheme, rangeThemeModel, unitId, session, t],
-  );
+  const applyRangeStyle = (
+    nextColors: SwatchColors,
+    nextHeader: boolean,
+    nextFooter: boolean,
+    nameHint: string,
+    text = rangeText,
+  ) => {
+    const resolved = resolveRange(text);
+    if (!resolved) {
+      setRangeError(t("office.chart.invalidRange"));
+      return;
+    }
+    setRangeError("");
+    if (appliedRef.current.theme) {
+      clearRangeTheme(appliedRef.current.subUnitId, appliedRef.current.range, appliedRef.current.theme);
+    }
+    clearRangeTheme(resolved.subUnitId, resolved.range);
+    const safeTag = nameHint.replace(/[^a-z0-9_-]/gi, "");
+    const themeName = `ow-alt-${safeTag}-${nextHeader ? "h1" : "h0"}-${nextFooter ? "f1" : "f0"}-${nextColors.header.slice(1)}-${nextColors.color1.slice(1)}-${nextColors.color2.slice(1)}-${nextColors.footer.slice(1)}`;
+    const styleJson = buildRangeThemeJson(nextColors, nextHeader, nextFooter);
+    if (!rangeThemeModel.getCustomRangeThemeStyle(unitId, themeName)) {
+      const style = session.workbook.createRangeThemeStyle(themeName, styleJson);
+      session.workbook.registerRangeTheme(style);
+    }
+    const sheet = session.workbook.getSheetBySheetId(resolved.subUnitId) ?? session.workbook.getActiveSheet();
+    sheet
+      .getRange(
+        resolved.range.startRow,
+        resolved.range.startColumn,
+        resolved.range.endRow - resolved.range.startRow + 1,
+        resolved.range.endColumn - resolved.range.startColumn + 1,
+      )
+      .useThemeStyle(themeName);
+    appliedRef.current = { range: resolved.range, subUnitId: resolved.subUnitId, theme: themeName };
+  };
 
   // Apply the initial default alternating style immediately on open for unstyled ranges, matching Google Sheets.
   useEffect(() => {
     if (initialContext.mode === "range" && !initialContext.initialTheme) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Apply the initial theme to the live workbook once and report a rejected range immediately.
       applyRangeStyle(
         initialContext.colors,
         initialContext.showHeader,
@@ -677,9 +674,9 @@ function AlternatingColorsBody({ session, controls }: { session: SheetSession; c
   };
 
   return (
-    <aside
+    <section
       className="office-alt-panel"
-      role="region"
+
       aria-label={t("office.altColors.title")}
       data-testid="office-alt-colors-panel"
     >
@@ -742,7 +739,7 @@ function AlternatingColorsBody({ session, controls }: { session: SheetSession; c
 
         <div className="office-alt-section">
           <span className="office-alt-heading">{t("office.altColors.defaultStyles")}</span>
-          <div className="office-alt-grid" role="group" aria-label={t("office.altColors.defaultStyles")}>
+          <fieldset className="office-alt-grid ow-group" aria-label={t("office.altColors.defaultStyles")}>
             {initialContext.mode === "table"
               ? tableDefaultThemes.map((item, idx) => (
                   <SwatchCard
@@ -766,7 +763,7 @@ function AlternatingColorsBody({ session, controls }: { session: SheetSession; c
                     onClick={() => selectRangePreset(preset)}
                   />
                 ))}
-          </div>
+          </fieldset>
         </div>
 
         <div className="office-alt-section">
@@ -856,6 +853,6 @@ function AlternatingColorsBody({ session, controls }: { session: SheetSession; c
           </span>
         </button>
       </div>
-    </aside>
+    </section>
   );
 }

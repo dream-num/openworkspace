@@ -1,9 +1,12 @@
 import { useT } from "@open-workspace/client-core/i18n";
 import { BlurOn, Check, ImagePlus, Undo2, VideoOff, X } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { colors, places, readBackground, type Background, type Backgrounds, type Photo } from "./call/background";
-import { type MediaPreferencesState, videoFilterOf } from "./call/enhancement";
+import { useLayoutEffect, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
+import { colors, places, readBackground } from "./call/background";
+import type { Background, Backgrounds, Photo } from "./call/background";
+import { videoFilterOf } from "./call/enhancement";
+import type { MediaPreferencesState } from "./call/enhancement";
 import { VideoEnhancementControls } from "./MediaEnhancements";
 import "./backgrounds.css";
 
@@ -67,14 +70,14 @@ export function BackgroundStatus({ effects }: { effects: Effects }) {
   if (effects.status !== "failed" && effects.status !== "reduced")
     return <LoadingBar label={t(`meet.effects.${effects.status}`)} />;
   return (
-    <div className="mefx-status" role="status">
+    <output className="mefx-status">
       {t(`meet.effects.${effects.status}`)}
       {effects.status === "failed" && (
         <button type="button" disabled={effects.busy} onClick={() => effects.select(effects.mode)}>
           {t("meet.effects.retry")}
         </button>
       )}
-    </div>
+    </output>
   );
 }
 
@@ -100,7 +103,9 @@ export function BackgroundPanel({
   const input = useRef<HTMLInputElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const latest = useRef(effects);
-  latest.current = effects;
+  useLayoutEffect(() => {
+    latest.current = effects;
+  });
   useEffect(() => {
     const before = document.activeElement;
     close.current?.focus();
@@ -157,6 +162,7 @@ export function BackgroundPanel({
     );
   }
   return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape closes the effects panel from any nested control.
     <aside
       className="mc-panel mefx"
       data-effect-status={effects.status}

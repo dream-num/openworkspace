@@ -1,10 +1,7 @@
-import { captureSource, stopCapture, type CaptureProblem } from "@open-workspace/client-core/capture";
-import {
-  SCREEN_BITS,
-  startRecording,
-  type ActiveRecording,
-  type Recording,
-} from "@open-workspace/client-core/recorder";
+import { captureSource, stopCapture } from "@open-workspace/client-core/capture";
+import type { CaptureProblem } from "@open-workspace/client-core/capture";
+import { SCREEN_BITS, startRecording } from "@open-workspace/client-core/recorder";
+import type { ActiveRecording, Recording } from "@open-workspace/client-core/recorder";
 import { conversationHref } from "./home-pane";
 
 /*
