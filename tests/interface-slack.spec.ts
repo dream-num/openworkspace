@@ -83,14 +83,18 @@ test.describe("U9: Slack interface pack", () => {
       expect(item.height, `rail label "${item.text}" must stay single-line`).toBeLessThanOrEqual(18);
       expect(item.text.startsWith("Ask "), `rail label "${item.text}" should omit "Ask " prefix`).toBe(false);
     }
-    // Slack Drive uses a compact `+` button in the 49px sidebar header (zero Google FAB) and exposes Office product homes right in the sidebar.
+    // Slack Drive uses a compact `+` button in the 49px sidebar header (zero Google FAB). Its sidebar holds places of
+    // Drive alone: the homes of the Office apps are under Apps.
     await expect(page.getByTestId("drive-sidebar-new")).toBeVisible();
     await expect(page.locator(".dr-side .dr-new")).toHaveCount(0);
     const driveNav = page.getByRole("navigation", { name: "Drive" });
-    await expect(driveNav.getByRole("link", { name: "Docs", exact: true })).toBeVisible();
-    await expect(driveNav.getByRole("link", { name: "Sheets", exact: true })).toBeVisible();
-    await expect(driveNav.getByRole("link", { name: "Slides", exact: true })).toBeVisible();
-    await driveNav.getByRole("link", { name: "Sheets", exact: true }).click();
+    await expect(driveNav.getByRole("link", { name: "My files", exact: true })).toBeVisible();
+    await expect(driveNav.getByRole("link", { name: "Sheets", exact: true })).toHaveCount(0);
+    await page.getByTestId("slack-rail-foot").getByRole("button", { name: "Apps", exact: true }).click();
+    const files = page.locator(".apps-card").getByRole("region", { name: "Files & creation" });
+    await expect(files.getByRole("link", { name: "Docs", exact: true })).toBeVisible();
+    await expect(files.getByRole("link", { name: "Slides", exact: true })).toBeVisible();
+    await files.getByRole("link", { name: "Sheets", exact: true }).click();
     await expect(page).toHaveURL(/#\/sheet$/);
     await snap(page, "01-drive-blue-light");
 
@@ -142,9 +146,8 @@ test.describe("U9: Slack interface pack", () => {
     await expect(morePopup.getByRole("link", { name: "Projects", exact: true })).toBeVisible();
     await expect(morePopup.getByRole("link", { name: "Admin", exact: true })).toBeVisible();
     await expect(morePopup.getByRole("link", { name: "Drive", exact: true })).toHaveCount(0);
-    await expect(morePopup.getByRole("link", { name: "Docs", exact: true })).toHaveCount(0);
-    await expect(morePopup.getByRole("link", { name: "Sheets", exact: true })).toHaveCount(0);
-    await expect(morePopup.getByRole("link", { name: "Slides", exact: true })).toHaveCount(0);
+    await expect(morePopup.getByRole("link", { name: "Docs", exact: true })).toBeVisible();
+    await snap(page, "01-more-blue-light");
 
     // Pin Admin and Projects from `··· More`, verify it appears on the rail and persists across reload, then unpin via hover flyout.
     const layoutSaved = () => page.waitForResponse(response => response.url().endsWith("/capabilities/admin.appearance.update") && response.ok());

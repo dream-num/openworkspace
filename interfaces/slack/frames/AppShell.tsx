@@ -461,6 +461,7 @@ export function AppShell({
                 const isDriveFamily = Boolean(
                   entry.app?.home
                   && currentAppId
+                  && !rail.activeIds.has(currentAppId)
                   && offered.some((candidate) => candidate.app?.id === currentAppId && candidate.app?.service === "office"),
                 );
                 return (
@@ -525,6 +526,7 @@ export function AppShell({
                 const isDriveFamily = Boolean(
                   entry.app?.home
                   && currentAppId
+                  && !rail.activeIds.has(currentAppId)
                   && offered.some((candidate) => candidate.app?.id === currentAppId && candidate.app?.service === "office"),
                 );
                 return (

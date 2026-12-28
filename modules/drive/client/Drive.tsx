@@ -1120,7 +1120,6 @@ export function Drive({ app, route, files }: AppPageProps) {
   }
 
   // What Drive's side navigation offers; the installed interface pack decides order and grouping (navigation.ts).
-  const officeApps = apps().filter((entry) => !entry.home && entry.service === "office" && entry.state !== "planned" && !turnedOff(entry, session?.servicesOff));
   const sideEntries: (NavigationEntry & { node: ReactNode })[] = [
     ...views.filter(view => view.page !== "activity" || Activity).map(({ id, page: target, icon: Icon }) => {
       const current = !searching && (page === target && !inside || target === "files" && inside && !project);
@@ -1141,13 +1140,6 @@ export function Drive({ app, route, files }: AppPageProps) {
             {...dropTarget(`nav:${entry.id}`, entry.id)} data-drop={dropOn === `nav:${entry.id}` || undefined}>
             <i/><FolderKanban size={20} filled={project?.id === entry.id}/><span><UserText>{entry.name}</UserText></span></a>)}
         </>,
-      };
-    }),
-    ...officeApps.map((entry) => {
-      const Icon = entry.icon;
-      return {
-        id: `app:${entry.id}`, type: "app" as const, group: "files", makesFiles: true,
-        node: <a href={appPath(entry)}><i/><Icon size={20}/><span>{appName(entry)}</span></a>,
       };
     }),
     ...extensions.flatMap((extension) => (extension.navigation ?? []).map((link, index) => ({

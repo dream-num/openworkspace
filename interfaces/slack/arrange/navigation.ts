@@ -37,7 +37,7 @@ const DRIVE_VIEWS = new Set([
   "view:home", "view:projects", "view:files", "view:shared", "view:recent", "view:starred", "view:trash", "view:storage",
 ]);
 const DRIVE_NEW_ACTIONS = new Set(["action:folder", "action:upload", "action:upload-folder", "action:project"]);
-const LAUNCHER_GROUP_ORDER = ["communication", "workspace", "more"];
+const LAUNCHER_GROUP_ORDER = ["communication", "files", "workspace", "more"];
 
 /** Picks primary workspace hubs pinned on the scrollable 70px left rail (optional Workbench, Chat Home, Files, Mail, Calendar+Tasks, Meet, Flows, Forms, Sites, Contacts). */
 function pickRailIds(entries: readonly NavigationEntry[]): string[] {
@@ -57,8 +57,8 @@ function pickRailIds(entries: readonly NavigationEntry[]): string[] {
  * - `"rail"`: scrollable 70px left rail led by Workbench when installed, then Chat Home (`app:chat`),
  *   Files/Drive (`app:drive`, covering all Office documents), Mail, Calendar (+ built-in Tasks), Meet, Flows, Forms,
  *   Sites, and Contacts. Administrators can pin Admin from More.
- * - `"launcher"` (Slack's `··· More` overflow menu): shows only remaining overflow non-document apps (e.g., Groups,
- *   Approvals, Projects) plus organization links in a compact right-anchored list.
+ * - `"launcher"` (Slack's `··· More` overflow menu): shows the remaining apps (e.g., Groups, Docs, Sheets, Approvals,
+ *   Projects) plus organization links in a compact right-anchored list.
  * - `"drawer"`: groups file-making apps, page actions, and the home app cleanly.
  * - `"files"` and `"create"`: keep Drive's logical groupings intact with Slack's visual skin.
  */
@@ -71,13 +71,7 @@ export function navigation(place: NavigationPlace, entries: readonly NavigationE
 
   if (place === "launcher") {
     const pinnedOnRail = new Set(pickRailIds(entries));
-    const appEntries = entries.filter(
-      (entry) =>
-        entry.type !== "link"
-        && !pinnedOnRail.has(entry.id)
-        && entry.group !== "files"
-        && !(entry.makesFiles && !entry.group),
-    );
+    const appEntries = entries.filter((entry) => entry.type !== "link" && !pinnedOnRail.has(entry.id));
     const linkIds = ids((entry) => entry.type === "link");
     if (!appEntries.some((entry) => Boolean(entry.group))) {
       return separated([appEntries.map((entry) => entry.id), linkIds]);
@@ -104,7 +98,6 @@ export function navigation(place: NavigationPlace, entries: readonly NavigationE
   if (place === "files") {
     return separated([
       pick(entries, ["view:home", "view:projects", "view:files"]),
-      ids((entry) => entry.type === "app"),
       pick(entries, ["view:shared", "view:recent", "view:starred"]),
       pick(entries, ["view:trash", "view:storage"]),
       ids((entry) => entry.type !== "link" && entry.type !== "app" && !DRIVE_VIEWS.has(entry.id)),

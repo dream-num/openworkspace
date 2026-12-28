@@ -468,12 +468,7 @@ function LauncherApps({ current }: { current: string }) {
   // For packs with a pinnable persistent navigation rail (e.g. Slack), show all currently unpinned overflow apps
   // with one-click Pin toggles, plus a compact Pinned-to-sidebar section for one-click Unpin / Reset.
   if (pinnableRail) {
-    const unpinnedApps = entries.filter(
-      (entry) =>
-        Boolean(entry.app)
-        && (entry.app!.home || (entry.group !== "files" && !(entry.makesFiles && !entry.group)))
-        && !rail.activeIds.has(entry.app!.id),
-    );
+    const unpinnedApps = entries.filter((entry) => entry.app && !rail.activeIds.has(entry.app.id));
     const linkEntries = entries.filter((entry) => entry.type === "link");
     const groupOrder = ["communication", "files", "workspace", "more"];
     const unpinnedGroups: { key: string; items: LauncherEntry[] }[] = [];

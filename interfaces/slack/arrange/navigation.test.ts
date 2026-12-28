@@ -62,10 +62,10 @@ test("Slack More offers Admin when permitted, overflow tools and org links", () 
   ];
   const groups = navigationGroups(placeNavigation(navigation("launcher", entries), entries).entries)
     .map((group) => group.map((entry) => entry.id));
-  assert.deepEqual(groups, [["app:groups", "app:tasks"], ["app:approvals", "app:projects"], ["app:admin"], ["link:0"]]);
+  assert.deepEqual(groups, [["app:groups", "app:tasks"], ["app:doc", "app:sheet"], ["app:approvals", "app:projects"], ["app:admin"], ["link:0"]]);
 });
 
-test("Slack Files sidebar places Office product homes right below primary file views", () => {
+test("Slack Files sidebar holds places of Drive alone", () => {
   const entries: NavigationEntry[] = [
     { id: "view:home", type: "view" },
     { id: "view:projects", type: "view" },
@@ -75,15 +75,11 @@ test("Slack Files sidebar places Office product homes right below primary file v
     { id: "view:starred", type: "view" },
     { id: "view:trash", type: "view" },
     { id: "view:storage", type: "view" },
-    { id: "app:doc", type: "app", makesFiles: true, group: "files" },
-    { id: "app:sheet", type: "app", makesFiles: true, group: "files" },
-    { id: "app:slide", type: "app", makesFiles: true, group: "files" },
   ];
   const groups = navigationGroups(placeNavigation(navigation("files", entries), entries).entries)
     .map((group) => group.map((entry) => entry.id));
   assert.deepEqual(groups, [
     ["view:home", "view:projects", "view:files"],
-    ["app:doc", "app:sheet", "app:slide"],
     ["view:shared", "view:recent", "view:starred"],
     ["view:trash", "view:storage"],
   ]);
