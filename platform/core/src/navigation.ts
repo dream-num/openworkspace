@@ -13,6 +13,17 @@ export function conversationRoute(id: string, thread?: string, message?: string)
 }
 export const documentRoute = (id: string) => `/file/${encodeURIComponent(id)}`;
 
+/** A file as it was submitted for a decision. Without a recorded version there is only the file as it is now. */
+export const documentVersionRoute = (id: string, version?: number) =>
+  documentRoute(id) + (version ? `?viewSnapshot=1&docVersion=${version}` : "");
+
+/** The version such an address asks for. */
+export function versionInRoute(route: string) {
+  const query = new URLSearchParams(route.split("?")[1]);
+  const version = query.get("viewSnapshot") === "1" ? query.get("docVersion") ?? "" : "";
+  return /^[1-9]\d{0,8}$/.test(version) ? Number(version) : undefined;
+}
+
 /** The catalog uses the original opaque id. An old link may contain a literal percent sign. */
 export function fileIdInRoute(segment: string) {
   try { return decodeURIComponent(segment); }

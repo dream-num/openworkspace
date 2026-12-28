@@ -6,6 +6,7 @@ import { displayTimeZone, useFormatLocale } from "@open-workspace/client-core/lo
 import { displayDate } from "@open-workspace/client-core/model";
 import { UserText } from "@open-workspace/client-core/text";
 import { CalendarDays, ClipboardList, ExternalLink, FileText, KeyRound, Mail } from "@open-workspace/client-core/ui/icons";
+import { documentVersionRoute } from "@open-workspace/core/navigation";
 import type { RequestEventTime, WorkspaceRequest } from "@open-workspace/core/request";
 import { ReplyBody } from "./RequestReply";
 
@@ -140,7 +141,8 @@ export function RequestPreview({ request, mail, reviewingMail }: {
       {resource && (fileReview || (access && resource.name)) ? <><p className="rq-caption">{t(label)}</p><h2><UserText>{resource.name ?? resource.id}</UserText></h2></>
         : action ? <><p className="rq-caption">{t(label)}</p><h2><UserText>{shown?.calendar?.title || t("identity.request.calendar.untitled")}</UserText></h2></>
         : <h2>{t(label)}</h2>}
-    </div>{(access || fileReview) && resource && request.mayDecide && <a className="rq-file-link" href={`/d/${encodeURIComponent(resource.id)}`}>
+    </div>{(access || fileReview) && resource && request.mayDecide && <a className="rq-file-link"
+      href={fileReview ? "#" + documentVersionRoute(resource.id, Number(shown?.targetVersion) || undefined) : `/d/${encodeURIComponent(resource.id)}`}>
       {t("identity.request.openFile")}<ExternalLink size={16}/></a>}</div>}
     {Materials && (shown?.attachments?.length || shown?.relatedRequestIds?.length) ? <Suspense fallback={null}>
       <Materials files={shown.attachments?.map(file => ({ fileId: file.id, versionNumber: file.version ? Number(file.version) : undefined })) ?? []} requestIds={shown.relatedRequestIds ?? []}/>

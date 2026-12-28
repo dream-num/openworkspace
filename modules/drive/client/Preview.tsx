@@ -1,6 +1,7 @@
 import { ArrowLeft, ChevronDown, Download, EllipsisVertical, Lock, Pencil, Star, Trash2, StarFilled } from "@open-workspace/client-core/ui/icons";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { DEFAULT_WORKSPACE } from "@open-workspace/core/context";
+import { versionInRoute } from "@open-workspace/core/navigation";
 import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { useSession } from "@open-workspace/client-core/account";
 import { useT } from "@open-workspace/client-core/i18n";
@@ -62,7 +63,9 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   const page = citation?.passage?.anchor.kind === "page" ? citation.passage.anchor.page : undefined;
   const [renaming, setRenaming] = useState(false);
   const [undecoded, setUndecoded] = useState<string>();
-  const revision = `${file.id}:${file.savedAt}`;
+  // An address can ask for the version that was submitted for approval. It is read as it was, and never edited.
+  const version = versionInRoute(hash);
+  const revision = `${file.id}:${version ? `v${version}` : file.savedAt}`;
   const broken = undecoded === revision;
   const failed = () => setUndecoded(revision);
   const viewer = viewerFor(file);
@@ -77,7 +80,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   // A browser that cannot display TIFF or HEIC can still ask the image editor to convert it.
   const invalidPdf = viewer === "pdf" && broken && !url;
   const canDuplicate = can(file, "canDuplicate") && !restricted && !invalidPdf;
-  const canRename = can(file, "canEdit");
+  const canRename = !version && can(file, "canEdit");
   const canTrash = can(file, "canTrash");
   const notAllowed = t("drive.askForAccess");
   const editUnavailable = invalidPdf ? t("drive.noPreviewAvailable") : !canDuplicate ? notAllowed : undefined;
@@ -94,7 +97,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
     setError("");
     setWaiting(false);
     if (restricted) return;
-    void readUpload(file.id).then(async (stored) => {
+    void readUpload(file.id, version).then(async (stored) => {
       if (!live) return;
       if (stored === undefined) { setWaiting(true); return; }
       const media = viewer === "pdf" ? await pdfForPreview(stored) : stored;
@@ -108,7 +111,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
         objectUrl = URL.createObjectURL(media);
         setUrl(objectUrl);
       }
-    }).catch((error: unknown) => { if (live) setError(errorText(error)); });
+    }).catch((error: unknown) => { if (live) setError(version ? t("drive.review.versionMissing") : errorText(error)); });
     return () => { live = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [file.id, revision, viewer, restricted]);
 
@@ -118,7 +121,8 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
   }, [canDuplicate, canRename]);
 
   useEffect(() => {
-    if (viewer !== "pdf" || file.trashedAt || restricted || broken) return;
+    // What is offered to the assistant is the file as it is now.
+    if (viewer !== "pdf" || version || file.trashedAt || restricted || broken) return;
     const resource = { workspace, type: FILE_RESOURCE, id: file.id };
     return provideSurface(() => ({
       moduleId: "drive",
@@ -128,7 +132,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
       contentRefs: [{ resource, ...capability("drive.pdf.read", { id: file.id }, "the open PDF") }],
       viewState: { pdf: { id: file.id, name: file.name, kind: file.kind, mediaType: file.mediaType } },
     }), "editor");
-  }, [viewer, file.id, file.name, file.kind, file.mediaType, file.trashedAt, workspace, restricted, broken]);
+  }, [viewer, file.id, file.name, file.kind, file.mediaType, file.trashedAt, workspace, restricted, broken, version]);
 
   useEffect(() => noteOpened(file.id), [file.id]);
 
@@ -147,9 +151,10 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
         <Lock size={16} aria-hidden/>
         <span>{t("drive.preview.originalBadge", { format })}</span>
       </span>}
+      {version && <span className="dv-original-badge">{t("drive.approvals.versionTag", { version: String(version) })}</span>}
       <span className="dv-space"/>
       {viewer === "pdf" && !restricted && !broken && <><AppPanels current="drive"/>{fileFrameOwnsWorkspacePlaces && <PanelButtons/>}</>}
-      {editors.length > 0 && (
+      {editors.length > 0 && !version && (
         <fieldset className={`dv-edit-group ${editors.length > 1 ? "dv-edit-group-split" : ""}`}
           disabled={!canDuplicate || !blob} title={editUnavailable}>
           <button
@@ -198,7 +203,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
         <strong>{t("drive.preview.restricted")}</strong>
         <span>{notAllowed}</span>
       </div>
-    </div> : <div className={`dv-stage ${officePreview ? "dv-office" : `dv-${broken ? "none" : viewer}`}`}>
+    </div> : <div className={`dv-stage ${officePreview ? "dv-office" : `dv-${broken ? "none" : viewer}`}`} data-version={version}>
       {!error && (waiting || (!officePreview && viewer !== "none" && !blob)) &&
         <LoadingBar placement="overlay" label={t("drive.waitingForFileContent")}/>}
       {(viewer === "image" || viewer === "video") && url && !broken && <PreviewMedia kind={viewer} src={url} name={file.name} onError={failed}/>}
@@ -230,7 +235,7 @@ export default function Preview({ file, files, back, returnTo }: FileViewProps) 
         <strong>{t("drive.noPreviewAvailable")}</strong>
         <span>{formatBytes(file.size ?? 0)}</span>
         <div>
-          {editors[0] && !invalidPdf && <button type="button" className="primary" disabled={!blob || !canDuplicate} title={editUnavailable} onClick={() => setCopyKind(editors[0])}>
+          {editors[0] && !version && !invalidPdf && <button type="button" className="primary" disabled={!blob || !canDuplicate} title={editUnavailable} onClick={() => setCopyKind(editors[0])}>
             {t("drive.preview.editWithApp", { app: productName(editors[0]) })}</button>}
           <button type="button" className="secondary" disabled={!save} title={canDownload ? undefined : notAllowed} onClick={save}>
             <Download size={16}/> {t("drive.download")}</button>

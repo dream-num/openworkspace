@@ -291,7 +291,7 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     await captureApproval(reviewer, "drive-link-phone", review);
     await expect(reviewer.getByRole("heading", { name })).toBeVisible();
     await expect(reviewer.getByText("Review due")).toBeVisible();
-    await expect(reviewer.locator(".rq-file-link")).toHaveAttribute("href", `/d/${id}`);
+    await expect(reviewer.locator(".rq-file-link")).toHaveAttribute("href", `#/file/${id}?viewSnapshot=1&docVersion=2`);
     await reviewer.getByRole("button", { name: "Approve version" }).click();
     await reviewer.getByRole("button", { name: "Confirm approval" }).click();
     await expect(reviewer.getByRole("button", { name: "Decline" })).toHaveCount(0);

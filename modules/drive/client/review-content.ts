@@ -2,9 +2,10 @@ import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/c
 import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
 import { readContent, readUpload } from "@open-workspace/client-core/storage";
 import type { FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
+import { documentVersionRoute } from "@open-workspace/core/navigation";
 
 export function reviewPath(file: WorkspaceFile, version: number) {
-  return "#/file/" + encodeURIComponent(file.id) + "?viewSnapshot=1&docVersion=" + version;
+  return "#" + documentVersionRoute(file.id, version);
 }
 
 /** A preview and its archive entry must refer to the same revision, even if the live file changes. */
