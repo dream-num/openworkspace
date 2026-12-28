@@ -255,9 +255,9 @@ impl Bell {
         let new = item.read_at.is_none();
         let (read, gone) = (item.id.clone(), item.id.clone());
         let (name, icon, label) = if new {
-            ("read", "check", "notices.markRead")
+            ("read", "drafts", "notices.markRead")
         } else {
-            ("unread", "mark_chat_unread", "notices.markUnread")
+            ("unread", "mail", "notices.markUnread")
         };
         let mark = icon_button(name, icon, cx.text(label))
             .named(format!("{name} {}", item.id))
@@ -268,7 +268,7 @@ impl Bell {
                     .update(cx, |told, cx| told.mark(ids, new, window, cx));
             }));
         let dismiss = waits(&item.state).then(|| {
-            icon_button("dismiss", "close", cx.text("notices.attention.dismiss"))
+            icon_button("dismiss", "archive", cx.text("notices.attention.dismiss"))
                 .named(format!("dismiss {}", item.id))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     cx.stop_propagation();
