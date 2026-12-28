@@ -256,7 +256,13 @@ impl Home {
         self.store.forget(&workspace.api.address().to_string());
         window.close_all_dialogs(cx);
         // The shell's views may still be on their way out: the workspace ends after them.
-        window.defer(cx, |_, cx| Workspace::end(cx));
+        let language = self.services.language;
+        window.defer(cx, move |_, cx| {
+            Workspace::end(cx);
+            // What is asked before a workspace is open is asked in the language of the computer, and the window's own
+            // buttons and the menus follow it.
+            speak(language, cx);
+        });
         true
     }
 
