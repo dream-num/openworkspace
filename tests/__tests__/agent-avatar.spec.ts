@@ -7,7 +7,7 @@ import { join, resolve } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import type { ChatMessage, ConversationView } from "../modules/chat/contracts/index.ts";
+import type { ChatMessage, ConversationView } from "../../modules/chat/contracts/index.ts";
 
 /*
  * AGV1 (#1256): Composite agent avatars across Chat (personal agent + organization agent) and live Admin Brand mark switch,

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "./support/accounts";
-import { attachChatScreen, chatViewports, openChatPlatforms } from "./support/chat-platforms";
+import { call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "../support/accounts";
+import { attachChatScreen, chatViewports, openChatPlatforms } from "../support/chat-platforms";
 
 /*
  * BAT-04 on the page (BRG-001, BRG-003, BRG-004): an administrator adds a webhook in Admin › Connections › Chat

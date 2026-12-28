@@ -1,8 +1,8 @@
 import type { WorkspaceRequest } from "@open-workspace/core/request";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { api, call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
-import { attachChatScreen, chatViewports } from "./support/chat-platforms";
+import { api, call, closeAccounts, make, prepareAccounts, remove, visit } from "../support/accounts";
+import { attachChatScreen, chatViewports } from "../support/chat-platforms";
 
 /*
  * Asking for access and deciding (AP3; AGP-030, AGP-033, AGP-AT-05), as people do it in the page: someone who cannot

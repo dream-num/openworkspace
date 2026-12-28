@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { knowledgePdf } from "../apps/api/src/knowledge-pdf.testing";
-import { officeKinds } from "../modules/office/client/kinds";
-import { documentRoute, withReturn } from "../platform/core/src/navigation";
-import { instant } from "../platform/intl/src/time";
-import { expectReadableHover } from "./support/contrast";
-import { clickOnceWhilePending } from "./support/pending-action";
-import { expectSingleFocusRing, madeSheet, openProduct, saved, SERVER, startEmpty, tool } from "./support/workspace";
+import { knowledgePdf } from "../../apps/api/src/knowledge-pdf.testing";
+import { officeKinds } from "../../modules/office/client/kinds";
+import { documentRoute, withReturn } from "../../platform/core/src/navigation";
+import { instant } from "../../platform/intl/src/time";
+import { expectReadableHover } from "../support/contrast";
+import { clickOnceWhilePending } from "../support/pending-action";
+import { expectSingleFocusRing, madeSheet, openProduct, saved, SERVER, startEmpty, tool } from "../support/workspace";
 
 test.beforeEach(startEmpty);
 

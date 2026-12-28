@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import type { ChatMessage, ConversationView } from "../modules/chat/contracts/index.ts";
+import type { ChatMessage, ConversationView } from "../../modules/chat/contracts/index.ts";
 
 /*
  * Public answers of a space's agent as members see them (CA2; requirements-agent-host, HAT-75 and HAT-78), on a

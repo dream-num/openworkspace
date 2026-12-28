@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import type { ChatMessage, ConversationView } from "../modules/chat/contracts/index.ts";
+import type { ChatMessage, ConversationView } from "../../modules/chat/contracts/index.ts";
 
 /*
  * A space agent's digest as its members see it (CA5; requirements-agent-host, HAT-89), on a computer and at a phone's

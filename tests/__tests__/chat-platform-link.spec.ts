@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
-import { attachChatScreen, chatViewports } from "./support/chat-platforms";
+import { api, call, closeAccounts, prepareAccounts, visit } from "../support/accounts";
+import { attachChatScreen, chatViewports } from "../support/chat-platforms";
 
 for (const viewport of chatViewports) {
   test(`AGP-060 signs in, reviews the speaker and workspace account, and links once at ${viewport.width}x${viewport.height}`, async ({
