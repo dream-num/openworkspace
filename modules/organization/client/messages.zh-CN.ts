@@ -1446,6 +1446,9 @@ export default {
     "这 {count} 位员工将作为组织成员加入。启用对应应用后，还会添加私人会议、项目、团队讨论和一份工作流草稿。",
   "organization.demo.teamRequirement":
     "要体验模拟团队，请使用只有你一名成员、启用内置聊天、云端硬盘和办公套件且未同步外部通讯录的组织。",
+  "organization.demo.explore": "浏览案例",
+  "organization.demo.overview": "项目概览",
+  "organization.demo.allProjects": "全部项目",
   "organization.demo.teamSpace": "团队讨论",
   "organization.demo.teamGroup": "小组群聊",
   "organization.demo.teamDirect": "与{name}私聊",

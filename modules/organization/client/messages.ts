@@ -1236,6 +1236,9 @@ export default {
     "These {count} employees join as members. Enabled apps also add private meetings, projects, team discussions and a draft workflow.",
   "organization.demo.teamRequirement":
     "To try a team, use an organization with only you, built-in Chat, Drive and Office, and no directory sync.",
+  "organization.demo.explore": "Explore sample",
+  "organization.demo.overview": "Project overview",
+  "organization.demo.allProjects": "All projects",
   "organization.demo.teamSpace": "Team discussion",
   "organization.demo.teamGroup": "Group chat",
   "organization.demo.teamDirect": "Message {name}",
