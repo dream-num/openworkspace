@@ -96,7 +96,9 @@ use ows_ui::{
     apart::{Kind, Pressed, open_apart},
     clear,
     edge::Limits,
-    inside, open, page,
+    inside,
+    mention::Notice,
+    open, page,
     parts::{column, empty, failed, heading, icon_button, main_head, quiet, row, waiting},
     workspace::{Neighbor, Opened},
 };
@@ -191,6 +193,8 @@ pub struct Chat {
     rules: Option<Entity<Rules>>,
     /// Hears what becomes of the open conversation.
     _kept_up: Option<Subscription>,
+    /// Says who is about to be told that they were mentioned in it.
+    mentions: Option<Entity<Notice>>,
 }
 
 impl Chat {
@@ -247,6 +251,7 @@ impl Chat {
             gone: None,
             rules: None,
             _kept_up: None,
+            mentions: None,
         }
     }
     /// A section that was taken away has no list any more.
@@ -356,6 +361,10 @@ impl Chat {
                     }
                     this._kept_up = Some(cx.observe(&timeline, Self::keep_panel_up));
                     let space = timeline.read(cx).room.is_space();
+                    this.mentions = Some(cx.new(|cx| {
+                        let notice = Notice::new("chat", window, cx);
+                        notice.of("chat.conversation", &place.room).delivered()
+                    }));
                     this.rules = space.then(|| {
                         let rules = cx.new(|cx| Rules::new(place.room.clone(), cx));
                         cx.observe(&rules, |_, _, cx| cx.notify()).detach();
@@ -673,6 +682,9 @@ impl Page for Chat {
             return;
         }
         let before = std::mem::replace(&mut self.place, place.clone());
+        if !matches!(place, Place::Room(_)) {
+            self.mentions = None;
+        }
         let with_agent = matches!(place, Place::Agent(_));
         if let Some(own) = &self.own
             && with_agent != matches!(before, Place::Agent(_))
@@ -723,6 +735,18 @@ impl Page for Chat {
     }
     fn waiting(&self, cx: &App) -> usize {
         self.book.read(cx).waiting()
+    }
+    fn next_waiting(&self, cx: &App) -> Option<Route> {
+        let open = match &self.place {
+            Place::Room(place) => Some(place.room.as_str()),
+            _ => None,
+        };
+        let next = self.book.read(cx).next_waiting(open)?;
+        let place = RoomPlace {
+            room: next.to_owned(),
+            ..Default::default()
+        };
+        Some(place.route())
     }
     fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
         if let (Place::Agent(_), Some(own)) = (&self.place, &self.own) {
@@ -814,7 +838,7 @@ impl Render for Chat {
 mod tests {
     /// What begins like the id of a text and is none, apart from the capabilities the client calls: names the server
     /// gives, and names under which something is kept.
-    const NO_TEXTS: [&str; 12] = [
+    const NO_TEXTS: [&str; 13] = [
         "chat.agent.decision",
         "chat.agent.welcome",
         "chat.columns",
@@ -825,6 +849,7 @@ mod tests {
         "chat.message",
         "chat.messages",
         "chat.secretary.prepare",
+        "chat.sectionPlaces",
         "chat.voice",
         "chat.voiceMode",
     ];
@@ -925,6 +950,7 @@ mod tests {
         ),
         ("chat.searchType.", "all text image video link file"),
         ("chat.shared.", "viewer editor"),
+        ("chat.threadFilter.", "all awaitingReply mentions"),
         (
             "chat.spaceAgent.act.",
             "chat_agent_decision chat_agent_welcome chat_conversation_update chat_join_admit chat_member_remove chat_message_pin chat_message_unpin",

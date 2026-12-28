@@ -1,15 +1,52 @@
 //! The sections conversations stand in: the two the chat has itself, for direct messages and for spaces, and those a
-//! person made. The person's own are the workspace's, and so is their order. Which conversation was put into the other
-//! two against its kind is kept on this computer.
+//! person made. The person's own are the workspace's, and so is their order. Where the other two stand among them, and
+//! which conversation was put into those against its kind, is kept on this computer.
 
 use crate::book::Book;
 use gpui::{Context, Window};
 use ows_api::chat;
 use ows_ui::{Answer, Calls, Workspace, parts::toast_problem};
+use serde::{Deserialize, Serialize};
 
 /// Where the choice of section is kept on this computer.
 pub const GROUPS: &str = "chat.groups";
 const BUILT: [&str; 2] = ["direct", "spaces"];
+
+/// Where the chat's own two stand in the list of all sections.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Places {
+    direct: usize,
+    spaces: usize,
+}
+impl Default for Places {
+    fn default() -> Self {
+        Self {
+            direct: 0,
+            spaces: 1,
+        }
+    }
+}
+impl Places {
+    pub const KEPT: &str = "chat.sectionPlaces";
+
+    /// All sections in their order, by the order of the person's own.
+    fn among<'a>(&self, own: impl Iterator<Item = &'a str>) -> Vec<String> {
+        let mut order: Vec<_> = own.map(str::to_owned).collect();
+        let mut built = [("direct", self.direct), ("spaces", self.spaces)];
+        built.sort_by_key(|(_, at)| *at);
+        for (id, at) in built {
+            order.insert(at.min(order.len()), id.to_owned());
+        }
+        order
+    }
+    fn of(order: &[String]) -> Self {
+        let at = |id: &str| order.iter().position(|one| one == id).unwrap_or(0);
+        Self {
+            direct: at("direct"),
+            spaces: at("spaces"),
+        }
+    }
+}
 
 /// The order once a section was put where another one stands: before it, or behind it on the way down.
 fn moved(mut order: Vec<String>, section: &str, to: &str) -> Vec<String> {
@@ -70,16 +107,21 @@ impl Book {
             cx.call_in::<chat::SectionAssign>(window, input, Self::arranged);
         }
     }
-    /// Moves one of the person's own sections up or down.
+    /// All sections in the order they are shown in.
+    pub fn order(&self) -> Vec<String> {
+        let own = self.sections.iter().map(|own| own.id.as_str());
+        self.places.among(own)
+    }
+    /// Moves a section up or down.
     pub fn shift(&mut self, section: &str, by: isize, window: &Window, cx: &mut Context<Self>) {
-        let Some(at) = self.sections.iter().position(|own| own.id == section) else {
+        let order = self.order();
+        let Some(at) = order.iter().position(|one| one == section) else {
             return;
         };
-        let to = at.saturating_add_signed(by).min(self.sections.len() - 1);
-        self.sections.swap(at, to);
-        self.reorder(window, cx);
+        let to = at.saturating_add_signed(by).min(order.len() - 1);
+        self.move_section(section, &order[to], window, cx);
     }
-    /// Puts one of the person's own sections where another one stands.
+    /// Puts a section where another one stands.
     pub fn move_section(
         &mut self,
         section: &str,
@@ -87,8 +129,13 @@ impl Book {
         window: &Window,
         cx: &mut Context<Self>,
     ) {
-        let order = self.sections.iter().map(|own| own.id.clone()).collect();
-        let order = moved(order, section, to);
+        let order = moved(self.order(), section, to);
+        let places = Places::of(&order);
+        if self.places != places {
+            self.places = places;
+            Workspace::of(cx).store.choose(Places::KEPT, &places);
+            cx.notify();
+        }
         let at = |id: &str| order.iter().position(|one| one == id);
         let before = self.sections.clone();
         self.sections.sort_by_key(|own| at(&own.id));
@@ -122,5 +169,32 @@ mod tests {
         assert_eq!(down, ["two", "one", "three"]);
         assert_eq!(moved(down, "three", "two"), ["three", "two", "one"]);
         assert_eq!(moved(order.clone(), "gone", "one"), order);
+    }
+
+    #[test]
+    fn the_two_of_the_chat_stand_between_the_persons_own() {
+        let own = ["one", "two"];
+        let first = Places::default().among(own.into_iter());
+        assert_eq!(first, ["direct", "spaces", "one", "two"]);
+        let order = moved(moved(first, "spaces", "two"), "direct", "one");
+        assert_eq!(order, ["one", "direct", "two", "spaces"]);
+        // What is kept leads to the same order, and to a sensible one once a section is gone.
+        let places = Places::of(&order);
+        assert_eq!(places.among(own.into_iter()), order);
+        assert_eq!(
+            places.among(["two"].into_iter()),
+            ["two", "direct", "spaces"]
+        );
+        assert_eq!(places.among([].into_iter()), ["direct", "spaces"]);
+        // Spaces before direct messages.
+        let turned = Places::of(&moved(
+            Places::default().among(own.into_iter()),
+            "spaces",
+            "direct",
+        ));
+        assert_eq!(
+            turned.among(own.into_iter()),
+            ["spaces", "direct", "one", "two"]
+        );
     }
 }

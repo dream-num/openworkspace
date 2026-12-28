@@ -29,7 +29,9 @@ fn calls(look: &str, language: Language, mark: &str) {
     tour.wait("plan-meeting");
     tour.shot("ways");
     tour.click("plan-meeting");
-    led(&mut tour, "#/calendar?create=meeting");
+    let title = sample.name.replace(' ', "%20");
+    let planned = format!("title={title}&conversation={}", sample.room);
+    led(&mut tour, &format!("#/calendar?create=meeting&{planned}"));
 
     // A meeting comes with the next message.
     tour.click("call-options");

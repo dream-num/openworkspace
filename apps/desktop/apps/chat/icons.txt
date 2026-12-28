@@ -1,5 +1,6 @@
 # The chat's own icons.
 add_reaction
+add_to_drive
 block
 chat
 check_box-fill

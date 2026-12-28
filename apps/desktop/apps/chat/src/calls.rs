@@ -5,7 +5,10 @@ use crate::{
     menus::{Item, item},
     wire::Room,
 };
-use gpui::{AnyElement, ClickEvent, Context, IntoElement, ParentElement, Styled, Window, px};
+use gpui::{
+    AnyElement, App, ClickEvent, Context, IntoElement, ParentElement, SharedString, Styled, Window,
+    px,
+};
 use gpui_component::Disableable;
 use ows_api::chat;
 use ows_ui::{
@@ -14,15 +17,24 @@ use ows_ui::{
 };
 
 /// Where a meeting for the people of a conversation is planned. One other person is invited at once. Of a larger
-/// circle everybody is chosen by hand.
-fn planning(room: &Room, me: &str) -> Option<Route> {
-    let calendar = Route::of(["calendar"]);
+/// circle the calendar knows the conversation and offers to add everybody in it.
+fn planning(room: &Room, me: &str, title: SharedString) -> Option<Route> {
+    let meeting = Route::of(["calendar"]).with("create", "meeting");
+    let meeting = meeting.with("title", title);
     if room.is_group() {
-        return Some(calendar.with("create", "meeting"));
+        return Some(meeting.with("conversation", room.id.clone()));
     }
     let other = room.other(me).filter(|_| room.kind() == "direct")?;
     let there = room.peer_departed != Some(true) && other.external != Some(true);
-    there.then(|| calendar.with("invite", other.id.clone()))
+    there.then(|| meeting.with("invite", other.id.clone()))
+}
+/// What a meeting is about before anybody says so: the conversation, or the other person in it.
+fn subject(room: &Room, cx: &App) -> SharedString {
+    let name = room.name(cx);
+    match room.kind() {
+        "direct" => cx.text_with("chat.call.discussion", &[("name", name.into())]),
+        _ => name,
+    }
 }
 
 impl Chat {
@@ -91,7 +103,7 @@ impl Chat {
             ways.push(item("start-call", "call", label, call));
         }
         let workspace = Workspace::of(cx);
-        let plan = planning(room, &workspace.me.user.id);
+        let plan = planning(room, &workspace.me.user.id, subject(room, cx));
         let plan = plan.filter(|_| workspace.has("calendar") && room.encrypted != Some(true));
         if room.allows("post") {
             ways.extend(plan.map(|route| {
@@ -169,11 +181,17 @@ mod tests {
                 .extend(more.as_object().unwrap().clone());
             serde_json::from_value(room).unwrap()
         };
-        let plan = |kind, more| planning(&room(kind, more), "ada").map(|route| route.to_string());
+        let plan = |kind, more| {
+            let route = planning(&room(kind, more), "ada", "Plan & do".into())?;
+            Some(route.to_string())
+        };
         let direct = plan("direct", json!({}));
-        assert_eq!(direct.as_deref(), Some("#/calendar?invite=grace"));
-        let space = plan("space", json!({}));
-        assert_eq!(space.as_deref(), Some("#/calendar?create=meeting"));
+        let titled = "#/calendar?create=meeting&title=Plan%20%26%20do";
+        assert_eq!(direct, Some(format!("{titled}&invite=grace")));
+        for kind in ["space", "group"] {
+            let there = plan(kind, json!({}));
+            assert_eq!(there, Some(format!("{titled}&conversation=c")));
+        }
         assert_eq!(plan("direct", json!({ "peerDeparted": true })), None);
         assert_eq!(plan("self", json!({})), None);
     }

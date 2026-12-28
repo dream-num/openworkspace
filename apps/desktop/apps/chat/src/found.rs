@@ -71,6 +71,8 @@ struct Sieve {
     resolution: Option<&'static str>,
     followed: bool,
     unread: bool,
+    /// Only what asks something of the person: `mentions` or `awaitingReply`. It goes with none of the others.
+    asks: Option<&'static str>,
 }
 
 pub struct Found {
@@ -142,7 +144,16 @@ impl Found {
             Of::Starred => &["chat.message.", "chat.conversation.", "chat.preference."],
             // A mention counts a while after it was written, when the workspace tells of it.
             Of::Mentions => &["chat.message.", "chat.notification.", "notifications."],
-            Of::Threads(_) => &["chat.message.", "chat.thread.", "chat.read."],
+            Of::Threads(_) => &[
+                "chat.message.",
+                "chat.thread.",
+                "chat.read.",
+                "chat.member.",
+                "chat.membership.",
+                "chat.preference.",
+                "chat.notification.",
+                "notifications.",
+            ],
         };
         if !kinds.is_empty() {
             let follows = cx.follow(kinds, Self::refresh);
@@ -197,6 +208,10 @@ impl Found {
     }
 
     pub fn read(&mut self, cx: &mut Context<Self>) {
+        if !self.words.read(cx).value().trim().is_empty() {
+            // The search knows nothing of these.
+            self.sieve.asks = None;
+        }
         self.lines = Loaded::Waiting;
         self.list.reset(0);
         self.refresh(cx);
@@ -273,6 +288,19 @@ impl Found {
                                 .collect(),
                         )
                     });
+                    this.took(turn, later, found, cx);
+                });
+            }
+            Of::Threads(room) if self.sieve.asks.is_some() => {
+                let input = chat::ThreadListInput {
+                    conversation: Some(room),
+                    filter: self.sieve.asks.map(str::to_owned),
+                    // They come in one piece.
+                    limit: Some(100),
+                    ..Default::default()
+                };
+                cx.call::<ListThreads>(input, move |this, found, cx| {
+                    let found = found.map(|posts| (None, posts_of(posts)));
                     this.took(turn, later, found, cx);
                 });
             }

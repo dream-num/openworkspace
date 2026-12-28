@@ -4,7 +4,7 @@
 use crate::{
     at_work,
     secretary::{self, Prepared},
-    sections::GROUPS,
+    sections::{GROUPS, Places},
     style,
     wire::{ListRooms, Room},
 };
@@ -50,6 +50,8 @@ pub struct Book {
     pub collects: bool,
     /// Conversations the person keeps under the other one of the two sections the chat has itself, on this computer.
     pub groups: HashMap<String, String>,
+    /// Where those two stand among the person's own.
+    pub places: Places,
     /// Conversations something happened in since they were read.
     changed: HashSet<String>,
     whole: bool,
@@ -99,6 +101,7 @@ impl Book {
             collects: false,
             guest_spaces: false,
             groups: Workspace::of(cx).store.choice(GROUPS).unwrap_or_default(),
+            places: (Workspace::of(cx).store.choice(Places::KEPT)).unwrap_or_default(),
             changed: HashSet::new(),
             whole: false,
             reading: None,
@@ -318,6 +321,17 @@ impl Book {
         rooms
             .filter(|room| !room.muted() && room.is_unread())
             .count()
+    }
+    /// The one of them that follows the open conversation in the order of the lists, and the first one after the last.
+    pub fn next_waiting(&self, open: Option<&str>) -> Option<&str> {
+        let mut rooms: Vec<_> = self.all().iter().collect();
+        rooms.sort_by_key(|room| std::cmp::Reverse((room.pinned_at.is_some(), room.last_at())));
+        let after = rooms.iter().position(|room| Some(&*room.id) == open);
+        rooms.rotate_left(after.map_or(0, |at| at + 1));
+        let mut waiting = rooms
+            .into_iter()
+            .filter(|room| Some(&*room.id) != open && !room.muted() && room.is_unread());
+        waiting.next().map(|room| &*room.id)
     }
     pub fn mentions(&self) -> usize {
         let mentions = self.all().iter().map(|room| room.mentions);

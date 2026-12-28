@@ -502,10 +502,10 @@ impl Chat {
                 this.home.update(cx, |home, cx| home.arrange(cx));
             },
         )];
-        let sections = &self.book.read(cx).sections;
-        let mut own = vec![];
-        if let Some(at) = sections.iter().position(|section| section.id == id) {
-            let (section, last) = (sections[at].clone(), at + 1 == sections.len());
+        let book = self.book.read(cx);
+        let (order, section) = (book.order(), book.sections.iter().find(|own| own.id == id));
+        let (section, mut own) = (section.cloned(), vec![]);
+        if let Some(section) = section.clone() {
             let named = section.clone();
             own.push(item(
                 "rename section",
@@ -515,21 +515,23 @@ impl Chat {
                     this.name_section(Some(named.clone()), None, window, cx);
                 },
             ));
-            let shift = |by: isize| {
-                let id = section.id.clone();
-                move |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
-                    this.book
-                        .update(cx, |book, cx| book.shift(&id, by, window, cx));
-                }
-            };
-            if at > 0 {
-                let label = cx.text("chat.sections.moveUp");
-                own.push(item("section up", "arrow_upward", label, shift(-1)));
+        }
+        let shift = |by: isize| {
+            let id = id.to_owned();
+            move |this: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
+                this.book
+                    .update(cx, |book, cx| book.shift(&id, by, window, cx));
             }
-            if !last {
-                let label = cx.text("chat.sections.moveDown");
-                own.push(item("section down", "arrow_downward", label, shift(1)));
-            }
+        };
+        if order.first().is_some_and(|first| first != id) {
+            let label = cx.text("chat.sections.moveUp");
+            own.push(item("section up", "arrow_upward", label, shift(-1)));
+        }
+        if order.last().is_some_and(|last| last != id) {
+            let label = cx.text("chat.sections.moveDown");
+            own.push(item("section down", "arrow_downward", label, shift(1)));
+        }
+        if let Some(section) = section {
             let label = cx.text("chat.sections.delete");
             own.push(item(
                 "delete section",

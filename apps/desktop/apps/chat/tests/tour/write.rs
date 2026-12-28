@@ -43,6 +43,31 @@ fn write(look: &str, language: Language, mark: &str) {
     assert_eq!(named["ref"]["id"], sample.grace, "{message}");
     assert_eq!((&named["start"], &named["length"]), (&json!(6), &json!(13)));
 
+    // Whoever was named is told a little later, and not at all when that is taken back: by the button, and by its keys.
+    let held = || {
+        let held = ask(&sample.me, "notifications.mention.pending", json!({}));
+        held["mentions"].as_array().map_or(0, Vec::len)
+    };
+    tour.wait("toast-action");
+    tour.shot("mentioned");
+    tour.click("toast-action");
+    tour.until("nobody to be told", |_| (held() == 0).then_some(()));
+    tour.wait_gone("toast-action");
+    tour.wait("toast");
+    tour.shot("mention-undone");
+    tour.click("field");
+    tour.write("And @gra");
+    tour.wait("offer Grace Hopper");
+    tour.keys("enter");
+    tour.wait_gone("offer Grace Hopper");
+    tour.keys("secondary-enter");
+    tour.wait("toast-action");
+    tour.keys("alt-shift-z");
+    tour.until("nobody to be told", |_| (held() == 0).then_some(()));
+    tour.wait_gone("toast-action");
+    let told = ask(&sample.other, "chat.mention.list", json!({ "limit": 5 }));
+    assert!(!told.to_string().contains(&sample.room), "{told}");
+
     // The bar with the formats, which the shortcut opened, and a link by its dialog.
     tour.wait("formats");
     tour.click("bullets");
@@ -74,10 +99,43 @@ fn write(look: &str, language: Language, mark: &str) {
     tour.click("add-file");
     tour.wait("attached plan.svg");
     tour.drop_files(files[..2].to_vec(), "composer", |_| {});
-    tour.wait("attached notes.txt");
-    tour.click("take-out plan.svg");
-    tour.write("With files");
+    tour.wait("to-drive notes.txt");
+    tour.hover("attached notes.txt");
+    tour.pass(std::time::Duration::from_millis(400));
     tour.shot("attached");
+    // Only the person has them, and their Drive has none, until they say so or send the message.
+    let of_room = json!({ "conversation": sample.room });
+    let folder = ask(&sample.me, "chat.upload.prepare", of_room)["folder"].clone();
+    let in_drive = || {
+        let files = ask(&sample.me, "drive.file.list", json!({ "folder": folder }));
+        let files = files.as_array().unwrap().iter();
+        let names = files.map(|file| file["name"].as_str().unwrap().to_owned());
+        names.collect::<Vec<_>>()
+    };
+    assert_eq!(in_drive(), [""; 0]);
+    tour.click("look plan.svg");
+    tour.wait("picture-viewer");
+    tour.pass(std::time::Duration::from_millis(600));
+    assert!(!tour.sees("picture-in-drive"));
+    tour.shot("viewer-before");
+    tour.keys("escape");
+    tour.wait_gone("picture-viewer");
+    tour.pass(std::time::Duration::from_millis(400));
+    tour.click("take-out plan.svg");
+    tour.click("to-drive notes.txt");
+    tour.wait_gone("to-drive notes.txt");
+    assert_eq!(in_drive(), ["notes.txt"]);
+    // They wait with what is half written.
+    tour.click("field");
+    tour.write("With files");
+    tour.pass(std::time::Duration::from_millis(900));
+    leave(&mut tour);
+    tour.wait_gone("composer");
+    tour.click(&room);
+    tour.wait("to-drive plan.svg");
+    tour.wait("attached notes.txt");
+    tour.shot("restored");
+    tour.click("field");
     tour.keys("enter");
     // Grace cannot open them yet: the message goes once that is settled.
     tour.wait("access");
@@ -89,6 +147,11 @@ fn write(look: &str, language: Language, mark: &str) {
         (last["text"] == "With files").then_some(last)
     });
     assert_eq!(sent["files"].as_array().map(Vec::len), Some(2), "{sent}");
+    assert_eq!(in_drive().len(), 2);
+    // The page makes the small picture as it uploads, and so does the client.
+    let shown = sent["files"].as_array().unwrap().iter();
+    let mut shown = shown.map(|file| (file["name"] == "plan.svg", file["preview"].is_string()));
+    assert!(shown.all(|(picture, shown)| picture == shown), "{sent}");
     let input = json!({ "conversation": sample.room, "message": sent["id"] });
     let seen = ask(&sample.other, "chat.message.get", input);
     assert_eq!(seen["files"][0]["state"], "ok", "{seen}");

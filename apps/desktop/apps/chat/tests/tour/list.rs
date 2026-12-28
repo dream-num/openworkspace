@@ -1,6 +1,6 @@
 //! The list of conversations: beginning them, finding them, and keeping them in order.
 
-use crate::{Sample, ask, open, tours};
+use crate::{Sample, ask, leave, open, tours};
 use ows_ui::{Language, tour::Tour};
 use serde_json::{Value, json};
 
@@ -12,9 +12,18 @@ fn named(sample: &Sample, name: &str) -> Option<Value> {
     let mut rooms = rooms.as_array()?.iter();
     rooms.find(|room| room["name"] == name).cloned()
 }
-/// Takes an entry of the menu of a conversation.
+/// Takes an entry of the menu of a conversation. A menu that came before the client heard of the last change is opened
+/// again.
 fn choose(tour: &mut Tour, room: &str, entry: &str) {
-    tour.right_click(room);
+    for _ in 0..4 {
+        tour.right_click(room);
+        tour.pass(std::time::Duration::from_millis(500));
+        if tour.sees(entry) {
+            break;
+        }
+        tour.keys("escape");
+        tour.pass(std::time::Duration::from_millis(500));
+    }
     tour.wait(entry);
     tour.click(entry);
     tour.wait_gone(entry);
@@ -29,6 +38,24 @@ fn list(look: &str, language: Language, mark: &str) {
     let mut tour = open("chat-list", look, language).unwrap();
     let room = format!("room {}", sample.name);
     tour.wait(&room);
+
+    // Two clicks on the chat in the rail go to the first conversation with something unread, and to the next from there.
+    // Pinned ones of the person's own stand before this one.
+    let waiting = ask(
+        &sample.me,
+        "chat.conversation.list",
+        json!({ "unread": true }),
+    );
+    for _ in waiting.as_array().unwrap() {
+        tour.double_click("app chat");
+        tour.wait("room-title");
+        tour.pass(std::time::Duration::from_millis(700));
+        if now("unread") == 0 {
+            break;
+        }
+    }
+    assert_eq!(now("unread"), 0);
+    leave(&mut tour);
 
     // A space of one's own, from the menu that begins something.
     tour.click("new-chat");
@@ -92,6 +119,8 @@ fn list(look: &str, language: Language, mark: &str) {
     tour.until("the pause on the server", |_| {
         (!now("conversationPausedUntil").is_null()).then_some(())
     });
+    sample.say(&sample.other, "Or at one?");
+    tour.until("something unread", |_| (now("unread") != 0).then_some(()));
     choose(&mut tour, &room, "read");
     tour.until("nothing to be unread", |_| {
         (now("unread") == 0).then_some(())
@@ -136,6 +165,20 @@ fn list(look: &str, language: Language, mark: &str) {
     tour.shot("section-menu");
     tour.keys("escape");
     tour.pass(std::time::Duration::from_millis(400));
+
+    // The group stands between the two of the chat itself, by dragging one of those or by its menu.
+    let stand = |tour: &mut Tour| {
+        let mut all = ["go direct", "go spaces", &head].map(|name| (tour.wait(name).top(), name));
+        all.sort_by(|one, other| one.0.partial_cmp(&other.0).unwrap());
+        all.map(|(_, name)| name.to_owned())
+    };
+    assert_eq!(stand(&mut tour), ["go direct", "go spaces", &head]);
+    tour.drag("go spaces", &head, |tour| tour.shot("section-dragged"));
+    tour.pass(std::time::Duration::from_millis(400));
+    assert_eq!(stand(&mut tour), ["go direct", &head, "go spaces"]);
+    tour.shot("section-between");
+    choose(&mut tour, "go spaces", "section up");
+    assert_eq!(stand(&mut tour), ["go direct", "go spaces", &head]);
 
     // Dropped on a group a conversation moves there, and beside them it makes one of its own.
     tour.take_up(&second);

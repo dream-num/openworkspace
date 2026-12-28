@@ -453,6 +453,10 @@ pub trait Page: gpui::Render + 'static {
     fn waiting(&self, _cx: &App) -> usize {
         0
     }
+    /// Where the next of what waits for the person is: two clicks on the app in the rail go there.
+    fn next_waiting(&self, _cx: &App) -> Option<Route> {
+        None
+    }
     /// What it shows now, for the title of a window that shows nothing else.
     fn title(&self, _cx: &App) -> Option<SharedString> {
         None
@@ -486,12 +490,17 @@ pub trait Page: gpui::Render + 'static {
     fn keeps(&self, _route: &Route) -> bool {
         false
     }
+    /// Whether it has the whole of its window now, with nothing of the client around it: a slideshow on the full screen.
+    fn fills(&self, _window: &Window, _cx: &App) -> bool {
+        false
+    }
 }
 
 pub trait Opened {
     fn view(&self) -> AnyView;
     fn go(&self, route: &Route, window: &mut Window, cx: &mut App);
     fn waiting(&self, cx: &App) -> usize;
+    fn next_waiting(&self, cx: &App) -> Option<Route>;
     fn title(&self, cx: &App) -> Option<SharedString>;
     fn shown(&self, shown: bool, window: &mut Window, cx: &mut App);
     fn bar(&self, window: &mut Window, cx: &mut App) -> Option<AnyElement>;
@@ -499,6 +508,7 @@ pub trait Opened {
     fn leave(&self, window: &mut Window, cx: &mut App) -> Option<Task<bool>>;
     fn beside(&self, other: Option<Neighbor>, cx: &mut App) -> Option<(Pixels, Limits)>;
     fn keeps(&self, route: &Route, cx: &App) -> bool;
+    fn fills(&self, window: &Window, cx: &App) -> bool;
 }
 impl<P: Page> Opened for Entity<P> {
     fn view(&self) -> AnyView {
@@ -509,6 +519,9 @@ impl<P: Page> Opened for Entity<P> {
     }
     fn waiting(&self, cx: &App) -> usize {
         self.read(cx).waiting(cx)
+    }
+    fn next_waiting(&self, cx: &App) -> Option<Route> {
+        self.read(cx).next_waiting(cx)
     }
     fn title(&self, cx: &App) -> Option<SharedString> {
         self.read(cx).title(cx)
@@ -530,6 +543,9 @@ impl<P: Page> Opened for Entity<P> {
     }
     fn keeps(&self, route: &Route, cx: &App) -> bool {
         self.read(cx).keeps(route)
+    }
+    fn fills(&self, window: &Window, cx: &App) -> bool {
+        self.read(cx).fills(window, cx)
     }
 }
 

@@ -31,7 +31,7 @@ use gpui_component::{
 };
 use ows_api::chat;
 use ows_ui::{
-    Calls, Named, Paints, Words, Workspace,
+    Calls, Named, Paints, Words, Workspace, drafts,
     parts::{column, hinted_button, icon_button, menu_item, quiet, row, signed, symbol},
 };
 use std::{cell::Cell, collections::HashMap, rc::Rc, time::Duration};
@@ -168,8 +168,39 @@ impl Composer {
         if let Some(kept) = kept {
             this.show(kept, window, cx);
         }
+        this.follow_draft(window, cx);
         this.field.update(cx, |field, cx| field.focus(window, cx));
         this
+    }
+
+    /// What is added to the draft from elsewhere, such as a reply the assistant wrote, shows here at once.
+    fn follow_draft(&self, window: &Window, cx: &mut Context<Self>) {
+        let (this, held) = (cx.weak_entity(), window.window_handle());
+        let follow = move |what, cx: &mut App| {
+            let Some(this) = this.upgrade() else {
+                return false;
+            };
+            match what {
+                drafts::Do::Keep => this.read(cx).keep(cx),
+                drafts::Do::Show => cx.defer(move |cx| {
+                    let shown = held.update(cx, |_, window, cx| {
+                        this.update(cx, |this, cx| this.show_kept(window, cx));
+                    });
+                    drop(shown);
+                }),
+            }
+            true
+        };
+        drafts::shown(self.place(), follow, cx);
+    }
+    fn show_kept(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let kept: Option<Draft> = Workspace::of(cx).own(&self.place());
+        match (kept, &mut self.editing) {
+            // A message is being written anew: the draft waits behind it.
+            (Some(kept), Some((_, before))) => *before = kept,
+            (Some(kept), None) => self.start(kept, window, cx),
+            (None, _) => {}
+        }
     }
 
     /// Under which name the client keeps what is written here.
@@ -178,12 +209,16 @@ impl Composer {
         format!("chat.draft/{}/{thread}", self.room.id)
     }
     /// What an ephemeral conversation says is never kept.
-    fn keep(&self, cx: &gpui::App) {
+    pub fn keep(&self, cx: &gpui::App) {
         if self.room.kind() == "ephemeral" {
             return;
         }
         let draft = match &self.editing {
-            Some((_, before)) => before.clone(),
+            // Its files are on their way meanwhile.
+            Some((_, before)) => Draft {
+                files: self.files.iter().map(Attached::kept).collect(),
+                ..before.clone()
+            },
             None => self.draft(cx),
         };
         if draft.is_empty() && draft.quote.is_none() {
@@ -212,7 +247,7 @@ impl Composer {
         Draft {
             picks,
             quote: self.quote.clone(),
-            files: self.files.iter().filter_map(Attached::ready).collect(),
+            files: self.files.iter().map(Attached::kept).collect(),
             meeting: self.meeting,
             links: keeps,
             preview: match (&self.preview, outside) {
@@ -230,7 +265,17 @@ impl Composer {
     pub fn show(&mut self, draft: Draft, window: &mut Window, cx: &mut Context<Self>) {
         self.show_text(&draft.text, &draft.picks, window, cx);
         self.quote = draft.quote;
-        self.files = draft.files.into_iter().map(Attached::there).collect();
+        // What is here already stays: it may be on its way, or lie on this computer.
+        let mut here = std::mem::take(&mut self.files);
+        let now = crate::actions::now(cx);
+        let files = draft.files.into_iter().map(|file| {
+            let at = here.iter().position(|here| here.kept() == file);
+            match at {
+                Some(at) => here.remove(at),
+                None => Attached::there(file, now),
+            }
+        });
+        self.files = files.collect();
         self.meeting = draft.meeting;
         self.offers = None;
         self.look_up(window, cx);
@@ -259,7 +304,11 @@ impl Composer {
     pub fn edit(&mut self, post: &Post, window: &mut Window, cx: &mut Context<Self>) {
         self.stop_editing(window, cx);
         let before = self.draft(cx);
-        self.show(Draft::of(post), window, cx);
+        let anew = Draft {
+            files: before.files.clone(),
+            ..Draft::of(post)
+        };
+        self.show(anew, window, cx);
         self.editing = Some((post.id.clone(), before));
         self.field.update(cx, |field, cx| field.focus(window, cx));
     }
@@ -267,6 +316,10 @@ impl Composer {
     pub fn stop_editing(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some((_, before)) = self.editing.take() else {
             return false;
+        };
+        let before = Draft {
+            files: self.files.iter().map(Attached::kept).collect(),
+            ..before
         };
         self.show(before, window, cx);
         true
@@ -353,8 +406,7 @@ impl Composer {
         // The first letters of a word that is being put together are something already.
         let nothing = self.field.read(cx).value().trim().is_empty();
         let more = self.editing.is_none() && (!self.files.is_empty() || self.meeting);
-        let settled =
-            self.editing.is_some() || self.files.iter().all(|file| file.ready().is_some());
+        let settled = self.editing.is_some() || self.files.iter().all(Attached::is_ready);
         !self.busy && settled && (!nothing || more) && !self.is_over() && self.room.allows("post")
     }
 
@@ -369,7 +421,12 @@ impl Composer {
             draft.files.clear();
             return cx.emit(Written { draft, edits });
         }
-        self.check(draft, window, cx);
+        self.save(None, window, cx, |this, window, cx| {
+            for file in &mut draft.files {
+                file.held = None;
+            }
+            this.check(draft, window, cx);
+        });
     }
     /// Lets a message go, once nothing speaks against it, and begins the next.
     pub fn let_go(&mut self, draft: Draft, window: &mut Window, cx: &mut Context<Self>) {

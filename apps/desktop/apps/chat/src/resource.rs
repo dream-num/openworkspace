@@ -4,8 +4,8 @@
 
 use crate::{dated, wire::Post};
 use gpui::{
-    AnyElement, App, AvailableSpace, ClickEvent, Div, Hsla, IntoElement, ObjectFit, ParentElement,
-    Pixels, SharedString, Styled, Window, div, prelude::*, px,
+    AnyElement, App, AvailableSpace, ClickEvent, Div, Hsla, Img, IntoElement, ObjectFit,
+    ParentElement, Pixels, SharedString, Styled, Window, div, prelude::*, px,
 };
 use ows_api::chat::message_get::Card;
 use ows_ui::{
@@ -320,7 +320,11 @@ fn drawn_cover(card: &Card, whole: bool, window: &mut Window, cx: &mut App) -> O
 /// How large a picture is by itself. Only the drawn one knows: a frame that is given a largest size alone keeps empty
 /// bands beside it.
 pub fn size_of(path: &str, window: &mut Window, cx: &mut App) -> Option<(f32, f32)> {
-    let mut drawn = picture(path, window, cx)?.into_any_element();
+    size_of_drawn(picture(path, window, cx)?, window, cx)
+}
+/// The same for a picture that is there.
+pub fn size_of_drawn(drawn: Img, window: &mut Window, cx: &mut App) -> Option<(f32, f32)> {
+    let mut drawn = drawn.into_any_element();
     let size = drawn.layout_as_root(AvailableSpace::min_size(), window, cx);
     let (wide, high) = (f32::from(size.width), f32::from(size.height));
     (wide >= 1. && high >= 1.).then_some((wide, high))

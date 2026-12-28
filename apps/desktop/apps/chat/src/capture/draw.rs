@@ -9,7 +9,8 @@ use std::{io::Read, path::PathBuf};
 /// The largest picture one can draw on.
 pub const MOST_READ: u64 = 64 * 1024 * 1024;
 
-/// Where a picture is that somebody wants to draw on.
+/// Where a file is that somebody wants to look at or to draw on.
+#[derive(Clone)]
 pub enum From {
     Computer(PathBuf),
     Workspace(String),

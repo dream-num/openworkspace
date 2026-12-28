@@ -159,18 +159,39 @@ impl Found {
             };
         let state = |resolution| Sieve {
             resolution,
+            asks: None,
             ..sieve
         };
         let followed = Sieve {
             followed: !sieve.followed,
+            asks: None,
             ..sieve
         };
         let unread = Sieve {
             unread: !sieve.unread,
+            asks: None,
             ..sieve
         };
         let open = sieve.resolution == Some("open");
         let resolved = sieve.resolution == Some("resolved");
+        let asks = [
+            ("threads-mentions", "mentions"),
+            ("threads-awaiting", "awaitingReply"),
+        ];
+        let asks = asks.map(|(name, asks)| {
+            let on = sieve.asks == Some(asks);
+            sieve_button(name, cx.text(&format!("chat.threadFilter.{asks}")), on, cx)
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.sieve = Sieve {
+                        asks: (!on).then_some(asks),
+                        ..Sieve::default()
+                    };
+                    let words = this.words.clone();
+                    words.update(cx, |words, cx| words.set_value("", window, cx));
+                    this.read(cx);
+                }))
+                .named(name)
+        });
         row()
             .flex_wrap()
             .gap(px(6.))
@@ -179,7 +200,7 @@ impl Found {
             .child(button(
                 "threads-all",
                 "chat.threadFilter.all",
-                !open && !resolved,
+                !open && !resolved && sieve.asks.is_none(),
                 state(None),
                 cx,
             ))
@@ -211,6 +232,7 @@ impl Found {
                 unread,
                 cx,
             ))
+            .children(asks)
             .into_any_element()
     }
 }

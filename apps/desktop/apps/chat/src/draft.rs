@@ -7,6 +7,7 @@ use crate::{
     wire::Post,
 };
 use ows_api::chat;
+use ows_client::transfer::Staged;
 use serde::{Deserialize, Serialize};
 
 /// The kind of thing a message names that stands for everyone in the conversation.
@@ -50,6 +51,9 @@ pub struct File {
     /// What it is in Drive. An uploaded file is told by its name.
     #[serde(default)]
     pub kind: String,
+    /// The workspace holds it for this message alone, and no Drive has it yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub held: Option<Staged>,
 }
 
 impl Draft {

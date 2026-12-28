@@ -312,7 +312,7 @@ pub fn card(
         });
         icon_button(
             SharedString::from(format!("mark {id}")),
-            if new { "check" } else { "mail" },
+            if new { "check" } else { "mark_chat_unread" },
             label,
         )
         .on_click(move |_, window, cx| {

@@ -110,4 +110,33 @@ fn threads(look: &str, language: Language, mark: &str) {
     tour.wait("latest");
     tour.pass(Duration::from_millis(600));
     tour.shot("led-back");
+
+    // Among all threads those that name the person, and those that wait for their answer.
+    let named = json!({
+        "conversation": sample.room, "thread": short, "text": "@Ada Lovelace can you bring them?",
+        "mentions": [{ "ref": {
+            "kind": "person", "id": sample.ada,
+            "resource": { "workspace": sample.workspace(), "type": "chat.conversation", "id": sample.room },
+        }, "start": 0, "length": 13 }],
+    });
+    ask(&sample.other, "chat.message.send", named);
+    tour.click("close-thread");
+    tour.wait_gone("close-thread");
+    tour.click("tool-threads");
+    let (keys, list) = ("found Who has the keys?", "found What is on the list?");
+    tour.wait(keys);
+    tour.wait(list);
+    tour.click("threads-mentions");
+    tour.wait_gone(list);
+    tour.wait(keys);
+    tour.shot("mentions-me");
+    tour.click("threads-awaiting");
+    tour.wait(keys);
+    tour.shot("awaiting");
+    reply(&short, 3, "On my way");
+    tour.wait_gone(keys);
+    tour.shot("answered");
+    tour.click("threads-all");
+    tour.wait(keys);
+    tour.wait(list);
 }

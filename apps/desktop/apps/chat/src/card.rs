@@ -1,6 +1,10 @@
 //! Files in messages and lists: pictures as they are, everything else as a card, and what can be done with them.
 
-use crate::{capture::film, marks, resource, viewer, wire::Attachment};
+use crate::{
+    capture::{draw::From, film},
+    marks, resource, viewer,
+    wire::Attachment,
+};
 use gpui::{
     AnyElement, App, ClickEvent, Div, Entity, Img, IntoElement, ParentElement, SharedString,
     Stateful, Styled, Window, div, prelude::*, px,
@@ -105,7 +109,8 @@ fn open_file(file: &chat::message_get::File, window: &mut Window, cx: &mut App) 
     let name = name_of(file, cx);
     let kind = file.media_type.as_deref();
     if has(file) && is_upload(file) && viewer::shows(&name, kind) {
-        viewer::show(&file.id, name, kind, window, cx);
+        let from = From::Workspace(file.id.clone());
+        viewer::show(from, name, kind, window, cx);
     } else if has(file) {
         let kind = file.kind.as_deref().unwrap_or_default();
         if !kind.is_empty() && !is_upload(file) {

@@ -20,6 +20,7 @@ use ureq::SendBody;
 const PART: u64 = 8 * 1024 * 1024;
 const TRIES: u32 = 6;
 const UPLOADS: &str = "/workspace-api/uploads";
+const PART_TYPE: &str = "application/offset+octet-stream";
 
 /// Where a file goes: a new one in a folder, or new bytes of one that is there.
 #[derive(Clone, Debug, Default, Serialize)]
@@ -40,15 +41,30 @@ pub struct Destination {
     pub import_name: Option<String>,
 }
 
+/// A file that the workspace holds for the person until they send it. Nobody can open it, and it is in no Drive, until
+/// [`finish`]. What is not finished goes by itself after a week.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Staged {
+    pub upload: String,
+    /// The id the file has once it is one.
+    pub file: String,
+    pub size: u64,
+    /// Until when the workspace holds it, in milliseconds since 1970.
+    pub until: i64,
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Upload {
+    id: String,
     url: String,
     size: u64,
     offset: u64,
     part_size: u64,
     finished: bool,
     file_id: String,
+    expires_at: i64,
 }
 
 pub fn sha256(path: &Path) -> io::Result<(u64, String)> {
@@ -85,8 +101,58 @@ pub fn upload_shown(
     path: &Path,
     to: &Destination,
     picture: Option<&str>,
-    mut progress: impl FnMut(u64, u64) -> bool,
+    progress: impl FnMut(u64, u64) -> bool,
 ) -> Answer<Option<String>> {
+    let sent = send(api, path, to, picture, false, progress)?;
+    Ok(sent.map(|sent| sent.file_id))
+}
+
+/// Sends a file that becomes one of Drive only with [`finish`], such as one that waits for its message.
+pub fn stage(
+    api: &Api,
+    path: &Path,
+    to: &Destination,
+    picture: Option<&str>,
+    progress: impl FnMut(u64, u64) -> bool,
+) -> Answer<Option<Staged>> {
+    let sent = send(api, path, to, picture, true, progress)?;
+    Ok(sent.map(|sent| Staged {
+        upload: sent.id,
+        file: sent.file_id,
+        size: sent.size,
+        until: sent.expires_at,
+    }))
+}
+/// Makes the file one of Drive. Doing it again changes nothing. False where the workspace holds it no more.
+pub fn finish(api: &Api, staged: &Staged) -> Answer<bool> {
+    let request = api
+        .request("PATCH", &route_of(staged))
+        .header("Upload-Offset", staged.size)
+        .header("Content-Type", PART_TYPE)
+        .header("Content-Length", 0);
+    match api.send(request, SendBody::from_owned_reader(io::empty())) {
+        Ok(_) => Ok(true),
+        Err(CallError::Refused(refused)) if refused.status == 404 => Ok(false),
+        Err(error) => Err(error),
+    }
+}
+/// Lets the workspace throw it away.
+pub fn discard(api: &Api, staged: &Staged) -> Answer<()> {
+    let request = api.request("DELETE", &route_of(staged));
+    api.send(request, SendBody::none()).map(|_| ())
+}
+fn route_of(staged: &Staged) -> String {
+    format!("{UPLOADS}/{}", staged.upload)
+}
+
+fn send(
+    api: &Api,
+    path: &Path,
+    to: &Destination,
+    picture: Option<&str>,
+    held: bool,
+    mut progress: impl FnMut(u64, u64) -> bool,
+) -> Answer<Option<Upload>> {
     let unreadable =
         |error: io::Error| CallError::Unreadable(format!("{}: {error}", path.display()));
     let (size, sha256) = sha256(path).map_err(unreadable)?;
@@ -101,7 +167,7 @@ pub fn upload_shown(
             .map_err(|error| CallError::Unreadable(error.to_string()))?
     };
     if begun.finished {
-        return Ok(Some(begun.file_id));
+        return Ok(Some(begun));
     }
     // The address is a path of this workspace, whatever origin it was written with.
     let route = url::Url::parse(&begun.url).map_or(begun.url.clone(), |url| url.path().to_owned());
@@ -117,16 +183,19 @@ pub fn upload_shown(
         file.seek(SeekFrom::Start(offset)).map_err(unreadable)?;
         let mut bytes = vec![0; length as usize];
         file.read_exact(&mut bytes).map_err(unreadable)?;
-        let request = api
+        let mut request = api
             .request("PATCH", &route)
             .header("Upload-Offset", offset)
-            .header("Content-Type", "application/offset+octet-stream")
+            .header("Content-Type", PART_TYPE)
             .header("Content-Length", length);
+        if held {
+            request = request.header("Upload-Defer-Completion", "true");
+        }
         let sent = api.send(request, SendBody::from_owned_reader(io::Cursor::new(bytes)));
         match sent {
             Ok(_) if offset + length >= begun.size => {
                 progress(begun.size, begun.size);
-                return Ok(Some(begun.file_id));
+                return Ok(Some(begun));
             }
             Ok(response) => {
                 offset = header(&response, "upload-offset")
@@ -167,12 +236,17 @@ pub fn media_type(name: &str) -> Option<&'static str> {
         "bmp" => "image/bmp",
         "svg" => "image/svg+xml",
         "heic" => "image/heic",
+        "heif" => "image/heif",
+        "tif" | "tiff" => "image/tiff",
+        "ico" => "image/x-icon",
         "mp4" | "m4v" => "video/mp4",
         "webm" => "video/webm",
+        "ogv" => "video/ogg",
         "mov" => "video/quicktime",
         "mp3" => "audio/mpeg",
         "wav" => "audio/wav",
-        "ogg" | "oga" => "audio/ogg",
+        "ogg" | "oga" | "opus" => "audio/ogg",
+        "aac" => "audio/aac",
         "m4a" => "audio/mp4",
         "flac" => "audio/flac",
         "pdf" => "application/pdf",
@@ -296,6 +370,37 @@ mod tests {
             asked[0].contains("84d89877f0d4041efb6bf91a16f0248f2fd573e6af05c19f96bedb9f882f7882")
         );
         assert!(asked[3].contains("upload-offset: 4") && asked[3].ends_with("456789"));
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn a_file_is_held_until_it_is_sent() {
+        let folder = folder("held");
+        let path = folder.join("note.txt");
+        std::fs::write(&path, "0123").unwrap();
+        let begun = r#"{"id":"u","url":"/workspace-api/uploads/u","size":4,"offset":0,"partSize":1,"expiresAt":7,"finished":false,"fileId":"f"}"#;
+        let (address, asked) = workspace(vec![
+            answer("201 Created", "", begun),
+            answer("204 No Content", "Upload-Offset: 4\r\n", ""),
+            answer("200 OK", "", "{}"),
+            answer("404 Not Found", "", r#"{"code":"not_found"}"#),
+            answer("204 No Content", "", ""),
+        ]);
+        let api = Api::new(&Client::default(), address, None, "en-US");
+        let to = Destination {
+            name: Some("note.txt".into()),
+            ..Default::default()
+        };
+        let staged = stage(&api, &path, &to, None, |_, _| true).unwrap().unwrap();
+        assert_eq!((&*staged.file, staged.size, staged.until), ("f", 4, 7));
+        assert_eq!(finish(&api, &staged), Ok(true));
+        assert_eq!(finish(&api, &staged), Ok(false));
+        assert_eq!(discard(&api, &staged), Ok(()));
+        let asked: Vec<_> = asked.try_iter().collect();
+        assert!(asked[1].contains("upload-defer-completion: true"));
+        assert!(asked[2].starts_with("PATCH /workspace-api/uploads/u"));
+        assert!(asked[2].contains("upload-offset: 4") && !asked[2].contains("defer"));
+        assert!(asked[4].starts_with("DELETE /workspace-api/uploads/u"));
         std::fs::remove_dir_all(folder).unwrap();
     }
 

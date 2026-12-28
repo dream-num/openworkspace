@@ -1,5 +1,6 @@
 //! Files on their way into a message: chosen, pasted, dropped, or taken from Drive. They are sent to the workspace at
-//! once, and the message waits for them. Before it goes, whoever could not open them is named.
+//! once, which holds them for the person alone, and they become files of Drive as the message goes. Before that,
+//! whoever could not open them is named.
 
 use crate::{
     access,
@@ -13,19 +14,20 @@ use gpui::{
     AnyElement, App, ClipboardItem, Context, Image, IntoElement, ObjectFit, ParentElement,
     RenderImage, Role, Styled, Task, Window, div, img, prelude::*, px, rgb, rgba,
 };
+use gpui_component::Disableable;
 use ows_api::chat;
 use ows_client::{
     CallError,
-    transfer::{self, Destination, media_type},
+    transfer::{self, Destination, Staged, media_type},
 };
 use ows_ui::{
     Answer, Calls, Named, Paints, When, Words, Workspace,
     capture::{Made, Picture, Scrap, capture as computer},
     files, kind,
     parts::{column, icon_button, quiet, row, symbol, toast, toast_note, toast_problem},
+    small::Maker,
     when, work,
 };
-use serde_json::json;
 use std::{
     path::PathBuf,
     sync::{
@@ -51,8 +53,17 @@ struct Progress {
 }
 enum Step {
     Going(Arc<Progress>),
+    /// The workspace holds it for this message, and shows it to nobody else.
+    Held(Staged),
+    /// It is a file of Drive.
     There(String),
-    Failed(CallError),
+    /// None where the workspace holds it no longer, or never had all of it.
+    Failed(Option<CallError>),
+}
+/// What a file on its way has become.
+enum Sent {
+    Held(Staged),
+    There(String),
 }
 pub struct Attached {
     key: u64,
@@ -61,7 +72,6 @@ pub struct Attached {
     kind: String,
     /// Where it lies on this computer. One from Drive has none.
     path: Option<PathBuf>,
-    size: u64,
     step: Step,
     /// Holds on to a file that was made for the message, which is gone from the computer with it.
     made: Option<Arc<Scrap>>,
@@ -98,30 +108,47 @@ impl New {
     }
 }
 impl Attached {
-    /// One that is in the workspace already.
-    pub fn there(file: File) -> Self {
+    /// One that was taken from Drive, or that a draft brings back. `now` is the time, in milliseconds since 1970.
+    pub fn there(file: File, now: i64) -> Self {
         Self {
             key: key(),
             name: file.name,
             kind: file.kind,
             path: None,
-            size: 0,
-            step: Step::There(file.id),
+            step: match file.held {
+                Some(held) if held.until > now => Step::Held(held),
+                None if !file.id.is_empty() => Step::There(file.id),
+                _ => Step::Failed(None),
+            },
             made: None,
             recorded: None,
             look: None,
             said: None,
         }
     }
-    pub fn ready(&self) -> Option<File> {
-        let Step::There(id) = &self.step else {
-            return None;
+    /// What a draft keeps of it. One that never arrived has no id.
+    pub fn kept(&self) -> File {
+        let (id, held) = match &self.step {
+            Step::Held(held) => (held.file.clone(), Some(held.clone())),
+            Step::There(id) => (id.clone(), None),
+            Step::Going(_) | Step::Failed(_) => Default::default(),
         };
-        Some(File {
-            id: id.clone(),
+        File {
+            id,
             name: self.name.clone(),
             kind: self.kind.clone(),
-        })
+            held,
+        }
+    }
+    /// Whether the message can go with it.
+    pub fn is_ready(&self) -> bool {
+        matches!(self.step, Step::Held(_) | Step::There(_))
+    }
+    fn file(&self) -> Option<&str> {
+        match &self.step {
+            Step::There(id) => Some(id),
+            _ => None,
+        }
     }
 }
 impl Drop for Attached {
@@ -275,11 +302,11 @@ impl Composer {
             return false;
         }
         for new in files {
-            let size = new.path.metadata().map_or(0, |about| about.len());
             let look = new.recorded.as_ref();
             let look = look.map(|poster| poster.small(LOOK_WIDE).image());
             let key = key();
-            if look.is_none() && is_picture(&new.name) && size <= MOST_READ {
+            let size = || new.path.metadata().map_or(0, |about| about.len());
+            if look.is_none() && is_picture(&new.name) && size() <= MOST_READ {
                 self.look_at(key, new.path.clone(), cx);
             }
             let mut file = Attached {
@@ -287,7 +314,6 @@ impl Composer {
                 name: new.name,
                 kind: String::new(),
                 path: Some(new.path),
-                size,
                 step: Step::Going(Arc::default()),
                 made: new.made,
                 recorded: new.recorded,
@@ -331,7 +357,8 @@ impl Composer {
             conversation: self.room.id.clone(),
         };
         let (name, poster) = (file.name.clone(), file.recorded.clone());
-        let job = work::apart(move || -> Answer<Option<String>> {
+        let maker = Maker::of(cx);
+        let job = work::apart(move || -> Answer<Option<Sent>> {
             let folder = api.call::<chat::UploadPrepare>(&input)?.folder;
             let to = Destination {
                 media_type: media_type(&name).map(str::to_owned),
@@ -339,12 +366,20 @@ impl Composer {
                 folder: Some(folder),
                 ..Destination::default()
             };
-            let poster = poster.and_then(|poster| poster.address(crate::capture::POSTER));
-            transfer::upload_shown(&api, &path, &to, poster.as_deref(), |done, total| {
+            let goes = |done, total| {
                 progress.done.store(done, Relaxed);
                 progress.total.store(total, Relaxed);
                 !progress.stop.load(Relaxed)
-            })
+            };
+            // The link of a recording is given to the person at once, so it is a file at once.
+            if let Some(poster) = poster {
+                let poster = poster.address(crate::capture::POSTER);
+                let sent = transfer::upload_shown(&api, &path, &to, poster.as_deref(), goes);
+                return Ok(sent?.map(Sent::There));
+            }
+            let look = maker.picture(&path);
+            let sent = transfer::stage(&api, &path, &to, look.as_deref(), goes);
+            Ok(sent?.map(Sent::Held))
         });
         // What was made for the message stays for as long as it is read.
         let (key, made) = (file.key, file.made.clone());
@@ -354,24 +389,19 @@ impl Composer {
             this.update_in(cx, |this, _, cx| {
                 let file = this.files.iter_mut().find(|file| file.key == key);
                 match (file, answer) {
-                    (Some(file), Ok(Ok(Some(id)))) => {
-                        let recorded = file.recorded.is_some();
-                        if recorded {
-                            copy_link(&id, cx);
-                        }
+                    (Some(file), Ok(Ok(Some(Sent::Held(held))))) => file.step = Step::Held(held),
+                    (Some(file), Ok(Ok(Some(Sent::There(id))))) => {
+                        copy_link(&id, cx);
                         file.step = Step::There(id);
-                        if recorded {
-                            this.say(key, "chat.capture.linkCopied", cx);
-                        }
+                        this.say(key, "chat.capture.linkCopied", cx);
                     }
-                    (Some(file), Ok(Err(error))) => file.step = Step::Failed(error),
-                    (Some(file), _) => {
-                        file.step = Step::Failed(CallError::Unreadable(String::new()))
-                    }
+                    (Some(file), Ok(Err(error))) => file.step = Step::Failed(Some(error)),
+                    (Some(file), _) => file.step = Step::Failed(None),
                     // It was taken out of the message just as it arrived.
-                    (None, Ok(Ok(Some(id)))) => discard(id, cx),
+                    (None, Ok(Ok(Some(Sent::Held(held))))) => discard(held, cx),
                     (None, _) => {}
                 }
+                this.keep(cx);
                 cx.notify();
             })
             .ok();
@@ -435,11 +465,67 @@ impl Composer {
             return;
         };
         let file = self.files.remove(at);
-        // What was sent for this message alone goes to Trash. What was taken from Drive stays as it is.
-        if let (Some(_), Step::There(id)) = (&file.path, &file.step) {
-            discard(id.clone(), cx);
+        // What Drive has stays there.
+        if let Step::Held(held) = &file.step {
+            discard(held.clone(), cx);
         }
         self.changed(window, cx);
+    }
+
+    /// Makes what the workspace holds for this message files of Drive, or `only` one of it, and goes on once they are.
+    pub fn save(
+        &mut self,
+        only: Option<u64>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        then: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+    ) {
+        let held = self.files.iter().filter_map(|file| match &file.step {
+            Step::Held(held) if only.is_none_or(|only| only == file.key) => {
+                Some((file.key, held.clone()))
+            }
+            _ => None,
+        });
+        let held: Vec<_> = held.collect();
+        if held.is_empty() {
+            return then(self, window, cx);
+        }
+        self.busy = true;
+        cx.notify();
+        let finish = move |api: ows_client::Api| {
+            let done = held.into_iter().map(|(key, held)| {
+                let there = transfer::finish(&api, &held);
+                (key, held.file, there)
+            });
+            done.collect::<Vec<_>>()
+        };
+        cx.work_in(window, finish, move |this, done, window, cx| {
+            this.busy = false;
+            let mut problem = None;
+            let mut whole = true;
+            for (key, id, there) in done {
+                let step = match there {
+                    Ok(true) => Step::There(id),
+                    Ok(false) => Step::Failed(None),
+                    // It is still held, and tried again with the next press.
+                    Err(error) => {
+                        problem = Some(error);
+                        continue;
+                    }
+                };
+                whole &= matches!(step, Step::There(_));
+                if let Some(file) = this.files.iter_mut().find(|file| file.key == key) {
+                    file.step = step;
+                }
+            }
+            this.keep(cx);
+            cx.notify();
+            match problem {
+                Some(problem) => toast_problem(&problem, window, cx),
+                None if whole => then(this, window, cx),
+                None => {}
+            }
+        });
     }
 
     /// The files of the message, with how far each one is.
@@ -456,6 +542,7 @@ impl Composer {
                 "close",
                 cx.text_with("chat.removeAttachment", &named),
             )
+            .disabled(self.busy)
             .on_click(cx.listener(move |this, _, window, cx| this.take_out(key, window, cx)))
             .named(format!("take-out {name}"));
             let (lead, share, again) = match &file.step {
@@ -464,25 +551,36 @@ impl Composer {
                     let share = progress.done.load(Relaxed) as f32 / total as f32;
                     (cx.text("chat.uploading"), Some(share), None)
                 }
-                Step::There(_) if file.size > 0 => {
-                    (when::size(file.size as i64).into(), None, None)
+                Step::Held(held) => {
+                    let words = match file.path {
+                        Some(_) => "chat.upload.private",
+                        None => "chat.upload.restored",
+                    };
+                    let size = when::size(held.size as i64);
+                    let size = [("size", (&size).into())];
+                    (cx.text_with(words, &size), None, None)
                 }
                 Step::There(_) => (cx.text("chat.upload.ready"), None, None),
                 Step::Failed(error) => {
-                    let words = cx.text_with("chat.upload.retryAttachment", &named);
-                    let again = icon_button(("again", key), "refresh", words).on_click(
-                        cx.listener(move |this, _, window, cx| {
-                            this.retry(key, window, cx);
-                        }),
-                    );
-                    let problem = cx.problem(error);
-                    (problem, None, Some(again.named(format!("again {name}"))))
+                    let again = file.path.is_some().then(|| {
+                        let words = cx.text_with("chat.upload.retryAttachment", &named);
+                        let again = icon_button(("again", key), "refresh", words);
+                        let again = again.on_click(
+                            cx.listener(move |this, _, window, cx| this.retry(key, window, cx)),
+                        );
+                        again.named(format!("again {name}"))
+                    });
+                    let problem = match error {
+                        Some(error) => cx.problem(error),
+                        None => cx.text("chat.upload.interrupted"),
+                    };
+                    (problem, None, again)
                 }
             };
-            let failed = again.is_some();
+            let failed = matches!(file.step, Step::Failed(_));
             let said = file.said.as_ref().filter(|_| !failed);
             let lead = said.map_or(lead, |(words, _)| cx.text(words));
-            let draws = file.path.is_some() || file.ready().is_some();
+            let draws = file.path.is_some() || file.file().is_some();
             let draws = draws && computer(cx).is_some() && is_picture(&name);
             let draw = draws.then(|| {
                 let words = cx.text_with("chat.capture.editPicture", &named);
@@ -492,27 +590,40 @@ impl Composer {
                     }))
                     .named(format!("draw {name}"))
             });
-            let link = file
-                .ready()
-                .filter(|_| file.recorded.is_some())
-                .map(|file| {
-                    let words = cx.text_with("chat.capture.copyLink", &named);
-                    icon_button(("link", key), "content_copy", words)
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            copy_link(&file.id, cx);
-                            this.say(key, "chat.capture.linkCopied", cx);
-                        }))
-                        .named(format!("link {name}"))
-                });
-            let shown = file.ready().filter(|file| viewer::shows(&file.name, None));
+            let link = file.file().filter(|_| file.recorded.is_some());
+            let link = link.map(|id| {
+                let (id, words) = (id.to_owned(), cx.text_with("chat.capture.copyLink", &named));
+                icon_button(("link", key), "content_copy", words)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        copy_link(&id, cx);
+                        this.say(key, "chat.capture.linkCopied", cx);
+                    }))
+                    .named(format!("link {name}"))
+            });
+            let save = matches!(file.step, Step::Held(_)).then(|| {
+                let words = cx.text_with("chat.upload.save", &named);
+                icon_button(("save", key), "add_to_drive", words)
+                    .disabled(self.busy)
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.save(Some(key), window, cx, |_, _, _| {});
+                    }))
+                    .named(format!("to-drive {name}"))
+            });
+            let from = match (&file.path, &file.step) {
+                (_, Step::There(id)) => Some(From::Workspace(id.clone())),
+                (Some(path), _) => Some(From::Computer(path.clone())),
+                (None, _) => None,
+            };
+            let shown = from.filter(|_| viewer::shows(&name, None));
+            let title = gpui::SharedString::from(name.clone());
             let words = column()
                 .id(("look", key))
                 .relative()
                 .flex_1()
                 .min_w_0()
-                .when_some(shown, |words, file| {
+                .when_some(shown, |words, from| {
                     words.cursor_pointer().on_click(move |_, window, cx| {
-                        viewer::show(&file.id, file.name.clone().into(), None, window, cx);
+                        viewer::show(from.clone(), title.clone(), None, window, cx);
                     })
                 })
                 .child(div().truncate().child(ows_ui::cut::cut(name.clone())))
@@ -532,7 +643,8 @@ impl Composer {
             row()
                 .relative()
                 .overflow_hidden()
-                .w(px(230.))
+                .min_w(px(230.))
+                .max_w(px(320.))
                 .gap(px(8.))
                 .pl(px(8.))
                 .py(px(4.))
@@ -548,10 +660,11 @@ impl Composer {
                 .children(again)
                 .children(draw)
                 .children(link)
+                .children(save)
                 .child(away)
                 .children(bar)
                 .named(match &file.step {
-                    Step::There(_) => format!("attached {name}"),
+                    Step::Held(_) | Step::There(_) => format!("attached {name}"),
                     Step::Going(_) => format!("sending {name}"),
                     Step::Failed(_) => format!("failed {name}"),
                 })
@@ -609,8 +722,8 @@ impl Composer {
 
     /// Asks for files of Drive. They join what is written, or go by themselves.
     pub fn ask_drive(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let ready = self.files.iter().filter_map(|file| file.ready());
-        let there = ready.map(|file| file.id.clone()).collect();
+        let there = self.files.iter().filter_map(Attached::file);
+        let there = there.map(str::to_owned).collect();
         let room = MOST.saturating_sub(self.files.len());
         // The dialog gives the focus back to where it was, and the menu that asks for it is gone by then.
         self.field.update(cx, |field, cx| field.focus(window, cx));
@@ -619,6 +732,7 @@ impl Composer {
                 id: file.id,
                 name: file.name,
                 kind: file.kind,
+                held: None,
             });
             if taken.now {
                 let draft = Draft {
@@ -629,7 +743,9 @@ impl Composer {
                 return this.check(draft, window, cx);
             }
             let left = MOST.saturating_sub(this.files.len());
-            this.files.extend(files.take(left).map(Attached::there));
+            let now = crate::actions::now(cx);
+            let files = files.take(left).map(|file| Attached::there(file, now));
+            this.files.extend(files);
             this.changed(window, cx);
         });
     }
@@ -672,10 +788,43 @@ fn copy_link(id: &str, cx: &App) {
     cx.write_to_clipboard(ClipboardItem::new_string(link));
 }
 
-/// What was uploaded for a message that does not carry it goes to Trash.
-fn discard(id: String, cx: &mut Context<Composer>) {
-    cx.work(
-        move |api| api.call_value("drive.file.trash", &json!({ "id": id })),
-        |_, _, _| {},
-    );
+/// What the workspace held for a message that does not carry it goes. Where it cannot be told, it goes by itself.
+fn discard(held: Staged, cx: &mut Context<Composer>) {
+    cx.work(move |api| transfer::discard(&api, &held), |_, _, _| {});
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_draft_brings_back_what_is_still_held() {
+        let staged = Staged {
+            upload: "u".into(),
+            file: "f".into(),
+            size: 4,
+            until: 100,
+        };
+        let file = File {
+            id: "f".into(),
+            name: "plan.pdf".into(),
+            held: Some(staged.clone()),
+            ..File::default()
+        };
+        let back = Attached::there(file.clone(), 99);
+        assert!(back.is_ready() && back.file().is_none());
+        assert_eq!(back.kept(), file);
+        // It was held for as long as the workspace does that.
+        assert!(!Attached::there(file, 100).is_ready());
+        // One of Drive stays, and one that never arrived says so.
+        let named = |id: &str| File {
+            id: id.into(),
+            name: "plan.pdf".into(),
+            ..File::default()
+        };
+        assert_eq!(Attached::there(named("d"), 0).file(), Some("d"));
+        let lost = Attached::there(named(""), 0);
+        assert!(matches!(lost.step, Step::Failed(None)));
+        assert_eq!(lost.kept(), named(""));
+    }
 }

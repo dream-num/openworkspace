@@ -1,5 +1,6 @@
-//! The groups on the left: Home, mentions, stars, direct messages, spaces, apps, and the sections a person made
-//! themselves. Each is one line, and the list beside them shows what is in the one that is chosen.
+//! The groups on the left: Home, mentions and stars, then direct messages, spaces and the sections a person made
+//! themselves in an order of their own, and apps. Each is one line, and the list beside them shows what is in the one
+//! that is chosen.
 
 use crate::{Chat, marks, place::Group};
 use gpui::{
@@ -89,11 +90,7 @@ impl Chat {
         let mentions = book.mentions() + self.counts.read(cx).mentions(cx);
         let asked = book.invitations.len();
         let told = self.counts.read(cx).all(cx);
-        let own: Vec<_> = book
-            .sections
-            .iter()
-            .map(|section| (section.id.clone(), SharedString::from(section.name.clone())))
-            .collect();
+        let sections = if absent { vec![] } else { book.order() };
         let new = self.new_in(cx);
         let new = |id: &str, cx: &App| {
             let (unread, named) = new.get(id).copied().unwrap_or_default();
@@ -117,25 +114,20 @@ impl Chat {
                 self.group(Group::Starred, "star", None, cx)
                     .named("go star"),
             );
-            for (id, icon) in [("direct", "person"), ("spaces", "group")] {
-                let line = self.section(id, icon, new(id, cx), cx);
-                lines.push(line.named(format!("go {id}")));
-            }
         }
-        let here = self.group == Group::Apps;
-        let told = marks::new_in_side(told, here, cx).map(IntoElement::into_any_element);
-        lines.push(
-            self.group(Group::Apps, "grid_view", told, cx)
-                .named("go apps"),
-        );
-        let first_own = lines.len();
-        for (id, name) in own {
+        for id in sections {
+            let name = self.group_name(&Group::Section(id.clone()), cx);
+            let icon = match id.as_str() {
+                "direct" => "person",
+                "spaces" => "group",
+                _ => "label",
+            };
             let held = DraggedSection(Dragged {
                 id: id.clone(),
                 name: name.clone(),
             });
             let (view, onto) = (cx.entity().downgrade(), id.clone());
-            let line = self.section(&id, "label", new(&id, cx), cx);
+            let line = self.section(&id, icon, new(&id, cx), cx);
             let line = line
                 .on_drag(held, move |held, _, _, cx| {
                     let _ = view.update(cx, |this, _| this.holds_room = false);
@@ -151,9 +143,17 @@ impl Chat {
                         book.move_section(&section, &onto, window, cx);
                     });
                 }));
-            lines.push(line.named(format!("section {name}")));
+            lines.push(line.named(match icon {
+                "label" => format!("section {name}"),
+                _ => format!("go {id}"),
+            }));
         }
-        let own = lines.split_off(first_own);
+        let here = self.group == Group::Apps;
+        let told = marks::new_in_side(told, here, cx).map(IntoElement::into_any_element);
+        lines.push(
+            self.group(Group::Apps, "grid_view", told, cx)
+                .named("go apps"),
+        );
         let create = (!absent).then(|| {
             side_row("new section", false, cx)
                 .min_h(px(LINE))
@@ -199,7 +199,6 @@ impl Chat {
                         .pb(px(12.))
                         .children(lines)
                         .child(div().h(px(12.)))
-                        .children(own)
                         .children(create)
                         .children(onto)
                         .overflow_y_scrollbar(),

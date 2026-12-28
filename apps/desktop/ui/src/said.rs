@@ -7,6 +7,7 @@
 use crate::{
     look::Paints,
     parts::{Named, Worded, column, on_ground, row, small_button, symbol, tiny_icon_button},
+    tip::Tip,
     workspace::Words,
 };
 use gpui::{
@@ -14,7 +15,11 @@ use gpui::{
     prelude::*, px,
 };
 use gpui_component::{WindowExt, notification::Notification};
-use std::{collections::HashMap, rc::Rc, time::Duration};
+use std::{
+    collections::HashMap,
+    rc::Rc,
+    time::{Duration, Instant},
+};
 
 /// How long a word stands, and one with something to press, which has to be read and reached. Material's snackbars
 /// stand 4 to 10 seconds: <https://m3.material.io/components/snackbar/guidelines>.
@@ -26,6 +31,8 @@ const TICK: Duration = Duration::from_millis(250);
 const MOST: usize = 4;
 
 pub type Then = Rc<dyn Fn(&mut Window, &mut App)>;
+/// What is said while so many whole seconds are left.
+type Counted = Rc<dyn Fn(u64) -> SharedString>;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -43,6 +50,10 @@ pub struct Said {
     only: Option<&'static str>,
     /// None for what stays until it is closed.
     left: Option<Duration>,
+    /// The moment it goes, where that is not the window's to choose, and its words on the way there.
+    until: Option<(Instant, Counted)>,
+    /// What the buttons say under the pointer.
+    hint: Option<SharedString>,
     closed: Option<Then>,
 }
 impl Said {
@@ -53,8 +64,24 @@ impl Said {
             actions: vec![],
             only: None,
             left: (kind != Kind::Problem).then_some(WORD),
+            until: None,
+            hint: None,
             closed: None,
         }
+    }
+    /// It says how many seconds are left until a moment that comes by itself, and goes then, also under the pointer.
+    pub fn until(
+        kind: Kind,
+        moment: Instant,
+        words: impl Fn(u64) -> SharedString + 'static,
+        cx: &App,
+    ) -> Self {
+        let left = moment.saturating_duration_since(cx.background_executor().now());
+        // These are read aloud: once, and not every second.
+        let mut said = Self::new(kind, words(seconds(left)));
+        said.left = Some(left);
+        said.until = Some((moment, Rc::new(words)));
+        said
     }
     pub fn action(
         mut self,
@@ -62,7 +89,14 @@ impl Said {
         then: impl Fn(&mut Window, &mut App) + 'static,
     ) -> Self {
         self.actions.push((words.into(), Rc::new(then)));
-        self.left = self.left.map(|_| OFFER);
+        if self.until.is_none() {
+            self.left = self.left.map(|_| OFFER);
+        }
+        self
+    }
+    /// What its buttons say under a pointer that rests on them, as the keys that do the same.
+    pub fn hint(mut self, words: impl Into<SharedString>) -> Self {
+        self.hint = Some(words.into());
         self
     }
     /// A later one of this name takes its place, and [`over`] takes it away.
@@ -79,6 +113,14 @@ impl Said {
     pub fn on_closed(mut self, then: impl Fn(&mut Window, &mut App) + 'static) -> Self {
         self.closed = Some(Rc::new(then));
         self
+    }
+
+    /// What is written now.
+    fn words(&self) -> SharedString {
+        match (&self.until, self.left) {
+            (Some((_, words)), Some(left)) => words(seconds(left)),
+            _ => self.text.clone(),
+        }
     }
 
     /// Long words on the buttons leave none of the line for the text: they stand under it then.
@@ -102,6 +144,10 @@ impl Said {
             (one, two) => one == two,
         }
     }
+}
+/// A part of a second is still a second to go.
+fn seconds(left: Duration) -> u64 {
+    left.as_millis().div_ceil(1000).max(1) as u64
 }
 /// Takes away the one of this name.
 pub fn over(only: &'static str, window: &mut Window, cx: &mut App) {
@@ -156,11 +202,14 @@ impl Foot {
 
     fn add(&mut self, said: Said, window: &mut Window, cx: &mut Context<Self>) {
         let begins = self.said.is_empty();
-        self.said.retain(|known| !known.is(&said));
-        if self.said.len() >= MOST {
-            self.said.remove(0);
+        if let Some(at) = self.said.iter().position(|known| known.is(&said)) {
+            self.said[at] = said;
+        } else {
+            if self.said.len() >= MOST {
+                self.said.remove(0);
+            }
+            self.said.push(said);
         }
-        self.said.push(said);
         if begins {
             let foot = cx.entity();
             let note = Notification::new()
@@ -200,13 +249,16 @@ impl Foot {
         }));
     }
     fn tick(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if !self.held {
-            for left in self.said.iter_mut().filter_map(|said| said.left.as_mut()) {
-                *left = left.saturating_sub(TICK);
-            }
-            self.keep(|said| said.left != Some(Duration::ZERO));
-            self.look(window, cx);
+        let (now, held) = (cx.background_executor().now(), self.held);
+        for said in &mut self.said {
+            said.left = match (&said.until, said.left) {
+                (Some((moment, _)), _) => Some(moment.saturating_duration_since(now)),
+                (None, left) if held => left,
+                (None, left) => left.map(|left| left.saturating_sub(TICK)),
+            };
         }
+        self.keep(|said| said.left != Some(Duration::ZERO));
+        self.look(window, cx);
         let more = self.said.iter().any(|said| said.left.is_some());
         if !more {
             // The task ends by itself: it is not dropped from within.
@@ -278,6 +330,7 @@ impl Render for Foot {
                         .on_click(cx.listener(move |this, _, window, cx| {
                             this.leave(at, Some(which), window, cx);
                         }))
+                        .when_some(said.hint.clone(), |button, hint| button.tip(hint))
                         .named(match which {
                             0 => "toast-action".into(),
                             _ => format!("toast-action {which}"),
@@ -316,7 +369,7 @@ impl Render for Foot {
                     column()
                         .flex_1()
                         .min_w_0()
-                        .child(div().line_clamp(5).child(said.text.clone()))
+                        .child(div().line_clamp(5).child(said.words()))
                         .when(!beside, |text| {
                             let under = row().relative().pt(px(4.)).ml(px(-8.)).gap(px(4.));
                             text.child(under.children(std::mem::take(&mut actions)))
@@ -444,6 +497,36 @@ mod tests {
         // The place is free for the next.
         say(Said::new(Kind::Note, "Again"), window, cx);
         assert_eq!(after(1, window, cx), ["Again"]);
+    }
+
+    #[gpui::test]
+    fn what_counts_down_goes_at_its_moment(cx: &mut TestAppContext) {
+        let window = window(cx);
+        let counts = |cx: &mut TestAppContext, seconds: u64| {
+            let moment = cx.executor().now() + Duration::from_secs(seconds);
+            let words = |left| format!("In {left}").into();
+            let said = cx.update(|cx| Said::until(Kind::Note, moment, words, cx));
+            said.only("count").action("Undo", |_, _| {})
+        };
+        let said = counts(cx, 5);
+        say(said, window, cx);
+        let foot = foot(window, cx);
+        let words = |cx: &mut TestAppContext| {
+            cx.read_entity(&foot, |foot, _| {
+                foot.said.iter().map(Said::words).collect::<Vec<_>>()
+            })
+        };
+        assert_eq!(words(cx), ["In 5"]);
+        // It does not wait for the pointer, and what is said meanwhile stands under it.
+        foot.update(cx, |foot, _| foot.held = true);
+        say(Said::new(Kind::Done, "Saved"), window, cx);
+        after(3, window, cx);
+        assert_eq!(words(cx), ["In 2", "Saved"]);
+        // Another one of its name begins anew in the same place.
+        let said = counts(cx, 4);
+        say(said, window, cx);
+        assert_eq!(words(cx), ["In 4", "Saved"]);
+        assert_eq!(after(4, window, cx), ["Saved"]);
     }
 
     #[gpui::test]

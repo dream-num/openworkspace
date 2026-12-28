@@ -1,21 +1,26 @@
 //! A picture or a text file as large as the window allows, with what can be done with it.
 
-use crate::{capture::draw, card::route_of, composer::Latest};
+use crate::{
+    capture::draw::{self, From, MOST_READ},
+    card::route_of,
+    composer::Latest,
+    resource,
+};
 use gpui::{
-    AnyElement, App, AppContext, Context, Entity, FocusHandle, IntoElement, KeyDownEvent,
-    ObjectFit, ParentElement, Pixels, Point, Render, ScrollHandle, SharedString, Size, Styled,
-    Window, div, point, prelude::*, px, uniform_list,
+    AnyElement, App, AppContext, Context, Entity, FocusHandle, Image, ImageSource, Img,
+    IntoElement, KeyDownEvent, ObjectFit, ParentElement, Pixels, Point, Render, ScrollHandle,
+    SharedString, Size, Styled, Window, div, img, point, prelude::*, px, uniform_list,
 };
 use gpui_component::{ActiveTheme, Disableable, WindowExt};
-use ows_client::{Api, transfer};
+use ows_client::transfer;
 use ows_ui::{
     Answer, CallError, Calls, Loaded, Named, Words,
     capture::capture,
     open,
     parts::{empty, failed, icon_button, quiet, row, waiting},
-    picture::picture,
+    picture::{drawn, picture},
 };
-use std::io::Read;
+use std::{fs, io::Read, path::Path, sync::Arc};
 
 const STEP: f32 = 0.5;
 const LEAST: f32 = 0.5;
@@ -36,9 +41,9 @@ fn is_text(kind: &str) -> bool {
     kind.starts_with("text/") || matches!(kind, "application/json" | "application/xml")
 }
 
-/// Shows an uploaded file of the workspace over everything else.
+/// Shows an uploaded file, or one of this computer that waits for its message, over everything else.
 pub fn show(
-    id: &str,
+    from: From,
     name: SharedString,
     media_type: Option<&str>,
     window: &mut Window,
@@ -46,7 +51,7 @@ pub fn show(
 ) {
     let kind = media_type.or_else(|| transfer::media_type(&name));
     let text = kind.is_some_and(is_text);
-    let view = cx.new(|cx| Viewer::new(id.to_owned(), name, text, window, cx));
+    let view = cx.new(|cx| Viewer::new(from, name, text, window, cx));
     let size = ows_ui::frame::inner(window).size;
     let focus = view.read(cx).focus.clone();
     ows_ui::said::done(window, cx);
@@ -68,8 +73,10 @@ struct Lines {
 }
 
 struct Viewer {
-    id: String,
+    from: From,
     name: SharedString,
+    /// A picture of this computer, as soon as it was read. None where it is none.
+    here: Loaded<Option<Arc<Image>>>,
     /// The lines of a text file. A picture has none.
     lines: Option<Loaded<Lines>>,
     zoom: f32,
@@ -81,7 +88,7 @@ struct Viewer {
 }
 impl Viewer {
     fn new(
-        id: String,
+        from: From,
         name: SharedString,
         text: bool,
         window: &mut Window,
@@ -89,8 +96,9 @@ impl Viewer {
     ) -> Self {
         let whole = ows_ui::frame::inner(window).size;
         let mut this = Self {
-            id,
+            from,
             name,
+            here: Loaded::Waiting,
             lines: text.then_some(Loaded::Waiting),
             zoom: 1.,
             stage: Size {
@@ -103,13 +111,31 @@ impl Viewer {
         };
         if text {
             this.read(cx);
+        } else if let From::Computer(path) = &this.from {
+            let (path, system) = (path.clone(), capture(cx));
+            let read = move |_| {
+                let kind = transfer::media_type(&path.to_string_lossy()).unwrap_or_default();
+                let length = path.metadata().ok()?.len();
+                let bytes = (length <= MOST_READ).then(|| fs::read(&path).ok())??;
+                drawn(kind, bytes, system.as_deref()).map(Arc::new)
+            };
+            cx.work(read, |this: &mut Self, picture, cx| {
+                this.here = Loaded::Ready(picture);
+                cx.notify();
+            });
         }
         this
     }
     fn read(&mut self, cx: &mut Context<Self>) {
-        let path = transfer::content_of(&self.id);
+        let from = self.from.clone();
         cx.work(
-            move |api| text_of(&api, &path),
+            move |api| match from {
+                From::Workspace(id) => {
+                    let (_, content) = api.open(&transfer::content_of(&id))?;
+                    text_of(content, &id)
+                }
+                From::Computer(path) => text_here(&path),
+            },
             |this, answer, cx| {
                 this.lines = Some(match answer {
                     Ok(lines) => Loaded::Ready(lines),
@@ -185,10 +211,29 @@ impl Viewer {
                     cx,
                 ))
         });
-        let (id, name) = (self.id.clone(), self.name.clone());
+        let there = match &self.from {
+            From::Workspace(id) => Some(self.in_drive(&id.clone(), cx)),
+            From::Computer(_) => None,
+        };
+        row()
+            .gap(px(4.))
+            .child(
+                div()
+                    .min_w_0()
+                    .truncate()
+                    .mr(px(8.))
+                    .child(ows_ui::cut::cut(self.name.clone())),
+            )
+            .children(zoom)
+            .children(there)
+            .into_any_element()
+    }
+    /// What can be done with a file that Drive has: draw on a copy, save it, and open it there.
+    fn in_drive(&self, id: &str, cx: &mut Context<Self>) -> AnyElement {
+        let (own, name) = (id.to_owned(), self.name.clone());
         let save = icon_button("save-picture", "download", cx.text("chat.media.download"));
-        let save = save.on_click(move |_, window, cx| crate::card::save(&id, &name, window, cx));
-        let route = route_of(&self.id, "upload");
+        let save = save.on_click(move |_, window, cx| crate::card::save(&own, &name, window, cx));
+        let route = route_of(id, "upload");
         let there = icon_button(
             "picture-in-drive",
             "open_in_new",
@@ -203,7 +248,7 @@ impl Viewer {
         let draw = draw.map(|composer| {
             let given = [("name", (&*self.name).into())];
             let words = cx.text_with("chat.capture.editPicture", &given);
-            let (id, name) = (self.id.clone(), self.name.clone());
+            let (id, name) = (id.to_owned(), self.name.clone());
             let button = icon_button("draw-on-picture", "crop", words);
             let button = button.on_click(move |_, window, cx| {
                 window.close_dialog(cx);
@@ -213,27 +258,29 @@ impl Viewer {
         });
         row()
             .gap(px(4.))
-            .child(
-                div()
-                    .min_w_0()
-                    .truncate()
-                    .mr(px(8.))
-                    .child(ows_ui::cut::cut(self.name.clone())),
-            )
-            .children(zoom)
             .children(draw)
             .child(save.named("save-picture"))
             .child(there.named("picture-in-drive"))
             .into_any_element()
     }
     fn picture(&self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let path = transfer::content_of(&self.id);
-        let Some(shown) = picture(&path, window, cx) else {
+        let drawn = |window: &mut Window, cx: &mut App| -> Option<Img> {
+            match (&self.from, &self.here) {
+                (From::Workspace(id), _) => picture(&transfer::content_of(id), window, cx),
+                (_, Loaded::Ready(Some(here))) => Some(img(ImageSource::Image(here.clone()))),
+                _ => None,
+            }
+        };
+        let Some(shown) = drawn(window, cx) else {
+            if matches!(self.here, Loaded::Ready(None)) {
+                let words = cx.text("chat.media.noPreview");
+                return empty("image", words, None, cx).into_any_element();
+            }
             return waiting(cx).into_any_element();
         };
         let stage = self.stage;
         // It is shown as large as it is, and made smaller where the window is smaller.
-        let own = crate::resource::size_of(&path, window, cx);
+        let own = drawn(window, cx).and_then(|drawn| resource::size_of_drawn(drawn, window, cx));
         let (wide, high) = own.unwrap_or((f32::from(stage.width), f32::from(stage.height)));
         let fits = (stage.width / px(wide))
             .min(stage.height / px(high))
@@ -369,12 +416,19 @@ impl Render for Viewer {
     }
 }
 
+fn text_here(path: &Path) -> Answer<Lines> {
+    let name = path.to_string_lossy();
+    let file = fs::File::open(path);
+    text_of(
+        file.map_err(|_| CallError::Unreadable(name.to_string()))?,
+        &name,
+    )
+}
 /// The beginning of a text file, by its lines.
-fn text_of(api: &Api, path: &str) -> Answer<Lines> {
-    let (_, content) = api.open(path)?;
+fn text_of(content: impl Read, name: &str) -> Answer<Lines> {
     let mut bytes = vec![];
     let read = content.take(TEXT + 1).read_to_end(&mut bytes);
-    read.map_err(|_| CallError::Unreadable(path.to_owned()))?;
+    read.map_err(|_| CallError::Unreadable(name.to_owned()))?;
     let cut = bytes.len() as u64 > TEXT;
     bytes.truncate(TEXT as usize);
     let text = String::from_utf8_lossy(&bytes);
