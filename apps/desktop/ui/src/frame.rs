@@ -8,7 +8,11 @@ use gpui::{
     point, px, size,
 };
 use gpui_component::{TitleBar, window_paddings};
-use std::{collections::HashMap, rc::Rc};
+use std::{
+    collections::HashMap,
+    rc::Rc,
+    sync::{Arc, LazyLock},
+};
 
 type May = Rc<dyn Fn(&mut Window, &mut App) -> bool>;
 
@@ -17,11 +21,18 @@ type May = Rc<dyn Fn(&mut Window, &mut App) -> bool>;
 struct Closing(HashMap<WindowId, May>);
 impl Global for Closing {}
 
+/// The client's icon, for a desktop on X11: it takes the one that a window brings with it.
+static ICON: LazyLock<Option<Arc<image::RgbaImage>>> = LazyLock::new(|| {
+    let icon = image::load_from_memory(include_bytes!("../../app/icons/128.png"));
+    icon.ok().map(|icon| Arc::new(icon.into_rgba8()))
+});
+
 /// How a window with a bar of the client's own is opened. Without a word about it, many a Linux desktop would put a bar
 /// of its own over the client's.
 pub fn window_options() -> WindowOptions {
     WindowOptions {
         window_decorations: Some(WindowDecorations::Client),
+        icon: cfg!(target_os = "linux").then(|| ICON.clone()).flatten(),
         ..TitleBar::window_options()
     }
 }
