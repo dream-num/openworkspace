@@ -32,6 +32,7 @@ import { AGENT_ACCOUNTS } from "@open-workspace/server-core/agents";
 import { AI_DISCLOSURE_PORT } from "@open-workspace/server-core/ai-disclosure";
 import { APPROVAL_CARD_ACTIONS, APPROVAL_CHAT_CARDS } from "@open-workspace/server-core/approvals";
 import type { ApprovalChatCardDelivery } from "@open-workspace/server-core/approvals";
+import { ASSISTANT_TURNS } from "@open-workspace/server-core/assistant-turns";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
@@ -269,6 +270,7 @@ export const chat: ServerModule = {
       { ...MENTION_DELAY, lookup: "on-use" },
       SPACE_AGENT_RUNS,
       OWN_PROGRAMS,
+      ASSISTANT_TURNS,
       { ...SKILLS, lookup: "on-use" },
       { ...SPACE_MEETING_PLANNER, lookup: "on-use" },
       { ...MEETING_MINUTES_SOURCE, lookup: "on-use" },
@@ -1400,6 +1402,7 @@ export const chat: ServerModule = {
         requests: () => services.find(REQUESTS),
         audiences: () => services.find(AUDIENCES),
         programs: () => services.find(OWN_PROGRAMS),
+        turns: () => services.find(ASSISTANT_TURNS),
         async enqueue(context, task) {
           await queue.enqueue(SECRETARY_TASK, task, context, { idempotencyKey: SECRETARY_TASK + ":" + task.message });
         },
@@ -1444,6 +1447,16 @@ export const chat: ServerModule = {
           await services
             .find(REQUESTS)
             ?.withdrawByKey(event.workspace, SECRETARY_TASK + ":" + message, "The original message changed.");
+        },
+      });
+      // A worker that went away leaves nobody to say that the assistant is no longer at it.
+      events.subscribe({
+        name: "chat.secretary.lost",
+        types: ["workspace.task.failed", "workspace.task.cancelled"],
+        wants: (event) => (event.data as { kind: string }).kind === SECRETARY_TASK,
+        async handle(event) {
+          const task = await queue.stoppedTask((event.data as { id: string }).id, event.workspace, SECRETARY_TASK);
+          if (task) await personal.ended(event.workspace, task.input as SecretaryTask);
         },
       });
       events.subscribe({

@@ -24,6 +24,7 @@ import { memoryConfig } from "@open-workspace/server-core/config/memory";
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
 import { createEvents } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import { memoryOutbox } from "@open-workspace/server-core/events/repository";
 import { memoryIdempotency } from "@open-workspace/server-core/idempotency";
 import { createRequests } from "@open-workspace/server-core/requests";
@@ -284,6 +285,39 @@ test("a run on a person's computer whose process is gone ends by itself or by it
   assert.equal((await api.cancel("left", ada)).state, "cancelled");
   await api.cancel("served", ada);
   assert.deepEqual(await states(), ["running", "failed", "cancelled"]);
+  api.close();
+});
+
+test("what an app worked on for a mention ends when its process is gone, and whoever asked for it hears so", async () => {
+  const repository = memoryCopilot();
+  const heard: unknown[] = [];
+  const api = createRuns({
+    repository,
+    registry: registry(),
+    contexts,
+    profiles,
+    settings,
+    provider: scripted(async () => ({ answer: "", state: "done" })),
+    events: {
+      publish: async (context: ExecutionContext, type: string, data: { run?: string; state?: string }) => {
+        if (type === "copilot.run.ended") heard.push([context.actor.id, data.run, data.state]);
+      },
+    } as unknown as Events,
+  });
+  const own = await api.start({ prompt: "Hi" }, ada);
+  const { endedAt: _ended, ...begun } = (await repository.run(ada.workspace, own.id))!;
+  for (const [id, startedAt] of [
+    ["gone", 1],
+    ["fresh", Date.now()],
+  ] as const)
+    await repository.putRun({ ...begun, id, provider: "app:chat:c1", state: "running", startedAt });
+  assert.equal(await api.recover(), 1);
+  assert.equal((await api.cancel("fresh", ada)).state, "cancelled");
+  assert.deepEqual(heard, [
+    ["ada", own.id, "done"],
+    ["ada", "gone", "failed"],
+    ["ada", "fresh", "cancelled"],
+  ]);
   api.close();
 });
 

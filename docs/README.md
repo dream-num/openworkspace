@@ -215,6 +215,7 @@ A record number identifies a decision. Its context describes the system at that 
 | [0150](decisions/0150-the-desktop-client-without-a-network.md) | What the desktop client keeps on the computer, and how it works without a network |
 | [0151](decisions/0151-files-from-nearby-computers.md) | The sync folder takes files from colleagues' computers in the same network, with a ticket of the server for each version |
 | [0152](decisions/0152-agents-on-own-computers.md) | Codex, Claude Code and other agent programs on a person's own computer: opened by an administrator, set up in Settings, runs and approvals kept on the server |
+| [0153](decisions/0153-an-assistants-work-in-sight.md) | A mentioned assistant shows that it is at work, and its person opens what it does, stops it and finds it in the assistant's history |
 
 ## Rules
 

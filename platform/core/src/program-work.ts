@@ -1,7 +1,8 @@
 /*
  * Work that a person's agent program, as Codex on their own computer, does because they asked their assistant for it
  * in another app (decision 0152). In Chat, `@` their own assistant with "let Codex …" begins one. It is a run of their
- * assistant, private to them. The app shows a small window of it where it was asked, and to nobody else.
+ * assistant, private to them. The app shows a small window of it where it was asked, and to nobody else. What the app
+ * itself prepares for a mention, with the organization's model, is shown in the same way (decision 0153).
  */
 
 /** Lists the caller's own, newest first, begun from one place. */
@@ -49,13 +50,17 @@ export interface ProgramWork extends Omit<ProgramWorkPlace, "app" | "place"> {
   /** The run, for `copilot.run.cancel`, and the conversation with the assistant that holds all of it. Absent when it could not begin. */
   run?: string;
   session?: string;
+  /** The program, or the assistant itself where no program does it. */
   name: string;
-  deviceName: string;
+  /** The computer of the program. */
+  deviceName?: string;
   /** `waiting`: for its person's answer to `ask`. */
   state: "running" | "waiting" | "done" | "failed" | "cancelled";
   /** The last ones, oldest first, and how many there were. */
   steps: ProgramWorkStep[];
   stepCount: number;
+  /** What the assistant has written so far, while it goes on. The end of a long one. */
+  written?: string;
   ask?: ProgramWorkAsk;
   error?: string;
   startedAt: number;

@@ -122,6 +122,13 @@ export function memoryCopilot(): CopilotRepository {
         .sort((left, right) => left.startedAt - right.startedAt || left.id.localeCompare(right.id))
         .map(copy);
     },
+    async answeredBy(workspace, user, provider, limit) {
+      return [...state.runs.values()]
+        .filter((run) => run.workspace === workspace && run.user === user && run.provider === provider)
+        .sort((left, right) => right.startedAt - left.startedAt || right.id.localeCompare(left.id))
+        .slice(0, limit)
+        .map(copy);
+    },
     async unfinished() {
       return [...state.runs.values()].filter((run) => run.state === "running" || run.state === "waiting").map(copy);
     },

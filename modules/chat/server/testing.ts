@@ -87,6 +87,24 @@ export function chatRepositoryContract(name: string, make: () => ChatRepository 
     assert.equal(await store.addEmoji("other", { ...item, id: "new" }), true);
   });
 
+  test(`${name}: where a mentioned assistant stands is changed alone, and an edit read before does not undo it`, async () => {
+    const store = await make();
+    await store.putConversation(conversation("c1"));
+    const asked = message("m1", 1, { secretary: "asked" });
+    await store.putMessage(asked);
+    await store.putMessage(message("m2", 2));
+    assert.equal(await store.setSecretary("default", "m1", "working"), true);
+    assert.equal(await store.setSecretary("default", "m1", "working"), false);
+    assert.equal(await store.setSecretary("default", "m2", "working"), false, "it addresses no assistant");
+    assert.equal(await store.setSecretary("other", "m1", "done"), false);
+    await store.putMessage({ ...asked, editedAt: 50, editEvent: "$edit" });
+    assert.equal((await store.message("default", "m1"))?.secretary, "working");
+    assert.equal((await store.message("default", "m1"))?.editedAt, 50);
+    assert.equal(await store.setSecretary("default", "m1", "done"), true);
+    assert.equal((await store.message("default", "m1"))?.secretary, "done");
+    assert.equal("secretary" in (await store.message("default", "m2"))!, false);
+  });
+
   test(`${name}: a plain post advances activity and read state and a preview respects the reader's floor`, async () => {
     const store = await make();
     await store.putConversation(conversation("c1"));

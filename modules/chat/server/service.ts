@@ -42,6 +42,7 @@ import type {
   ChatSectionView,
   ConversationAgent,
   ChatMessage,
+  SecretaryState,
   ChatNotification,
   ChatPerson,
   CommonConversations,
@@ -1985,6 +1986,7 @@ export function createChat(deps: ChatDeps) {
               },
             }
           : {}),
+        ...(!removed && message.secretary && { secretary: message.secretary }),
         everyone: !removed && message.everyone,
         ...(removed ? { files: [] } : attachments(message)),
         ...(!removed && (record?.meeting ?? message.meeting) ? { meeting: record?.meeting ?? message.meeting } : {}),
@@ -2899,6 +2901,22 @@ export function createChat(deps: ChatDeps) {
   // ---------------------------------------------------------------------------------------------------------------
   // Voice messages (V3; VOI-033). The recording is kept by the provider with its message; the transcript is made after
   // the message was sent, as the sender, through the models module, and written beside the message by the provider.
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // The assistant that a message addresses (WSA-030): everyone in the conversation sees that it took the message up.
+
+  async function secretaryState(workspace: string, id: string, state: SecretaryState) {
+    await repository.atomically(workspace, async (store) => {
+      if (!(await store.setSecretary(workspace, id, state))) return;
+      const { conversation, thread } = (await store.message(workspace, id))!;
+      await publish(
+        systemContext(workspace),
+        "chat.reaction.changed",
+        { conversation, message: id, thread: thread || null },
+        conversation,
+      );
+    });
+  }
 
   /** Where a transcript ends when there is none to read: the index says so, and the pages hear of it. */
   async function settleTranscript(
@@ -5915,6 +5933,8 @@ export function createChat(deps: ChatDeps) {
      * appointment again right before the provider takes the message, so a stop that lands meanwhile posts nothing
      * (AGH-004). The agent mentions people only, and never everyone.
      */
+    secretaryState,
+
     async sendAsAgent(
       context: ExecutionContext,
       input: {

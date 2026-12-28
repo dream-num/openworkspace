@@ -884,6 +884,10 @@ export interface ChatSectionView {
   changedAt: number;
 }
 
+/** Where the assistant that a message addresses stands with it: not taken up yet, at it, or no longer at it. */
+export const secretaryStates = ["asked", "working", "done"] as const;
+export type SecretaryState = (typeof secretaryStates)[number];
+
 export interface ChatMessage {
   /** Optional layout for a reviewed message. Resource previews still come from this reader's links. */
   post?: ChatPost;
@@ -905,6 +909,8 @@ export interface ChatMessage {
   sentAt: number;
   text: string;
   mentions: Mention[];
+  /** For a mention of its writer's own assistant. Messages from before this was kept have none. */
+  secretary?: SecretaryState;
   /** Present on the thread's state message for a task (CHAT-102). */
   task?: ThreadTask;
   everyone: boolean;
@@ -1913,11 +1919,15 @@ export const chatEvents: EventDefinition[] = [
       },
     ),
   ),
-  conversationEvent("chat.reaction.changed", "Someone added or took back an emoji reaction to a message.", {
-    conversation,
-    message,
-    thread,
-  }),
+  conversationEvent(
+    "chat.reaction.changed",
+    "Someone added or took back an emoji reaction to a message, or the assistant it addresses took it up or is done with it.",
+    {
+      conversation,
+      message,
+      thread,
+    },
+  ),
   conversationEvent(
     "chat.thread.resolved",
     "A thread was taken as done by whoever started it or a manager. Its root is the thread.",

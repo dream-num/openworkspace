@@ -17,6 +17,7 @@ import type {
   NotifyLevel,
   OutsideLinkPreview,
   SearchMessageType,
+  SecretaryState,
   SpaceSettings,
   VoiceClip,
 } from "@open-workspace/chat-contracts";
@@ -227,6 +228,8 @@ export interface StoredMessage {
   unreadExpiresAt?: number;
   /** Server timestamp when first confirmed display started the read countdown (CHAT-159). */
   readTriggeredAt?: number;
+  /** For a mention of the sender's own assistant. `setSecretary` alone changes it. */
+  secretary?: SecretaryState;
   /** Structured content classification flags for type-filtered search (CHAT-070, CHAT-153). */
   hasImage?: boolean;
   hasVideo?: boolean;
@@ -1164,6 +1167,8 @@ export interface ChatRepository {
   ): Promise<{ position: number; added: StoredNotification[] }>;
   /** Adds or replaces a message, with its mentions and files. */
   putMessage(entry: StoredMessage): Promise<void>;
+  /** Says whether it was anything else before, or false for a message that addresses no assistant. */
+  setSecretary(workspace: string, id: string, state: SecretaryState): Promise<boolean>;
   /** Forgets messages for good, with their reactions, mentions, files and notifications: retention's work. */
   deleteMessages(workspace: string, ids: string[]): Promise<StoredMessage[]>;
   /**

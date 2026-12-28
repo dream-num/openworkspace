@@ -31,6 +31,7 @@ import { AGENT_ACCOUNTS, FLOW_AGENTS } from "@open-workspace/server-core/agents"
 import { AI_FEEDBACK_PORT } from "@open-workspace/server-core/ai-feedback";
 import { EMERGENCY_STOP_PORT } from "@open-workspace/server-core/aiops";
 import { CALENDAR_OOO_PORT } from "@open-workspace/server-core/approvals";
+import { ASSISTANT_TURNS } from "@open-workspace/server-core/assistant-turns";
 import { AUDIENCES } from "@open-workspace/server-core/audiences";
 import { AUDIT_LOG } from "@open-workspace/server-core/audit";
 import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
@@ -143,6 +144,7 @@ import { personalSkillsSetting, createSkills } from "./skills.ts";
 import { spaceAgentRuns } from "./space-agent-runs.ts";
 import { spaceMeetingPlanner } from "./space-meetings.ts";
 import { createReadAloud, readAloudSetting } from "./speech.ts";
+import { createAssistantTurns } from "./turns.ts";
 import { voiceFiles } from "./voice-messages.ts";
 import { AGENT_RESOURCE, workCapabilities, workEvents } from "./work-capabilities.ts";
 import { createWork, validateWakeChange, workSettings } from "./work.ts";
@@ -357,6 +359,7 @@ export const copilot: ServerModule = {
       COPILOT_RUNS,
       AGENT_RUNS,
       OWN_PROGRAMS,
+      ASSISTANT_TURNS,
       PERSONAL_TODO_AGENT,
       FLOW_AGENTS,
       SKILLS,
@@ -1151,6 +1154,12 @@ export const copilot: ServerModule = {
       localization: async (workspace, user) => services.find(LOCALIZATION)?.resolve({ workspace, user }),
     });
     services.provide(OWN_PROGRAMS, programs);
+    const turns = createAssistantTurns({
+      repository,
+      runs,
+      localization: async (workspace, user) => services.find(LOCALIZATION)?.resolve({ workspace, user }),
+    });
+    services.provide(ASSISTANT_TURNS, turns);
     services.provide(AGENT_RUNS, createMentionRuns(runs, pendingChanges.port));
     // Register the hosting & attending agent live call loop with RTC's voice sessions (MA3, MA10, AX3) and grounded Q&A port (MA6).
     services.find(CALL_VOICE_SESSIONS)?.loop(
@@ -1505,7 +1514,7 @@ export const copilot: ServerModule = {
       capabilities: [
         ...(recordings ? recordedMessageCapabilities(recordings, models, registry, runs) : []),
         mailHistory({ registry, models, authorization, use: CHAT_USE }),
-        ...programCapabilities(programs),
+        ...programCapabilities([programs, turns]),
         ...deviceCapabilities(devices, runs),
         ...copilotCapabilities({
           calls: services.find(CALLS),

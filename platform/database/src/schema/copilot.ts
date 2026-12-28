@@ -412,6 +412,12 @@ export const copilotMigrations: Migration[] = [
     postgres: deviceTables("BIGINT"),
   },
   {
+    id: 892,
+    name: "the turns that one provider answered for a person",
+    sqlite: "CREATE INDEX copilot_runs_provider ON copilot_runs (workspace_id, user_id, provider, started_at);",
+    postgres: "CREATE INDEX copilot_runs_provider ON copilot_runs (workspace_id, user_id, provider, started_at);",
+  },
+  {
     id: 405,
     name: "memory per meeting series and per space (AX3)",
     sqlite: placeMemories("INTEGER"),

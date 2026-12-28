@@ -680,6 +680,26 @@ export function copilotRepositoryContract(name: string, make: () => CopilotRepos
     );
   });
 
+  test(`${name}: what one provider answered for a person is found, the latest first`, async () => {
+    const store = await make();
+    await store.putSession(session("s1"));
+    const asked = { app: "chat", place: "c1", item: "m1" };
+    const from = (id: string, startedAt: number, provider = "app:chat:c1") =>
+      store.putRun(run(id, { startedAt, provider, context: { asked } }));
+    await from("r1", 100);
+    await from("r2", 300);
+    await from("r3", 200);
+    await from("other", 400, "app:chat:c2");
+    const answered = (user: string, limit: number, workspace = "default") =>
+      store.answeredBy(workspace, user, "app:chat:c1", limit);
+    assert.deepEqual(
+      (await answered("ada", 10)).map(({ id }) => id),
+      ["r2", "r3", "r1"],
+    );
+    assert.deepEqual((await answered("ada", 1))[0].context, { asked });
+    assert.deepEqual([await answered("grace", 10), await answered("ada", 10, "other")], [[], []]);
+  });
+
   test(`${name}: a run keeps that its prompt was spoken, and a typed one stays unmarked (VOI-020)`, async () => {
     const store = await make();
     await store.putSession(session("s1"));

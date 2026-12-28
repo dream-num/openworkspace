@@ -13,6 +13,7 @@ import { programIn } from "./program-names.ts";
 import type { CopilotRepository, StoredDevice, StoredDeviceTask } from "./repository.ts";
 import { DEVICE_PROVIDER } from "./runs.ts";
 import type { createRuns } from "./runs.ts";
+import { themself } from "./turns.ts";
 
 /*
  * Work for the agent programs on people's own computers that they ask their assistant for in another app, as with a
@@ -89,16 +90,7 @@ export function createOwnPrograms({
     async start(context, program, { prompt, material, from }) {
       const { workspace, actor } = context;
       const known = await localization?.(workspace, actor.id);
-      // The person wrote it themself, and the app that carries it on has checked that. The run is theirs, as at a client.
-      const own: ExecutionContext = {
-        workspace,
-        role: context.role,
-        actor: { id: actor.id, kind: "person", name: actor.name },
-        requestId: randomUUID(),
-        channel: "http",
-        scopes: ["read", "write"],
-        ...(known && { localization: known }),
-      };
+      const own = themself(context, known);
       try {
         const words = prompt.slice(0, DEVICE_LIMITS.prompt);
         const last = await before(own, from);
@@ -133,8 +125,11 @@ export function createOwnPrograms({
           from,
           error: error.message.slice(0, 1000),
         });
+        await changed(own, program.id);
+        return false;
       }
       await changed(own, program.id);
+      return true;
     },
 
     async ended(workspace, run) {
@@ -243,7 +238,7 @@ const object = (properties: Record<string, JsonSchema>, required: string[]): Jso
   properties,
 });
 const inPerson =
-  "What a person's own computer does for them is shown to them alone, at a client of theirs. A program that works for them reads its run.";
+  "What a person's assistant or own computer does for them is shown to them alone, at a client of theirs. A program that works for them reads its run.";
 const definition: CapabilityDefinition = {
   version: 1,
   module: "copilot",
@@ -258,7 +253,7 @@ const definition: CapabilityDefinition = {
   leftOut: { mcp: inPerson, cli: inPerson, automation: inPerson },
   acts: [{ act: "read", resource: "copilot.run" }],
   description:
-    "Lists the work that the caller asked for in one place of another app, as a Chat conversation, and that an agent program on their computer does or did: where it stands, its last steps and what it asks permission for.",
+    "Lists the work that the caller asked their assistant for in one place of another app, as a Chat conversation, and that it or an agent program on their computer does or did: where it stands, its last steps, what it writes and what it asks permission for.",
   input: object(
     { app: { type: "string", minLength: 1, maxLength: 40 }, place: { type: "string", minLength: 1, maxLength: 200 } },
     ["app", "place"],
@@ -300,20 +295,27 @@ const definition: CapabilityDefinition = {
               },
               ["id", "kind", "title"],
             ),
+            written: word,
             error: word,
             startedAt: { type: "number" },
             endedAt: { type: "number" },
           },
-          ["item", "name", "deviceName", "state", "steps", "stepCount", "startedAt"],
+          ["item", "name", "state", "steps", "stepCount", "startedAt"],
         ),
       },
     },
     ["work"],
   ),
 };
-export const programCapabilities = (programs: ReturnType<typeof createOwnPrograms>): Capability[] => [
+type Listed = Pick<ReturnType<typeof createOwnPrograms>, "list">;
+export const programCapabilities = (sources: Listed[]): Capability[] => [
   {
     definition,
-    run: async (input: { app: string; place: string }, context) => ({ work: await programs.list(input, context) }),
+    run: async (input: { app: string; place: string }, context) => ({
+      work: (await Promise.all(sources.map((source) => source.list(input, context))))
+        .flat()
+        .sort((left, right) => right.startedAt - left.startedAt)
+        .slice(0, SHOWN),
+    }),
   } as Capability,
 ];

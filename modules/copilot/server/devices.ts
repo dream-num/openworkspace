@@ -195,6 +195,8 @@ export interface DevicePlace {
 }
 /** A connection that takes one turn of a conversation. */
 export interface DeviceTurn {
+  /** Set where no program takes it and another app of the workspace does the work itself (`turns.ts`): where it was asked. */
+  app?: ProgramWorkPlace;
   id: string;
   name: string;
   deviceName: string;

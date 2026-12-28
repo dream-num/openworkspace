@@ -77,6 +77,9 @@ export function sqliteCopilot(database: SqliteDatabase): CopilotRepository {
   const runs = sql(
     "SELECT r.* FROM copilot_runs r JOIN copilot_sessions s ON s.workspace_id = r.workspace_id AND s.id = r.session_id AND s.user_id = r.user_id WHERE r.workspace_id = ? AND r.session_id = ? AND r.user_id = ? ORDER BY r.started_at, r.id",
   );
+  const answeredBy = sql(
+    "SELECT r.* FROM copilot_runs r JOIN copilot_sessions s ON s.workspace_id = r.workspace_id AND s.id = r.session_id AND s.user_id = r.user_id WHERE r.workspace_id = ? AND r.user_id = ? AND r.provider = ? ORDER BY r.started_at DESC, r.id DESC LIMIT ?",
+  );
   const unfinished = sql(
     "SELECT r.* FROM copilot_runs r JOIN copilot_sessions s ON s.workspace_id = r.workspace_id AND s.id = r.session_id AND s.user_id = r.user_id WHERE r.state IN ('running', 'waiting')",
   );
@@ -278,6 +281,8 @@ export function sqliteCopilot(database: SqliteDatabase): CopilotRepository {
       return row && runRow(row);
     },
     runs: (workspace, session, user) => (runs.all(workspace, session, user) as RunRow[]).map(runRow),
+    answeredBy: (workspace, user, provider, limit) =>
+      (answeredBy.all(workspace, user, provider, limit) as RunRow[]).map(runRow),
     unfinished: () => (unfinished.all() as RunRow[]).map(runRow),
     purge: (workspace, before) => Number(old.run(workspace, before).changes),
     agent: (workspace, person) => {

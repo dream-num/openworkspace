@@ -813,6 +813,10 @@ test("a mention of the own assistant in Chat hands work to the program it names,
     [message, "Codex", "Grace's Mac", "command", "gh issue create --title Export", true],
   );
   assert.match((await until(shown.run!, "waiting")).ask!.question, /with network access and your sign-ins/);
+  // Everyone sees that the assistant took it up, and later that it is no longer at it.
+  const stands = async (id: string, who = lee) =>
+    (await ok<{ secretary?: string }>("chat.message.get", { conversation: room, message: id }, who)).secretary;
+  assert.equal(await stands(message), "working");
   // Nobody else sees that it works, what it does or what it asks.
   for (const who of [lee, owner]) {
     assert.deepEqual(await work(room, who), []);
@@ -830,6 +834,7 @@ test("a mention of the own assistant in Chat hands work to the program it names,
     { type: "done", state: "done" },
   );
   await until(shown.run!, "done");
+  await t.waitFor(async () => assert.equal(await stands(message), "done"), { timeout: 15_000, interval: 50 });
   type Draft = { id: string; state: string; action: string; input: { text: string; message: string } };
   const drafts = async (who = grace) =>
     (await ok<Draft[]>("workspace.request.list", { role: "decider", inPlace: true, states: ["waiting"] }, who)).filter(
@@ -899,7 +904,7 @@ test("a mention of the own assistant in Chat hands work to the program it names,
       ),
     { timeout: 15_000, interval: 50 },
   );
-  // Without a program's name it is the organization's model, as before.
+  // Without a program's name it is the organization's model, whose draft is a turn of the assistant as well (decision 0153).
   await script({ text: "Safari is being looked at." });
   await asked("draft a short reply");
   await t.waitFor(
@@ -910,7 +915,20 @@ test("a mention of the own assistant in Chat hands work to the program it names,
       ),
     { timeout: 15_000, interval: 50 },
   );
-  assert.equal((await work(room)).length, 2);
+  await t.waitFor(async () => assert.equal((await work(room))[0].state, "done"), { timeout: 15_000, interval: 50 });
+  const [drafted, ...before] = await work(room);
+  assert.equal(before.length, 2);
+  assert.deepEqual(
+    [drafted.name, drafted.deviceName, drafted.written, drafted.steps.map((step) => step.capability)],
+    [secretary.name, undefined, undefined, ["chat.message.list"]],
+  );
+  const history = await ok<{ turns: { prompt: string; answer: string }[] }>("copilot.session.read", {
+    id: drafted.session,
+  });
+  assert.deepEqual(
+    history.turns.map(({ prompt, answer }) => [prompt, answer]),
+    [["draft a short reply", "Safari is being looked at."]],
+  );
   // What could not begin says why, where it was asked.
   await mac.seen({ leaving: true });
   await asked("ask Codex again");
@@ -922,4 +940,92 @@ test("a mention of the own assistant in Chat hands work to the program it names,
     },
     { timeout: 15_000, interval: 50 },
   );
+});
+
+test("what the own assistant prepares for a mention in Chat is seen as it is written, stopped, and says why it failed (AGP-031, decision 0153)", async (t) => {
+  const { grace, lee, ok, refused } = await workspace(t, true, ",chat");
+  // An assistant is made when its person first uses it.
+  await ok("copilot.agent.get", {});
+  const { id: room } = await ok<{ id: string }>("chat.conversation.create", {
+    kind: "group",
+    name: "Launch team",
+    people: ["lee", "ada"],
+  });
+  await ok("chat.conversation.update", { conversation: room, settings: { personalSecretaries: true } });
+  const { secretary } = await ok<{ secretary: { id: string; name: string } }>("chat.conversation.get", {
+    conversation: room,
+  });
+  const ask = async (words: string, thread?: string) =>
+    (
+      await ok<{ id: string }>("chat.message.send", {
+        conversation: room,
+        text: `@${secretary.name} ${words}`,
+        ...(thread && { thread }),
+        mentions: [
+          {
+            secretary: true,
+            start: 0,
+            length: secretary.name.length + 1,
+            ref: {
+              kind: "agent",
+              id: secretary.id,
+              resource: { workspace: "default", type: "chat.conversation", id: room },
+            },
+          },
+        ],
+      })
+    ).id;
+  const work = async (who = grace) =>
+    (await ok<{ work: ProgramWork[] }>("copilot.device.work.list", { app: "chat", place: room }, who)).work;
+  const stands = async (id: string, who = lee) =>
+    (await ok<{ secretary?: string }>("chat.message.get", { conversation: room, message: id }, who)).secretary;
+  const soon = (check: () => Promise<void>) => t.waitFor(check, { timeout: 15_000, interval: 50 });
+  const drafts = async () =>
+    (await ok<{ action: string }[]>("workspace.request.list", { role: "decider", inPlace: true, states: ["waiting"] }))
+      .length;
+
+  await script({ text: "The launch is on Monday at nine, and Lee brings the slides.", delayMs: 250 });
+  const first = await ask("when is the launch?");
+  await soon(async () => assert.ok((await work())[0]?.written));
+  const [writing] = await work();
+  assert.deepEqual([writing.item, writing.state, writing.name], [first, "running", secretary.name]);
+  assert.ok("The launch is on Monday at nine, and Lee brings the slides.".startsWith(writing.written!));
+  // Everyone sees that it is at it. What it writes is its person's alone.
+  assert.equal(await stands(first), "working");
+  assert.deepEqual(await work(lee), []);
+  await refused("copilot.run.read", { id: writing.run }, /./, lee);
+  await ok("copilot.run.cancel", { id: writing.run });
+  await soon(async () => assert.equal(await stands(first), "done"));
+  assert.deepEqual([(await work())[0].state, await drafts()], ["cancelled", 0]);
+
+  // Where it was asked says why there is no answer, and a card that comes to nothing says so too.
+  await script({ status: 400 });
+  const second = await ask("and who else comes?");
+  await soon(async () => assert.equal((await work())[0].state, "failed"));
+  assert.deepEqual(
+    [(await work())[0].item, (await work())[0].error],
+    [second, "Your secretary could not prepare this reply. Check access and try again."],
+  );
+  await soon(async () => assert.equal(await stands(second), "done"));
+  await script({ text: '{"title": 1}' });
+  await ask("draft an invitation card");
+  await soon(async () => {
+    const [last] = await work();
+    assert.deepEqual(
+      [last.state, last.error],
+      ["failed", "Your secretary could not create the card. Try asking again."],
+    );
+  });
+
+  // In its thread it goes on in the same conversation with the assistant.
+  await script({ text: "At nine." }, { text: "On Monday." });
+  const third = await ask("at what time?");
+  await soon(async () => assert.equal((await work())[0].state, "done"));
+  const { session } = (await work())[0];
+  await ask("and which day?", third);
+  await soon(async () => {
+    const [last] = await work();
+    assert.deepEqual([last.thread, last.state, last.session], [third, "done", session]);
+  });
+  assert.equal(await stands(third, grace), "done");
 });

@@ -23,6 +23,7 @@ import {
   notifyLevels,
   outsideLinkPreviewSchema,
   removalKinds,
+  secretaryStates,
   searchMessageTypes,
   thirdPartyAppsPolicies,
   threadTaskSchema,
@@ -640,6 +641,10 @@ const message = {
     mentions: {
       type: "array",
       items: { ...mentionSchema, properties: { ...mentionSchema.properties, secretaryFace: agentFaceSchema } },
+    },
+    secretary: {
+      enum: [...secretaryStates],
+      description: "For a mention of its writer's own assistant: whether it has not taken it up, is at it or is done.",
     },
     everyone: { type: "boolean" },
     files: { type: "array", items: fileCard },

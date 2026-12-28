@@ -151,6 +151,13 @@ export function postgresCopilot(database: PostgresDatabase): CopilotRepository {
             [workspace, session, user],
           )
         ).rows.map(runRow),
+      answeredBy: async (on, workspace, user, provider, limit) =>
+        (
+          await on.query<RunRow>(
+            "SELECT r.* FROM copilot_runs r JOIN copilot_sessions s ON s.workspace_id = r.workspace_id AND s.id = r.session_id AND s.user_id = r.user_id WHERE r.workspace_id = $1 AND r.user_id = $2 AND r.provider = $3 ORDER BY r.started_at DESC, r.id DESC LIMIT $4",
+            [workspace, user, provider, limit],
+          )
+        ).rows.map(runRow),
       unfinished: async (on) =>
         (
           await on.query<RunRow>(

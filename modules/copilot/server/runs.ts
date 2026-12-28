@@ -1093,6 +1093,12 @@ const readyPrograms = ({ handsOver }: Pick<Live, "handsOver">) =>
   (handsOver ?? []).map((device) => `${device.name} on ${device.deviceName} (device ${device.id})`).join(", ");
 /** A turn that a program on the person's computer answered, by the provider its run names. */
 export const DEVICE_PROVIDER = "device:";
+/** A turn that another app of the workspace worked on where it was asked, by the app and the place (`turns.ts`). */
+export const APP_PROVIDER = "app:";
+/** How often such a turn keeps what it wrote and looks whether its person stopped it, since another process may serve them. */
+const KEEP_UP_MS = 1_000;
+/** Nobody works on such a turn any more after this long: it is more than a call of a model may take. */
+const APP_LOST_MS = 10 * 60_000;
 
 /** Once an input cannot be identified, a partial source list can never make the answer shareable. */
 function forgetTaskReads(record: StoredRun) {
@@ -3564,7 +3570,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
 
   /** Ends a run whose process is gone, which nobody else will end. */
   async function abandoned(run: StoredRun, state: "failed" | "cancelled"): Promise<StoredRun | undefined> {
-    const name = (await repository.device(run.workspace, run.provider.slice(DEVICE_PROVIDER.length)))?.name;
+    const name = run.provider.startsWith(APP_PROVIDER)
+      ? (await repository.agent(run.workspace, run.user))?.name
+      : (await repository.device(run.workspace, run.provider.slice(DEVICE_PROVIDER.length)))?.name;
     const localization = await options.localization?.(run.workspace, run.user);
     const reason =
       state === "failed"
@@ -3584,6 +3592,19 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       for (const step of current.steps) delete step.pendingRequest;
       const over: StoredRun = { ...current, state, endedAt: now(), ...(reason && { error: reason }) };
       await store.putRun(over);
+      // Whoever asked for it elsewhere waits for this, as for the end of any other run.
+      await events?.publish(
+        {
+          workspace: run.workspace,
+          actor: { id: run.user, kind: "person", name: "" },
+          scopes: [],
+          channel: "automation",
+          requestId: run.id,
+        },
+        "copilot.run.ended",
+        { run: run.id, session: run.session, state },
+        { subject: run.session },
+      );
       return over;
     });
   }
@@ -3899,6 +3920,21 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     live.agent?.abort();
   }
 
+  /** Keeps what a turn wrote as it goes, and stops it once its person ended it at another process. */
+  function keepUp(live: Live) {
+    let kept = "";
+    const timer = setInterval(async () => {
+      if (live.ended) return clearInterval(timer);
+      const { workspace, id, answer } = live.record;
+      const stored = await repository.run(workspace, id).catch(() => live.record);
+      if (!stored || endedStates.includes(stored.state)) return stop(live);
+      if (answer === kept) return;
+      kept = answer;
+      await save(live);
+    }, KEEP_UP_MS);
+    timer.unref?.();
+  }
+
   async function stopAndWait(live: Live) {
     stop(live);
     if (live.ended) return;
@@ -4110,7 +4146,8 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
       record.steps.some((step) => step.outputWorktree) ||
       Array.from(live.officeSaves?.values() ?? []).some((save) => save.worktree);
     // An answer of a program on the person's computer says nothing about the organization's models, and is not learned from.
-    const outside = record.provider.startsWith(DEVICE_PROVIDER);
+    // What another app prepared is judged where its person reviews it.
+    const outside = record.provider.startsWith(DEVICE_PROVIDER) || record.provider.startsWith(APP_PROVIDER);
     if (!closed && options.aiFeedback && record.state === "done" && !outside) {
       const knowledgeSources: string[] = [];
       if (record.context && typeof record.context === "object") {
@@ -4611,8 +4648,13 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         ...(traced ? { context: { mentionRead: [] } } : {}),
         ...(sources && { context: sources }),
         ...(baseContext ? { context: baseContext } : {}),
+        ...(device?.app && { context: { asked: device.app } }),
         profileVersion: profile.version,
-        provider: device ? DEVICE_PROVIDER + device.id : member ? "personal" : provider.id,
+        provider: device
+          ? (device.app ? APP_PROVIDER : DEVICE_PROVIDER) + device.id
+          : member
+            ? "personal"
+            : provider.id,
         use: CHAT_USE,
         startedAt: at,
         steps: [],
@@ -5012,6 +5054,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
             },
             { tools, ...(first && { first }), act: actTool(live), hooks: hooks(live) },
           );
+          if (device.app) keepUp(live);
           watch(live, signal);
           return view(record, live);
         }
@@ -6477,6 +6520,9 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
         const served = await options.servedElsewhere?.(record.workspace, device, record.id);
         await options.stopElsewhere?.(record.workspace, device, record.id);
         if (!served) return readView((await abandoned(record, "cancelled")) ?? record, live, context);
+      } else if (!live && !endedStates.includes(record.state) && record.provider.startsWith(APP_PROVIDER)) {
+        // Where another process works on it, that one reads the end here and stops.
+        return readView((await abandoned(record, "cancelled")) ?? record, live, context);
       }
       return readView(record, live, context);
     },
@@ -6989,6 +7035,11 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
     async recover() {
       let ended = 0;
       for (const run of await repository.unfinished()) {
+        if (run.provider.startsWith(APP_PROVIDER)) {
+          if (lives.has(runKey(run.workspace, run.id)) || now() - run.startedAt < APP_LOST_MS) continue;
+          if (await abandoned(run, "failed")) ended++;
+          continue;
+        }
         if (run.provider.startsWith(DEVICE_PROVIDER)) {
           // One that just began may not have its turn yet.
           if (lives.has(runKey(run.workspace, run.id)) || now() - run.startedAt < DEVICE_LOST_SECONDS * 1000) continue;

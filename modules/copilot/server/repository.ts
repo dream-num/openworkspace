@@ -82,6 +82,7 @@ export interface StoredRun {
     | { adminReview: StoredReview }
     | { historyFiles: string[] }
     | { mentionRead: ResourceRef[] }
+    | { asked: ProgramWorkPlace }
     | SelectedRunSources
     | { searchPassages: SelectedRunSources["passages"] }
   ) & {
@@ -410,6 +411,8 @@ export interface CopilotRepository {
   /** A conversation's runs, the first first. */
   runs(workspace: string, session: string, user: string): Promise<StoredRun[]>;
   /** Runs recorded as running or waiting in any organization, including runs live in another process. */
+  /** What a provider answered for a person, the latest first. */
+  answeredBy(workspace: string, user: string, provider: string, limit: number): Promise<StoredRun[]>;
   unfinished(): Promise<StoredRun[]>;
   /** Removes an organization's conversations not touched since `before`, with their runs. Answers how many. */
   purge(workspace: string, before: number): Promise<number>;

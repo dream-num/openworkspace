@@ -13,7 +13,7 @@
  *   kind of media, subscribing, and each act on a recording, a transcript or the minutes.
  */
 
-import { agentFaceSchema } from "./agent-face.ts";
+import { agentFaceSchema, agentOwnerStates } from "./agent-face.ts";
 import type { AgentFace, AgentOwnerState } from "./agent-face.ts";
 import { callPresentationSchema } from "./call-presentation.ts";
 import type { CallPresentation } from "./call-presentation.ts";
@@ -622,6 +622,9 @@ export const agentParticipantSchema = {
     role: { enum: [...callAgentRoles], description: "Whether this agent hosts the call or attends for an invitee." },
     appointedBy: { type: "string", minLength: 1, description: "Who appointed this agent to the call, by user id." },
     face: agentFaceSchema,
+    ownerPicture: { type: "string", description: "The picture of the person the agent acts for." },
+    ownerState: { enum: [...agentOwnerStates], description: "Whether that person is still a member." },
+    organizationAgent: { type: "boolean", description: "Whether it is an agent of the organization and nobody's own." },
   },
 } as const;
 export const participantViewSchema = {

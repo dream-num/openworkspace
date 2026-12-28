@@ -248,6 +248,7 @@ export async function project(
           }
         : {}),
       mentions,
+      ...(!app && event.message.mentions?.some((mention) => mention.secretary) && { secretary: "asked" as const }),
       everyone: event.message.everyone,
       files: event.message.files,
       ...(!isEphemeral && event.message.links?.length ? { links: event.message.links } : {}),

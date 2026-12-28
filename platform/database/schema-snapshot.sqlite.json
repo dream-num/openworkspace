@@ -1,7 +1,7 @@
 {
   "engine": "sqlite",
-  "lastMigrationId": 890,
-  "migrationCount": 387,
+  "lastMigrationId": 892,
+  "migrationCount": 389,
   "migrations": {
     "1": {
       "name": "files",
@@ -1550,9 +1550,17 @@
     "890": {
       "name": "agent programs on people's own computers and the turns they answer",
       "sha256": "6d46ce5be24498470736d62f4b3dd6a6530e7a15904d65ab6e885752d72c65cb"
+    },
+    "891": {
+      "name": "chat: where a mentioned assistant stands with a message",
+      "sha256": "b4f54c68ce13d423ac07812094e265bd1d462dc811de90ea92a0af382f5605f2"
+    },
+    "892": {
+      "name": "the turns that one provider answered for a person",
+      "sha256": "658caeb4e018f534a9080ab49dcd81c583497ec45666c0e6c3e632e90f59d70a"
     }
   },
-  "migrationsHash": "90bf90c5df21e1aebd352560647f36edf1522fea9338051421f3d98824f60398",
+  "migrationsHash": "ec93ef8663dbf82c4699f9c071402244e4083f61ed8ead3f76058887817e16c9",
   "schemaVersion": 1,
   "tables": {
     "account_links": {
@@ -12661,6 +12669,13 @@
           "primaryKey": 0,
           "type": "INTEGER"
         },
+        "secretary": {
+          "default": null,
+          "generated": false,
+          "notNull": false,
+          "primaryKey": 0,
+          "type": "TEXT"
+        },
         "sender": {
           "default": null,
           "generated": false,
@@ -17860,6 +17875,10 @@
         }
       ],
       "indexes": {
+        "copilot_runs_provider": {
+          "definition": "CREATE INDEX copilot_runs_provider ON copilot_runs (workspace_id, user_id, provider, started_at)",
+          "unique": false
+        },
         "copilot_runs_session": {
           "definition": "CREATE INDEX copilot_runs_session ON copilot_runs (workspace_id, session_id, started_at)",
           "unique": false
