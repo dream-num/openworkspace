@@ -58,6 +58,8 @@ pub struct Now {
     /// What the app that is open brings into the assistant beside it, and whether its tool is what the panel shows.
     pub(crate) offers: Offers,
     pub(crate) tool: bool,
+    /// The file whose page has the assistant in itself.
+    pub(crate) has_own: Option<String>,
 }
 /// The panel that is open is asked for a place in it.
 pub struct Asked(pub Route);
@@ -156,6 +158,15 @@ const ASSISTANT: &str = "copilot";
 pub fn assistant(window: &Window, cx: &App) -> bool {
     crate::apart::now(window, cx).is_none() && all(cx).iter().any(|one| one.id == ASSISTANT)
 }
+/// Says that this file's page brings the assistant itself, as the editor of a site does, which tells it what was picked
+/// in the page. The client then draws no star of its own, and the panel closes.
+pub fn has_own(file: &str, window: &mut Window, cx: &mut App) {
+    now(window, cx).update(cx, |now, cx| {
+        now.has_own = Some(file.into());
+        now.beside = now.beside.filter(|open| *open != ASSISTANT);
+        cx.notify();
+    });
+}
 /// Says what the app that is open brings, in place of what it brought before.
 pub fn offer(offers: Offers, window: &mut Window, cx: &mut App) {
     now(window, cx).update(cx, |now, cx| {
@@ -180,6 +191,13 @@ pub fn use_tool(on: bool, window: &mut Window, cx: &mut App) {
     });
 }
 impl Now {
+    /// Whether the place that is open has this panel in itself.
+    pub fn has_in_it(&self, one: &Beside) -> bool {
+        self.at.as_ref().is_some_and(|at| {
+            let own = at.part(0) == Some("file") && at.part(1) == self.has_own.as_deref();
+            (one.whole)(at) || (own && one.id == ASSISTANT)
+        })
+    }
     /// What the app that is open offers. What another offered before is not heard any more.
     pub fn offered(&self) -> Option<&Offers> {
         let at = self.at.as_ref()?.part(0)?;
@@ -226,5 +244,30 @@ mod tests {
         assert_eq!(fitting(px(900.), px(1400.)), px(760.));
         assert_eq!(fitting(px(700.), px(1000.)), px(600.));
         assert_eq!(fitting(px(100.), px(1000.)), px(340.));
+    }
+
+    #[test]
+    fn a_page_that_has_the_assistant_gets_no_second_one() {
+        let assistant = Beside {
+            id: ASSISTANT,
+            name: |_| SharedString::default(),
+            face: |_, _| None,
+            whole: |at| at.part(0) == Some(ASSISTANT),
+            module: ASSISTANT,
+            page: |_, _| unreachable!(),
+        };
+        let mut now = Now {
+            has_own: Some("site".into()),
+            ..Now::default()
+        };
+        for (at, has) in [
+            (Route::of(["file", "site"]), true),
+            (Route::of(["file", "sheet"]), false),
+            (Route::of(["sites"]), false),
+            (Route::of([ASSISTANT]), true),
+        ] {
+            now.at = Some(at.clone());
+            assert_eq!(now.has_in_it(&assistant), has, "{at}");
+        }
     }
 }

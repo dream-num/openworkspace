@@ -716,8 +716,9 @@ pub fn marks(chrome: bool, window: &Window, cx: &App) -> Vec<AnyElement> {
         return vec![];
     };
     let (place, paint) = (&one.place, cx.paint());
-    let open = now.read(cx).beside;
+    let (open, here) = (now.read(cx).beside, now.read(cx));
     let all = beside::all(cx).into_iter();
+    let all = all.filter(|one| !here.has_in_it(one));
     all.filter(|one| place.part(0) != Some(one.id) && !(one.whole)(place))
         .map(|one| {
             let now = now.clone();

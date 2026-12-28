@@ -851,10 +851,11 @@ impl Shell {
     /// The buttons of the panels, on every page but those that show the same as the panel.
     fn beside_buttons(&self, cx: &mut Context<Self>) -> Vec<gpui::Div> {
         let on = cx.paint().on_chrome;
-        let at = Workspace::now(cx).read(cx).at.clone();
-        let there = self.besides.clone().into_iter();
+        let now = Workspace::now(cx).read(cx);
+        let there = self.besides.iter().copied();
+        let there: Vec<_> = there.filter(|one| !now.has_in_it(one)).collect();
         there
-            .filter(|one| !at.as_ref().is_some_and(one.whole))
+            .into_iter()
             .map(|one| {
                 let open = self.beside == Some(one.id);
                 let name = (one.name)(cx);

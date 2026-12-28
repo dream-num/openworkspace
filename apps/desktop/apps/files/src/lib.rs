@@ -21,7 +21,7 @@ use ows_api::drive::{FileVersions, FileVersionsInput};
 use ows_ui::{
     Calls, Named, Page, Paints, Route, Words, Workspace,
     apart::{self, Alone, Drawn, Kind},
-    page,
+    beside, page,
     parts::{column, measured, toast},
     workspace::{News, Opened},
 };
@@ -261,6 +261,7 @@ impl File {
         if self.kind != "site" {
             return self.show(vec![], window, cx);
         }
+        self.has_assistant(window, cx);
         let frames = origins_of_sites(cx);
         cx.spawn_in(window, async move |this, cx| {
             let frames = frames.await;
@@ -268,6 +269,14 @@ impl File {
         })
         .detach();
         cx.notify();
+    }
+
+    /// The editor of a site has the assistant beside it in its page.
+    fn has_assistant(&self, window: &Window, cx: &mut Context<Self>) {
+        if self.seen && self.kind == "site" {
+            let id = self.id.clone();
+            window.defer(cx, move |window, cx| beside::has_own(&id, window, cx));
+        }
     }
 
     /// Has the app draw it that such files belong to.
@@ -526,6 +535,7 @@ impl Page for File {
         if !shown {
             return self.rest(window, cx);
         }
+        self.has_assistant(window, cx);
         if matches!(std::mem::take(&mut self.rest), Rest::Gave) {
             self.show_kind(window, cx);
         }
