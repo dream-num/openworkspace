@@ -12,7 +12,7 @@ use ows_api::projects::project_get::Project;
 use ows_ui::{
     Language, MEDIUM, Named, Paints, Route, When, Words, open,
     parts::{
-        Pressed, Worded, avatar, bare, chip, column, empty, glyph, icon_button, quiet, row, sized,
+        Pressed, Worded, avatar, bare, chip, column, glyph, icon_button, quiet, row, sized,
         small_button,
     },
     people::person,
@@ -139,17 +139,6 @@ pub fn pill(id: impl Into<ElementId>, on: bool, cx: &App) -> Stateful<Div> {
         })
         .when(on, |pill| pill.bg(paint.surface).shadow_sm())
         .when(!on, |pill| pill.hover(|pill| pill.bg(paint.state_hover)))
-}
-/// Nothing is here. The first sentence says so, and what follows it says what comes here, below and quieter.
-pub fn nothing(icon: &str, words: SharedString, cx: &App) -> Div {
-    let whole = words.trim();
-    let ends = ["\u{3002}", ". "];
-    let cut = ends.iter().find_map(|end| whole.split_once(end));
-    let (title, lead) = match cut {
-        Some((title, lead)) if !lead.trim().is_empty() => (title, Some(lead.trim().to_owned())),
-        _ => (whole.trim_end_matches(['.', '\u{3002}']), None),
-    };
-    empty(icon, title.to_owned(), lead.map(SharedString::from), cx)
 }
 /// Leads to another section of the project.
 pub fn leads(id: &str, section: &'static str, label: &str, cx: &App) -> impl IntoElement + use<> {
