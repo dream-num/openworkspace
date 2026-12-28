@@ -47,6 +47,17 @@ struct Page {
     passages: Vec<Source>,
 }
 
+impl Reply {
+    /// Whether the answer is nothing but the one place it comes from, which is shown with its text anyway.
+    fn is_quoted(&self) -> bool {
+        let answer = self.answer.as_deref().filter(|_| self.found);
+        match self.sources.as_slice() {
+            [only] => answer.is_some() && only.text.as_deref().map(str::trim) == answer,
+            _ => false,
+        }
+    }
+}
+
 pub struct Question {
     room: Room,
     agent: String,
@@ -54,6 +65,8 @@ pub struct Question {
     messages: bool,
     line: Entity<InputState>,
     answer: Option<SharedString>,
+    /// Whether the only source says it itself, so that it is shown whole and not twice.
+    quoted: bool,
     sources: Option<Vec<Source>>,
     problem: Option<SharedString>,
     busy: bool,
@@ -77,6 +90,7 @@ pub fn open(room: &Room, agent: &str, window: &mut Window, cx: &mut App) {
         messages,
         line: line.clone(),
         answer: None,
+        quoted: false,
         sources: None,
         problem: None,
         busy: false,
@@ -97,6 +111,7 @@ impl Question {
     fn look(&mut self, window: &Window, cx: &mut Context<Self>) {
         let Some(asked) = self.asked(cx) else { return };
         (self.busy, self.answer, self.problem) = (true, None, None);
+        self.quoted = false;
         let input = json!({
             "conversation": self.room.id, "address": self.agent, "question": asked, "limit": 8,
         });
@@ -120,6 +135,7 @@ impl Question {
     fn ask(&mut self, window: &Window, cx: &mut Context<Self>) {
         let Some(asked) = self.asked(cx) else { return };
         (self.busy, self.answer, self.problem) = (true, None, None);
+        self.quoted = false;
         let mut input = json!({
             "conversation": self.room.id, "address": self.agent, "question": asked,
         });
@@ -144,6 +160,7 @@ impl Question {
                 this.busy = false;
                 match answer.map(serde_json::from_value::<Reply>) {
                     Ok(Ok(reply)) => {
+                        this.quoted = reply.is_quoted();
                         let words = reply.answer.filter(|_| reply.found).map(SharedString::from);
                         this.answer = Some(words.unwrap_or_else(|| cx.text(nothing)));
                         this.sources = Some(reply.sources).filter(|sources| !sources.is_empty());
@@ -184,14 +201,11 @@ impl Question {
             .cursor_pointer()
             .hover(|line| line.bg(cx.paint().surface_hover))
             .child(symbol(if said { "comment" } else { "draft" }).size(px(18.)))
-            .child(
-                column().flex_1().min_w_0().child(label.clone()).children(
-                    source
-                        .text
-                        .clone()
-                        .map(|text| quiet(text, cx).line_clamp(3).text_ellipsis()),
-                ),
-            )
+            .child(column().flex_1().min_w_0().child(label.clone()).children(
+                source.text.clone().map(|text| {
+                    quiet(text, cx).when(!self.quoted, |text| text.line_clamp(3).text_ellipsis())
+                }),
+            ))
             .on_click(move |_, window, cx| {
                 window.close_dialog(cx);
                 go(route.clone(), window, cx);
@@ -226,7 +240,8 @@ impl Render for Question {
                 .child(problem)
                 .named("form-problem")
         });
-        let answer = self.answer.clone().map(|answer| {
+        let answer = self.answer.clone().filter(|_| !self.quoted);
+        let answer = answer.map(|answer| {
             let answer = div()
                 .relative()
                 .p(px(12.))
@@ -265,5 +280,27 @@ impl Render for Question {
             .children(sources)
             .children(nothing)
             .child(row().justify_end().gap(px(8.)).child(look).child(ask))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_answer_that_is_only_its_source_is_not_said_twice() {
+        let source = |text: Value| json!({ "id": "one", "revision": "1", "text": text, "resource": { "type": "file", "id": "file" } });
+        let quoted = |found: bool, answer: Value, sources: Vec<Value>| {
+            let reply = json!({ "found": found, "answer": answer, "sources": sources });
+            serde_json::from_value::<Reply>(reply).unwrap().is_quoted()
+        };
+        let due = || source(json!(" Reports are due on Friday.\n"));
+        let friday = || json!("Reports are due on Friday.");
+        assert!(quoted(true, friday(), vec![due()]));
+        assert!(!quoted(true, json!("On Friday."), vec![due()]));
+        assert!(!quoted(true, friday(), vec![due(), due()]));
+        assert!(!quoted(true, friday(), vec![source(Value::Null)]));
+        assert!(!quoted(false, Value::Null, vec![source(Value::Null)]));
+        assert!(!quoted(true, friday(), vec![]));
     }
 }

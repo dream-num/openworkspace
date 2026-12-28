@@ -9,7 +9,7 @@ use std::time::Duration;
 tours!(asked);
 
 /// What an answer rests on, once it was found.
-fn first_source(tour: &mut Tour) -> String {
+pub fn first_source(tour: &mut Tour) -> String {
     for _ in 0..200 {
         let found = tour.names();
         let found = found.into_iter().find(|name| name.starts_with("source "));
