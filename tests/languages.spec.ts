@@ -173,11 +173,11 @@ test("shows Drive, the app homes and every editor in Chinese with no text missin
   // What the page has asked for is kept per page load, so what is missing is gathered after each step.
   const found = new Map((await missing(page)).map((entry) => [entry.id, entry]));
   await page.goto("/#/shared-drives");
-  await expect(page.getByRole("heading", { name: "共享云端硬盘", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "组织云盘", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "与我共享", exact: true })).toBeVisible();
   for (const entry of await missing(page)) found.set(entry.id, entry);
   await page.goto("/#/admin/p/drive.team-drives");
-  await expect(page.getByRole("heading", { name: "管理共享云端硬盘", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "管理组织云盘", exact: true })).toBeVisible();
   for (const entry of await missing(page)) found.set(entry.id, entry);
   // Admin, with every module's settings and the server's own.
   for (const address of [
