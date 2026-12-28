@@ -4,6 +4,7 @@
 use crate::{
     mode::Mode,
     on_call::on_call,
+    reader::{Own, Reader},
     talk::{Row, Talk, Talked},
 };
 use gpui::{
@@ -13,10 +14,10 @@ use gpui::{
 use gpui_component::{Disableable, Sizable};
 use ows_api::{
     copilot::{
-        AgentVoiceGet, AgentVoiceGetInput, AgentVoiceSend, AgentVoiceSendInput, RunSpeak,
-        RunSpeakInput, SpeechGet as ChoiceGet, SpeechGetInput as ChoiceGetInput,
+        AgentVoiceGet, AgentVoiceGetInput, AgentVoiceSend, AgentVoiceSendInput,
+        SpeechGet as ChoiceGet, SpeechGetInput as ChoiceGetInput,
     },
-    models::{SpeechGet, SpeechGetInput, SpeechGetOutput},
+    models::SpeechGetOutput,
 };
 use ows_client::Api;
 use ows_ui::{
@@ -30,14 +31,11 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 
-/// `COPILOT_SPEECH_USE` of platform/core/src/voice.ts.
-pub const USE: &str = concat!("copilot.", "speech");
-
 /// Who reads answers here, and the answer that is read.
 #[derive(Default)]
 pub struct Aloud {
-    /// None until the workspace has said it.
-    reader: Option<SpeechGetOutput>,
+    /// What the workspace says of it, and who does it. None until it was asked.
+    known: Option<Known>,
     reading: Option<Reading>,
     /// Whether the person has the conversation in front of them. Nothing begins to speak behind their back.
     attended: bool,
@@ -53,31 +51,28 @@ struct Reading {
     _changed: Subscription,
 }
 
+type Known = (SpeechGetOutput, Option<Reader>);
 /// Who reads, and whether the person wants each new answer read.
-fn asked(api: &Api) -> Answer<(SpeechGetOutput, bool)> {
-    let input = SpeechGetInput {
-        r#use: USE.into(),
-        voices: None,
-    };
-    let reader = api.call::<SpeechGet>(&input)?;
+fn asked(api: &Api, own: Option<Own>) -> Answer<(Known, bool)> {
+    let known = Reader::ask(api, own)?;
     let choice = api.call::<ChoiceGet>(&ChoiceGetInput::default())?;
-    Ok((reader, choice.read_aloud))
+    Ok((known, choice.read_aloud))
 }
 
-/// The voice of a device is the browser's: the client has none of its own.
-fn only_in_browser(reader: &SpeechGetOutput) -> bool {
-    let other = |engine: &String| engine != "server";
-    reader.engine.as_deref() != Some("server") && reader.engines.iter().any(other)
+/// Whether only a browser may have a voice for it: this computer has none, and the workspace has no model.
+fn only_in_browser((said, reader): &Known) -> bool {
+    reader.is_none() && said.engines.iter().any(|engine| engine != "server")
 }
 
 impl Talk {
     /// Asks the workspace who reads answers here.
     pub fn ask_who_reads(&mut self, cx: &mut Context<Self>) {
+        let own = Own::of(cx);
         cx.work(
-            |api| asked(&api),
+            move |api| asked(&api, own),
             |this, answer, cx| {
-                if let Ok((reader, _)) = answer {
-                    this.aloud.reader = Some(reader);
+                if let Ok((known, _)) = answer {
+                    this.aloud.known = Some(known);
                     cx.notify();
                 }
             },
@@ -119,12 +114,13 @@ impl Talk {
             return;
         }
         // What the person chose may have changed since the conversation was opened, here or in the browser.
+        let own = Own::of(cx);
         cx.work(
-            |api| asked(&api),
+            move |api| asked(&api, own),
             move |this, answer, cx| {
-                let Ok((reader, always)) = answer else { return };
-                let reads = reader.engine.as_deref() == Some("server");
-                this.aloud.reader = Some(reader);
+                let Ok((known, always)) = answer else { return };
+                let reads = known.1.is_some();
+                this.aloud.known = Some(known);
                 if always && reads && this.aloud.attended {
                     this.read_aloud(&run, cx);
                 }
@@ -144,11 +140,15 @@ impl Talk {
         let part = Arc::new(AtomicBool::new(false));
         let (id, is_part) = (run.to_owned(), part.clone());
         let place = self.in_browser();
+        let own = Own::of(cx);
         let player = cx.new(|cx| {
             let fetch = move |api: &Api| {
-                let spoken = api.call::<RunSpeak>(&RunSpeakInput { id: id.clone() })?;
-                is_part.store(!spoken.complete, Ordering::Relaxed);
-                Ok((spoken.audio, spoken.media_type))
+                // An administrator may have changed who reads since the conversation was opened.
+                let (_, reader) = Reader::ask(api, own.clone())?;
+                let reader = reader.unwrap_or(Reader::Model);
+                let (audio, kind, is_all) = reader.read(api, &id)?;
+                is_part.store(!is_all, Ordering::Relaxed);
+                Ok((audio, kind))
             };
             Player::new(None, vec![], fetch, cx).or_in_browser(place)
         });
@@ -194,8 +194,8 @@ impl Talk {
     /// The button that reads an answer aloud, and stops.
     pub fn reads(&self, at: usize, cx: &mut Context<Self>) -> AnyElement {
         let run = self.rows[at].turn.run.id.clone();
-        let reader = self.aloud.reader.as_ref();
-        if reader.is_some_and(only_in_browser) {
+        let known = self.aloud.known.as_ref();
+        if known.is_some_and(only_in_browser) {
             let place = self.in_browser();
             let button = icon_button(("aloud", at), "volume_up", cx.text("copilot.readInBrowser"));
             let button = button.small().on_click(move |_, window, cx| {
@@ -214,8 +214,8 @@ impl Talk {
             return button.named("stop-reading").into_any_element();
         }
         // A reason stands in place of what the button does, and turns it off.
-        let none = reader.filter(|reader| reader.state != "ready");
-        let none = none.map(|reader| match &reader.reason {
+        let none = known.filter(|(_, reader)| reader.is_none());
+        let none = none.map(|(said, _)| match &said.reason {
             Some(reason) => SharedString::from(reason),
             None => cx.text("copilot.read.unavailable"),
         });

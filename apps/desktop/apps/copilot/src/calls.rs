@@ -6,6 +6,7 @@ use crate::{
     frame::is_member,
     on_call::{Live, why_not},
     private::Private,
+    reader::Own,
     scheduled::{times, zone_here},
     tasks::face,
     who::Who,
@@ -273,6 +274,7 @@ impl Ringing {
         let now = cx.clock().now().timestamp().as_millisecond();
         self.asked += 1;
         let asked = self.asked;
+        let own = Own::of(cx);
         cx.work(
             move |api| {
                 let input = AgentConversationGetInput {
@@ -293,7 +295,7 @@ impl Ringing {
                 Ok(Some(Incoming {
                     call,
                     agent: api.call::<AgentGet>(&AgentGetInput::default())?,
-                    not_here: why_not(&api).unwrap_or(Some(None)),
+                    not_here: why_not(&api, own).unwrap_or(Some(None)),
                 }))
             },
             move |this, answer: Answer<_>, cx| {
@@ -363,7 +365,7 @@ impl Ringing {
     /// Holds the call here from now on.
     fn take_up(&mut self, cx: &mut Context<Self>) {
         if let Some(incoming) = &self.call {
-            self.live = Some(cx.new(|cx| Live::new(&incoming.call, cx)));
+            self.live = Some(cx.new(|cx| Live::new(&incoming.call, &incoming.agent.name, cx)));
             cx.notify();
         }
     }

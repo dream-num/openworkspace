@@ -4,6 +4,7 @@
 pub mod access;
 mod keys;
 pub mod rate;
+mod voice;
 
 pub use keys::keys;
 
@@ -60,6 +61,13 @@ impl Sound for Devices {
 
     fn read(&self, kind: &str, bytes: &[u8]) -> Option<Samples> {
         matches!(kind, "audio/mpeg" | "audio/mp3").then(|| mp3(bytes))?
+    }
+
+    fn has_voice(&self) -> bool {
+        voice::is_there()
+    }
+    fn say(&self, text: &str, language: &str) -> Option<Vec<u8>> {
+        voice::say(text, language)
     }
 }
 

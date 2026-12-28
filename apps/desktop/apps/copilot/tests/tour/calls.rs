@@ -2,7 +2,7 @@
 
 use crate::{
     looks,
-    support::{answers, call, finds, go, script, stamp, start, tool, until},
+    support::{Off, answers, call, finds, go, script, stamp, start, tool, until},
 };
 use ows_ui::{
     Language,
@@ -218,20 +218,12 @@ fn goes_wrong(look: &str, language: Language) {
     forbid();
 }
 
-/// A workspace without a model that speaks: the call is answered in the browser, which has a voice of its own.
+/// A workspace without a model that hears: the call is answered in the browser, which may hear by itself.
 fn elsewhere(look: &str, language: Language) {
     let Some(mut tour) = start("agent-call-elsewhere", look, language) else {
         return;
     };
-    let speaks = |on: bool| {
-        let uses = call("models.use.list", json!({}));
-        let mut uses = uses["uses"].as_array().expect("the uses").iter();
-        let speech = uses.find(|one| one["id"] == "copilot.speech").unwrap();
-        let input =
-            json!({ "use": "copilot.speech", "expectedVersion": speech["version"], "enabled": on });
-        call("models.use.update", input);
-    };
-    speaks(false);
+    let off = Off::now("copilot.voice");
     go(&mut tour, "agent/talk");
     tour.wait("call-settings");
     soon();
@@ -253,13 +245,33 @@ fn elsewhere(look: &str, language: Language) {
     );
     tour.click("decline-agent");
     tour.wait_gone("agent-rings");
-    speaks(true);
+    drop(off);
+    forbid();
+}
+
+/// Without a model that speaks this computer has the voice of the agent, who says who calls.
+fn own_voice(look: &str, language: Language) {
+    let Some(mut tour) = start("agent-call-own-voice", look, language) else {
+        return;
+    };
+    let _off = Off::now("copilot.speech");
+    go(&mut tour, "agent/talk");
+    tour.wait("call-settings");
+    soon();
+    tour.wait("answer-agent");
+    tour.click("answer-agent");
+    tour.wait("call-speaks");
+    tour.pass(SOON);
+    tour.shot("speaks");
+    tour.click("decline-agent");
+    tour.wait_gone("agent-rings");
     forbid();
 }
 
 looks! {
     agent_calls: rings;
     agent_call_elsewhere: elsewhere;
+    agent_call_own_voice: own_voice;
     agent_call: holds;
     agent_call_again: goes_wrong;
 }

@@ -15,4 +15,6 @@ ows-ui.workspace = true
 [target.'cfg(target_os = "macos")'.dependencies]
 block2 = "0.6"
 objc2 = "0.6"
+objc2-avf-audio = { version = "0.3", default-features = false, features = ["AVSpeechSynthesis", "std"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["NSString", "std"] }
 objc2-av-foundation = { workspace = true, features = ["block2", "AVCaptureDevice", "AVMediaFormat", "std"] }

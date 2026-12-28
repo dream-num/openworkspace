@@ -4,6 +4,7 @@
 //! microphone is closed while the agent speaks, and the person ends that with a button.
 
 use crate::{
+    reader::{Own, Reader},
     talk::told_by,
     turn::{Turn, ended},
 };
@@ -16,11 +17,11 @@ use gpui::{
 use gpui_component::{button::ButtonVariants, input::TextareaState};
 use ows_api::{
     copilot::{
-        AgentCallSpeak, AgentCallSpeakInput, RunSpeak, RunSpeakInput, RunStart, RunStartInput,
-        RunSteer, RunSteerInput, SessionRead, SessionReadInput, agent_conversation_get::Invitation,
+        AgentCallSpeak, AgentCallSpeakInput, RunStart, RunStartInput, RunSteer, RunSteerInput,
+        SessionRead, SessionReadInput, agent_conversation_get::Invitation,
         session_read::Turn as Run,
     },
-    models::{SpeechGet, SpeechGetInput, VoiceGet, VoiceGetInput},
+    models::{VoiceGet, VoiceGetInput},
 };
 use ows_client::{
     Api,
@@ -42,9 +43,9 @@ const WORD: usize = 6;
 /// The seconds of silence that end what is said, where the person has set none.
 const PAUSE: f64 = 2.;
 
-/// Why the client cannot hold a call: it hears and speaks only through models of the workspace, where a browser has
-/// its own as well.
-pub fn why_not(api: &Api) -> Answer<Option<Option<String>>> {
+/// Why the client cannot hold a call: it hears only through a model of the workspace, where a browser may hear by itself.
+/// It speaks with such a model too, or with the computer's own voice.
+pub fn why_not(api: &Api, own: Option<Own>) -> Answer<Option<Option<String>>> {
     let hears = api.call::<VoiceGet>(&VoiceGetInput {
         r#use: crate::voice::USE.into(),
         ..Default::default()
@@ -52,12 +53,8 @@ pub fn why_not(api: &Api) -> Answer<Option<Option<String>>> {
     if hears.state != "ready" || hears.engine.as_deref() != Some("server") {
         return Ok(Some(hears.reason));
     }
-    let speaks = api.call::<SpeechGet>(&SpeechGetInput {
-        r#use: crate::spoken::USE.into(),
-        voices: None,
-    })?;
-    let can = speaks.state == "ready" && speaks.engine.as_deref() == Some("server");
-    Ok((!can).then_some(speaks.reason))
+    let (said, reader) = Reader::ask(api, own)?;
+    Ok(reader.is_none().then_some(said.reason))
 }
 
 /// The call that goes on. What comes in the private chat meanwhile is said by the call, and by nothing else.
@@ -139,6 +136,8 @@ enum Came {
 /// A call the person took here.
 pub struct Live {
     pub id: String,
+    /// Who calls.
+    name: String,
     session: String,
     /// The last turn of the private chat, whoever began it.
     turn: Option<Turn>,
@@ -168,12 +167,13 @@ pub struct Live {
 }
 
 impl Live {
-    pub fn new(call: &Invitation, cx: &mut Context<Self>) -> Self {
+    pub fn new(call: &Invitation, name: &str, cx: &mut Context<Self>) -> Self {
         let this = cx.weak_entity();
         cx.set_global(OnCall(this));
         let changed = cx.follow(&["copilot.run.", "copilot.session."], Self::look);
         let mut this = Self {
             id: call.id.clone(),
+            name: name.into(),
             session: call.session.clone(),
             turn: None,
             said: None,
@@ -220,8 +220,14 @@ impl Live {
             let done = turns.iter().filter(|run| ended(run));
             self.said = Some(done.map(|run| run.id.clone()).collect());
             let id = self.id.clone();
+            let name = [("name", self.name.clone().into())];
+            let hello = cx.text_with("copilot.call.greeting", &name);
             self.speak(
-                move |api| {
+                move |api, reader| {
+                    // The workspace says why it calls. This computer only says who does.
+                    if let Some(said) = reader.says(&hello) {
+                        return Ok(said);
+                    }
                     let said =
                         api.call::<AgentCallSpeak>(&AgentCallSpeakInput { id: id.clone() })?;
                     Ok((said.audio, said.media_type))
@@ -290,9 +296,9 @@ impl Live {
         // Who speaks is not interrupted. The answer is in the private chat.
         if says && !self.ear.as_ref().is_some_and(|ear| ear.speaks) {
             self.speak(
-                move |api| {
-                    let said = api.call::<RunSpeak>(&RunSpeakInput { id: id.clone() })?;
-                    Ok((said.audio, said.media_type))
+                move |api, reader| {
+                    let (audio, kind, _) = reader.read(api, &id)?;
+                    Ok((audio, kind))
                 },
                 cx,
             );
@@ -350,9 +356,14 @@ impl Live {
 
     fn speak(
         &mut self,
-        fetch: impl Fn(&Api) -> Answer<(String, String)> + Send + Sync + 'static,
+        says: impl Fn(&Api, &Reader) -> Answer<(String, String)> + Send + Sync + 'static,
         cx: &mut Context<Self>,
     ) {
+        let own = Own::of(cx);
+        let fetch = move |api: &Api| {
+            let (_, reader) = Reader::ask(api, own.clone())?;
+            says(api, &reader.unwrap_or(Reader::Model))
+        };
         let player = cx.new(|cx| Player::new(None, vec![], fetch, cx));
         let goes = cx.observe(&player, |this, player, cx| {
             let player = player.read(cx);

@@ -109,6 +109,14 @@ pub trait Sound: Send + Sync {
     fn read(&self, _kind: &str, _bytes: &[u8]) -> Option<Samples> {
         None
     }
+    /// Whether the computer has a voice of its own.
+    fn has_voice(&self) -> bool {
+        false
+    }
+    /// What that voice says of a text in this language, such as `zh-CN`, as a WAV file. It takes its time.
+    fn say(&self, _text: &str, _language: &str) -> Option<Vec<u8>> {
+        None
+    }
 }
 /// A recording that plays, until this is dropped.
 pub trait Playing: Send {
@@ -142,6 +150,9 @@ pub struct Reader(Option<Arc<dyn Sound>>);
 impl Reader {
     pub fn of(cx: &App) -> Self {
         Self(sound(cx))
+    }
+    pub fn with(sound: Arc<dyn Sound>) -> Self {
+        Self(Some(sound))
     }
     /// `kind` is the media type, which may carry the names of its codecs.
     pub fn read(&self, kind: &str, bytes: &[u8]) -> Option<Samples> {

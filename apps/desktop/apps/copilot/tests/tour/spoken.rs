@@ -3,7 +3,7 @@
 
 use crate::{
     looks,
-    support::{answers, call, go, model, stamp, start, until},
+    support::{Off, answers, call, go, model, stamp, start, until},
 };
 use ows_ui::Language;
 use serde_json::{Value, json};
@@ -136,6 +136,33 @@ fn speaks(look: &str, language: Language) {
     call("copilot.speech.set", json!({ "readAloud": null }));
 }
 
+/// A workspace without a model that speaks: this computer reads, and the text goes to nobody.
+fn own_voice(look: &str, language: Language) {
+    let _off = Off::now("copilot.speech");
+    let Some(mut tour) = start("copilot-own-voice", look, language) else {
+        return;
+    };
+    let mark = stamp();
+    let answer = format!("The **hinge** broke twice in December, says {mark}.");
+    answers(&mark, [json!({ "text": answer })]);
+    go(&mut tour, "copilot?new=1");
+    tour.click("field");
+    tour.write(&format!("What broke? {mark}"));
+    tour.click("send");
+    tour.wait("copy-answer");
+    tour.wait("read-aloud");
+    tour.opened();
+    tour.click("read-aloud");
+    tour.wait("stop-reading");
+    tour.pass(SOON);
+    tour.shot("reads");
+    assert!(tour.opened().is_empty(), "no browser is asked");
+    assert!(!was_read(&mark), "no model is asked");
+    tour.click("stop-reading");
+    tour.wait_gone("reading");
+}
+
 looks! {
+    copilot_own_voice: own_voice;
     agent_speaks: speaks;
 }

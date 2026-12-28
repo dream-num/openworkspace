@@ -73,6 +73,16 @@ fn hum(at: usize) -> i16 {
 }
 
 impl Sound for Pretended {
+    fn has_voice(&self) -> bool {
+        true
+    }
+    /// It hums for as long as somebody would read the text.
+    fn say(&self, text: &str, _: &str) -> Option<Vec<u8>> {
+        let long = text.chars().count() * RATE as usize / 15;
+        let values = (0..long).map(hum).collect();
+        Some(wav::write(&Samples { rate: RATE, values }))
+    }
+
     fn listen(&self, told: Box<dyn Fn(Heard) + Send + Sync>) -> Opened<Held> {
         let (answer, opened) = oneshot::channel();
         if let Some(mute) = self.mute.clone() {

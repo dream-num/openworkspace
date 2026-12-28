@@ -7,8 +7,9 @@ mod scores;
 mod synth;
 
 use crate::{
+    brand::Brand,
     voice::{Playing, Samples, sound},
-    workspace::{Calls, Workspace},
+    workspace::Workspace,
 };
 use gpui::{App, AppContext, Context, Entity, Global, Subscription, Task};
 use std::{
@@ -140,36 +141,27 @@ impl Cues {
             let store = &Workspace::of(cx).store;
             let on = |channel: Channel| store.choice(channel.kept()).unwrap_or(true);
             let (voice, meet) = (on(Channel::Voice), on(Channel::Meet));
-            let followed = cx.follow(&["admin.brand."], Self::read);
-            let mut cues = Self {
-                pack: Pack::default(),
+            let brand = Brand::of(cx);
+            let followed = cx.observe(&brand, |this: &mut Self, brand, cx| {
+                let pack = brand.read(cx).pack();
+                if this.pack != pack {
+                    this.pack = pack;
+                    cx.notify();
+                }
+            });
+            Self {
+                pack: brand.read(cx).pack(),
                 voice,
                 meet,
                 account,
                 _followed: followed,
-            };
-            cues.read(cx);
-            cues
+            }
         });
         cx.set_global(Known(cues.clone()));
         cues
     }
 
-    /// Which pack the organization has: what the page takes out of its brand.
-    fn read(&mut self, cx: &mut Context<Self>) {
-        cx.work(
-            |api| api.call_value("admin.brand.get", &serde_json::json!({})),
-            |this, answer, cx| {
-                let Ok(brand) = answer else { return };
-                let pack = Pack::named(brand["sound"].as_str().unwrap_or_default());
-                if this.pack != pack {
-                    this.pack = pack;
-                    cx.notify();
-                }
-            },
-        );
-    }
-
+    /// Which pack the organization has, out of its brand.
     pub fn pack(&self) -> Pack {
         self.pack
     }
