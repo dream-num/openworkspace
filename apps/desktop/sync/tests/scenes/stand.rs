@@ -303,7 +303,9 @@ fn the_nearest_choice_counts() {
         assert_eq!((top[0].amount.here.files, top[0].amount.away.files), (1, 2));
         assert_eq!(desk.engine().inside(TOP).len(), 0);
         // The same from a list that is no folder, without what is not kept here.
-        let mut about = desk.engine().about(&[one.clone(), films.clone(), "elsewhere".into()]);
+        let mut about = desk
+            .engine()
+            .about(&[one.clone(), films.clone(), "elsewhere".into()]);
         about.sort_by(|a, b| a.name.cmp(&b.name));
         assert_eq!(about, [top[0].clone(), inside[0].clone()]);
 

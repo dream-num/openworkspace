@@ -27,7 +27,6 @@ use ows_ui::{
     },
     start::recent::File,
     tip::Tip,
-    workspace::open_in_browser,
 };
 use serde_json::{Value, json};
 use std::path::PathBuf;
@@ -89,7 +88,9 @@ impl Home {
                 .item(settings.on_click(|_, window, cx| {
                     ows_ui::open(Route::of(["settings"]), window, cx);
                 }))
-                .item(help.on_click(|_, _, cx| open_in_browser(&Route::of(["help"]), cx)))
+                .item(help.on_click(|_, window, cx| {
+                    ows_ui::open(Route::of(["help"]), window, cx);
+                }))
                 .separator()
                 .item(to("drive", cx.text("office.app.drive")))
         });

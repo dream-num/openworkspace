@@ -199,7 +199,10 @@ mod tests {
         let known: usize = KINDS.iter().map(|office| office.starters().len()).sum();
         assert_eq!(known, ALL.len());
         // The workspace names their pictures by the kind and the id: each is where its name says.
-        let covers = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../modules/office/client/covers");
+        let covers = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../../../modules/office/client/covers"
+        );
         for (kind, id, _) in ALL {
             let picture = Path::new(covers).join(kind).join(format!("{id}.webp"));
             assert!(picture.exists(), "{}", picture.display());
