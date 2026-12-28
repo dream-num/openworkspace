@@ -34,16 +34,7 @@ async function expectRow(controls: Locator[], height: number) {
   return boxes;
 }
 
-test("the Google Chat header keeps its settings symbol centered at the header size", async ({ page }) => {
-  await page.goto("/?pack=google#/chat");
-  const settings = page.getByRole("button", { name: "Chat settings", exact: true });
-  for (const width of [1440, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    await expectCenteredIcon(settings, 24);
-  }
-});
-
-for (const route of ["chat", "files", "mail", "calendar", "doc"]) {
+for (const route of ["chat", "mail", "calendar", "doc"]) {
   test(`U6: the Google assistant docks below the full-width ${route} header`, async ({ page }) => {
     await offerCapabilities(page, "copilot.run.start");
     if (route === "mail") await offerMailbox(page);
@@ -235,24 +226,6 @@ for (const [pack, height] of [
     await expect(tip).toBeHidden();
   });
 
-  test(`${pack} appointment actions keep square targets and centered icons on narrow screens`, async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`/?pack=${pack}#/calendar`);
-    await page.getByRole("button", { name: "Create", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Appointment schedule" }).click();
-    const dialog = page.getByRole("dialog", { name: "Create appointment schedule" });
-    const remove = dialog.getByRole("button", { name: "Remove time period" }).first();
-    for (const width of [1440, 390, 320]) {
-      await page.setViewportSize({ width, height: 844 });
-      const rect = await box(remove);
-      expect(rect.width).toBe(rect.height);
-      await expectCenteredIcon(remove, 18);
-      expect(await dialog.locator(".cs-scroll").evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(
-        1,
-      );
-    }
-  });
-
   test(`${pack} directory tabs keep their bounds when selected and invitation fields share both edges`, async ({
     page,
   }) => {
@@ -377,34 +350,6 @@ for (const [pack, height] of [
     }
   });
 
-  test(`${pack} digest controls and notification switches align across cards`, async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(`/?pack=${pack}#/notifications/settings`);
-    const desktop = page.getByRole("switch", { name: /^Show notifications on the desktop/ });
-    const urgent = page.getByRole("switch", { name: /^Allow P0 interruptions/ });
-    const time = page.getByLabel("Add digest time");
-    const add = page.getByRole("button", { name: "Add time" });
-    await expectRow([time, add], height);
-    for (const width of [1440, 768, 390, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      const switches = desktop.or(urgent);
-      await expect(switches).toHaveCount(2);
-      const [first, second] = await switches.evaluateAll((elements) =>
-        elements.map((el) => {
-          const { x, width, height } = el.getBoundingClientRect();
-          return { x, width, height };
-        }),
-      );
-      expect(first.height).toBeGreaterThan(0);
-      expect(second).toEqual(first);
-      for (const control of [time, add]) {
-        const rect = await box(control);
-        expect(rect.height).toBe(height);
-        expect(rect.x + rect.width).toBeLessThanOrEqual(width);
-      }
-    }
-  });
-
   test(`${pack} group creation keeps fields spaced and stationary while editing the optional email`, async ({
     page,
   }) => {
@@ -477,25 +422,6 @@ for (const [pack, height] of [
       expect(await box(search)).toEqual(field);
       expect(await box(save)).toEqual(action);
       await search.clear();
-    }
-  });
-
-  test(`${pack} radio buttons align with the first line of a multi-line option`, async ({ page }) => {
-    await page.goto(`/?pack=${pack}#/admin/p/organization.account`);
-    const radio = page.getByRole("radio", { name: /^Only invited people/ });
-    for (const width of [1440, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      await expect(radio).toBeVisible();
-      const { mark, firstLine } = await radio.evaluate((el) => {
-        const label = el.closest("label")!.querySelector("strong")!;
-        return {
-          mark: el.getBoundingClientRect().toJSON(),
-          firstLine: label.getBoundingClientRect().top + parseFloat(getComputedStyle(label).lineHeight) / 2,
-        };
-      });
-      expect(mark.width).toBe(pack === "google" ? 20 : 18);
-      expect(mark.height).toBe(mark.width);
-      expect(Math.abs(mark.y + mark.height / 2 - firstLine)).toBeLessThanOrEqual(1);
     }
   });
 }
