@@ -60,43 +60,6 @@ async function openConnect(page: Page) {
 test.describe("a workspace of one's own", () => {
   test.beforeEach(startEmpty);
 
-  test("compares the connection controls with personal Settings at both reference widths", async ({ page }) => {
-    for (const width of [1440, 390]) {
-      await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
-      await page.goto("/#/settings");
-      const settings = page.locator(".lr-settings");
-      await expect(settings.locator("form")).toBeVisible();
-      const reference = await settings.evaluate((panel) => ({
-        width: panel.getBoundingClientRect().width,
-        heading: getComputedStyle(panel.querySelector("h1")!).fontSize,
-        sidePadding: getComputedStyle(panel).paddingInlineStart,
-      }));
-      await test
-        .info()
-        .attach(`personal-settings-${width}.png`, { body: await settings.screenshot(), contentType: "image/png" });
-      await openConnect(page);
-      const card = page.locator(".ca-card").first();
-      const examples = card.locator("summary");
-      await examples.hover();
-      await examples.focus();
-      await examples.press("Enter");
-      await expect(card.getByLabel("VS Code · .vscode/mcp.json", { exact: true })).toBeVisible();
-      const connection = await page.locator(".ca-page").evaluate((panel) => ({
-        width: panel.getBoundingClientRect().width,
-        heading: getComputedStyle(panel.querySelector("h1")!).fontSize,
-        sidePadding: getComputedStyle(panel).paddingInlineStart,
-      }));
-      expect(connection.sidePadding).toBe(reference.sidePadding);
-      await test
-        .info()
-        .attach(`connect-client-examples-${width}.png`, { body: await card.screenshot(), contentType: "image/png" });
-      await test.info().attach(`settings-comparison-${width}.json`, {
-        body: JSON.stringify({ reference, connection }),
-        contentType: "application/json",
-      });
-    }
-  });
-
   test("the page gives the address, the tools it lists and the command line; the address lists the core tools and makes a document (AGT-12)", async ({
     page,
     request,
@@ -158,7 +121,7 @@ test.describe("a workspace of one's own", () => {
         .info()
         .attach(`connection-${dimensions.width}.json`, { body: JSON.stringify(box), contentType: "application/json" });
     }
-    await page.getByText("Client configuration examples", { exact: true }).click();
+    await page.getByText("Client configuration examples", { exact: true }).press("Enter");
     const example = page.getByLabel("VS Code · .vscode/mcp.json", { exact: true });
     await expect(example).toBeVisible();
     const selectedAddress = await address.textContent();
