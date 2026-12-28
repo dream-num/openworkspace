@@ -81,10 +81,8 @@ impl Act {
                 .text_color(paint.on_surface_variant)
                 .child(cx.text_with("copilot.device.act.where", &given))
         };
-        let (about, itself) = match &self.detail {
-            Some(detail) => (Some(self.title.clone()), detail),
-            None => (None, &self.title),
-        };
+        let itself = self.detail.as_ref().unwrap_or(&self.title);
+        let about = (!holds(itself, &self.title)).then(|| self.title.clone());
         // A sentence stays a sentence. What the program wrote down is a command or a file.
         let about = about.map(|about| {
             let line = div().min_w_0().child(about);
@@ -104,6 +102,13 @@ impl Act {
             .child(itself)
             .child(place)
     }
+}
+
+/// A command that is too long for a title is the title's own words and the rest of them. It is shown once.
+fn holds(detail: &str, title: &str) -> bool {
+    let in_line = |words: &str| words.split_whitespace().collect::<Vec<_>>().join(" ");
+    let title = in_line(title);
+    in_line(detail).starts_with(title.trim_end_matches('\u{2026}').trim_end())
 }
 
 /// All of what it wants to do. Where that is higher than its place, it scrolls, and a shade at the edge says so.
@@ -201,6 +206,17 @@ mod tests {
         let ask: Ask = serde_json::from_value(ask).unwrap();
         let act = Act::of_work(&ask, &serde_json::from_value(work).unwrap());
         assert_eq!((act.kind, act.name.as_str()), ("other", "Codex"));
+    }
+
+    #[test]
+    fn a_long_command_is_shown_once() {
+        let whole = "gh pr close 7 &&\n  gh issue close 8";
+        assert!(holds(whole, "gh pr close 7 && gh is\u{2026}"));
+        assert!(holds(whole, "gh pr close 7 && gh issue close 8"));
+        assert!(holds("git status", "git status"));
+        // What says something else stays: the file of a change, or a sentence about it.
+        assert!(!holds("- old\n+ new", "notes/garden.md"));
+        assert!(!holds(whole, "Close both\u{2026}"));
     }
 
     #[test]

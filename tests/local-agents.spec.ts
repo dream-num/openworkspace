@@ -241,6 +241,7 @@ test("a program on the person's computer answers with the chosen model, and asks
   // What it wants to do on the computer is asked here, with the command as it is and the computer's name.
   await first.say({ type: "ask", id: "tests", kind: "command", title: "Run the tests", detail: "npm test" });
   const ask = turn.getByRole("alertdialog");
+  await expect(ask).toContainText("Run the tests");
   await expect(ask).toContainText("Codex wants to run a command");
   await expect(ask.locator(".cp-ask-command")).toHaveText("npm test");
   await expect(ask).toContainText("This happens on Mac mini, not in the workspace.");
@@ -248,8 +249,13 @@ test("a program on the person's computer answers with the chosen model, and asks
   expect((await first.told("answer")).allow).toBe(true);
   await first.say({ type: "step", id: "tests", kind: "command", title: "Run the tests", ended: "done" });
   await expect(turn.locator('.cp-step[data-capability="copilot.device.act"]')).toContainText("Run the tests");
+  // What a title says already is not said twice above the command: a long one ends there with an ellipsis.
+  await expect(ask).toHaveCount(0);
+  const long = `git push origin ${"topic-".repeat(60)}`.trim();
+  await first.say({ type: "ask", id: "push", kind: "command", title: long.slice(0, 299) + "\u2026", detail: long, outside: true });
+  await expect(ask.locator(".cp-ask-command")).toHaveText(long);
+  await expect(ask).not.toContainText("\u2026");
   // A command that leaves the sandbox says so in a line of its own.
-  await first.say({ type: "ask", id: "push", kind: "command", title: "git push", outside: true });
   await expect(ask.locator(".cp-ask-outside")).toHaveText("Runs on Mac mini with the network and your sign-ins there.");
   await expect(ask).not.toContainText("not in the workspace");
   await expectContrast(ask.locator(".cp-ask-outside"));

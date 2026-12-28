@@ -21,6 +21,10 @@ export function computerAct(input: unknown): ComputerAct | undefined {
   };
 }
 
+const inLine = (words: string) => words.trim().replace(/\s+/g, " ");
+/** A command that is too long for a title is the title's own words and the rest of them. It is shown once. */
+const holds = (detail: string, title: string) => inLine(detail).startsWith(inLine(title).replace(/\s*\u2026$/, ""));
+
 /**
  * What the card that approves or declines it shows under its title, which says who asks. It names the computer, since the person may be
  * looking at another one, and shows the command or the file as the program wrote it.
@@ -29,7 +33,7 @@ export function ComputerAsk({ act }: { act: ComputerAct }) {
   const t = useT();
   const { kind, title, detail, deviceName: computer, outside } = act;
   return <>
-    {detail && <p>{kind === "other" || kind === DEVICE_HAND ? title : <code>{title}</code>}</p>}
+    {detail && !holds(detail, title) && <p>{kind === "other" || kind === DEVICE_HAND ? title : <code>{title}</code>}</p>}
     <pre className="cp-ask-command" tabIndex={0}><code>{detail ?? title}</code></pre>
     {outside ? <p className="cp-ask-outside"><TriangleAlert size={18} aria-hidden/>{t("copilot.device.act.outside", { computer })}</p>
       : <p className="cp-ask-effect">{t("copilot.device.act.where", { computer })}</p>}
