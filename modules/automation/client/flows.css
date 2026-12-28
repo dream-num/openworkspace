@@ -980,6 +980,10 @@
   padding: 16px 0;
   border-top: 1px solid var(--ow-color-outline-variant);
 }
+.fl-terminal-list output {
+  display: block;
+  margin-block-start: 12px;
+}
 .fl-terminal-list p {
   margin: 6px 0 12px;
   color: var(--ow-color-on-surface-variant);
