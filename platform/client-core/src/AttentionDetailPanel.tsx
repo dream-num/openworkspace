@@ -288,12 +288,17 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
     item &&
     renderer?.(
       item,
-      focused && isOpenTodo && item.actions.length > 0 ? <div className="at-actions">{buttons}</div> : undefined,
+      focused && isOpenTodo && item.actions.length > 0 ? (
+        <fieldset className="at-actions" aria-label={t("workspace.attention.sectionActions")}>
+          {buttons?.slice().reverse()}
+        </fieldset>
+      ) : undefined,
     );
   const title = item ? attentionText(t, item, item.title) : t("workspace.attention.detailsTitle");
   return (
     <aside
       className="at-drawer"
+      data-suggestion={focused || undefined}
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The detail panel is part of the surrounding layout and manages its own focus.
       role="dialog"
       aria-modal="false"
@@ -303,6 +308,15 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
     >
       <header className="at-drawer-head">
         <div className="at-actions">
+          {item && focused && (
+            <>
+              <AgentEntryMark size={24} />
+              <strong>{attentionSource(t, item)}</strong>
+              <time dateTime={new Date(item.at).toISOString()}>
+                {displayDate(item.at, locale, { timeStyle: "short" })}
+              </time>
+            </>
+          )}
           {item && !focused && <span className={levelClass}>{item.level}</span>}
           {item?.onBehalfOfUserName && (
             <span className="at-badge">{t("workspace.attention.onBehalfOf", { name: item.onBehalfOfUserName })}</span>
@@ -328,13 +342,11 @@ export default function AttentionDetailPanel({ id }: { id: string }) {
         )}
 
         {item && focused && (
-          <>
-            <section className="at-section">
-              <h2>{title}</h2>
-              {item.body && <p>{attentionText(t, item, item.body)}</p>}
-            </section>
-            <section className="at-section">{contributed}</section>
-          </>
+          <section className="at-section">
+            <h2>{title}</h2>
+            {/* The preview revalidates the schedule and impact. A stored inbox summary can be stale. */}
+            {contributed ?? (item.body && <p>{attentionText(t, item, item.body)}</p>)}
+          </section>
         )}
         {item && !focused && (
           <>
