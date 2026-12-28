@@ -34,7 +34,6 @@ export function projectPlanWhere(plan: ProjectPlan, keep: (id: string) => boolea
   visible: (type: TaskDiscussion["type"], id: string) => boolean = () => true, file: (id: string) => boolean = () => true): ProjectPlan {
   return {
     ...plan,
-    ...(plan.posts && { posts: plan.posts.filter(post => !post.taskId || keep(post.taskId)) }),
     ...(plan.work && { work: visibleWork(plan.work, keep, file) }),
     ...(plan.discussions && { discussions: plan.discussions.filter(link => keep(link.taskId) && visible(link.type, link.id)) }),
     ...(plan.featuredEvents && { featuredEvents: plan.featuredEvents.filter(id => visible("calendar.event", id)) }),
@@ -138,7 +137,7 @@ export function preparePlan(input: ProjectPlan, rows: StoredGoalBinding[], previ
       return { ...rule, approval };
     });
   }
-  return { ...(previous?.posts && { posts: previous.posts }), ...(work && { work }), ...(discussions.length && { discussions }), ...(featuredEvents.length && { featuredEvents }),
+  return { ...(work && { work }), ...(discussions.length && { discussions }), ...(featuredEvents.length && { featuredEvents }),
     ...(baselines.length && { baselines }), objective: input.objective?.trim() || undefined, criteria: input.criteria?.trim() || undefined, milestones, dependencies };
 }
 // A review can cite a historical save. A handoff must match the newest revision pinned in this project.

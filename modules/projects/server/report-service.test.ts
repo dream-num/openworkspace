@@ -333,7 +333,7 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
   }), { code: "invalid_input" });
   for (modelResponse of ["{}", "not JSON", JSON.stringify({ executiveSummary: "Unverified [E999]" })]) {
     const fallback = await reportService.generateReport(ada, {
-      projectId: launch.id, format: "doc", purpose: "progress", useModel: true, generatedByKind: "model",
+      projectId: launch.id, format: "doc", purpose: "progress", useModel: true,
     });
     assert.equal(fallback.generatedByKind, "template");
     assert.equal(fallback.modelFallback, true);
@@ -384,6 +384,43 @@ test("GoalReportService generates SmartDoc, Slides, and Briefing Site with compa
   assert.equal(modelCalled, false);
   assert.equal(noChoices.generatedByKind, "template");
   assert.equal(noChoices.modelFallback, false);
+
+  const weekly = createGoalReportService({
+    goalsRepository, advisorService, watchService, capabilities: () => registry, events,
+    now: () => Date.parse("2026-10-12T16:00:00Z"),
+    goalsService: {
+      ...goalsService,
+      async getGoal() {
+        return {
+          ...launch,
+          progress: { version: 3, pending: [], updates: [
+            { id: "1", author: "ada", at: "2026-09-30T15:00:00Z", text: "Outside the window", health: "onTrack" as const },
+            { id: "2", author: "ada", at: "2026-10-10T15:00:00Z", text: "One task finished", help: "Old help request", health: "atRisk" as const },
+          ] },
+          bindings: ["2026-09-20T12:00:00Z", "2026-10-12T12:00:00Z", undefined].map((completedAt, i) => ({
+            ...launch.bindings[0], id: String(i), title: "Work " + i, bindingRole: "supporting" as const,
+            resource: { workspace: ada.workspace, type: "todos.item", id: String(i) },
+            taskSchedule: { state: completedAt ? "done" as const : "open" as const, overdue: false, completedAt },
+          })),
+        };
+      },
+    },
+  });
+  for (const uiLocale of ["en-US", "zh-CN"]) {
+    const report = await weekly.generateReport({ ...ada, localization: { ...productLocalization, uiLocale } }, {
+      projectId: launch.id, format: "doc", weekly: true, purpose: "progress", useModel: false,
+    });
+    const output = String(executedCalls.at(-1)?.input.text);
+    const zh = uiLocale === "zh-CN";
+    assert.ok(report.title.includes(zh ? "周报" : "Weekly report"));
+    assert.equal(output.split(zh ? "## 项目概况" : "## Project overview").length, 2);
+    assert.ok(output.includes(zh ? "已完成 2 项，共 3 项任务" : "2 of 3 tasks completed"));
+    const [current, history] = output.split(zh ? "## 本期分享记录" : "## Previously shared updates");
+    assert.doesNotMatch(current, /One task finished|Old help request/);
+    assert.match(history, /2026.*One task finished.*Old help request/);
+    assert.doesNotMatch(output, /Outside the window|Work 0/);
+    assert.deepEqual(report.evidenceRefs.map(ref => ref.resource.id), ["1", "2"]);
+  }
 
   const largeProject = createGoalReportService({
     goalsRepository, advisorService, watchService, capabilities: () => registry, events,

@@ -64,3 +64,19 @@ test("a second subject in the same update cannot retire an unrelated warning", (
     assert.ok(signals.every(item => !item.evidence));
   }
 });
+
+test("reporting an unblocked task is progress, and only the matching warning can be closed", () => {
+  const warning = { room: "room", text: "数据迁移被阻塞，请先开通权限。", at: 1, href: "#old" };
+  const update = { room: "room", text: "数据迁移阻塞已解除。", at: 2, href: "#new" };
+  const [signal, other] = projectSignals([warning, update]);
+  assert.equal(signal.kind, "progress");
+  assert.equal(signal.evidence?.href, warning.href);
+  assert.equal(other, undefined);
+  const mixed = projectSignals([warning, { ...update, text: "权限已开通，回归通过，解除阻塞。" }]);
+  assert.deepEqual(mixed.map(item => item.kind), ["progress", "risk"]);
+  for (const text of ["等确认后再解除阻塞。", "如果权限恢复，解除阻塞？", "数据迁移仍有风险，其他阻塞已解除。"]) {
+    assert.equal(projectSignals([warning, { ...update, text }]).at(-1)?.href, warning.href);
+  }
+  assert.equal(discussionKind("请补充失败后的恢复步骤。"), undefined);
+  assert.equal(discussionKind("测试失败，请补充失败后的恢复步骤。"), "risk");
+});

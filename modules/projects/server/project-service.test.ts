@@ -109,9 +109,9 @@ function buildHarness(
     },
   };
 
-  let resolver: ResourceResolver;
+  const resolvers = new Map<string, ResourceResolver>();
   const authorization = {
-    register(source: ResourceResolver) { resolver = source; },
+    register(source: ResourceResolver) { resolvers.set(source.type, source); },
     async sharedWith() { return []; },
     async forget() {},
     async check(c: ExecutionContext, ref: { id: string; type: string }, action: string) {
@@ -119,7 +119,7 @@ function buildHarness(
         if (extra?.canReadFile?.() === false) throw new WorkspaceError("forbidden", "No file access.");
         return { role: "viewer" };
       }
-      const placement = (await resolver.resolve(c.workspace, [ref.id], c)).get(ref.id);
+      const placement = (await resolvers.get(ref.type)!.resolve(c.workspace, [ref.id], c)).get(ref.id);
       const role = placement?.owner === c.actor.id ? "manager" : placement?.boundary?.role;
       if (!role || (action === "manage_access" && role !== "manager") ||
           (action === "edit" && role !== "manager" && role !== "editor") ||
@@ -209,6 +209,24 @@ function buildHarness(
 }
 
 describe("ProjectsService + Advisor + Project Reminders (ADR 0122)", () => {
+  it("requires a manager to confirm progress and publishes at most once per version", async () => {
+    const { goalsService } = buildHarness(new Set(["ada"]));
+    const owner = ctx("ada");
+    const project = await goalsService.createGoal(owner, { title: "Release" });
+    const input = { action: "publish" as const, projectId: project.id, version: 0, health: "onTrack" as const,
+      text: "Ready for review", tasks: [], confirm: true as const };
+    for (const channel of ["mcp", "automation"] as const) {
+      await assert.rejects(goalsService.changeProgress({ ...owner, channel }, input), { code: "forbidden" });
+    }
+    const results = await Promise.allSettled([goalsService.changeProgress(owner, input), goalsService.changeProgress(owner, input)]);
+    assert.equal(results.filter(result => result.status === "fulfilled").length, 1);
+    const failed = results.find(result => result.status === "rejected");
+    assert.equal(failed?.reason.code, "precondition_failed");
+    const { updates } = await goalsService.publishedProgress(owner, project.id);
+    assert.equal(updates.length, 1);
+    assert.equal(updates[0].text, input.text);
+  });
+
   it("reindexes all project overviews after an upgrade, including tied rows past 500", async () => {
     const h = buildHarness(new Set(["ada"]));
     const actor = ctx("ada");

@@ -229,7 +229,16 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual(await http(caps.preferences, { scope: "home" }), { value, version: 1 });
     assert.deepEqual(await http(caps.preferences, { scope: "home" }, participant), { version: 0, value: {} });
     assert.equal((await api.capability(caps.savePreferences, preferences, owner)).status, 412);
-    const personal = { views: [], pinnedTabs: ["delivery", "people"] };
+    const only = { projectId: review.id, subject: { kind: "user", id: "bob" }, progressOnly: true };
+    await http(caps.goalShareGrant, { ...only, role: "viewer" });
+    await http(caps.goalShareRevoke, { projectId: review.id, subject: only.subject });
+    assert.notEqual((await api.capability(caps.goalGet, { projectId: review.id }, participant)).status, 200);
+    assert.deepEqual(await http(caps.progressGet, { projectId: review.id }, participant), { title: review.title, updates: [] });
+    await http(caps.goalShareRevoke, only);
+    assert.notEqual((await api.capability(caps.progressGet, { projectId: review.id }, participant)).status, 200);
+    await http(caps.goalShareGrant, { projectId: review.id, subject: only.subject, role: "commenter" });
+
+    const personal = { views: [], pinnedTabs: ["graph", "people"] };
     await http(caps.savePreferences, { scope: review.id, version: 0, value: personal });
     assert.deepEqual(await tool(caps.preferences, { scope: review.id }), { value: personal, version: 1 });
     assert.deepEqual(await http(caps.preferences, { scope: review.id }, participant), { value: {}, version: 0 });
@@ -247,15 +256,19 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(masked.plan?.work?.gates?.[0].approval, "unavailable");
     const transition = { ...delivery, rows: [{ taskId: reviewTask.id, stage: "sign", values: [] }] };
     assert.equal((await api.capability(caps.goalUpdate, { ...change(gated), work: transition }, owner)).status, 412);
-    const post = { text: "Review in progress", health: "atRisk", help: "Waiting for signature" };
-    const published = await tool<ProjectRecord>(caps.goalUpdate, { ...change(gated), post });
-    assert.equal(published.plan?.posts?.[0].author, review.ownerId);
-    assert.equal(published.plan?.posts?.[0].health, "atRisk");
-    const comment = await http<ProjectRecord>(caps.goalUpdate, { ...change(published), post: { text: "Check totals", taskId: reviewTask.id } });
-    assert.equal(comment.plan?.posts?.length, 2);
-    assert.equal((await api.capability(caps.goalUpdate, { ...change(published), post }, owner)).status, 412);
-
-    const origin = { type: "projects.project", id: review.id, anchor: { kind: "update", id: published.plan!.posts![0].id } };
+    const signal = { projectId: review.id, action: "submit", taskId: reviewTask.id, version: 0 };
+    const queued = await http<ProjectRecord>(caps.progressChange, signal);
+    assert.equal(queued.progress?.pending[0].taskId, reviewTask.id);
+    const publish = { projectId: review.id, action: "publish", version: 1, confirm: true, tasks: [reviewTask.id],
+      text: "Review in progress", health: "atRisk", help: "Waiting for signature" };
+    await assert.rejects(tool(caps.progressChange, publish));
+    const published = await http<ProjectRecord>(caps.progressChange, publish);
+    assert.equal(published.progress?.updates[0].author, review.ownerId);
+    assert.equal(published.progress?.updates[0].health, "atRisk");
+    assert.equal(published.progress?.pending.length, 0);
+    assert.equal(published.version, gated.version);
+    assert.equal((await api.capability(caps.progressChange, publish, owner)).status, 412);
+    const origin = { type: "projects.project", id: review.id, anchor: { kind: "update", id: published.progress!.updates[0].id } };
     const follow = { title: "Review signature", list: review.scheduleId, source: origin, oncePerSource: true };
     const [left, right] = await Promise.all([http<{ id: string }>("todos.item.create", follow), tool<{ id: string }>("todos.item.create", follow)]);
     assert.equal(left.id, right.id);

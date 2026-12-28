@@ -9,6 +9,7 @@ import {
   PROJECT_CAPABILITIES,
   PROJECT_EVENTS,
   PROJECT_RESOURCE_TYPE,
+  PROGRESS_RESOURCE_TYPE,
   PROJECT_ROLES,
   PROJECT_STATES,
   GOAL_ADVISOR_FINDING_KINDS,
@@ -29,7 +30,9 @@ import {
   type ProjectWorkQuery,
   type ProjectWorkChange,
   projectPreferencesSchema,
-  projectPostSchema,
+  progressChangeSchema,
+  type ProgressChange,
+  type TaskThread,
   type ProjectPreferences,
   projectIdentitySnapshotSchema,
   goalAdvisorFindingSchema,
@@ -242,6 +245,7 @@ const shareGrantViewSchema: JsonSchema = {
   required: ["subject", "role", "grantedBy", "grantedAt"],
   properties: {
     subject: shareSubjectSchema,
+    progressOnly: { type: "boolean" },
     role: { type: "string", enum: [...accessRoles] },
     label: { type: "string" },
     detail: { type: "string" },
@@ -295,6 +299,39 @@ export function createProjectCapabilities(options: {
   });
 
   return [
+    define<{ projectId: string; version: number }>({
+      ...base, id: PROJECT_CAPABILITIES.progressDraft, kind: "query", effect: "none", idempotent: true,
+      channels: [...allChannels], requires: { scopes: ["read"] }, acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
+      description: "Prepare a private manager draft from current task counts and the submitted work count at this progress version. Does not publish.",
+      input: eventObj({ projectId: idProp, version: { type: "integer", minimum: 0 } }, ["projectId", "version"]),
+      output: eventObj({ text: { type: "string" } }, ["text"]),
+    }, ({ projectId, version }, context) => advisorService.progressDraft(context, projectId, version)),
+
+    define<{ projectId: string }>({
+      ...base, id: PROJECT_CAPABILITIES.progressGet, kind: "query", effect: "none", idempotent: true,
+      channels: [...allChannels], requires: { scopes: ["read"] }, acts: [{ act: "read", resource: PROGRESS_RESOURCE_TYPE, target: "projectId" }],
+      description: "Read published updates with a publication-only grant. Excludes tasks, people, sources and drafts.",
+      input: eventObj({ projectId: idProp }, ["projectId"]),
+      output: eventObj({ title: { type: "string" }, updates: { type: "array", items: eventObj({
+        id: idProp, at: isoProp, text: { type: "string" }, health: idProp, help: { type: "string" }, next: { type: "string" },
+      }, ["id", "at", "text", "health"]) } }, ["title", "updates"]),
+    }, ({ projectId }, context) => goalsService.publishedProgress(context, projectId)),
+
+    define<ProgressChange>({
+      ...base, id: PROJECT_CAPABILITIES.progressChange, kind: "command", effect: "write", idempotent: true, audited: true,
+      channels: [...allChannels], requires: { scopes: ["write"] }, acts: [{ act: "edit", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
+      description: "Use the progress version from projects.project.get. Submit or withdraw your own task reference. Managers can select the designated team and space, or publish reviewed text with health, task IDs to accept and confirm=true. Only a person via HTTP or CLI may publish. Agents and flows can prepare drafts. Publication also reaches update-only readers.",
+      input: progressChangeSchema, output: projectRecordSchema,
+    }, (input, context) => goalsService.changeProgress(context, input)),
+
+    define<TaskThread & { projectId: string }>({
+      ...base, id: PROJECT_CAPABILITIES.attachThread, kind: "command", effect: "write", idempotent: true, audited: true,
+      channels: [...allChannels], requires: { scopes: ["write"] }, acts: [{ act: "edit", resource: PROJECT_RESOURCE_TYPE, target: "projectId" }],
+      description: "Attach one readable Chat root in a linked project space to a visible task. Reply with chat.message.send using that thread.",
+      input: eventObj({ projectId: idProp, taskId: idProp, conversation: idProp, root: idProp }, ["projectId", "taskId", "conversation", "root"]),
+      output: projectRecordSchema,
+    }, (input, context) => goalsService.attachThread(context, input)),
+
     define<ProjectWorkQuery>({
       ...base, id: PROJECT_CAPABILITIES.workQuery, kind: "query", effect: "none", idempotent: true,
       channels: [...allChannels], requires: { scopes: ["read"] }, acts: [{ act: "read", resource: PROJECT_RESOURCE_TYPE }],
@@ -557,7 +594,6 @@ export function createProjectCapabilities(options: {
           summary: { type: ["string", "null"], maxLength: 4000 },
           plan: projectPlanSchema,
           work: projectWorkSchema,
-          post: projectPostSchema,
           deadlineAt: { type: ["string", "null"], maxLength: 64 },
           state: { type: "string", enum: ["active", "cancelled"] },
           expectedVersion: { type: "integer", minimum: 1 },
@@ -912,7 +948,7 @@ export function createProjectCapabilities(options: {
       },
     }, ({ projectId }, context) => goalsService.listGoalShares(context, projectId)),
 
-    define<{ projectId: string; subject: Subject; role: Role }>({
+    define<{ projectId: string; subject: Subject; role: Role; progressOnly?: boolean }>({
       ...base,
       id: PROJECT_CAPABILITIES.goalShareGrant,
       kind: "command",
@@ -930,6 +966,7 @@ export function createProjectCapabilities(options: {
         properties: {
           projectId: idProp,
           subject: shareSubjectSchema,
+          progressOnly: { type: "boolean", description: "Target only published updates. Only viewer grants are supported." },
           role: { type: "string", enum: [...accessRoles] },
         },
       },
@@ -942,9 +979,9 @@ export function createProjectCapabilities(options: {
           grants: { type: "array", items: shareGrantViewSchema },
         },
       },
-    }, ({ projectId, subject, role }, context) => goalsService.grantGoalShare(context, projectId, subject, role)),
+    }, ({ projectId, subject, role, progressOnly }, context) => goalsService.grantGoalShare(context, projectId, subject, role, progressOnly)),
 
-    define<{ projectId: string; subject: Subject }>({
+    define<{ projectId: string; subject: Subject; progressOnly?: boolean }>({
       ...base,
       id: PROJECT_CAPABILITIES.goalShareRevoke,
       kind: "command",
@@ -962,6 +999,7 @@ export function createProjectCapabilities(options: {
         properties: {
           projectId: idProp,
           subject: shareSubjectSchema,
+          progressOnly: { type: "boolean", description: "Target only published updates. Only viewer grants are supported." },
         },
       },
       output: {
@@ -973,7 +1011,7 @@ export function createProjectCapabilities(options: {
           grants: { type: "array", items: shareGrantViewSchema },
         },
       },
-    }, ({ projectId, subject }, context) => goalsService.revokeGoalShare(context, projectId, subject)),
+    }, ({ projectId, subject, progressOnly }, context) => goalsService.revokeGoalShare(context, projectId, subject, progressOnly)),
 
     define<StartGoalApprovalInput>({
       ...base,
@@ -1048,7 +1086,6 @@ export function createProjectCapabilities(options: {
                 useModel: { type: "boolean", description: "Set false to use only project records. A template is available when no model is configured." },
                 reviewNotes: { type: "string", maxLength: 1500, description: "For doc, include these notes in a project retrospective. Use an empty string for a retrospective without notes." },
                 companionReportIds: { type: "array", items: idProp, maxItems: 12 },
-                generatedByKind: { type: "string", enum: [...GOAL_REPORT_GENERATOR_KINDS], description: "Legacy hint. The server records the actual generator." },
               },
             },
             output: {

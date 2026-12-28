@@ -181,6 +181,22 @@ test("Projects expose the same operations to MCP and the CLI, including reports 
     const task = await api.capability("todos.item.create", { title: "Check labels", list: project.scheduleId }, owner);
     assert.equal(task.status, 200);
     const taskId = task.body.id;
+    const queued = await invoke<ProjectRecord>(caps.progressChange, { action: "submit", projectId, taskId, version: 0 });
+    assert.equal(queued.progress?.pending[0].taskId, taskId);
+    assert.deepEqual(await invoke(caps.progressGet, { projectId }), { title: "Launch", updates: [] });
+    const room = await api.capability("chat.conversation.create", { kind: "space", name: slug, people: [] }, owner);
+    assert.equal(room.status, 200);
+    const conversation = room.body.id;
+    const root = await api.capability("chat.message.send", { conversation, text: "Label check" }, owner);
+    assert.equal(root.status, 200);
+    const spaceBinding = { projectId, resource: { workspace: project.workspaceId, id: conversation, type: "chat.conversation" } };
+    assert.equal((await api.capability(caps.goalBind, { ...spaceBinding, bindingRole: "chat_space" }, owner)).status, 200);
+    const attached = await invoke<ProjectRecord>(caps.attachThread, { projectId, taskId, conversation, root: root.body.id });
+    assert.equal(attached.threads?.[0].root, root.body.id);
+    assert.equal((await api.capability(caps.goalUnbind, spaceBinding, owner)).status, 200);
+    // The test organization has no configured model. Both adapters must refuse the private draft.
+    await assert.rejects(() => run(caps.progressDraft, { projectId, version: 1 }), /forbidden|Check access|unavailable/i);
+    called.add(caps.progressDraft);
     const initial = await invoke<{ reasons: string[] }>(caps.workCheck, { projectId, taskId, stage: "active" });
     assert.deepEqual(initial.reasons, []);
     await invoke(caps.workChange, { projectId, expectedVersion: (await read()).version,

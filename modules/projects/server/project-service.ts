@@ -1,5 +1,5 @@
 import { spaceIdOfTodoList } from "@open-workspace/core/space-todos";
-import { defaultProjectWork, projectScheduleId, scheduleProjectId, type ProjectWork, type ProjectPlan, type HandoffCheck, type WorkRow, type ProjectPreferences, type ProjectPost } from "@open-workspace/core/projects";
+import { PROGRESS_RESOURCE_TYPE, defaultProjectWork, projectScheduleId, scheduleProjectId, type ProjectWork, type ProjectPlan, type HandoffCheck, type WorkRow, type ProjectPreferences, type ProjectProgress, type ProgressChange, type TaskThread } from "@open-workspace/core/projects";
 import type { ProjectSchedule, ProjectSchedules } from "@open-workspace/server-core/projects";
 import { scheduleFields, type ScheduleFields } from "./project-projection.ts";
 import { matchesProjectVersion, preparePlan, projectPlanFor, projectPlanWhere } from "./project-plan.ts";
@@ -109,7 +109,6 @@ export interface CreateProjectInput {
 
 export interface UpdateProjectInput {
   work?: ProjectWork;
-  post?: Pick<ProjectPost, "taskId" | "health" | "text" | "help" | "next" | "replyTo">;
   projectId: string;
   title?: string;
   summary?: string | null;
@@ -863,13 +862,14 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     taskBindingsOnly = false,
   ): Promise<ProjectRecord> {
     const workspaceId = context.workspace;
-    const [participants, bindings, openFindings, activeWatches, reports, savedIds] = await Promise.all([
+    const [participants, bindings, openFindings, activeWatches, reports, savedIds, progress] = await Promise.all([
       preloadedParticipants ? Promise.resolve(preloadedParticipants) : goalsRepository.listParticipants(workspaceId, goal.id),
       visibleBindings(context, goal.id, undefined, scheduleZone, taskBindingsOnly ? "tasks" : undefined),
       visibleFindings(context, goal.id, "open"),
       goalsRepository.listWatches(workspaceId, { projectId: goal.id, status: "watching" }),
       goalsRepository.listReports(workspaceId, goal.id),
       options.savedIds?.(workspaceId, goal.id),
+      readProgress(workspaceId, goal.id),
     ]);
     const saved = new Set(savedIds);
     const dir = await directoryMap(workspaceId, participants.map((p) => p.userId));
@@ -880,6 +880,19 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     const writable = context.scopes.includes("write");
     const canManage = writable && (access ? access.capabilities.canManageAccess : role === "owner");
     const canEdit = writable && goal.state === "active" && (access ? access.capabilities.canComment : !!role && roleCanCollectEvidence(role));
+    const tasks = new Set(bindings.filter(b => b.resourceType === "todos.item").map(b => b.resourceId));
+    const rooms = new Set(bindings.filter(b => b.resourceType === "chat.conversation").map(b => b.resourceId));
+    const references = tasks.size ? await goalsRepository.threads(workspaceId, [...tasks]) : [];
+    const threads = references.filter(ref => rooms.has(ref.conversation));
+    const unavailableDiscussions = references.filter(ref => !rooms.has(ref.conversation)).map(ref => ref.taskId);
+    const members = canEdit && progress.teamId ? await teamMembers(context, goal.id, progress.teamId) : [];
+    const names = await directoryMap(workspaceId, members);
+    if (!canManage && !members.length) delete progress.teamId;
+    if (progress.roomId && !rooms.has(progress.roomId)) delete progress.roomId;
+    progress.pending = progress.pending.filter(item => tasks.has(item.taskId) && (canManage || item.author === context.actor.id));
+    const readableThreads = new Set(threads.map(ref => ref.taskId));
+    for (const item of progress.pending) if (!readableThreads.has(item.taskId)) delete item.message;
+    if (progress.history) progress.history = progress.history.filter(item => tasks.has(item.taskId));
     let archiveSnapshot: Record<string, unknown> | undefined;
     if (goal.archiveSnapshotJson) {
       try {
@@ -901,6 +914,8 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       title: goal.title,
       ...(goal.summary ? { summary: goal.summary } : {}),
       state: goal.state,
+      progress, threads, unavailableDiscussions,
+      teamMembers: members.filter(id => !dir.has(id) && names.has(id)).map(userId => ({ userId, ...names.get(userId) })),
       canEdit, canManage, scheduleId: projectScheduleId(goal.id),
       ...(goal.plan && { plan: projectPlanFor(goal.plan, bindings) }),
       ownerId: goal.ownerId,
@@ -1225,6 +1240,132 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     return res.goals;
   }
 
+  // A publication grant has no parent path back to the project, its tasks or Chat.
+  authorization?.register({
+    type: PROGRESS_RESOURCE_TYPE,
+    reviewActions: ["read", "manage_access"],
+    async resolve(workspace, ids, context) {
+      const placements = new Map<string, Placement>();
+      for (const id of ids) {
+        const goal = await goalsRepository.getGoal(workspace, id);
+        if (!goal) continue;
+        const resource = { workspace, type: PROJECT_RESOURCE_TYPE, id };
+        const access = await authorization.check(context, resource, "read").catch(() => undefined);
+        const role = access?.capabilities.canManageAccess ? "manager" : access ? "viewer" : undefined;
+        placements.set(id, { owner: goal.ownerId, parents: [], ...(role && { boundary: { id, role } }) });
+      }
+      return placements;
+    },
+  });
+
+  async function publishedProgress(context: ExecutionContext, projectId: string) {
+    assertNonGuestMember(context);
+    if (!authorization) throw new WorkspaceError("unavailable", "Authorization unavailable.");
+    await authorization.check(context, { workspace: context.workspace, id: projectId, type: PROGRESS_RESOURCE_TYPE }, "read");
+    const goal = await goalsRepository.getGoal(context.workspace, projectId);
+    if (!goal) throw new WorkspaceError("not_found", "Project unavailable.");
+    const { updates } = await readProgress(context.workspace, projectId);
+    return { title: goal.title, updates: updates.map(({ id, at, text, health, help, next }) => ({ id, at, text, health, help, next })) };
+  }
+
+  async function readProgress(workspace: string, project: string): Promise<ProjectProgress> {
+    const saved = await goalsRepository.progress(workspace, project);
+    return saved ? { ...JSON.parse(saved.payload), version: saved.version } : { version: 0, pending: [], updates: [] };
+  }
+
+  async function teamMembers(context: ExecutionContext, projectId: string, groupId: string) {
+    if (!authorization || !await memberships?.canSeeGroupMembers?.(context, groupId)) return [];
+    const access = await authorization.access(context, { workspace: context.workspace, type: PROJECT_RESOURCE_TYPE, id: projectId }).catch(() => undefined);
+    const grant = access?.grants.find(g => g.subject.kind === "group" && g.subject.id === groupId);
+    if (!grant || (grant.role !== "editor" && grant.role !== "manager")) return [];
+    return await memberships?.groupMemberUsers?.(context.workspace, groupId) ?? [];
+  }
+
+  async function changeProgress(context: ExecutionContext, input: ProgressChange) {
+    const { projectId, action } = input;
+    const { goal, participants } = await requireGoalAccess(context, projectId, action === "publish" || action === "team" ? "manage" : "collect");
+    requireActive(goal);
+    const state = await readProgress(context.workspace, projectId);
+    const conflict = () => new WorkspaceError("precondition_failed", "Project progress changed. Review it again.");
+    if (state.version !== input.version) throw conflict();
+    const author = context.actor.id;
+    const at = new Date(now()).toISOString();
+    const visible = await visibleBindings(context, projectId, undefined, action === "team" ? "UTC" : undefined);
+    const tasks = new Set(visible.filter(b => b.resourceType === "todos.item").map(b => b.resourceId));
+    const invalid = () => new WorkspaceError("invalid_input", "Choose a visible project source and a valid action.");
+    if (input.action === "team") {
+      if (input.roomId && !visible.some(b => b.resourceType === "chat.conversation" && b.resourceId === input.roomId && b.space)) throw invalid();
+      if (input.teamId && !(await teamMembers(context, projectId, input.teamId)).length) throw invalid();
+      state.teamId = input.teamId;
+      state.roomId = input.roomId;
+    } else if (input.action === "publish") {
+      if (context.actor.kind !== "person" || context.actor.agent || context.delegation || (context.channel !== "http" && context.channel !== "cli")) {
+        throw new WorkspaceError("forbidden", "A project manager must review and confirm publication.");
+      }
+      if (!input.confirm || !input.text?.trim() || !input.health || !input.tasks || state.updates.length >= 10000) throw invalid();
+      const accepted = new Set(input.tasks);
+      for (const task of accepted) {
+        if (!tasks.has(task) || !state.pending.some(ref => ref.taskId === task)) throw invalid();
+      }
+      // Source notes stay private. Only the explicitly reviewed publication reaches project readers.
+      state.updates.push({ author, at, id: randomUUID(), text: input.text.trim(), health: input.health,
+        ...(input.help?.trim() && { help: input.help.trim() }), ...(input.next?.trim() && { next: input.next.trim() }) });
+      state.pending = state.pending.filter(item => !accepted.has(item.taskId));
+    } else {
+      if (!tasks.has(input.taskId)) throw invalid();
+      const own = state.pending.find(item => item.taskId === input.taskId && item.author === author);
+      if (input.action === "withdraw") state.pending = state.pending.filter(item => item !== own);
+      else if (!own) {
+        if (state.pending.length >= 10000) throw invalid();
+        if (input.message) {
+          const [ref] = await goalsRepository.threads(context.workspace, [input.taskId]);
+          if (!ref || !visible.some(b => b.resourceType === "chat.conversation" && b.resourceId === ref.conversation)) throw invalid();
+          const message = await readMessage(context, ref.conversation, input.message);
+          if ((message.thread ?? message.id) !== ref.root) throw invalid();
+        }
+        state.pending.push({ author, at, taskId: input.taskId, ...(input.message && { message: input.message }) });
+      }
+    }
+    if (!await goalsRepository.saveProgress(context.workspace, projectId, input.version, JSON.stringify(state))) throw conflict();
+    await changed(context, goal, action === "team" ? "team" : "progress");
+    return hydrateGoal(context, goal, participants);
+  }
+
+  async function readMessage(context: ExecutionContext, conversation: string, message: string) {
+    const registry = options.capabilities?.();
+    if (!registry) throw new WorkspaceError("unavailable", "Chat is unavailable.");
+    const row = await readForConfirmation(registry, "chat.message.get", { conversation, message }, context) as {
+      id: string; thread?: string; removed?: unknown; unavailable?: boolean; ephemeral?: unknown; expiresAt?: number; notice?: unknown;
+    };
+    if (!row || row.id !== message || row.removed || row.unavailable || row.ephemeral || row.expiresAt !== undefined || row.notice) {
+      throw new WorkspaceError("forbidden", "Choose an available message.");
+    }
+    return row;
+  }
+
+  async function attachThread(context: ExecutionContext, input: TaskThread & { projectId: string }) {
+    const { projectId, taskId, conversation, root } = input;
+    const { goal, participants } = await requireGoalAccess(context, projectId, "collect");
+    const visible = await visibleBindings(context, projectId, undefined, "UTC");
+    if (!visible.some(b => b.resourceType === "todos.item" && b.resourceId === taskId) ||
+        !visible.some(b => b.resourceType === "chat.conversation" && b.resourceId === conversation && b.space)) {
+      throw new WorkspaceError("forbidden", "Choose a linked project task and space.");
+    }
+    if ((await readMessage(context, conversation, root)).thread) throw new WorkspaceError("invalid_input", "Choose a thread root.");
+    if (await goalsRepository.attachThread(context.workspace, { taskId, conversation, root })) await changed(context, goal, "thread");
+    else {
+      const [ref] = await goalsRepository.threads(context.workspace, [taskId]);
+      if (ref?.root !== root || ref.conversation !== conversation) throw new WorkspaceError("precondition_failed", "A primary discussion already exists.");
+    }
+    return hydrateGoal(context, goal, participants);
+  }
+
+  async function changed(context: ExecutionContext, goal: StoredProject, field: string) {
+    await publishGoalEvent(PROJECT_EVENTS.goalUpdated, context, goal.id, {
+      id: goal.id, state: goal.state, version: goal.version, fields: [field],
+    });
+  }
+
   async function preferences(context: ExecutionContext, scope: string, update?: { version: number; value: ProjectPreferences }) {
     assertNonGuestMember(context);
     if (context.actor.kind !== "person") throw new WorkspaceError("forbidden", "Personal settings require a member.");
@@ -1317,11 +1458,9 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     return inspectStage(context, goal, goal.plan, visible, { ...row, stage });
   }
 
-  async function checkHandoffs(context: ExecutionContext, goal: StoredProject, plan: ProjectPlan, visible: StoredGoalBinding[]) {
+  async function checkHandoffs(context: ExecutionContext, goal: StoredProject, plan: ProjectPlan, visible: StoredGoalBinding[], owners: Set<string>) {
     const work = plan.work;
     if (!work) return;
-    const owners = new Set((await goalsRepository.listParticipants(context.workspace, goal.id)).map(p => p.userId));
-    owners.add(goal.ownerId);
     const gates = work.gates ?? [];
     if (gates.length > 500 || new Set(gates.map(rule => JSON.stringify([rule.stage, rule.taskId]))).size !== gates.length) {
       throw new WorkspaceError("invalid_input", "Use one rule per stage and scope.");
@@ -1329,6 +1468,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     for (const rule of gates) {
       const field = work.fields.find(f => f.id === rule.field);
       if (rule.stage === "planned" || !work.stages.some(s => s.id === rule.stage) || rule.owner && !owners.has(rule.owner)
+        && !goal.plan?.work?.gates?.some(old => old.stage === rule.stage && old.taskId === rule.taskId && old.owner === rule.owner)
         || rule.field && field?.kind !== "file" || rule.from && (rule.from === rule.stage || !work.stages.some(s => s.id === rule.from))
         || rule.required?.some(id => !work.fields.some(f => f.id === id))) {
         throw new WorkspaceError("invalid_input", "Check the selected stage, fields and owner.");
@@ -1351,11 +1491,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     if (input.work && (input.plan || input.expectedVersion === undefined)) {
       throw new WorkspaceError("invalid_input", "Update work with the current project version and without a second plan.");
     }
-    if (input.post && (!input.post.text.trim() || input.expectedVersion === undefined || input.work || input.plan ||
-      Boolean(input.post.health) === Boolean(input.post.taskId))) {
-      throw new WorkspaceError("invalid_input", "Choose a health update or a task comment with the current project version.");
-    }
-    const scheduling = (input.plan || input.work || input.post?.taskId) && input.title === undefined && input.summary === undefined
+    const scheduling = (input.plan || input.work) && input.title === undefined && input.summary === undefined
       && input.deadlineAt === undefined && input.state === undefined;
     const { goal, participants } = await requireGoalAccess(context, input.projectId, scheduling ? "collect" : "manage");
     if (scheduling && input.plan && (input.plan?.objective !== goal.plan?.objective || input.plan?.criteria !== goal.plan?.criteria)) {
@@ -1373,7 +1509,13 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     if (input.work || input.plan) {
       const visible = await visibleBindings(context, goal.id);
       const patch = input.plan ?? { ...projectPlanFor(plan ?? { milestones: [], dependencies: [] }, visible), work: input.work };
-      plan = preparePlan(patch, visible, goal.plan, new Set([goal.ownerId, ...participants.map(p => p.userId)]));
+      const members = new Set([goal.ownerId, ...participants.map(p => p.userId)]);
+      const work = patch.work ?? goal.plan?.work;
+      if (work?.fields.some(f => f.kind === "person" || f.kind === "people") || work?.gates?.some(g => g.owner && !members.has(g.owner))) {
+        const { teamId } = await readProgress(context.workspace, goal.id);
+        if (teamId) for (const member of await teamMembers(context, goal.id, teamId)) members.add(member);
+      }
+      plan = preparePlan(patch, visible, goal.plan, members);
       if (JSON.stringify(plan.work?.gates ?? []) !== JSON.stringify(goal.plan?.work?.gates ?? [])) {
         await requireGoalAccess(context, input.projectId, "manage");
         for (const gate of plan.work?.gates ?? []) {
@@ -1382,25 +1524,12 @@ export function createProjectsService(options: ProjectsServiceOptions) {
           }
         }
       }
-      if (plan.work?.gates?.length) await checkHandoffs(context, goal, plan, visible);
-    }
-    if (input.post) {
-      const { taskId } = input.post;
-      if (taskId && !(await visibleBindings(context, goal.id, undefined, undefined, "tasks")).some(b => b.resourceId === taskId)) {
-        throw new WorkspaceError("forbidden", "Choose a readable task in this project.");
-      }
-      if (input.post.replyTo && (!taskId || !plan?.posts?.some(p => p.id === input.post?.replyTo && p.taskId === taskId))) {
-        throw new WorkspaceError("invalid_input", "Reply to a comment on this task.");
-      }
-      if ((plan?.posts?.length ?? 0) >= 10000) throw new WorkspaceError("invalid_input", "This project has reached its update limit.");
-      const post = { ...input.post, text: input.post.text.trim(), author: context.actor.id, at: new Date(at).toISOString(), id: randomUUID() };
-      plan = { ...plan ?? { dependencies: [], milestones: [] }, posts: [...plan?.posts ?? [], post] };
+      if (plan.work?.gates?.length) await checkHandoffs(context, goal, plan, visible, members);
     }
     const nextState: ProjectState = input.state ?? goal.state;
     const fields: string[] = [];
     if (input.plan) fields.push("plan");
     if (input.work) fields.push("work");
-    if (input.post) fields.push(input.post.taskId ? "comment" : "health");
     if (nextTitle !== goal.title) fields.push("title");
     if (nextSummary !== goal.summary) fields.push("summary");
     if (nextDeadline !== goal.deadlineAt) fields.push("deadlineAt");
@@ -1571,6 +1700,7 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     const removed = await goalsRepository.atomically(store => store.deleteArchivedGoal(workspace, projectId, goal.ownerId, goal.version));
     if (!removed) throw new WorkspaceError("conflict", "The project changed, has calendar events or tasks, or is still referenced by another project.");
     await authorization?.forget(workspace, PROJECT_RESOURCE_TYPE, [projectId]);
+    await authorization?.forget(workspace, PROGRESS_RESOURCE_TYPE, [projectId]);
     await publishGoalEvent(PROJECT_EVENTS.goalRemoved, context, projectId, { id: projectId });
     for (const binding of bindings) await release(context, binding);
     return { id: projectId };
@@ -1712,6 +1842,13 @@ export function createProjectsService(options: ProjectsServiceOptions) {
         id: goal.id,
       });
       const grants = await enrichGrantSubjects(context.workspace, access.grants);
+      const publications = await authorization.access(context, {
+        workspace: context.workspace, type: PROGRESS_RESOURCE_TYPE, id: goal.id,
+      }).catch(() => undefined);
+      if (publications) {
+        const readers = await enrichGrantSubjects(context.workspace, publications.grants);
+        grants.push(...readers.map(row => ({ ...row, progressOnly: true })));
+      }
       return { ownerId: goal.ownerId, grants };
     } catch {
       return { ownerId: goal.ownerId, grants: [] };
@@ -1723,15 +1860,16 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     projectId: string,
     subject: Subject,
     role: Role,
+    progressOnly = false,
   ): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
     const { goal, participants } = await requireGoalAccess(context, projectId, "manage");
-    const goalRef: ResourceRef = { workspace: context.workspace, type: PROJECT_RESOURCE_TYPE, id: goal.id };
+    const goalRef: ResourceRef = { workspace: context.workspace, type: progressOnly ? PROGRESS_RESOURCE_TYPE : PROJECT_RESOURCE_TYPE, id: goal.id };
     if (!authorization) throw new WorkspaceError("unavailable", "Sharing is unavailable.");
-    if (subject.kind === "members" && role !== "viewer") {
+    if ((progressOnly || subject.kind === "members") && role !== "viewer") {
       throw new WorkspaceError("invalid_input", "Organization-wide project sharing is view-only.");
     }
-    const access = await authorization.grant(context, goalRef, subject, role);
-    const grants = await enrichGrantSubjects(context.workspace, access.grants);
+    await authorization.grant(context, goalRef, subject, role);
+    const { grants } = await listGoalShares(context, projectId);
     const hydrated = await hydrateGoal(context, goal, participants);
     return { goal: hydrated, grants };
   }
@@ -1740,12 +1878,13 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     context: ExecutionContext,
     projectId: string,
     subject: Subject,
+    progressOnly = false,
   ): Promise<{ goal: ProjectRecord; grants: GoalShareGrantView[] }> {
     const { goal, participants } = await requireGoalAccess(context, projectId, "manage");
-    const goalRef: ResourceRef = { workspace: context.workspace, type: PROJECT_RESOURCE_TYPE, id: goal.id };
+    const goalRef: ResourceRef = { workspace: context.workspace, type: progressOnly ? PROGRESS_RESOURCE_TYPE : PROJECT_RESOURCE_TYPE, id: goal.id };
     if (!authorization) throw new WorkspaceError("unavailable", "Sharing is unavailable.");
-    const access = await authorization.revoke(context, goalRef, subject);
-    const grants = await enrichGrantSubjects(context.workspace, access.grants);
+    await authorization.revoke(context, goalRef, subject);
+    const { grants } = await listGoalShares(context, projectId);
     const hydrated = await hydrateGoal(context, goal, participants);
     return { goal: hydrated, grants };
   }
@@ -2082,9 +2221,11 @@ export function createProjectsService(options: ProjectsServiceOptions) {
       const { goal, participants, myRole } = await requireGoalAccess(context, project, "read");
       const grant = await authorization?.check(context, { workspace: context.workspace, type: PROJECT_RESOURCE_TYPE, id: project }, "read");
       const write = goal.state === "active" && (grant ? grant.capabilities.canComment : roleCanCollectEvidence(myRole));
+      const { teamId } = await readProgress(context.workspace, project);
+      const team = teamId && write ? await teamMembers(context, project, teamId) : [];
       return {
         id, title: goal.title, owner: goal.ownerId, access: write ? "write" : "read",
-        members: [...new Set([goal.ownerId, ...participants.map(item => item.userId)])],
+        members: [...new Set([goal.ownerId, ...participants.map(item => item.userId), ...team])],
       };
     } catch (error) {
       if (!(error instanceof WorkspaceError) || !["forbidden", "not_found"].includes(error.code)) throw error;
@@ -2189,14 +2330,14 @@ export function createProjectsService(options: ProjectsServiceOptions) {
     createGoal,
     getGoal,
     checkStage,
-    preferences,
+    preferences, changeProgress, attachThread,
     listGoals,
     listGoalsWithMeta,
     updateGoal,
     transferGoal,
     removeGoal,
     setParticipants,
-    listGoalShares,
+    listGoalShares, publishedProgress,
     grantGoalShare,
     revokeGoalShare,
     bindResource,
