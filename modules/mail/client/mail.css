@@ -177,6 +177,29 @@
 .ph-bar.ml-bar:not(:has(.ml-search-place)) {
   grid-template-columns: minmax(0, 1fr) auto;
 }
+.ml-settings .popover-items {
+  max-inline-size: min(320px, 100vw - 16px);
+  max-block-size: calc(100dvh - 80px);
+  overflow: auto;
+}
+.ml-settings .popover-items button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ml-settings-mailbox {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 12px 16px 6px;
+  border-top: 1px solid var(--ow-color-divider-soft);
+  color: var(--ow-color-on-surface-variant);
+  font: 12px/16px var(--ow-font-family-body);
+  overflow-wrap: anywhere;
+}
+.ml-settings-mailbox bdi {
+  color: var(--ow-color-on-surface);
+  font: 500 14px/20px var(--ow-font-family-body);
+}
 .ml-search-place {
   position: relative;
   min-width: 0;
@@ -1650,13 +1673,6 @@ body.panel-expanded .ml-composer {
   flex: 1;
   margin: 0;
 }
-.ml-nav-note p {
-  margin: 0 0 4px;
-}
-.ml-nav-note .ml-text-button {
-  padding: 0;
-  height: 28px;
-}
 .ml-dialog.ml-add-mailbox {
   box-sizing: border-box;
   width: min(560px, calc(100% - 32px));
@@ -2596,17 +2612,6 @@ body.panel-expanded .ml-composer {
   overflow: hidden;
   text-overflow: ellipsis;
   vertical-align: middle;
-}
-.ml-sync-meta {
-  margin-block: 4px 6px;
-  font-size: 12px;
-  color: var(--ow-color-on-surface-variant);
-}
-.ml-nav-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-block-start: 4px;
 }
 .ml-ai-banner {
   margin-block: 6px 8px;

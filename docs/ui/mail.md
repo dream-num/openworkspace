@@ -145,6 +145,8 @@ Selected rows use the selection foreground for the preview, time and attachment 
 
 ### Other inbox controls
 
+For connected mailboxes (MAIL-007, MAIL-023, MAT-EXT-02), the folder list shows Labels when the mailbox supports them or has existing labels to browse. A disabled label action in the conversation toolbar explains the limitation. The list toolbar's Refresh button also syncs the selected external account. The gear opens Mail settings. Its first action, Add another mailbox, opens the same provider picker as the mailbox menu, including in All inboxes. Both entry points are hidden when the organization offers no provider. For an individual external mailbox, Mail settings groups its address, connection details and Disconnect mailbox below a divider. In Open Workspace at both 390 and 1440 CSS px, the Chinese IMAP settings menu measured 169 px wide in Google and 184 px in Slack. Long addresses wrap.
+
 | Part | Web Mail | Against Gmail |
 | --- | --- | --- |
 | Page and bar | `#f8fafd`; the bar 64px; the search field 720×48, radius 24px, `#e9eef6`, 16px type, a search button at its left and the options button at its right; white with a shadow when focused | As measured. The panels and launcher keep the workspace's places |
