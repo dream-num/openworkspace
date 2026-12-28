@@ -1,6 +1,6 @@
 //! One task as its project shows it: what it is, what it has in the fields of the project, what was said of it, and when
-//! it is worked on. The page's drawer is `TaskTiming` in `ProjectSchedule.tsx`; here it is a dialog that stays while the
-//! open view is walked through.
+//! it is worked on. The page's drawer is `TaskTiming` in `ProjectSchedule.tsx`; here it is one too, and it stays
+//! while the open view is walked through.
 
 mod history;
 mod properties;
@@ -14,7 +14,7 @@ use gpui::{
 use gpui_component::{Disableable, WindowExt, button::ButtonVariants};
 use ows_ui::{
     MEDIUM, Named, Paints, Words,
-    parts::{bare, button, column, framed, icon_button, quiet, quiet_cut, row},
+    parts::{bare, button, column, drawer, drawer_body, icon_button, quiet, quiet_cut, row},
 };
 
 use crate::{
@@ -62,26 +62,15 @@ pub fn open(work: &Entity<Work>, id: &str, window: &mut Window, cx: &mut App) {
     work.update(cx, |work, cx| work.fail(None, cx));
     let details = cx.new(|cx| Details::new(work.clone(), &task, window, cx));
     window.open_dialog(cx, move |dialog, window, cx| {
-        let most = ows_ui::frame::inner(window).size.height - px(200.);
         let head = details.update(cx, |details, cx| details.draw_head(cx).into_any_element());
         let foot = details.update(cx, |details, cx| details.draw_foot(cx));
         let id = details.read(cx).parts.id.clone();
         let asked = details.clone();
-        let dialog = framed(dialog, head, WIDE)
+        let id = gpui::SharedString::from(format!("details of {id}"));
+        let body = drawer_body(id, foot.is_some(), details.clone(), window, cx);
+        let dialog = drawer(dialog, head, WIDE, window, cx)
             .on_cancel(move |_, _, cx| asked.update(cx, Details::may_close))
-            .child(
-                div()
-                    .relative()
-                    .child(
-                        div()
-                            // Another task begins at its top.
-                            .id(gpui::SharedString::from(format!("details of {id}")))
-                            .max_h(most)
-                            .overflow_y_scroll()
-                            .child(details.clone()),
-                    )
-                    .named("details"),
-            );
+            .child(body.named("details"));
         match foot {
             Some(foot) => dialog.footer(foot),
             None => dialog,
@@ -236,6 +225,7 @@ impl Details {
         Some(
             row()
                 .w_full()
+                .pb(px(12.))
                 .gap(px(8.))
                 .child(quiet(cx.text("projects.plan.timing"), cx).flex_1())
                 .child(

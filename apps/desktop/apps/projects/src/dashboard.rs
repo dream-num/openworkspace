@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use gpui::{
     Anchor, AnyElement, AnyView, App, AppContext, Context, Div, Entity, FontWeight, IntoElement,
     KeyDownEvent, Pixels, Render, ScrollHandle, SharedString, Styled, Subscription, Window, div,
-    percentage, prelude::*, px, relative, transparent_black,
+    percentage, prelude::*, px, transparent_black,
 };
 use gpui_component::{
     Disableable,

@@ -61,12 +61,25 @@ struct Share {
 
 pub fn open(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
     let share = cx.new(|cx| Share::new(goal.clone(), window, cx));
+    let of = goal.clone();
+    let copy = move |_: &mut Window, cx: &mut App| {
+        let id = of.read(cx).id.clone();
+        let copy = small_button("copy-link")
+            .icon(glyph("content_copy").size(px(16.)))
+            .worded(cx.text("projects.workspace.shareCopyLink"))
+            .on_click(move |_, window, cx| copy_link(&id, window, cx));
+        row()
+            .flex_1()
+            .child(copy.named("copy-link"))
+            .into_any_element()
+    };
     Ask::new(
         cx.text("projects.workspace.shareHeading"),
         cx.text("projects.workspace.done"),
     )
     .width(620.)
     .closes()
+    .aside(copy)
     .open(
         move |_, _| share.clone().into_any_element(),
         |_, _| true,
@@ -594,12 +607,6 @@ impl Render for Share {
                 column().child(head).children(lines).into_any_element()
             }
         };
-        let id = goal.id.clone();
-        let copy = small_button("copy-link")
-            .icon(glyph("content_copy").size(px(16.)))
-            .worded(cx.text("projects.workspace.shareCopyLink"))
-            .on_click(move |_, window, cx| copy_link(&id, window, cx))
-            .named("copy-link");
         column()
             .gap(px(16.))
             .child(quiet(cx.text("projects.workspace.shareLead"), cx))
@@ -617,6 +624,5 @@ impl Render for Share {
                     .children(groups)
                     .child(shared),
             )
-            .child(row().child(copy))
     }
 }

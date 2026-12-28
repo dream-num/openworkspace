@@ -6,8 +6,9 @@ mod draw;
 mod head;
 
 use gpui::{
-    Context, Entity, EventEmitter, IntoElement, Pixels, Point, Render, ScrollEvent, ScrollHandle,
-    SharedString, Subscription, Task, Window, div, point, prelude::*, px,
+    Context, Entity, EventEmitter, FocusHandle, IntoElement, KeyDownEvent, Pixels, Point, Render,
+    ScrollEvent, ScrollHandle, SharedString, Subscription, Task, Window, div, point, prelude::*,
+    px,
 };
 use jiff::{ToSpan, civil::Date};
 use ows_api::projects::project_get::Project;
@@ -35,6 +36,8 @@ const DAYS: f32 = 56.;
 const EVENTS: f32 = 38.;
 /// What is left free below the last line.
 const FOOT: f32 = 12.;
+/// How far one press of an arrow moves it.
+const STEP: Pixels = px(40.);
 /// How narrow the timeline is when the names beside it lose their dates, and then their room.
 const NARROW: f32 = 760.;
 const NARROWEST: f32 = 720.;
@@ -73,6 +76,8 @@ pub struct Gantt {
     events: bool,
     compare: bool,
     hold: Option<Hold>,
+    /// The timeline is a stop of the keyboard.
+    keys: FocusHandle,
     /// Where the pointer was last seen while something is dragged.
     pointer: Point<Pixels>,
     pan: Option<Task<()>>,
@@ -107,6 +112,7 @@ impl Gantt {
             events: true,
             compare: true,
             hold: None,
+            keys: cx.focus_handle().tab_stop(true),
             pointer: Point::default(),
             pan: None,
             over: None,
@@ -368,8 +374,31 @@ impl Render for Gantt {
             scroll.set_offset(point(at.x, (at.y + by).max(-most).min(px(0.))));
             cx.notify();
         });
+        // It is a stop of the keyboard of its own, and the arrows move it, as they do on the page.
+        let step = cx.listener(|this, event: &KeyDownEvent, _, cx| {
+            let room = this.scroll.bounds().size;
+            let (x, y) = match event.keystroke.key.as_str() {
+                "left" => (STEP, px(0.)),
+                "right" => (-STEP, px(0.)),
+                "up" => (px(0.), STEP),
+                "down" => (px(0.), -STEP),
+                "pageup" => (px(0.), room.height * 0.9),
+                "pagedown" => (px(0.), room.height * -0.9),
+                _ => return,
+            };
+            let (at, most) = (this.scroll.offset(), this.scroll.max_offset());
+            let to = |at: Pixels, most: Pixels| at.max(-most).min(px(0.));
+            let to = point(to(at.x + x, most.x), to(at.y + y, most.y));
+            this.scroll.set_offset(to);
+            cx.stop_propagation();
+            cx.notify();
+        });
         let days = div()
             .id("timeline")
+            .track_focus(&self.keys)
+            .role(gpui::Role::Group)
+            .aria_label(cx.text("projects.panel.gantt"))
+            .on_key_down(step)
             .absolute()
             .left(px(names))
             .right_0()
@@ -395,7 +424,12 @@ impl Render for Gantt {
             .overflow_hidden()
             .rounded(px(16.))
             .border_1()
-            .border_color(paint.outline_variant)
+            .border_color(
+                match self.keys.is_focused(window) && window.last_input_was_keyboard() {
+                    true => paint.focus_ring,
+                    false => paint.outline_variant,
+                },
+            )
             .bg(paint.card)
             .on_mouse_move(
                 cx.listener(move |this, event: &gpui::MouseMoveEvent, _, cx| {

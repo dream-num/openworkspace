@@ -16,8 +16,8 @@ use ows_ui::{
     cut::cut,
     open,
     parts::{
-        Ask, Pressed, Worded, bare, column, confirm, field, glyph, measured, quiet, row,
-        small_button, symbol, toast_problem, waiting, waiting_rows,
+        Ask, Pressed, Worded, bare, column, field, glyph, measured, quiet, row, small_button,
+        symbol, toast_problem, waiting, waiting_rows,
     },
     pieces::star,
 };

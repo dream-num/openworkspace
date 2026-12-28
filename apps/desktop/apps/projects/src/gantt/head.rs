@@ -391,7 +391,9 @@ impl Gantt {
             }))
             .named("events-track");
         let is_there = axis.holds(axis.today);
+        let ink = cx.paint().primary;
         let to_today = small_button("timeline-today")
+            .text_color(ink)
             .worded(cx.text("projects.month.today"))
             .disabled(!is_there)
             .on_click(cx.listener(|this, _, _, cx| {
@@ -399,13 +401,16 @@ impl Gantt {
                 this.look_at(today as f32, cx);
             }));
         let fit = icon_button("fit", "filter_center_focus", cx.text("projects.plan.fit"))
+            .text_color(ink)
             .on_click(cx.listener(|this, _, _, cx| this.fit(cx)));
         let out = icon_button("zoom-out", "zoom_out", cx.text("projects.plan.zoomOut"))
+            .text_color(ink)
             .disabled(self.zoom == 0)
             .on_click(cx.listener(|this, _, _, cx| {
                 this.set_zoom(this.zoom.saturating_sub(1), cx);
             }));
         let closer = icon_button("zoom-in", "zoom_in", cx.text("projects.plan.zoomIn"))
+            .text_color(ink)
             .disabled(self.zoom == WIDTHS.len() - 1)
             .on_click(cx.listener(|this, _, _, cx| this.set_zoom(this.zoom + 1, cx)));
         let wide = wide_button(

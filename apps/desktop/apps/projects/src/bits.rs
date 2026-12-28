@@ -434,6 +434,7 @@ pub fn wide_button(
         ("fullscreen", expand)
     };
     icon_button("wide", icon, cx.text(label))
+        .text_color(cx.paint().primary)
         .on_click(move |_, _, cx| goal.update(cx, |goal, cx| goal.widen(!wide, cx)))
         .named("wide")
 }

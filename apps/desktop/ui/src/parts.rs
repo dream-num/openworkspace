@@ -1416,6 +1416,61 @@ pub fn framed(dialog: Dialog, title: impl IntoElement, width: f32) -> Dialog {
         .close_button(false)
         .title(DialogHead(title.into_any_element()))
 }
+/// How much of a drawer its title takes with the line below, and how much its buttons with the edge below them, where it
+/// has some. A little more than they do: where the body is higher than its room, the dialog scrolls and not the body.
+const DRAWER_AROUND: f32 = 58.;
+const DRAWER_FOOT: f32 = 55.;
+/// What a drawer shows between its title and its buttons: all that is left of the window, and it scrolls. `id` is that
+/// of the thing shown, so that another one begins at its top.
+pub fn drawer_body(
+    id: impl Into<ElementId>,
+    has_foot: bool,
+    body: impl IntoElement,
+    window: &Window,
+    cx: &App,
+) -> Div {
+    let foot = if has_foot { DRAWER_FOOT } else { 0. };
+    let high = crate::frame::inner(window).size.height - px(DRAWER_AROUND + foot);
+    div()
+        .relative()
+        .mx(px(-24.))
+        .border_t_1()
+        .border_color(cx.paint().outline_variant)
+        .child(
+            div()
+                .id(id)
+                .h(high)
+                .px(px(24.))
+                .py(px(20.))
+                .overflow_y_scroll()
+                // As high as it is, not as the room it is seen in: only so does it scroll.
+                .flex()
+                .flex_col()
+                .child(div().flex_none().w_full().child(body)),
+        )
+}
+/// A dialog that stands at the right edge from the top of the window to its bottom, with what it came from beside it.
+pub fn drawer(
+    dialog: Dialog,
+    title: impl IntoElement,
+    width: f32,
+    window: &Window,
+    cx: &App,
+) -> Dialog {
+    let room = crate::frame::inner(window).size;
+    // A dialog keeps this much free around itself and stands in the middle. What it is moved by takes that back.
+    let free = cx.theme().spacing_tokens().lg;
+    let width = px(width).min(room.width - free * 2.);
+    framed(dialog, title, f32::from(width))
+        .ml((room.width - width) / 2.)
+        .mr(-free)
+        .my(-free)
+        .min_h(room.height)
+        .rounded_none()
+        .pt(px(4.))
+        .pb_0()
+        .gap(px(6.))
+}
 /// The title of a dialog and what closes it, with the page's measures. The component's own cross lies closer to the
 /// corner and is called "Close" in every language.
 #[derive(IntoElement)]
