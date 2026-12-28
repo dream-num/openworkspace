@@ -107,6 +107,8 @@ struct Field {
 /// What was filled in, by the names of the fields. A field that is not shown is not there.
 #[derive(Clone, Debug, Default)]
 pub struct Given(BTreeMap<&'static str, Filled>);
+/// The name under which it says that the second way on was taken.
+const OTHER: &str = "\0other";
 #[derive(Clone, Debug)]
 enum Filled {
     Words(String),
@@ -133,6 +135,10 @@ impl Given {
     }
     pub fn yes(&self, name: &str) -> bool {
         self.text(name) == "true"
+    }
+    /// Whether the second way on was pressed, see [`ask_either`].
+    pub fn is_other(&self) -> bool {
+        self.yes(OTHER)
     }
     pub fn many(&self, name: &str) -> Vec<String> {
         match self.0.get(name) {
@@ -953,7 +959,29 @@ pub fn ask<T: Send + 'static>(
         Ok(Box::new(answer) as Found)
     };
     let then = move |answer, window: &mut Window, cx: &mut App| then(found(answer), window, cx);
-    ask_for(ask, form, Arc::new(work), Rc::new(then), window, cx);
+    ask_for(ask, None, form, Arc::new(work), Rc::new(then), window, cx);
+}
+/// The same with a second way on, whose button says `other`: `Given::is_other` tells `work` which one was pressed.
+pub fn ask_either<T: Send + 'static>(
+    ask: Ask,
+    other: SharedString,
+    form: Entity<Form>,
+    work: impl Fn(&Api, &Given) -> Answer<T> + Send + Sync + 'static,
+    then: impl Fn(T, &mut Window, &mut App) + 'static,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let work = move |api: &Api, given: &Given| Ok(Box::new(work(api, given)?) as Found);
+    let then = move |answer, window: &mut Window, cx: &mut App| then(found(answer), window, cx);
+    ask_for(
+        ask,
+        Some(other),
+        form,
+        Arc::new(work),
+        Rc::new(then),
+        window,
+        cx,
+    );
 }
 type Sends = Arc<dyn Fn(&Api, &Given) -> Answer<Found> + Send + Sync>;
 type Then = Rc<dyn Fn(Found, &mut Window, &mut App)>;
@@ -961,6 +989,7 @@ type Then = Rc<dyn Fn(Found, &mut Window, &mut App)>;
 /// The same without the answer's type: it is there once, and not for every form.
 fn ask_for(
     ask: Ask,
+    other: Option<SharedString>,
     form: Entity<Form>,
     work: Sends,
     then: Then,
@@ -970,15 +999,18 @@ fn ask_for(
     let shown = form.clone();
     let most = crate::frame::inner(window).size.height - px(220.);
     form.update(cx, |form, _| form.most = Some(most));
-    ask.open(
-        move |_, _| shown.clone().into_any_element(),
-        move |window, cx| {
+    let way = |other: bool| {
+        let (work, then, form) = (work.clone(), then.clone(), form.clone());
+        move |window: &mut Window, cx: &mut App| {
             if form.read(cx).is_busy() {
                 return false;
             }
-            let Some(given) = form.update(cx, |form, cx| form.given(cx)) else {
+            let Some(mut given) = form.update(cx, |form, cx| form.given(cx)) else {
                 return false;
             };
+            if other {
+                given.0.insert(OTHER, Filled::Words("true".into()));
+            }
             form.update(cx, |form, cx| form.begin(cx));
             let api = Workspace::of(cx).api.clone();
             let (work, then, form) = (work.clone(), then.clone(), form.clone());
@@ -1003,7 +1035,15 @@ fn ask_for(
                 })
                 .detach();
             false
-        },
+        }
+    };
+    let ask = match other {
+        Some(words) => ask.also(words, way(true)),
+        None => ask,
+    };
+    ask.open(
+        move |_, _| shown.clone().into_any_element(),
+        way(false),
         window,
         cx,
     );

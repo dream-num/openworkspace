@@ -12,6 +12,7 @@ use ows_ui::{
     Named, Paints, Route, When, Words, Workspace, open,
     parts::{Worded, column, glyph, quiet, row, small_button},
     pieces::app_tile,
+    review::{Reading, Submitted},
 };
 use serde_json::Value;
 
@@ -155,11 +156,15 @@ fn plain(request: &Request, shown: &Shown, cx: &App) -> Div {
     };
     let link = resource.filter(|_| (access || file) && request.may_decide);
     let link = link.map(|resource| {
-        let id = resource.id.clone();
+        // Who asks for access asks for the file as it is. An approval is about what was submitted.
+        let route = match file {
+            true => submitted(request, &resource.id).route(),
+            false => Route::of(["file", &resource.id]),
+        };
         small_button("open-file")
             .icon(glyph("open_in_new"))
             .worded(cx.text("notices.request.openFile"))
-            .on_click(move |_, window, cx| open(Route::of(["file", &id]), window, cx))
+            .on_click(move |_, window, cx| open(route.clone(), window, cx))
             .named("open-file")
     });
     let described = request.description.clone();
@@ -283,15 +288,32 @@ fn rows(request: &Request, shown: &Shown, cx: &App) -> Vec<Fact> {
 }
 
 fn attachment(file: &Attachment, cx: &App) -> String {
-    let name = file.name.as_ref().unwrap_or(&file.id);
+    // An id would tell nobody anything.
+    let name = file.name.clone();
+    let name = name.unwrap_or_else(|| cx.text("notices.request.hiddenFile").to_string());
     match &file.version {
         Some(version) => {
-            let given = [("name", name.into()), ("version", version.into())];
+            let given = [("name", name.as_str().into()), ("version", version.into())];
             cx.text_with("notices.request.fact.attachmentVersion", &given)
                 .to_string()
         }
-        None => name.clone(),
+        None => name,
     }
+}
+/// The files an approval rests on as they were submitted, from the one the person asks for.
+fn submitted(request: &Request, at: &str) -> Reading {
+    let shown = request.shown.as_ref();
+    let number = |version: &Option<String>| version.as_ref()?.parse().ok();
+    let main = request.resource.as_ref().filter(|_| is(request, FILE));
+    let main = main.map(|main| {
+        let version = shown.and_then(|shown| number(&shown.target_version));
+        Submitted::new(&main.id, version)
+    });
+    let attached = shown.into_iter().flat_map(|shown| &shown.attachments);
+    let attached = attached.flatten();
+    let attached = attached.map(|one| Submitted::new(&one.id, number(&one.version)));
+    let about = main.as_ref().map(|main| main.file.clone());
+    Reading::of(at, about, main.into_iter().chain(attached).collect())
 }
 /// Whether what an approval rests on is opened from here.
 fn holds_materials(request: &Request) -> bool {
@@ -303,11 +325,11 @@ fn materials(request: &Request, shown: &Shown, cx: &App) -> Option<Div> {
     }
     let files = shown.attachments.iter().flatten().enumerate();
     let files = files.map(|(at, file)| {
-        let id = file.id.clone();
+        let route = submitted(request, &file.id).route();
         small_button(("material", at))
             .icon(glyph("attach_file"))
             .worded(attachment(file, cx))
-            .on_click(move |_, window, cx| open(Route::of(["file", &id]), window, cx))
+            .on_click(move |_, window, cx| open(route.clone(), window, cx))
             .named(format!("material {}", file.id))
             .into_any_element()
     });
@@ -511,6 +533,31 @@ pub fn definition_preview(request: &Request, cx: &App) -> Div {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn an_approval_opens_what_was_submitted() {
+        let request: Request = serde_json::from_value(json!({
+            "id": "r1", "kind": "confirmation", "state": "waiting", "capability": FILE,
+            "asker": { "kind": "person", "id": "ada", "name": "Ada" }, "deciders": [],
+            "resource": { "type": "drive.file", "id": "plan", "name": "Plan" },
+            "shown": { "targetVersion": "3", "attachments": [
+                { "id": "photo", "version": "2" }, { "id": "sheet" }
+            ] },
+            "createdAt": 1, "expiresAt": 2,
+            "mayDecide": true, "mayCancel": false, "link": "/#/requests/r1"
+        }))
+        .unwrap();
+        let files = vec![
+            Submitted::new("plan", Some(3)),
+            Submitted::new("photo", Some(2)),
+            // Nobody wrote down which one it was, and the place says so.
+            Submitted::new("sheet", None),
+        ];
+        for at in ["plan", "photo", "sheet"] {
+            let expected = Reading::of(at, Some("plan".into()), files.clone());
+            assert_eq!(submitted(&request, at), expected);
+        }
+    }
 
     #[test]
     fn addresses_stand_in_the_line_they_are_sent_in() {

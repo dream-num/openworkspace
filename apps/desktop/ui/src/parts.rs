@@ -23,7 +23,7 @@ use gpui_component::{
     button::{Button, ButtonCustomVariant, ButtonVariants},
     dialog::{Dialog, DialogEntrance},
     input::{Input, InputState, Textarea, TextareaState},
-    menu::PopupMenuItem,
+    menu::{PopupMenu, PopupMenuItem},
     scroll::ScrollableElement,
 };
 use ows_client::CallError;
@@ -943,6 +943,12 @@ fn waiting_in(rows: usize, on_side: bool) -> Div {
         .named("waiting")
 }
 
+/// A long menu, as high as its window lets it be: one that ends sooner hides its last entries for nothing.
+pub fn long_menu(menu: PopupMenu, window: &Window) -> PopupMenu {
+    menu.max_h(window.viewport_size().height - px(24.))
+        .scrollable(true)
+}
+
 /// An entry of a menu, with an icon and a name the tour finds. An empty icon leaves its place free, for the entries
 /// beside others that have one: the words of a menu begin at one line.
 pub fn menu_item(
@@ -1071,6 +1077,8 @@ pub struct Ask {
     pub careful: bool,
     /// Its only button closes it.
     pub closes: bool,
+    /// A second, quieter way on beside its action, as keeping a draft of what the action sends.
+    also: Option<(SharedString, Rc<Agreed>)>,
     /// Whether something written would be lost if it closed now.
     pub unsaved: Option<Unsaved>,
     /// Whether there is something to do yet. Until then the button waits.
@@ -1092,6 +1100,7 @@ impl Ask {
             danger: false,
             careful: false,
             closes: false,
+            also: None,
             unsaved: None,
             ready: None,
         }
@@ -1113,6 +1122,16 @@ impl Ask {
     /// For what only shows something, or where each change holds at once: there is nothing to cancel.
     pub fn closes(mut self) -> Self {
         self.closes = true;
+        self
+    }
+
+    /// Offers a second way on. `then` answers whether the dialog may close, as its action does.
+    pub fn also(
+        mut self,
+        words: impl Into<SharedString>,
+        then: impl Fn(&mut Window, &mut App) -> bool + 'static,
+    ) -> Self {
+        self.also = Some((words.into(), Rc::new(then)));
         self
     }
 
@@ -1196,6 +1215,17 @@ impl Ask {
                     })
                     .named("cancel")
             });
+            let also = self.also.clone().map(|(words, then)| {
+                bare(button("also"), cx)
+                    .label(words)
+                    .disabled(!ready)
+                    .on_click(move |_, window, cx| {
+                        if then(window, cx) {
+                            window.close_dialog(cx);
+                        }
+                    })
+                    .named("also")
+            });
             framed(dialog, self.title.clone(), self.width)
                 .child(body(window, cx))
                 .footer(
@@ -1204,6 +1234,7 @@ impl Ask {
                         .justify_end()
                         .gap(px(8.))
                         .children(cancel)
+                        .children(also)
                         .child(agree.named("confirm").on_click(move |_, window, cx| {
                             if clicked(window, cx) {
                                 window.close_dialog(cx);

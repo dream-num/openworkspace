@@ -19,7 +19,7 @@ const PAGES: usize = 5;
 /// How the list can be narrowed: the page's address, the icon and the text beside it.
 pub const STATES: [(&str, &str, &str); 5] = [
     ("all", "notifications", "notices.all"),
-    ("unread", "mail", "notices.unreadOnly"),
+    ("unread", "mark_chat_unread", "notices.unreadOnly"),
     ("todo", "fact_check", "notices.attention.filterTodo"),
     ("done", "check_circle", "notices.attention.filterDone"),
     ("dismissed", "close", "notices.attention.state.dismissed"),

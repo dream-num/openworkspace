@@ -252,6 +252,8 @@ impl Made {
         let input = json!({ "kind": "doc", "name": name });
         let id = text(&ask(api, "office.document.create", input), "id");
         self.then(api, "drive.file.trash", json!({ "id": id }));
+        // One that was approved is locked. The last call goes first.
+        self.then(api, "drive.file.unlock", json!({ "id": id }));
         id
     }
 }

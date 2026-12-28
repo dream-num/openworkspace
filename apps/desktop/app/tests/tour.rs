@@ -5,8 +5,9 @@
 mod apps;
 
 use ows_shell::testing::tour;
-use ows_ui::{Language, tour::Tour};
-use std::time::Duration;
+use ows_ui::{Language, Workspace, tour::Tour};
+use serde_json::{Value, json};
+use std::time::{Duration, SystemTime};
 
 fn all(look: &str, language: Language, size: (f32, f32)) -> Option<Tour> {
     let mut tour = tour("client", look, language, size, apps::all())?;
@@ -143,6 +144,73 @@ fn helps(look: &str, language: Language) {
     tour.wait("copy-answer");
     read(&mut tour);
     tour.shot("helps-groups");
+}
+
+/// Studio beside a conversation: what a flow could do, the person's own, and what one did that was started there.
+fn studio(look: &str, language: Language) {
+    let Some(mut tour) = all(look, language, (1320., 860.)) else {
+        return;
+    };
+    let api = tour.update(|_, cx| Workspace::of(cx).api.clone());
+    let ask = |id: &str, input: Value| {
+        let answer = api.call_value(id, &input);
+        answer.unwrap_or_else(|error| panic!("{id}: {error:?}"))
+    };
+    let now = SystemTime::UNIX_EPOCH.elapsed().unwrap().as_secs();
+    let name = format!("Weekly figures {now}");
+    let definition = json!({
+        "document": {
+            "dsl": "1.0.0", "namespace": "default", "name": "tour", "version": "1.0.0", "title": name,
+        },
+        "do": [{ "note": { "set": { "note": 1 } } }],
+    });
+    let flow = json!({ "name": name, "definition": definition });
+    let flow = ask("automation.flow.create", flow)["id"].clone();
+    let made = ask("automation.flow.get", json!({ "id": flow }));
+    let on = json!({ "id": flow, "revision": made["draftRevision"] });
+    ask("automation.flow.turnon", on);
+
+    tour.click("app mail");
+    read(&mut tour);
+    assert!(
+        !tour.sees("beside flows"),
+        "it is beside a conversation only"
+    );
+    tour.click("app chat");
+    read(&mut tour);
+    tour.click("beside flows");
+    tour.wait("panel discover");
+    read(&mut tour);
+    tour.shot("studio-discover");
+    tour.click("panel mine");
+    let run = format!("run {name}");
+    tour.bring(&run);
+    read(&mut tour);
+    tour.shot("studio-mine");
+    // What was started here goes on here: the conversation stays open beside it.
+    tour.click(&run);
+    tour.click("confirm");
+    tour.wait_gone("confirm");
+    let ran = first(&mut tour, "run ", &name);
+    read(&mut tour);
+    tour.shot("studio-activity");
+    tour.click(&ran);
+    read(&mut tour);
+    tour.shot("studio-run");
+    tour.click("back");
+    read(&mut tour);
+    if !tour.sees("beside-close") {
+        tour.click("beside flows");
+    }
+    tour.click("panel mine");
+    tour.bring("panel-open");
+    tour.click("panel-open");
+    read(&mut tour);
+    // The app itself has no panel of it.
+    assert!(!tour.sees("beside-close"));
+    tour.shot("studio-whole");
+    ask("automation.flow.turnoff", json!({ "id": flow }));
+    ask("automation.flow.delete", json!({ "id": flow }));
 }
 
 /// The rail as wide as the person wants it: icons alone, a name under each, a name beside each. And the agents' star,
@@ -327,6 +395,8 @@ tours! {
     desk_light: whole_desk(LIGHT.0, LIGHT.1);
     desk_dark: whole_desk(DARK.0, DARK.1);
     desk_as_the_page: whole_desk("slack:light", Language::English);
+    studio_light: studio(LIGHT.0, LIGHT.1);
+    studio_dark: studio(DARK.0, DARK.1);
     rail_light: rail(LIGHT.0, LIGHT.1);
     rail_dark: rail("slack.plum:dark", DARK.1);
 }

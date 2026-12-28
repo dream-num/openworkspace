@@ -9,6 +9,7 @@ mod bell;
 mod card;
 mod desk;
 mod detail;
+mod followups;
 mod inbox;
 mod notice;
 mod pacing;
@@ -277,6 +278,7 @@ mod tests {
                 include_str!("desk/statistics.rs"),
                 include_str!("desk/statistics/parts.rs"),
                 include_str!("detail.rs"),
+                include_str!("followups.rs"),
                 include_str!("inbox.rs"),
                 include_str!("lib.rs"),
                 include_str!("notice.rs"),

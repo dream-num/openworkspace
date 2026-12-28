@@ -43,7 +43,6 @@ ows-security = { path = "../apps/security" }
 ows-shell = { path = "../shell" }
 ows-sites = { path = "../apps/sites" }
 ows-sound.workspace = true
-ows-sync-folder = { path = "../apps/sync" }
 ows-sync.workspace = true
 ows-todos = { path = "../apps/todos" }
 ows-ui = { path = "../ui" }
@@ -60,6 +59,8 @@ ows-shell = { path = "../shell", features = ["testing"] }
 ows-ui = { path = "../ui", features = ["testing"] }
 ows-web = { path = "../web", features = ["testing"] }
 serde_json.workspace = true
+# Says to the model's stand-in what it answers.
+ureq.workspace = true
 
 # Real windows on the main thread, for what pages draw.
 [[test]]
@@ -72,6 +73,9 @@ raw-window-handle = "0.6"
 
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 gpui_platform_apple = "=0.3.0"
+
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6"
 
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1"

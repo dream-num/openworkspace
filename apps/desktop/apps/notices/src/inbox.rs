@@ -4,6 +4,7 @@
 use crate::{
     ago::ago,
     detail::{Closed, Detail},
+    followups::{self, FollowUps},
     notice,
     told::{Counted, STATES, Told, kinds},
     words::{self, safe, title, waits},
@@ -34,6 +35,7 @@ pub struct Inbox {
     /// What the arrows stand on.
     at: Option<String>,
     detail: Option<(Entity<Detail>, Subscription)>,
+    followed: FollowUps,
     focus: FocusHandle,
     _changes: [Subscription; 2],
 }
@@ -55,6 +57,7 @@ impl Inbox {
             told,
             at: None,
             detail: None,
+            followed: FollowUps::new("list"),
             focus: cx.focus_handle(),
             _changes: changes,
         }
@@ -158,7 +161,7 @@ impl Inbox {
         let (icon, label) = if new {
             ("check", "notices.markRead")
         } else {
-            ("mail", "notices.markUnread")
+            ("mark_chat_unread", "notices.markUnread")
         };
         let mark = button(icon, label, cx)
             .named(format!(
@@ -225,6 +228,17 @@ impl Inbox {
         let paint = cx.paint();
         let here = self.at.as_ref() == Some(&item.id);
         let group = SharedString::from(format!("notice {}", item.id));
+        if let Some(part) = self.followed.part(item) {
+            let entry = followups::entry(item, when.to_owned(), part, &self.told, cx);
+            return div()
+                .relative()
+                .border_b_1()
+                .border_color(paint.divider_soft)
+                .when(here, |row| row.bg(paint.item_highlight))
+                .child(entry)
+                .named(group)
+                .into_any_element();
+        }
         let opened = item.clone();
         let acts = if item.state == "dismissed" {
             self.restore(item, cx)
@@ -442,7 +456,10 @@ impl Render for Inbox {
                         .named("nothing")
                         .into_any_element()
                 }
-                Loaded::Ready(items) => self.list(items, cx),
+                Loaded::Ready(items) => {
+                    self.followed.keep(items, window, cx);
+                    self.list(items, cx)
+                }
             }
         };
         // On a narrow window the details take the list's place.

@@ -49,6 +49,9 @@ pub struct One {
     shown: Loaded<Request>,
     /// The names of the guests, whom a request holds by their ids.
     names: HashMap<String, String>,
+    /// The names of the attached files this person may see. A request names them by their ids alone, for not everyone
+    /// who decides may know what they are called.
+    files: HashMap<String, Option<String>>,
     /// The pictures of those who ask and decide, whom a request names without one.
     pictures: HashMap<String, Option<String>>,
     /// It is not there, or not for this person.
@@ -161,6 +164,7 @@ impl One {
             id,
             shown: Loaded::Waiting,
             names: HashMap::new(),
+            files: HashMap::new(),
             pictures: HashMap::new(),
             missing: false,
             explaining: false,
@@ -202,6 +206,7 @@ impl One {
         }
         self.shown.take(answer);
         self.name_guests(cx);
+        self.name_files(cx);
         let moves = self.shown.ready().is_some_and(moves);
         self.again = moves.then(|| {
             cx.spawn(async move |this, cx| {
@@ -246,10 +251,32 @@ impl One {
             }
         });
     }
+    fn name_files(&mut self, cx: &mut Context<Self>) {
+        let shown = self.shown.ready().and_then(|it| it.shown.as_ref());
+        let files = shown
+            .into_iter()
+            .flat_map(|it| it.attachments.iter().flatten());
+        let nameless =
+            files.filter(|file| file.name.is_none() && !self.files.contains_key(&file.id));
+        let nameless: Vec<_> = nameless.map(|file| file.id.clone()).collect();
+        for id in nameless {
+            let path = format!("/workspace-api/files/{}", ows_ui::route::encode(&id));
+            cx.work(
+                move |api| api.get::<Value>(&path),
+                move |this, answer, cx| {
+                    let name = answer
+                        .ok()
+                        .and_then(|file| file["name"].as_str().map(str::to_owned));
+                    this.files.insert(id, name);
+                    cx.notify();
+                },
+            );
+        }
+    }
     fn picture(&self, id: &str) -> Option<String> {
         self.pictures.get(id).cloned().flatten()
     }
-    /// The request with the names of its guests, as far as they are known.
+    /// The request with the names of its guests and its files, as far as they are known.
     fn named(&self, request: &Request) -> Request {
         let mut request = request.clone();
         let guests = request.shown.iter_mut().flat_map(|it| &mut it.guests);
@@ -257,6 +284,10 @@ impl One {
             if let Some(name) = self.names.get(guest) {
                 *guest = name.clone();
             }
+        }
+        let files = request.shown.iter_mut().flat_map(|it| &mut it.attachments);
+        for file in files.flatten().filter(|file| file.name.is_none()) {
+            file.name = self.files.get(&file.id).cloned().flatten();
         }
         request
     }

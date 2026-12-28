@@ -8,6 +8,7 @@
 use crate::{
     act::{self, LATER},
     detail::{Closed, Detail, warning},
+    followups::{FollowUps, in_place},
     notice,
     pacing::Resume,
     words::{comparison, facts, safe, sentence, source, text, title},
@@ -54,6 +55,8 @@ struct Card {
     hovered: bool,
     busy: bool,
     detail: Option<(Entity<Detail>, Subscription)>,
+    /// What the agent follows up, where the card is of that.
+    followed: FollowUps,
     focus: FocusHandle,
     /// Whether the system tells the person, and what it is told.
     teller: Entity<Teller>,
@@ -96,6 +99,7 @@ impl Card {
             hovered: false,
             busy: false,
             detail: None,
+            followed: FollowUps::new("card"),
             focus: cx.focus_handle(),
             teller: Teller::of(cx),
             alone: None,
@@ -398,6 +402,12 @@ impl Card {
                 .into_any_element(),
         };
         let id = item.id.clone();
+        // What stands here in place is not done with by closing it: it goes back into the list.
+        let stays = in_place(item);
+        let close = match stays {
+            true => "notices.review.hide",
+            false => "notices.attention.dismiss",
+        };
         row()
             .gap(px(12.))
             .child(face)
@@ -419,10 +429,11 @@ impl Card {
                     .children(content),
             )
             .child(
-                icon_button("card-close", "close", cx.text("notices.attention.dismiss"))
+                icon_button("card-close", "close", cx.text(close))
                     .disabled(self.busy)
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.dismiss(id.clone(), window, cx);
+                    .on_click(cx.listener(move |this, _, window, cx| match stays {
+                        true => this.collapse(cx),
+                        false => this.dismiss(id.clone(), window, cx),
                     }))
                     .named("card-close"),
             )
@@ -588,22 +599,24 @@ impl Card {
                 .named("card-mute"),
             )
             .child(div().flex_1())
-            .child(
-                small_button("card-later")
-                    .ghost()
-                    .text_color(cx.paint().primary)
-                    .icon(glyph("schedule"))
-                    .worded(cx.text("notices.attention.later"))
-                    .disabled(self.busy)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.later = !this.later;
-                        cx.notify();
-                    }))
-                    .named("card-later"),
-            )
+            .child(self.later(cx))
             .child(read.named("card-details"))
             .children(changes)
             .children(direct)
+    }
+
+    fn later(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        small_button("card-later")
+            .ghost()
+            .text_color(cx.paint().primary)
+            .icon(glyph("schedule"))
+            .worded(cx.text("notices.attention.later"))
+            .disabled(self.busy)
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.later = !this.later;
+                cx.notify();
+            }))
+            .named("card-later")
     }
 
     fn times(&self, item: &Item, cx: &mut Context<Self>) -> Div {
@@ -638,7 +651,7 @@ impl Card {
             )
     }
 
-    fn draw(&self, item: &Item, cx: &mut Context<Self>) -> AnyElement {
+    fn draw(&mut self, item: &Item, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let paint = cx.paint();
         let urgent = item.level == "P0";
         let unread = item.requires_detail_review && item.opened_at.is_none();
@@ -653,6 +666,25 @@ impl Card {
         .filter(|(holds, _)| *holds && main_action(item).is_some())
         .map(|(_, id)| cx.text(id).to_string())
         .collect();
+        self.followed.keep([item], window, cx);
+        // The agent's app says what it follows up, and has the way on beside "Later".
+        let said = match self.followed.part(item) {
+            Some(part) => {
+                let way_on = part.aside(window, cx);
+                let view = part.view();
+                let buttons = row().pt(px(4.)).gap(px(8.)).flex_wrap().justify_end();
+                let buttons = buttons.child(self.later(cx)).children(way_on);
+                vec![view.into_any_element(), buttons.into_any_element()]
+            }
+            None => {
+                let warnings = (!warnings.is_empty()).then(|| warning(warnings.join(" "), cx));
+                let words = self.words(item, cx).into_any_element();
+                let words = std::iter::once(words);
+                let words = words.chain(warnings.map(IntoElement::into_any_element));
+                let buttons = self.buttons(item, cx).into_any_element();
+                words.chain([buttons]).collect()
+            }
+        };
         column()
             .id("attention-card")
             .role(if urgent { Role::Alert } else { Role::Region })
@@ -687,9 +719,7 @@ impl Card {
                 cx.notify();
             }))
             .child(self.head(item, cx))
-            .child(self.words(item, cx))
-            .children((!warnings.is_empty()).then(|| warning(warnings.join(" "), cx)))
-            .child(self.buttons(item, cx))
+            .children(said)
             .children(self.later.then(|| self.times(item, cx)))
             .named(format!("card {}", item.level))
             .into_any_element()
@@ -747,7 +777,7 @@ impl Render for Card {
         let detail = self.detail.as_ref().map(|(detail, _)| detail.clone());
         let by_system = self.teller.read(cx).by_system;
         let card = item.filter(|_| detail.is_none() && !by_system);
-        let card = card.map(|item| self.draw(&item, cx));
+        let card = card.map(|item| self.draw(&item, window, cx));
         // Its places are counted from the edges of the window.
         div()
             .absolute()

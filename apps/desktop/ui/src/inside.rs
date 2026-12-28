@@ -31,3 +31,8 @@ pub fn page(app: &str, id: &str) -> Option<Page> {
     let one = all.iter().find(|one| (one.app, one.id) == (app, id));
     one.map(|one| one.page)
 }
+
+/// Closes the popover a part stands in, as Escape does, before it leads elsewhere.
+pub fn leave(window: &mut Window, cx: &mut App) {
+    window.dispatch_action(Box::new(gpui_base::actions::Cancel), cx);
+}

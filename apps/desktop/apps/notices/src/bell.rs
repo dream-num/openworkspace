@@ -3,7 +3,9 @@
 
 use crate::{
     ago::ago,
-    card, notice,
+    card,
+    followups::{self, FollowUps},
+    notice,
     told::{STATES, Told, kinds},
     words::{safe, title, waits},
 };
@@ -11,11 +13,12 @@ use gpui::{
     AnyElement, App, Context, Entity, FocusHandle, FontWeight, IntoElement, KeyDownEvent, Render,
     Role, ScrollHandle, SharedString, Subscription, Window, div, prelude::*, px,
 };
-use gpui_base::actions::Cancel;
 use gpui_component::{Disableable, button::ButtonVariants, scroll::ScrollableElement};
 use ows_api::notifications::attention_list::Item;
 use ows_ui::{
-    Loaded, Named, Page, Paints, Route, When, Words, open, open_link,
+    Loaded, Named, Page, Paints, Route, When, Words,
+    inside::leave,
+    open, open_link,
     parts::{
         HEAD, Worded, column, empty, failed, icon_button, quiet as small, resting, row,
         small_button, symbol, waiting, waiting_rows,
@@ -37,6 +40,7 @@ pub struct Bell {
     flows: bool,
     /// What the arrows stand on.
     at: Option<String>,
+    followed: FollowUps,
     scroll: ScrollHandle,
     focus: FocusHandle,
     _changes: [Subscription; 2],
@@ -57,11 +61,6 @@ impl Page for Bell {
     }
 }
 
-/// Closes the popover this stands in, as Escape does.
-fn leave(window: &mut Window, cx: &mut App) {
-    window.dispatch_action(Box::new(Cancel), cx);
-}
-
 impl Bell {
     pub fn new(_: &mut Window, cx: &mut Context<Self>) -> Self {
         let told = cx.new(|cx| Told::new(FEW, true, cx));
@@ -75,6 +74,7 @@ impl Bell {
             quiet,
             flows: false,
             at: None,
+            followed: FollowUps::new("bell"),
             scroll: ScrollHandle::new(),
             focus: cx.focus_handle(),
             _changes: changes,
@@ -257,7 +257,7 @@ impl Bell {
         let (name, icon, label) = if new {
             ("read", "check", "notices.markRead")
         } else {
-            ("unread", "mail", "notices.markUnread")
+            ("unread", "mark_chat_unread", "notices.markUnread")
         };
         let mark = icon_button(name, icon, cx.text(label))
             .named(format!("{name} {}", item.id))
@@ -327,7 +327,22 @@ impl Bell {
         let here = self.at.as_ref() == Some(&item.id);
         let group = SharedString::from(format!("notice {}", item.id));
         let now = cx.clock().now().timestamp().as_millisecond();
-        let words = notice::words(item, &ago(language, item.at as i64, now), cx);
+        let when = ago(language, item.at as i64, now);
+        if let Some(part) = self.followed.part(item) {
+            let entry = followups::entry(item, when, part, &self.told, cx);
+            return div()
+                .relative()
+                .flex_none()
+                .w_full()
+                .when(!first, |row| {
+                    row.border_t_1().border_color(paint.divider_soft)
+                })
+                .when(here, |row| row.bg(paint.state_hover))
+                .child(entry)
+                .named(group)
+                .into_any_element();
+        }
+        let words = notice::words(item, &when, cx);
         let dot = notice::dot(item, cx).map(|dot| dot.mt(px(6.)));
         let acts = if dismissed {
             self.restore(item, cx)
@@ -486,7 +501,10 @@ impl Render for Bell {
                 still(nothing.relative().named("bell-nothing").into_any_element())
                     .into_any_element()
             }
-            Loaded::Ready(items) => self.list(items, cx),
+            Loaded::Ready(items) => {
+                self.followed.keep(items, window, cx);
+                self.list(items, cx)
+            }
         };
         // It is as high as what it holds, up to a height at which it is a list beside the page and no page of its own.
         let most = ows_ui::frame::inner(window).size.height - px(88.);
