@@ -913,6 +913,8 @@ macro_rules! main_key {
 /// The person's language, wherever there is an `App`.
 struct Spoken {
     language: Language,
+    /// The one the client started with, the computer's.
+    first: Language,
     /// The ids by the words of the language that was spoken before, where the person has chosen another.
     before: HashMap<String, String>,
 }
@@ -924,12 +926,21 @@ pub fn speak(language: Language, cx: &mut App) {
         Language::English => "en",
         Language::Chinese => "zh-CN",
     });
-    let before = cx.try_global::<Spoken>().map(|spoken| spoken.language);
+    let spoken = cx.try_global::<Spoken>();
+    let first = spoken.map_or(language, |spoken| spoken.first);
+    let before = spoken.map(|spoken| spoken.language);
     let before = before.filter(|before| *before != language);
     cx.set_global(Spoken {
         language,
+        first,
         before: before.map(crate::texts::ids).unwrap_or_default(),
     });
+}
+
+/// The language of the computer, which the client speaks where nobody has chosen one.
+pub fn computers_language(cx: &App) -> Language {
+    let spoken = cx.try_global::<Spoken>();
+    spoken.map_or_else(|| cx.language(), |spoken| spoken.first)
 }
 
 /// Whether the person has chosen another language since the client was started.

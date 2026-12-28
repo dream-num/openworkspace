@@ -1,7 +1,7 @@
 //! The person's language, how dates and numbers are written, their time zone, and where they start. The page's is
 //! `LanguageAndRegion.tsx` of `modules/localization/client`, whose words and order these are.
 
-use crate::shell::clock;
+use crate::shell::{chosen_language, clock};
 use gpui::{
     AnyElement, App, Context, Div, Entity, Render, SharedString, Subscription, Window, div,
     prelude::*, px,
@@ -35,6 +35,7 @@ use ows_ui::{
     pieces,
     texts::Language,
     wording,
+    workspace::computers_language,
 };
 use serde::Deserialize;
 use serde_json::{Map, json};
@@ -513,10 +514,14 @@ fn region_name(tag: &str, cx: &App) -> SharedString {
     known.unwrap_or_else(|| tag.to_owned().into())
 }
 
+/// The language that holds now: a choice that was given back leaves the organization's, or else the computer's.
+fn holds(seen: &PreferencesGetOutput, cx: &App) -> Language {
+    chosen_language(seen).unwrap_or_else(|| computers_language(cx))
+}
+
 /// What was saved holds in this window from here on.
 fn hold(seen: &PreferencesGetOutput, cx: &mut App) {
-    let chosen = seen.preferences.ui_locale.own.as_ref();
-    let language = chosen.map_or_else(|| cx.language(), |tag| Language::of([tag.clone()]));
+    let language = holds(seen, cx);
     let mut now = clock(seen, language);
     let was = &mut cx.global_mut::<Workspace>().clock;
     now.fixed = was.fixed;
@@ -944,6 +949,20 @@ mod tests {
                 assert!(texts.contains(&format!("\"{id}\"")), "{id}");
             }
         }
+    }
+
+    #[gpui::test]
+    fn a_language_that_is_given_back_leaves_the_one_below_it(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            ows_ui::speak(Language::Chinese, cx);
+            ows_ui::speak(Language::English, cx);
+            let mut seen = PreferencesGetOutput::default();
+            let locale = &mut seen.preferences.ui_locale;
+            (locale.value, locale.source) = ("en-US".into(), "default".into());
+            assert_eq!(holds(&seen, cx), Language::Chinese, "nobody chose one");
+            seen.preferences.ui_locale.source = "tenant".into();
+            assert_eq!(holds(&seen, cx), Language::English, "the organization's");
+        });
     }
 
     #[test]

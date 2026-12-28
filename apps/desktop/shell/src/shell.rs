@@ -187,9 +187,7 @@ impl Begin {
     /// The language that the person or their organization chose, as on the page, or none where nobody did. The
     /// workspace says its own messages in the same one.
     pub fn language(&self) -> Option<Language> {
-        let locale = &self.preferences.preferences.ui_locale;
-        let chosen = locale.own.is_some() || locale.source != "default";
-        chosen.then(|| Language::of([locale.value.clone()]))
+        chosen_language(&self.preferences)
     }
 
     #[cfg(feature = "testing")]
@@ -198,6 +196,12 @@ impl Begin {
         locale.own = None;
         locale.source = "default".into();
     }
+}
+
+pub(crate) fn chosen_language(seen: &PreferencesGetOutput) -> Option<Language> {
+    let locale = &seen.preferences.ui_locale;
+    let chosen = locale.own.is_some() || locale.source != "default";
+    chosen.then(|| Language::of([locale.value.clone()]))
 }
 
 /// How the person reads times, from what they and their organization chose.
