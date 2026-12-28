@@ -14,5 +14,7 @@ export default {
   "drive.nearby.off": "سازمان شما دریافت فایل از رایانه‌های نزدیک را مجاز نمی‌داند.",
   "drive.approvals.completed":
     "{outcome, select, approved {فایل تأیید شد} declined {فایل رد شد} other {بررسی فایل پایان یافت}}: {name} (نسخهٔ {version})",
+  "drive.governance.departmentGone":
+    "{place, select, owner {بخش مالک این درایو} audience {یکی از بخش‌هایی که این درایو برایشان باز است} access {بخش تأییدکنندهٔ دسترسی} other {بخش تأییدکنندهٔ انتشار}} دیگر فعال نیست. بخش دیگری انتخاب کنید.",
   "drive.approvals.categoryUnavailable": "دسته‌های کسب‌وکار در دسترس نیستند. دسته را پاک کنید و دوباره امتحان کنید.",
 };

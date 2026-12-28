@@ -14,6 +14,8 @@ export default {
   "drive.nearby.off": "Ihre Organisation erlaubt es nicht, Dateien von Computern in der Nähe zu holen.",
   "drive.approvals.completed":
     "{outcome, select, approved {Datei genehmigt} declined {Datei abgelehnt} other {Dateiprüfung beendet}}: {name} (Version {version})",
+  "drive.governance.departmentGone":
+    "{place, select, owner {Die Abteilung, der diese Ablage gehört,} audience {Eine Abteilung, für die diese Ablage offen ist,} access {Die Abteilung, die Zugriffe genehmigt,} other {Die Abteilung, die Veröffentlichungen genehmigt,}} ist nicht mehr aktiv. Wählen Sie eine andere Abteilung aus.",
   "drive.approvals.categoryUnavailable":
     "Geschäftskategorien sind nicht verfügbar. Entfernen Sie die Kategorie und versuchen Sie es erneut.",
 };

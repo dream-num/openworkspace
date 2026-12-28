@@ -14,5 +14,7 @@ export default {
   "drive.nearby.off": "Vaša organizácia nepovoľuje preberanie súborov z počítačov v okolí.",
   "drive.approvals.completed":
     "{outcome, select, approved {Súbor bol schválený} declined {Súbor bol zamietnutý} other {Kontrola súboru sa skončila}}: {name} (verzia {version})",
+  "drive.governance.departmentGone":
+    "{place, select, owner {Oddelenie, ktoré vlastní tento disk,} audience {Oddelenie, pre ktoré je tento disk otvorený,} access {Oddelenie, ktoré schvaľuje prístup,} other {Oddelenie, ktoré schvaľuje zverejnenie,}} už nie je aktívne. Vyberte iné oddelenie.",
   "drive.approvals.categoryUnavailable": "Kategórie činností nie sú k dispozícii. Vymažte kategóriu a skúste to znova.",
 };

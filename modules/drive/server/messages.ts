@@ -12,6 +12,8 @@ export default {
   "drive.creation.kind.folder": "Folder",
   "drive.creation.kind.upload": "File upload",
   "drive.nearby.off": "Your organization does not allow taking files from computers nearby.",
+  "drive.governance.departmentGone":
+    "{place, select, owner {The department that owns this drive} audience {A department this drive opens to} access {The department that approves access} other {The department that approves publishing}} is no longer active. Choose another department.",
   "drive.approvals.categoryUnavailable": "Business categories are unavailable. Clear the category and try again.",
   "drive.approvals.completed":
     "{outcome, select, approved {File approved} declined {File declined} other {File review ended}}: {name} (version {version})",

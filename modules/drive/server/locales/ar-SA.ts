@@ -14,5 +14,7 @@ export default {
   "drive.nearby.off": "لا تسمح مؤسستك بالحصول على الملفات من أجهزة الكمبيوتر القريبة.",
   "drive.approvals.completed":
     "{outcome, select, approved {تمت الموافقة على الملف} declined {تم رفض الملف} other {انتهت مراجعة الملف}}: {name} (الإصدار {version})",
+  "drive.governance.departmentGone":
+    "{place, select, owner {القسم المالك لمساحة التخزين هذه} audience {أحد الأقسام التي تُفتح لها مساحة التخزين هذه} access {القسم الذي يوافق على الوصول} other {القسم الذي يوافق على النشر}} لم يعد نشطًا. اختر قسمًا آخر.",
   "drive.approvals.categoryUnavailable": "فئات الأنشطة التجارية غير متاحة. أزِل الفئة وأعِد المحاولة.",
 };
