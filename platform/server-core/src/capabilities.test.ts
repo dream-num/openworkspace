@@ -326,6 +326,18 @@ test("input guidance uses the nested schema without reporting extra keys or supp
   assert.doesNotMatch(JSON.stringify([item, extra]), /private-/);
 });
 
+test("input errors never expose caller-defined map keys in messages or field paths", async () => {
+  const registry = createRegistry();
+  registry.register([note({ definition: definition({ input: {
+    type: "object", properties: { queryParams: { type: "object", additionalProperties: { type: "string" } } },
+  } }) })]);
+  for (const key of ["UnlistedPrivateField", "00012", "secret/field", "", "constructor"]) {
+    const result = await registry.check("notes.note.add", { queryParams: { [key]: {} } }, person());
+    assert.equal(result.refusal?.message, "An entry in queryParams must be string.");
+    assert.deepEqual(result.refusal.detail?.fields, ["queryParams"]);
+  }
+});
+
 test("a check takes a call through the pipeline without running it or recording it, and asks the capability's own check (FLW-020)", async () => {
   const audit = memoryAudit();
   const registry = createRegistry({

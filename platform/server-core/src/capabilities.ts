@@ -348,9 +348,11 @@ export function contextFor(principal: RequestPrincipal, channel: ExecutionContex
 }
 
 /** Says in words what is wrong with an input, the way a person would put it. */
-function described(errors: ErrorObject[] | null | undefined) {
+function described(errors: ErrorObject[] | null | undefined, schema?: JsonSchema) {
   return (errors ?? []).map((error) => {
-    const where = error.instancePath ? error.instancePath.slice(1).replaceAll("/", ".") : "the input";
+    const declared = schema && publicPath(error, schema);
+    const path = declared?.field ?? error.instancePath.slice(1).replaceAll("/", ".");
+    const where = declared?.dynamic ? "An entry in " + (path || "the input") : path || "the input";
     if (error.keyword === "required") return `${error.params.missingProperty} is needed.`;
     if (error.keyword === "enum") return `${where} must be one of ${(error.params.allowedValues as unknown[]).join(", ")}.`;
     if (error.keyword === "type") return `${where} must be ${[error.params.type].flat().join(" or ")}.`;
@@ -358,33 +360,39 @@ function described(errors: ErrorObject[] | null | undefined) {
   }).join(" ");
 }
 
-/** Only schema constraints are public. Never echo supplied values or unknown property names. */
-function inputRefusal(errors: ErrorObject[] | null | undefined, definition: CapabilityDefinition) {
-  const message = described(errors);
-  const issue = errors?.[0];
-  if (!issue) return new WorkspaceError("invalid_input", message);
-  const path = issue.instancePath.split("/").filter(Boolean);
+/** Map keys are caller data. Stop at the nearest field declared in the schema. */
+function publicPath(issue: ErrorObject, schema: JsonSchema) {
+  const path = issue.instancePath.split("/").slice(1).map(part => part.replaceAll("~1", "/").replaceAll("~0", "~"));
   if (issue.keyword === "required") path.push(issue.params.missingProperty as string);
-  const field = path.join(".");
-  let property: JsonSchema | undefined = definition.input;
+  const declared: string[] = [];
+  let property: JsonSchema | undefined = schema;
   let description: string | undefined;
   for (const part of path) {
     if (!property) break;
     const fields = property.properties as Record<string, JsonSchema> | undefined;
-    property = fields && Object.hasOwn(fields, part) ? fields[part]
-      : /^\d+$/.test(part) ? property.items as JsonSchema | undefined : undefined;
+    if (fields && Object.hasOwn(fields, part)) property = fields[part];
+    else if (property.type === "array" && /^\d+$/.test(part)) property = property.items as JsonSchema | undefined;
+    else break;
+    declared.push(part);
     if (typeof property?.description === "string") description = property.description;
   }
+  return { field: declared.join("."), description, dynamic: declared.length < path.length };
+}
+
+/** Only schema constraints are public. Never echo supplied values or unknown property names. */
+function inputRefusal(errors: ErrorObject[] | null | undefined, definition: CapabilityDefinition) {
+  const message = described(errors, definition.input);
+  const issue = errors?.[0];
+  if (!issue) return new WorkspaceError("invalid_input", message);
+  const { field, description } = publicPath(issue, definition.input);
   const detail = {
     ...(field && { fields: [field] }), constraint: issue.keyword,
     ...(typeof issue.params.limit === "number" && { limit: issue.params.limit }),
   };
-  if (!description && issue.keyword === "additionalProperties" && typeof definition.input.description === "string") {
-    description = definition.input.description;
-  }
+  const root = issue.keyword === "additionalProperties" && typeof definition.input.description === "string" ? definition.input.description : undefined;
   return new WorkspaceError("invalid_input", message, {
     detail, retryable: false,
-    hint: description ?? "Check the input schema and correct the reported field before retrying.",
+    hint: description ?? root ?? "Check the input schema and correct the reported field before retrying.",
   });
 }
 
