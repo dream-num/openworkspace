@@ -14,6 +14,9 @@ use std::time::Duration;
 
 /// It asks as long as the client runs, whoever is signed in.
 struct Asks {
+    /// Whether an answer is still to come. Windows takes two seconds to say that nobody listens at a port, and what was
+    /// asked meanwhile would keep every thread busy for longer than the test waits.
+    waits: bool,
     answers: Vec<CallError>,
     /// Whether the workspace was there when it was told that the person leaves.
     told: Option<bool>,
@@ -27,10 +30,16 @@ impl Asks {
                 cx.background_executor()
                     .timer(Duration::from_millis(20))
                     .await;
-                let asked = this.update(cx, |_: &mut Self, cx| {
+                let asked = this.update(cx, |this: &mut Self, cx| {
+                    if std::mem::replace(&mut this.waits, true) {
+                        return;
+                    }
                     cx.call::<NotificationCount>(
                         NotificationCountInput::default(),
-                        |this, answer, _| this.answers.extend(answer.err()),
+                        |this, answer, _| {
+                            this.waits = false;
+                            this.answers.extend(answer.err());
+                        },
                     );
                 });
                 if asked.is_err() {
@@ -42,9 +51,12 @@ impl Asks {
         let news = cx.subscribe(&hub, |this, _, news, cx| {
             if matches!(news, News::Left) {
                 this.told = Some(Workspace::try_of(cx).is_some());
+                // What is under way gets no answer any more.
+                this.waits = false;
             }
         });
         Self {
+            waits: false,
             answers: vec![],
             told: None,
             _asks: asks,
