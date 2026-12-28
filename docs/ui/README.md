@@ -248,7 +248,7 @@ Use the semantic dimensions in each pack's `tokens/shared.tokens.json`. Regenera
 - Align stacked fields at both inline edges and trailing actions at the form's inline end. Center switches in their rows. Align a checkbox or radio with the first line of a multi-line label using half the difference between line height and control size.
 - Give flexible fields a zero minimum inline size. Wrap complete controls with a gap on narrow screens. Keep each selected value on one line with space for its indicator.
 - Include padding and borders in the shared dialog's width and maximum height. In Chrome at 390 px on 2026-12-22 the Admin interface confirmation measured 358 px in both packs, leaving 16 px on each side. At 320 px it measured 288 px.
-- Exercise a real page in both packs. [Geometry tests](../../tests/__tests__/interface-geometry.spec.ts) check positions in CSS pixels with up to 1px for subpixel rounding. [Settings tests](../../tests/__tests__/settings-layout.spec.ts) cover long values, card spacing and pending, failed and repeated changes.
+- Exercise a real page in both packs. [Geometry tests](../../tests/__tests__/interface-geometry.spec.ts) check positions in CSS pixels with up to 1px for subpixel rounding. [Settings tests](../../tests/__tests__/settings-layout.spec.ts) cover long values and pending, failed and repeated changes.
 
 ### Native selection fields
 

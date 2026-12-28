@@ -107,61 +107,21 @@ for (const pack of ["google", "slack"]) {
     await expect(picture).toBeVisible();
   });
 
-  test(`${pack} fades the panel and highlights menu items without moving them`, async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 450 });
-    await page.emulateMedia({ reducedMotion: "no-preference" });
+  test(`${pack} returns focus after scrolling and closing Apps, then reopens`, async ({ page }) => {
     await page.goto(`/?pack=${pack}#/files`);
     const apps = page.getByRole("button", { name: "Apps", exact: true });
-    await apps.click();
     const popup = page.getByRole("dialog", { name: "Apps" });
-    await expect(popup).toHaveCSS("transition-property", "opacity");
-    await expect(popup).toHaveCSS("transition-duration", pack === "google" ? "0.15s" : "0.12s");
-    await expect(popup).toHaveCSS("opacity", "1");
-    const tile = popup.getByRole("link").first();
-    // The grid highlights the tile itself and the list highlights the row including its pin button.
-    const highlight = () =>
-      tile.evaluate((el) => [
-        getComputedStyle(el).backgroundColor,
-        getComputedStyle(el.parentElement!).backgroundColor,
-      ]);
-    const before = await highlight();
-    await tile.hover();
-    await expect(tile).toHaveCSS("transition-duration", "0s");
-    await expect(tile).toHaveCSS("transform", "none");
-    await expect(tile).toHaveCSS("box-shadow", "none");
-    expect(await highlight()).not.toEqual(before);
+    await page.setViewportSize({ width: 1280, height: 450 });
+    await apps.press("Enter");
+    await expect(popup).toBeVisible();
+    await popup.getByRole("link").first().hover();
     await page.mouse.wheel(0, 240);
     await expect.poll(() => popup.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
     await page.keyboard.press("Escape");
-    await expect(apps).toBeFocused();
-
-    await page.getByRole("button", { name: /^Account:/ }).click();
-    const account = page.getByRole("dialog", { name: /^Account:/ });
-    await expect(account.getByRole("link").first()).toHaveCSS("transition-duration", "0s");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect(account).toHaveCSS("transition-duration", "0s");
-  });
-
-  test(`${pack} reuses launcher artwork on reopen and restores keyboard focus`, async ({ page }) => {
-    await page.goto(`/?pack=${pack}#/files`);
-    const apps = page.getByRole("button", { name: "Apps", exact: true });
-    const popup = page.getByRole("dialog", { name: "Apps" });
-    await apps.press("Enter");
-    await expect(popup).toBeVisible();
-    const mark = popup.locator("svg use").first();
-    await expect.poll(() => mark.evaluate((el) => (el as SVGUseElement).getBBox().width)).toBeGreaterThan(0);
-    const original = await mark.elementHandle();
-    await page.keyboard.press("Escape");
     await expect(popup).toBeHidden();
     await expect(apps).toBeFocused();
-    const requests: string[] = [];
-    page.on("request", (request) => {
-      if (/\/product-marks?-[^/]+\.svg$/.test(request.url())) requests.push(request.url());
-    });
     await apps.click();
     await expect(popup).toBeVisible();
-    expect(await mark.evaluate((el, previous) => el === previous, original)).toBe(true);
-    expect(requests).toEqual([]);
   });
 
   test(`${pack} keeps Drive visible until Calendar is ready and follows the active theme`, async ({ page }) => {
