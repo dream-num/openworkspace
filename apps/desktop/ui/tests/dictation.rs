@@ -16,7 +16,11 @@ use ows_ui::{
     workspace::{Here, Me},
 };
 use std::{
-    sync::{Arc, mpsc::Receiver},
+    sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+        mpsc::Receiver,
+    },
     time::Duration,
 };
 
@@ -115,7 +119,11 @@ impl Walk {
         trouble: Option<&'static str>,
     ) -> Self {
         let (address, sent) = testing::ears(model.into(), HEARS, trouble);
-        let folder = std::env::temp_dir().join(format!("ows-{name}-{}", std::process::id()));
+        // Several walks have one name and go at the same time.
+        static WALKS: AtomicUsize = AtomicUsize::new(0);
+        let walk = WALKS.fetch_add(1, Ordering::Relaxed);
+        let folder = format!("ows-{name}-{}-{walk}", std::process::id());
+        let folder = std::env::temp_dir().join(folder);
         let mut composer = None;
         let tour = Tour::open(name, look, language, (width, 220.), |window, cx| {
             let here = Here {
