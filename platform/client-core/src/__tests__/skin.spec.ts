@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
-import { offContract, skinAttributes, skinClasses, styledAttributes, styledClasses } from "./skin.ts";
+import { offContract, skinAttributes, skinClasses, styledAttributes, styledClasses } from "../skin.ts";
 
 /*
  * The skin's contract (U2): a skin styles the components' listed class names and data attributes and no others, and
  * the list names nothing no skin styles. The client core's stylesheets are read with every pack's `skin/` folder.
  */
 
-const here = import.meta.dirname;
+const here = join(import.meta.dirname, "..");
 const root = join(here, "../../..");
 function stylesheets(directory: string): string[] {
   if (!existsSync(directory)) return [];

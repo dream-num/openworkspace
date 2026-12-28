@@ -428,7 +428,7 @@
     "modules/identity/server/password-policy.test.ts": 4,
     "modules/mail/server/providers.test.ts": 18,
     "modules/mail/server/webmail.test.ts": 3,
-    "modules/models/server/calls.test.ts": 3,
+    "modules/models/server/__tests__/calls.spec.ts": 3,
     "modules/office/client/phone.test.ts": 2,
     "modules/office/server/pdf-import.test.ts": 2,
     "modules/office/server/tools/brief.test.ts": 2,

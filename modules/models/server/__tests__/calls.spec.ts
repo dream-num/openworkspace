@@ -16,20 +16,20 @@ import type { ModelUseDeclaration } from "@open-workspace/server-core/models";
 import { createTasks } from "@open-workspace/server-core/tasks";
 import { memoryTasks } from "@open-workspace/server-core/tasks/memory";
 import { acceptWebSocket } from "@open-workspace/server-core/websocket";
-import { createCalls } from "./calls.ts";
-import type { CallsOptions, DeclaredUse } from "./calls.ts";
-import { entryOf } from "./catalog.ts";
-import { synthesisEngineFor } from "./engines/speak.ts";
-import { memoryModels } from "./memory.ts";
-import { providerFor } from "./providers/index.ts";
-import type { ModelConnection } from "./repository.ts";
+import { createCalls } from "../calls.ts";
+import type { CallsOptions, DeclaredUse } from "../calls.ts";
+import { entryOf } from "../catalog.ts";
+import { synthesisEngineFor } from "../engines/speak.ts";
+import { memoryModels } from "../memory.ts";
+import { providerFor } from "../providers/index.ts";
+import type { ModelConnection } from "../repository.ts";
 
 /*
  * A call (calls.ts) against the stand-in provider of tests/support, started as a process of its own: the use resolved
  * to the model confirmed for it (never its kind's default, decision 0054), the connection's queue, fallbacks, Retry-After and usage (AI-02).
  */
 
-const stubPath = fileURLToPath(new URL("../../../tests/support/model-stub.mjs", import.meta.url));
+const stubPath = fileURLToPath(new URL("../../../../tests/support/model-stub.mjs", import.meta.url));
 let stub: { port: number; url: string; stop(): void };
 before(async () => {
   const child = spawn(process.execPath, [stubPath], { stdio: ["ignore", "pipe", "inherit"] });
@@ -2219,7 +2219,7 @@ test("OpenRouter recording transcripts keep sparse provider timestamps and only 
       },
     ],
   });
-  const bytes = await readFile(new URL("../../../tests/support/silent-microphone.ogg", import.meta.url));
+  const bytes = await readFile(new URL("../../../../tests/support/silent-microphone.ogg", import.meta.url));
   const result = await service.transcribe(
     { use, audio: { bytes, mediaType: "audio/ogg", durationMs: 120, authorize: async () => {} } },
     { ...context, taskId: "recording-speech" },
@@ -2274,7 +2274,7 @@ test("a text model cannot receive a private transcript after its source was with
 });
 
 test("speakStream streams speech synthesis chunks in the preferred format, respects authorize and abort, and records usage (MA3)", async () => {
-  const { startSpeechStub } = await import(new URL("../../../tests/support/speech-stub.mjs", import.meta.url).href);
+  const { startSpeechStub } = await import(new URL("../../../../tests/support/speech-stub.mjs", import.meta.url).href);
   const speechStub = await startSpeechStub();
   try {
     const setup = await setUp(patient, undefined, {
@@ -2407,7 +2407,7 @@ test(
     const reply = await start();
     const audio: Uint8Array[] = [];
     for await (const piece of reply.audio) audio.push(piece);
-    assert.deepEqual(Buffer.concat(audio), [1, 0]);
+    assert.deepEqual(Buffer.concat(audio), Buffer.from([1, 0]));
     assert.deepEqual(await reply.done, { characters: text.length, complete: true });
     assert.deepEqual(requests, [text, text]);
   },
