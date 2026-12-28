@@ -306,11 +306,10 @@ impl Page for Meet {
     }
 
     /// The meetings that run now and that the person is asked to.
-    fn waiting(&self, cx: &App) -> usize {
+    fn waiting(&self, cx: &App) -> Option<usize> {
         let meetings = self.meetings.read(cx).list().iter();
-        meetings
-            .filter(|meeting| meeting.call.is_some() && meeting.start.is_some())
-            .count()
+        let run = meetings.filter(|meeting| meeting.call.is_some() && meeting.start.is_some());
+        Some(run.count())
     }
 }
 

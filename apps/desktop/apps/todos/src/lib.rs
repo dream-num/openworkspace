@@ -796,8 +796,8 @@ impl Page for Todos {
             _ => {}
         }
     }
-    fn waiting(&self, cx: &App) -> usize {
-        self.how_many("pending", cx)
+    fn waiting(&self, cx: &App) -> Option<usize> {
+        Some(self.how_many("pending", cx))
     }
 }
 

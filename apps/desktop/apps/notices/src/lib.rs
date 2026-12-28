@@ -231,8 +231,8 @@ impl Page for Notices {
         };
         cx.notify();
     }
-    fn waiting(&self, cx: &App) -> usize {
-        self.inbox.read(cx).unread(cx)
+    fn waiting(&self, cx: &App) -> Option<usize> {
+        Some(self.inbox.read(cx).unread(cx))
     }
     fn shown(&mut self, shown: bool, window: &mut Window, cx: &mut Context<Self>) {
         if shown {

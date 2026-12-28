@@ -316,11 +316,10 @@ impl Book {
             .find(|room| room.id == id)
     }
     /// Conversations with something unread, each once and muted ones not: the number on the app's icon.
-    pub fn waiting(&self) -> usize {
-        let rooms = self.all().iter();
-        rooms
-            .filter(|room| !room.muted() && room.is_unread())
-            .count()
+    pub fn waiting(&self) -> Option<usize> {
+        let unread = |room: &&Room| !room.muted() && room.is_unread();
+        let rooms = self.rooms.ready()?;
+        Some(rooms.iter().filter(unread).count())
     }
     /// The one of them that follows the open conversation in the order of the lists, and the first one after the last.
     pub fn next_waiting(&self, open: Option<&str>) -> Option<&str> {

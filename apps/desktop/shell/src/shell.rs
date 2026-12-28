@@ -29,6 +29,7 @@ use ows_ui::{
     apart::{self, alone_at, has_window},
     beside::{self, Asked, Beside, Leaves, Now, Visited},
     brand::{self, Brand},
+    count::Counts,
     edge::{Limits, Moved, Side, edge},
     frame::{inner, window_bar},
     look::over,
@@ -239,6 +240,7 @@ enum At {
 pub struct Shell {
     entries: Rc<Vec<Entry>>,
     pages: HashMap<usize, Box<dyn Opened>>,
+    counts: Entity<Counts>,
     /// The places that stand alone and have a page still, the one that was looked at last at the end.
     alone: Vec<Alone>,
     /// The app that stays at the left of such a place, so that the person goes on from there.
@@ -364,6 +366,7 @@ impl Shell {
             .new(|cx| Settings::new(begin.preferences, entries.clone(), begin.models, window, cx));
         let updates = Updates::of(cx);
         let quiet = Quiet::of(cx);
+        let counts = cx.new(Counts::new);
         let stopped = Stopped::begin(administers, cx);
         let _subscriptions = vec![
             cx.observe(&updates, |_, _, cx| cx.notify()),
@@ -375,6 +378,7 @@ impl Shell {
             cx.subscribe(&settings, |_, _, ended: &Ended, cx| cx.emit(ended.clone())),
             cx.observe(&notices, |_, _, cx| cx.notify()),
             cx.observe(&quiet, |_, _, cx| cx.notify()),
+            cx.observe(&counts, |_, _, cx| cx.notify()),
             cx.observe_window_activation(window, again::on_return(stopped, settings.clone(), cx)),
             cx.observe_in(&Workspace::now(cx), window, |this, now, window, cx| {
                 let Now { at, beside, .. } = now.read(cx);
@@ -421,6 +425,7 @@ impl Shell {
         let mut this = Self {
             entries,
             pages: HashMap::new(),
+            counts,
             alone: vec![],
             with: None,
             company: alone::kept(cx),
@@ -614,6 +619,10 @@ impl Shell {
         let page = self.entries[entry].page;
         let new = !self.pages.contains_key(&entry);
         let page = self.pages.entry(entry).or_insert_with(|| page(window, cx));
+        if new {
+            let app = self.entries[entry].id;
+            self.counts.update(cx, |counts, _| counts.is_open(app));
+        }
         if new || route.is_some() {
             let route = route.unwrap_or_else(|| Route::of([self.entries[entry].routes[0]]));
             self.telling.set(true);
@@ -622,6 +631,12 @@ impl Shell {
             self.places.insert(entry, route);
         }
         &**page
+    }
+
+    /// What waits for the person in an app, whether or not they have opened it.
+    fn waits(&self, entry: usize, cx: &App) -> usize {
+        let own = self.pages.get(&entry).and_then(|page| page.waiting(cx));
+        self.counts.read(cx).of(self.entries[entry].id, own)
     }
 
     /// Opens a panel beside the app that is open, or closes the one that stands there.
@@ -949,8 +964,7 @@ impl Shell {
                             }))
                             .named(format!("pin {id}"));
                     let shell = shell.clone();
-                    let page = at.and_then(|at| self.pages.get(&at));
-                    let waits = page.map_or(0, |page| page.waiting(cx));
+                    let waits = at.map_or(0, |at| self.waits(at, cx));
                     let card = card(cx)
                         .id(id)
                         .group(id)

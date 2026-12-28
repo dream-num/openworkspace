@@ -95,6 +95,7 @@ use ows_ui::{
     Calls, Entry, Loaded, Named, Page, Paints, Route, SettingsPart, Words,
     apart::{Kind, Pressed, open_apart},
     clear,
+    count::{Count, count},
     edge::Limits,
     inside,
     mention::Notice,
@@ -116,6 +117,14 @@ pub fn entry() -> Entry {
     );
     ows_ui::workspace::over(capture::dock::view);
     ows_ui::announce::tells(told::TELLS);
+    count(Count {
+        app: "chat",
+        ask: |api| {
+            let unread = api.call_value("chat.unread.get", &serde_json::json!({}))?;
+            Ok(unread["conversations"].as_u64().unwrap_or(0) as usize)
+        },
+        changes: &["chat."],
+    });
     ows_ui::desk::offer(&[ows_ui::desk::Widget {
         id: "chat.messages",
         app: "chat",
@@ -733,7 +742,7 @@ impl Page for Chat {
         }
         cx.notify();
     }
-    fn waiting(&self, cx: &App) -> usize {
+    fn waiting(&self, cx: &App) -> Option<usize> {
         self.book.read(cx).waiting()
     }
     fn next_waiting(&self, cx: &App) -> Option<Route> {

@@ -165,7 +165,7 @@ impl Shell {
             left.retain(|one| *one != open);
             stand.push(open);
         }
-        let waiting = |at: &usize| self.pages.get(at).map_or(0, |page| page.waiting(cx));
+        let waiting = |at: &usize| self.waits(*at, cx);
         let marks = stand.into_iter().map(|at| Mark {
             at: At::App(at),
             id: entries[at].id,

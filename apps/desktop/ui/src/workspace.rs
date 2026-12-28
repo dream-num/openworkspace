@@ -452,9 +452,10 @@ impl Neighbor<'_> {
 /// An app's page. `go` is told where to go: at first, and whenever a link leads into the app.
 pub trait Page: gpui::Render + 'static {
     fn go(&mut self, route: &Route, window: &mut Window, cx: &mut Context<Self>);
-    /// What waits for the person in the app, for its mark in the rail.
-    fn waiting(&self, _cx: &App) -> usize {
-        0
+    /// What waits for the person in the app, for its mark in the rail: nothing as long as the page has not read it.
+    /// [`crate::count`] has the number until then.
+    fn waiting(&self, _cx: &App) -> Option<usize> {
+        Some(0)
     }
     /// Where the next of what waits for the person is: two clicks on the app in the rail go there.
     fn next_waiting(&self, _cx: &App) -> Option<Route> {
@@ -502,7 +503,7 @@ pub trait Page: gpui::Render + 'static {
 pub trait Opened {
     fn view(&self) -> AnyView;
     fn go(&self, route: &Route, window: &mut Window, cx: &mut App);
-    fn waiting(&self, cx: &App) -> usize;
+    fn waiting(&self, cx: &App) -> Option<usize>;
     fn next_waiting(&self, cx: &App) -> Option<Route>;
     fn title(&self, cx: &App) -> Option<SharedString>;
     fn shown(&self, shown: bool, window: &mut Window, cx: &mut App);
@@ -520,7 +521,7 @@ impl<P: Page> Opened for Entity<P> {
     fn go(&self, route: &Route, window: &mut Window, cx: &mut App) {
         self.update(cx, |page, cx| page.go(route, window, cx));
     }
-    fn waiting(&self, cx: &App) -> usize {
+    fn waiting(&self, cx: &App) -> Option<usize> {
         self.read(cx).waiting(cx)
     }
     fn next_waiting(&self, cx: &App) -> Option<Route> {

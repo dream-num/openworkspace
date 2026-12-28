@@ -37,13 +37,16 @@ use gpui_component::{
 use help::panel::Panel;
 use mailboxes::{ALL, can_read, can_send, waits};
 use ows_api::mail::{
-    FolderList, FolderListInput, MailboxList, MailboxListInput, MailboxWatch, MailboxWatchInput,
-    MessageSearch, MessageSearchInput, StatusGet, StatusGetInput, StatusGetOutput,
+    FolderList, FolderListInput, FolderListOutput, MailboxList, MailboxListInput, MailboxWatch,
+    MailboxWatchInput, MessageSearch, MessageSearchInput, StatusGet, StatusGetInput,
+    StatusGetOutput,
 };
+use ows_client::Api;
 use ows_ui::{
-    CallError, Calls, Entry, Loaded, News, Page, Paints, Route, When, Words, Workspace,
+    Answer, CallError, Calls, Entry, Loaded, News, Page, Paints, Route, When, Words, Workspace,
     apart::{Kind, Pressed, open_apart},
     collect::ask_collects,
+    count::{Count, count},
     lists::Lists,
     page,
     pane::{Pane, Room},
@@ -73,6 +76,11 @@ pub fn entry() -> Entry {
         about: "mail.widget.inbox.description",
         view: ows_ui::tile!(desk::Inbox),
     }]);
+    count(Count {
+        app: "mail",
+        ask: unread,
+        changes: &["mail."],
+    });
     Entry {
         id: "mail",
         name: "mail.name",
@@ -81,6 +89,23 @@ pub fn entry() -> Entry {
         pinned: true,
         page: page!(Mail),
     }
+}
+
+/// How many unread messages wait in the inbox of a mailbox.
+fn unread_in(answer: &FolderListOutput) -> i64 {
+    let inbox = answer.folders.iter().find(|one| one.folder == "inbox");
+    inbox.map_or(0, |inbox| inbox.unread)
+}
+/// The same for everything the person reads. A mailbox that does not answer has none.
+fn unread(api: &Api) -> Answer<usize> {
+    let all = api.call::<MailboxList>(&MailboxListInput {})?.mailboxes;
+    let open = all.into_iter().filter(|one| can_read(one) && !waits(one));
+    let each = open.map(|one| {
+        let mailbox = one.address;
+        let folders = api.call::<FolderList>(&FolderListInput { mailbox });
+        folders.map_or(0, |folders| unread_in(&folders) as usize)
+    });
+    Ok(each.sum())
 }
 
 /// Under which name the client remembers the mailbox that was open last.
@@ -477,12 +502,7 @@ impl Mail {
             };
             cx.read::<FolderList>(&mailbox.clone(), input, move |this, answer, _| {
                 let Ok(answer) = answer else { return };
-                let inbox = answer
-                    .folders
-                    .iter()
-                    .find(|folder| folder.folder == "inbox");
-                this.unread
-                    .insert(mailbox.clone(), inbox.map_or(0, |inbox| inbox.unread));
+                this.unread.insert(mailbox.clone(), unread_in(&answer));
                 if this.mailbox == mailbox {
                     this.folders = answer.folders;
                     this.labels = answer.labels;
@@ -753,8 +773,9 @@ impl Page for Mail {
         }
     }
 
-    fn waiting(&self, _: &App) -> usize {
-        self.unread.values().map(|unread| *unread as usize).sum()
+    fn waiting(&self, _: &App) -> Option<usize> {
+        let unread = self.unread.values().map(|unread| *unread as usize);
+        (!self.unread.is_empty()).then(|| unread.sum())
     }
 
     fn title(&self, cx: &App) -> Option<SharedString> {

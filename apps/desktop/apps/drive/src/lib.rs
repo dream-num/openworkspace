@@ -609,8 +609,8 @@ impl Page for Drive {
     ) -> Option<(Pixels, Limits)> {
         self.stand_beside(other, cx)
     }
-    fn waiting(&self, cx: &App) -> usize {
-        self.decides(cx)
+    fn waiting(&self, cx: &App) -> Option<usize> {
+        Some(self.decides(cx))
     }
     fn title(&self, cx: &App) -> Option<SharedString> {
         let preview = self.preview.as_ref()?.read(cx);

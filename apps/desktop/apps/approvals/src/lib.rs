@@ -55,6 +55,7 @@ use one::One;
 use ows_ui::{
     Entry, Named, Page, Paints, Route, Words,
     apart::{self, Alone, Kind},
+    count::{Count, count},
     edge::Limits,
     inside::{self, Inside},
     lists::Lists,
@@ -81,6 +82,11 @@ pub fn entry() -> Entry {
         app: "flows",
         id: "approvals",
         page: page!(waiting::Waiting),
+    });
+    count(Count {
+        app: "approvals",
+        ask: |api| Ok(api.call::<model::HubList>(&about::awaited())?.items.len()),
+        changes: about::CHANGES,
     });
     Entry {
         id: "approvals",
@@ -201,7 +207,7 @@ impl Page for Approvals {
             Some(_) => {}
         }
     }
-    fn waiting(&self, cx: &gpui::App) -> usize {
+    fn waiting(&self, cx: &gpui::App) -> Option<usize> {
         self.about.read(cx).waiting()
     }
     fn beside(

@@ -2,8 +2,8 @@
 //! names of people, and how many requests wait.
 
 use crate::model::{
-    Catalog, Category, CategoryList, Department, Departments, HubItem, HubList, Members, Starter,
-    Template, TemplateList, TemplateStarters, Templates,
+    Catalog, Category, CategoryList, Department, Departments, HubItem, HubList, HubPage, Members,
+    Starter, Template, TemplateList, TemplateStarters, Templates,
 };
 use gpui::{App, AppContext, Context, Entity, EventEmitter, Global, Subscription, WeakEntity};
 use ows_api::approvals as api;
@@ -16,14 +16,30 @@ pub struct About {
     pub templates: Loaded<Templates>,
     pub starters: Loaded<Vec<Starter>>,
     pub departments: Vec<Department>,
-    /// What waits for the person's decision.
-    waiting: Vec<HubItem>,
-    /// Whether more wait than were asked for.
-    more: bool,
+    /// What waits for the person's decision, as far as it was asked for.
+    waiting: Loaded<HubPage>,
     people: BTreeMap<String, String>,
     asked: BTreeSet<String>,
     _heard: [Subscription; 2],
 }
+
+/// What is asked for to know what waits for the person's decision.
+pub fn awaited() -> api::HubListInput {
+    api::HubListInput {
+        view: Some("awaiting_me".into()),
+        state: Some("pending".into()),
+        limit: Some(100),
+        ..Default::default()
+    }
+}
+/// The beginnings of the kinds of the events that change what is asked for and who decides it.
+pub const CHANGES: &[&str] = &[
+    "approvals.",
+    "drive.approval",
+    "automation.decision",
+    "workspace.request",
+];
+
 /// Something was done that the lists show.
 pub struct Moved;
 impl EventEmitter<Moved> for About {}
@@ -47,15 +63,7 @@ impl About {
     }
     fn new(cx: &mut Context<Self>) -> Self {
         let heard = [
-            cx.follow(
-                &[
-                    "approvals.",
-                    "drive.approval",
-                    "automation.decision",
-                    "workspace.request",
-                ],
-                Self::read,
-            ),
+            cx.follow(CHANGES, Self::read),
             // Who opened the app without a connection has none of it yet.
             cx.subscribe(&Workspace::hub(cx), |this, _, news, cx| {
                 if matches!(news, News::Online(true)) && this.starters.ready().is_none() {
@@ -68,8 +76,7 @@ impl About {
             templates: Loaded::Waiting,
             starters: Loaded::Waiting,
             departments: vec![],
-            waiting: vec![],
-            more: false,
+            waiting: Loaded::Waiting,
             people: BTreeMap::new(),
             asked: BTreeSet::new(),
             _heard: heard,
@@ -95,13 +102,14 @@ impl About {
         cx.emit(Moved);
     }
     /// How many requests wait for the person, as far as they were counted.
-    pub fn waiting(&self) -> usize {
-        self.waiting.len()
+    pub fn waiting(&self) -> Option<usize> {
+        self.waiting.ready().map(|all| all.items.len())
     }
     /// The same as it is written where there is room for it: `7`, or `100+` where more wait.
     pub fn waiting_words(&self) -> Option<String> {
-        let more = if self.more { "+" } else { "" };
-        (!self.waiting.is_empty()).then(|| format!("{}{more}", self.waiting.len()))
+        let all = self.waiting.ready().filter(|all| !all.items.is_empty())?;
+        let more = if all.has_more { "+" } else { "" };
+        Some(format!("{}{more}", all.items.len()))
     }
     /// What waits after a request that was just decided, and where it is decided.
     pub fn next_after(&self, id: &str) -> Option<(String, Route)> {
@@ -115,7 +123,7 @@ impl About {
             };
             (other && item.can_decide).then(|| (item.title.clone(), route))
         };
-        self.waiting.iter().find_map(waits)
+        self.waiting.ready()?.items.iter().find_map(waits)
     }
 
     pub fn read(&mut self, cx: &mut Context<Self>) {
@@ -127,16 +135,8 @@ impl About {
             ..Default::default()
         };
         cx.read::<TemplateList>("", input, |this, answer, _| this.templates.take(answer));
-        let input = api::HubListInput {
-            view: Some("awaiting_me".into()),
-            state: Some("pending".into()),
-            limit: Some(100),
-            ..Default::default()
-        };
-        cx.read::<HubList>("waiting", input, |this, answer, _| {
-            if let Ok(answer) = answer {
-                (this.waiting, this.more) = (answer.items, answer.has_more);
-            }
+        cx.read::<HubList>("waiting", awaited(), |this, answer, _| {
+            this.waiting.take(answer);
         });
     }
 
