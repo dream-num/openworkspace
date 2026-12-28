@@ -118,6 +118,11 @@
   box-shadow: inset 0 0 0 1px var(--ow-color-primary);
 }
 .app-dialog.am-picker {
+  /* A translated picker would clip the fixed preview when it is taller than the results. */
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  translate: none;
   box-shadow:
     var(--ow-elevation-dialog),
     0 0 0 100vmax var(--ow-color-scrim);
