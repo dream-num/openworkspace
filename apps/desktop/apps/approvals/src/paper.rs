@@ -415,6 +415,9 @@ impl Paper {
                     related_request_ids,
                     attachments,
                     copy_to_user_ids: Some(self.copy_to.read(cx).ids()),
+                    // These two are for a flow that has shown beforehand who will decide.
+                    expected_template_version: None,
+                    require_human_review: None,
                 };
                 cx.call_in::<RequestCreate>(window, input, Self::took);
             }
