@@ -330,7 +330,7 @@ export const mail = {
       native: context.config.nativeMail,
     });
     const repository = services.get(MAIL_REPOSITORY);
-    const native = nativeProvider((workspace) => settings.nativeConnection(workspace), { repository });
+    const native = nativeProvider(settings.nativeConnection, { repository });
     const provider: SelfHostedMailBackend & { kindOf(workspace: string): Promise<"native"> } = {
       ...native,
       kindOf: async () => "native",

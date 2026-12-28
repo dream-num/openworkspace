@@ -11,6 +11,7 @@ import { inOwnConversation } from "@open-workspace/server-core/capabilities";
 import { memoryConfig } from "@open-workspace/server-core/config/memory";
 import { sealedSecrets } from "@open-workspace/server-core/config/secrets";
 import { createConfiguration } from "@open-workspace/server-core/config/service";
+import { productLocalization } from "@open-workspace/server-core/localization";
 import { memoryMail } from "./memory.ts";
 import { nativeClient, nativeProvider } from "./providers/native.ts";
 import { createMail, OUTSIDE_ADDRESS } from "./service.ts";
@@ -497,7 +498,7 @@ test("Mail says it is not configured, shows its instance to administrators, test
     const settings = mailSettingsOf(reader(values, secret));
     return createMail({
       settings,
-      provider: nativeProvider((workspace) => settings.nativeConnection(workspace)),
+      provider: nativeProvider(settings.nativeConnection),
       repository: memoryMail(),
       events: events as never,
       wait: async () => {},
@@ -511,6 +512,30 @@ test("Mail says it is not configured, shows its instance to administrators, test
   assert.equal(status.configured, false);
   assert.match(status.reason ?? "", /Admin › Apps › Mail/);
   assert.ok(status.abilities.every((ability) => !ability.available && ability.reason));
+  const chinese = { ...context(), localization: { ...productLocalization, uiLocale: "zh-CN" } };
+  const unavailable = await off.status(chinese);
+  assert.match(unavailable.reason ?? "", /组织没有邮件服务器/);
+  assert.ok(unavailable.abilities.every((entry) => !entry.available && entry.reason?.includes("邮件服务器")));
+  const policy = await off.accessPolicyGet(chinese);
+  assert.match(policy.imap.guidance, /通过 TLS 连接 IMAP 服务器（端口 993）/);
+  assert.equal(policy.pop.reason, "POP_DISABLED");
+  assert.match(policy.pop.guidance, /已禁用外部 POP/);
+  await assert.rejects(off.accessPolicyGet(chinese, { protocol: "pop", enforce: true }), {
+    code: "forbidden",
+    message: policy.pop.guidance,
+  });
+  const gateway = await off.gatewayGet(chinese);
+  assert.equal(gateway.ready, false);
+  assert.equal(gateway.reason, "外发邮件网关已关闭。");
+  await assert.rejects(off.gatewayTest(chinese), { code: "not_configured", message: gateway.reason });
+  const missingHost = make({ "mail.gateway.enabled": true });
+  assert.match((await missingHost.gatewayGet(chinese)).reason ?? "", /请设置外发邮件网关的主机名/);
+  const unencrypted = make({
+    "mail.gateway.enabled": true,
+    "mail.gateway.host": "smtp.example.test",
+    "mail.gateway.security": "none",
+  });
+  assert.match((await unencrypted.gatewayGet(chinese)).reason ?? "", /回环地址/);
   const overview = await off.overview(context());
   assert.equal(overview.testCommand, "ows add mail --test");
   assert.deepEqual(overview.domains, []);
@@ -527,12 +552,11 @@ test("Mail says it is not configured, shows its instance to administrators, test
     "off",
   );
   // A test instance named on another machine is refused with why.
-  const elsewhere = await make(
-    { "mail.native.mode": "test", "mail.native.url": "http://mail.example.com" },
-    SECRET,
-  ).status(context());
+  const remote = make({ "mail.native.mode": "test", "mail.native.url": "http://mail.example.com" }, SECRET);
+  const elsewhere = await remote.status(context());
   assert.equal(elsewhere.ready, false);
   assert.match(elsewhere.reason ?? "", /this machine/);
+  assert.match((await remote.status(chinese)).reason ?? "", /本地测试仅监听本机/);
 
   const mail = make({ "mail.native.mode": "test", "mail.native.url": url }, SECRET);
   const ready = await mail.overview(context());

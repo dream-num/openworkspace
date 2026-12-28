@@ -1,4 +1,37 @@
 export default {
+  "mail.ability.unsupported": "Ce service de messagerie ne prend pas en charge cette fonctionnalité.",
+  "mail.ability.offline": "Le serveur de messagerie de votre organisation n’est pas configuré ou ne répond pas.",
+  "mail.ability.noHosting": "Cette installation ne permet pas d’héberger votre propre messagerie.",
+  "mail.ability.retained": "Cette boîte aux lettres conservée est en lecture seule.",
+  "mail.access.blocked": "L’administrateur de votre organisation a désactivé l’accès externe via {protocol}.",
+  "mail.access.guidance":
+    "Utilisez {protocol} avec TLS (port {port}), votre adresse e-mail complète et un mot de passe d’application.",
+  "mail.ai.enableAssistant": "Installez les modèles d’IA et activez l’assistant IA de la messagerie.",
+  "mail.ai.enableWriting": "Installez les modèles d’IA et activez l’aide à la rédaction des e-mails.",
+  "mail.gmail.sendAs": "Configurez les autres adresses d’expédition dans Gmail.",
+  "mail.gmail.push":
+    "Tant que la messagerie est ouverte, elle relève régulièrement les nouveaux messages Gmail sans utiliser Cloud Pub/Sub.",
+  "mail.gmail.manageAccounts": "Gérez les comptes Gmail auprès de Google.",
+  "mail.gmail.body":
+    "Gmail ne permet pas de rechercher uniquement dans le corps du message. Utilisez « Contient les mots » pour rechercher dans tout le message.",
+  "mail.imap.sharedMailboxes": "L’espace de travail ne peut pas détecter les boîtes aux lettres partagées via IMAP.",
+  "mail.imap.sendAs": "Le serveur SMTP détermine les adresses d’expédition autorisées.",
+  "mail.imap.threadHistory":
+    "IMAP lit les messages un par un et ne peut pas vérifier si la conversation contient déjà une réponse.",
+  "mail.imap.push": "Ce serveur ne prend pas en charge IMAP IDLE. Les nouveaux messages sont relevés régulièrement.",
+  "mail.imap.manageAccounts": "L’administrateur du serveur gère ces comptes.",
+  "mail.imap.drafts": "Le serveur IMAP ne dispose pas de dossier Brouillons.",
+  "mail.imap.labels": "IMAP classe les messages dans des dossiers et ne prend pas en charge les libellés.",
+  "mail.imap.archive": "L’archivage nécessite IMAP MOVE et un dossier d’archives.",
+  "mail.imap.trash": "La suppression nécessite IMAP MOVE et un dossier Corbeille.",
+  "mail.imap.hasAttachment": "IMAP ne permet pas de filtrer les messages selon la présence de pièces jointes.",
+  "mail.imap.reconnect":
+    "Sélectionnez « Ajouter une autre boîte aux lettres » puis « Autre messagerie (IMAP) » pour vous reconnecter et vérifier les fonctionnalités du serveur.",
+  "mail.microsoft.push":
+    "Tant que la messagerie est ouverte, elle relève régulièrement les messages sans utiliser les notifications Microsoft Graph.",
+  "mail.microsoft.manageAccounts": "Gérez les boîtes aux lettres et leur partage dans Microsoft 365.",
+  "mail.microsoft.labels":
+    "Microsoft 365 utilise des dossiers et des catégories. Ici, les catégories ne peuvent pas servir de libellés.",
   "mail.accounts.application":
     "L’organisation n’a pas configuré son application chez {provider}. Un administrateur peut le faire dans Administration › Applications › Messagerie.",
   "mail.accounts.disabled": "L’administrateur de votre organisation a désactivé les comptes de messagerie externes.",
@@ -12,10 +45,15 @@ export default {
   "mail.delivery.missingRecord":
     "L’espace de travail n’a aucune trace de cet envoi. Le message a été envoyé ailleurs ou le délai de conservation des journaux d’envoi de l’organisation est dépassé.",
   "mail.gateway.connected": "Connexion établie avec {host}:{port} ({security}).",
+  "mail.gateway.disabled": "La passerelle de messagerie sortante est désactivée.",
   "mail.gateway.failed": "Impossible d’établir une connexion SMTP à la passerelle configurée.",
+  "mail.gateway.host": "Définissez le nom d’hôte de la passerelle de messagerie sortante.",
   "mail.gateway.hostedOnly": "Choisissez un domaine hébergé sur le serveur de messagerie de cette organisation.",
+  "mail.gateway.loopback":
+    "Le protocole SMTP non chiffré est autorisé uniquement en mode test sur les adresses de bouclage.",
   "mail.gateway.refused": "La passerelle a refusé les identifiants SMTP configurés.",
   "mail.gateway.signedIn": "Connexion et authentification réussies sur {host}:{port} ({security}).",
+  "mail.import.disabled": "L’administrateur de votre organisation a désactivé l’importation des e-mails personnels.",
   "mail.import.notify.ended": "{actor} a mis fin à la migration de votre boîte aux lettres.",
   "mail.import.notify.started": "{actor} a commencé la copie de votre boîte aux lettres.",
   "mail.outbound.problem.credentials": "L’adresse du serveur de messagerie natif ne doit pas contenir d’identifiants.",
