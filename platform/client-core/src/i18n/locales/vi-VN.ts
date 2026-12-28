@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "Soạn bản nháp cập nhật tiến độ",
+  "workspace.capability.projects.progress.get": "Đọc thông tin tiến độ đã đăng",
+  "workspace.capability.projects.progress.change": "Quản lý cập nhật tiến độ dự án",
+  "workspace.capability.projects.thread.attach": "Liên kết cuộc thảo luận với nhiệm vụ",
   "workspace.capability.projects.work.query": "Tìm tác vụ dự án",
   "workspace.capability.projects.work.change": "Chỉnh sửa trường tác vụ dự án",
   "workspace.capability.projects.work.check": "Kiểm tra yêu cầu giai đoạn",

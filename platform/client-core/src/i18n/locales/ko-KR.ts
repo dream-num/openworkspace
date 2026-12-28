@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "프로젝트 진행 보고 초안 작성",
+  "workspace.capability.projects.progress.get": "게시된 진행 보고 보기",
+  "workspace.capability.projects.progress.change": "프로젝트 진행 보고 관리",
+  "workspace.capability.projects.thread.attach": "토론을 작업에 연결",
   "workspace.capability.projects.work.query": "프로젝트 작업 찾기",
   "workspace.capability.projects.work.change": "프로젝트 작업 필드 편집",
   "workspace.capability.projects.work.check": "단계 필수 조건 확인",

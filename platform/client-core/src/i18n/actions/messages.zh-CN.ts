@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "起草项目进展",
+  "workspace.capability.projects.progress.get": "查看已发布的项目进展",
+  "workspace.capability.projects.progress.change": "管理项目进展",
+  "workspace.capability.projects.thread.attach": "将讨论关联到任务",
   "workspace.capability.projects.work.query": "查找项目任务",
   "workspace.capability.projects.work.change": "编辑项目任务字段",
   "workspace.capability.projects.work.check": "检查阶段进入条件",

@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "Préparer un point d’avancement",
+  "workspace.capability.projects.progress.get": "Lire les points d’avancement publiés",
+  "workspace.capability.projects.progress.change": "Gérer les points d’avancement du projet",
+  "workspace.capability.projects.thread.attach": "Lier une discussion à une tâche",
   "workspace.capability.projects.work.query": "Rechercher des tâches de projet",
   "workspace.capability.projects.work.change": "Modifier les champs des tâches de projet",
   "workspace.capability.projects.work.check": "Vérifier les prérequis d'étape",

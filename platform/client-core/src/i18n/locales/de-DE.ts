@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "Projektbericht entwerfen",
+  "workspace.capability.projects.progress.get": "Veröffentlichte Projektberichte lesen",
+  "workspace.capability.projects.progress.change": "Projektberichte verwalten",
+  "workspace.capability.projects.thread.attach": "Diskussion mit Aufgabe verknüpfen",
   "workspace.capability.projects.work.query": "Projektaufgaben finden",
   "workspace.capability.projects.work.change": "Felder von Projektaufgaben bearbeiten",
   "workspace.capability.projects.work.check": "Phasenanforderungen prüfen",

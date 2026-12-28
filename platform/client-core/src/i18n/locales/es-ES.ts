@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "Redactar un borrador de avance",
+  "workspace.capability.projects.progress.get": "Leer los avances publicados",
+  "workspace.capability.projects.progress.change": "Gestionar los avances del proyecto",
+  "workspace.capability.projects.thread.attach": "Vincular una conversación a una tarea",
   "workspace.capability.projects.work.query": "Buscar tareas de proyectos",
   "workspace.capability.projects.work.change": "Editar campos de tareas del proyecto",
   "workspace.capability.projects.work.check": "Comprobar requisitos de fase",

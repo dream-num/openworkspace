@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "Pripraviť koncept správy o priebehu projektu",
+  "workspace.capability.projects.progress.get": "Čítať zverejnené správy o priebehu",
+  "workspace.capability.projects.progress.change": "Spravovať správy o priebehu projektu",
+  "workspace.capability.projects.thread.attach": "Prepojiť diskusiu s úlohou",
   "workspace.capability.projects.work.query": "Nájsť projektové úlohy",
   "workspace.capability.projects.work.change": "Upraviť polia projektovej úlohy",
   "workspace.capability.projects.work.check": "Skontrolovať požiadavky fázy",

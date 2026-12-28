@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "草擬項目進度更新",
+  "workspace.capability.projects.progress.get": "查看已發佈的項目進度",
+  "workspace.capability.projects.progress.change": "管理項目進度更新",
+  "workspace.capability.projects.thread.attach": "將討論連結至任務",
   "workspace.capability.projects.work.query": "搜尋項目任務",
   "workspace.capability.projects.work.change": "編輯項目任務欄位",
   "workspace.capability.projects.work.check": "檢查階段要求",

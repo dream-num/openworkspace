@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "Prepara una bozza di aggiornamento",
+  "workspace.capability.projects.progress.get": "Leggi gli aggiornamenti pubblicati",
+  "workspace.capability.projects.progress.change": "Gestisci gli aggiornamenti del progetto",
+  "workspace.capability.projects.thread.attach": "Collega una discussione a un’attività",
   "workspace.capability.projects.work.query": "Trova attività di progetto",
   "workspace.capability.projects.work.change": "Modifica campi delle attività di progetto",
   "workspace.capability.projects.work.check": "Verifica requisiti di fase",

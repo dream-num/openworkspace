@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "تهیه پیش‌نویس گزارش پیشرفت پروژه",
+  "workspace.capability.projects.progress.get": "خواندن گزارش‌های پیشرفت منتشرشده",
+  "workspace.capability.projects.progress.change": "مدیریت گزارش‌های پیشرفت پروژه",
+  "workspace.capability.projects.thread.attach": "پیوند دادن گفتگو به کار",
   "workspace.capability.projects.work.query": "یافتن وظایف پروژه",
   "workspace.capability.projects.work.change": "ویرایش فیلدهای وظیفه پروژه",
   "workspace.capability.projects.work.check": "بررسی الزامات مرحله",

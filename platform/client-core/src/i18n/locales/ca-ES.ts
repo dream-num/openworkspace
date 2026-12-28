@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "Crear un esborrany d’actualització",
+  "workspace.capability.projects.progress.get": "Llegir les actualitzacions publicades",
+  "workspace.capability.projects.progress.change": "Gestionar les actualitzacions del projecte",
+  "workspace.capability.projects.thread.attach": "Enllaçar una conversa a una tasca",
   "workspace.capability.projects.work.query": "Cerca tasques del projecte",
   "workspace.capability.projects.work.change": "Edita els camps de les tasques del projecte",
   "workspace.capability.projects.work.check": "Comprova els requisits de la fase",

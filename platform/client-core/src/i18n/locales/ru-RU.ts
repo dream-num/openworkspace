@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "Подготовить черновик отчёта о ходе проекта",
+  "workspace.capability.projects.progress.get": "Читать опубликованные отчёты о ходе проекта",
+  "workspace.capability.projects.progress.change": "Управлять отчётами о ходе проекта",
+  "workspace.capability.projects.thread.attach": "Связать обсуждение с задачей",
   "workspace.capability.projects.work.query": "Найти задачи проекта",
   "workspace.capability.projects.work.change": "Изменить поля задач проекта",
   "workspace.capability.projects.work.check": "Проверить требования этапа",

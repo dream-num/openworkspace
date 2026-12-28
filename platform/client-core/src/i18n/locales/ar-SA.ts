@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "إعداد مسودة تحديث المشروع",
+  "workspace.capability.projects.progress.get": "قراءة تحديثات المشروع المنشورة",
+  "workspace.capability.projects.progress.change": "إدارة تحديثات المشروع",
+  "workspace.capability.projects.thread.attach": "ربط مناقشة بمهمة",
   "workspace.capability.projects.work.query": "البحث عن مهام المشروع",
   "workspace.capability.projects.work.change": "تعديل حقول مهام المشروع",
   "workspace.capability.projects.work.check": "التحقق من متطلبات المرحلة",

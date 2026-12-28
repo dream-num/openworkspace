@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "Buat draf pembaruan proyek",
+  "workspace.capability.projects.progress.get": "Baca pembaruan proyek yang diterbitkan",
+  "workspace.capability.projects.progress.change": "Kelola pembaruan proyek",
+  "workspace.capability.projects.thread.attach": "Tautkan diskusi ke tugas",
   "workspace.capability.projects.work.query": "Cari tugas proyek",
   "workspace.capability.projects.work.change": "Edit bidang tugas proyek",
   "workspace.capability.projects.work.check": "Periksa persyaratan tahap",

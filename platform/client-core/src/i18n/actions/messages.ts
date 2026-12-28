@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "Draft a project update",
+  "workspace.capability.projects.progress.get": "Read published project updates",
+  "workspace.capability.projects.progress.change": "Manage project updates",
+  "workspace.capability.projects.thread.attach": "Link a discussion to a task",
   "workspace.capability.projects.work.query": "Find project tasks",
   "workspace.capability.projects.work.change": "Edit project task fields",
   "workspace.capability.projects.work.check": "Check stage requirements",

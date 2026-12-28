@@ -1,4 +1,8 @@
 export default {
+  "workspace.capability.projects.progress.draft": "プロジェクトの進捗報告を下書きする",
+  "workspace.capability.projects.progress.get": "公開済みの進捗報告を読む",
+  "workspace.capability.projects.progress.change": "プロジェクトの進捗報告を管理する",
+  "workspace.capability.projects.thread.attach": "ディスカッションをタスクにリンクする",
   "workspace.capability.projects.work.query": "プロジェクトタスクを検索",
   "workspace.capability.projects.work.change": "プロジェクトタスクのフィールドを編集",
   "workspace.capability.projects.work.check": "ステージ要件を確認",
