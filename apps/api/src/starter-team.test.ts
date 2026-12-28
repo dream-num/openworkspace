@@ -40,7 +40,7 @@ test("a sample workspace opens with work to do today, in the hours of the person
 
   const waiting = async () =>
     (await ok<{ items: AttentionItemView[] }>("notifications.attention.list", { status: "todo" })).items.filter(
-      ({ kind, actions }) => kind === "notifications.request.pending" && actions.length > 0,
+      ({ kind, actions }) => kind === "approvals.request.assigned" && actions.length > 0,
     );
   assert.equal((await waiting()).length, 4, "colleagues' requests wait for the person");
   const requests = () =>

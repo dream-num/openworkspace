@@ -1898,6 +1898,7 @@ export default {
   "workspace.attention.kindName.copilot.proposal": "Agentenvorschläge",
   "workspace.attention.kindName.copilot.worktree.stale": "Veraltete Agentenarbeitsbereiche",
   "workspace.attention.kindName.projects.policy.updated": "Aktualisierte Richtlinien",
+  "workspace.attention.kindName.files.approval.decided": "Ergebnisse von Dateifreigaben",
   "workspace.attention.kindName.drive.approval.pending": "Ausstehende Dateigenehmigungen",
   "workspace.attention.kindName.exchange.comment.reply": "Antworten auf Kommentare",
   "workspace.attention.kindName.exchange.comment.created": "Kommentare in beobachteten Dateien",

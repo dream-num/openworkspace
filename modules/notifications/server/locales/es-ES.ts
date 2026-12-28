@@ -8,6 +8,7 @@ export default {
   "notifications.notice.delivery.cancelled": "Se canceló el envío.",
   "notifications.notice.delivery.stopped":
     "Envío detenido. Revisa los permisos y el aviso antes de volver a intentarlo.",
+  "notifications.request.fileReview": "{who} te ha pedido que apruebes «{name}» (versión {version})",
   "notifications.request.review": "{who} ha solicitado que se revisen los cambios en «{name}»",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Transferido: {title}",

@@ -12,4 +12,6 @@ export default {
   "drive.creation.kind.folder": "Folder",
   "drive.creation.kind.upload": "File upload",
   "drive.approvals.categoryUnavailable": "Business categories are unavailable. Clear the category and try again.",
+  "drive.approvals.completed":
+    "{outcome, select, approved {File approved} declined {File declined} other {File review ended}}: {name} (version {version})",
 };

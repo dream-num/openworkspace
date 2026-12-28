@@ -11,6 +11,8 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Pasta",
   "drive.creation.kind.upload": "Upload de arquivo",
+  "drive.approvals.completed":
+    "{outcome, select, approved {Arquivo aprovado} declined {Arquivo recusado} other {Análise do arquivo concluída}}: {name} (versão {version})",
   "drive.approvals.categoryUnavailable":
     "As categorias de negócios estão indisponíveis. Limpe a categoria e tente novamente.",
 };

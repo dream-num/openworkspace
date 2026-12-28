@@ -7,7 +7,7 @@ import { activityCalendar, formatWhen } from "@open-workspace/client-core/model"
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
-import { Bell, Check, Mail } from "@open-workspace/client-core/ui/icons";
+import { Bell, Mail, MailOpen } from "@open-workspace/client-core/ui/icons";
 import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -90,7 +90,7 @@ function Card({
         <time dateTime={new Date(entry.at).toISOString()}>{formatWhen(entry.at, locale)}</time>
         <IconButton
           size="sm"
-          icon={unread ? Check : Mail}
+          icon={unread ? MailOpen : Mail}
           label={t(unread ? "notifications.markRead" : "notifications.markUnread")}
           onClick={() => onRead([entry.id], unread)}
         />

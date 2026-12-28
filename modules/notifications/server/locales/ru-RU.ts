@@ -8,6 +8,7 @@ export default {
   "notifications.notice.delivery.cancelled": "Отправка отменена.",
   "notifications.notice.delivery.stopped":
     "Отправка остановлена. Перед повторной попыткой проверьте права и объявление.",
+  "notifications.request.fileReview": "{who} просит вас согласовать файл «{name}» (версия {version})",
   "notifications.request.review": "Запрос от {who} на рассмотрение изменений в «{name}»",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Передано: {title}",

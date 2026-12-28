@@ -2063,11 +2063,14 @@ export function createAttentionEngine(options: AttentionEngineOptions): Attentio
         if (!notification || notification.listed === false)
           throw new WorkspaceError("not_found", "No such notification.");
         if (item.state !== "dismissed") throw new WorkspaceError("conflict", "Only dismissed items can be restored.");
-        // Return to the inbox without presenting the card again or reopening an expired decision.
+        // A decision completed in another view stays hidden until Restore and never becomes actionable again.
         const expired = notification.expiresAt !== undefined && notification.expiresAt <= at;
+        const history = item.decision ? await store.listAttentionHistory(context.workspace, item.id) : [];
+        const settled = history.find(({ event }) => event === "decided" || event === "expired");
+        const state = settled?.event === "decided" ? "decided" : settled || expired ? "expired" : "seen";
         const next: StoredAttentionItem = {
           ...item,
-          state: expired ? "expired" : "seen",
+          state,
           snoozeUntil: undefined,
           updatedAt: at,
         };

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { APPROVAL_REQUEST_RESOURCE } from "@open-workspace/core/approvals";
 import { SYSTEM_ACTOR } from "@open-workspace/core/context";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { definitionSubmission } from "@open-workspace/core/knowledge";
@@ -26,6 +27,26 @@ export function requestNotification({ what, request, recipients }: RequestNews):
   // The originating module owns the entire review, including reminders and completion.
   if (inPlaceReview(request)) return;
   const asking = what === "asked" || what === "escalated";
+  const payloadObj =
+    request.payload && typeof request.payload === "object" ? (request.payload as Record<string, unknown>) : undefined;
+  // A template approval already delivers its assignment and outcome. Retiring its phone link
+  // after a decision must not tell the requester that the approval was withdrawn.
+  if (
+    request.kind === "confirmation" &&
+    request.resource?.type === APPROVAL_REQUEST_RESOURCE &&
+    request.capability === "approvals.request.decide" &&
+    payloadObj?.approvalRequestId === request.resource.id
+  ) {
+    return;
+  }
+  // A file review uses the request itself for the assignment. Only Drive knows when the
+  // whole review is complete, as a version reset or a single vote can also retire a link.
+  const fileReview =
+    request.kind === "confirmation" &&
+    request.resource?.type === "drive.file" &&
+    request.capability === "drive.approval.decide" &&
+    typeof payloadObj?.approvalId === "string";
+  if (fileReview && !asking && what !== "lapsed") return;
   // An app's name is the app's own; a person is named from the directory when the notification is read.
   const who =
     request.app?.name ?? (request.asker.kind === "person" ? { person: request.asker.id } : request.asker.name);
@@ -54,7 +75,7 @@ export function requestNotification({ what, request, recipients }: RequestNews):
       actor: asking ? request.asker.id : request.decidedBy?.id,
       ...(asking ? { expiresAt: request.expiresAt } : {}),
       attention: {
-        kind: "notifications.request.pending",
+        kind: asking ? "notifications.request.pending" : "notifications.notice",
         inboxOnly: true,
         decision: asking,
         actions: [],
@@ -63,10 +84,9 @@ export function requestNotification({ what, request, recipients }: RequestNews):
         ...(asking ? { deadlineAt: request.expiresAt } : {}),
       },
     };
-  const about = request.message ?? (request.kind === "access" ? undefined : request.description);
+  const reviewVersion = fileReview && name ? request.shown?.targetVersion : undefined;
+  const about = request.message ?? (request.kind === "access" || reviewVersion ? undefined : request.description);
 
-  const payloadObj =
-    request.payload && typeof request.payload === "object" ? (request.payload as Record<string, unknown>) : undefined;
   const shownObj =
     request.shown && typeof request.shown === "object" ? (request.shown as Record<string, unknown>) : undefined;
   const inputObj =
@@ -96,21 +116,24 @@ export function requestNotification({ what, request, recipients }: RequestNews):
     category: request.resource?.type === "drive.file" && request.kind === "access" ? "file_access" : "request",
     includeActor: true,
     key: `request:${request.id}:${asking ? `stage:${request.stage}` : what}`,
-    title: asking
-      ? {
-          id: "notifications.request.asked",
-          params: {
-            kind: request.kind,
-            who,
-            name,
-            named: name ? "yes" : "no",
-            client: request.asker.kind === "person" && !request.app?.grant ? (request.app?.client ?? "") : "",
-          },
-        }
-      : {
-          id: "notifications.request.ended",
-          params: { state: request.state, kind: request.kind, name, named: name ? "yes" : "no" },
-        },
+    title:
+      asking && reviewVersion
+        ? { id: "notifications.request.fileReview", params: { who, name, version: reviewVersion } }
+        : asking
+          ? {
+              id: "notifications.request.asked",
+              params: {
+                kind: request.kind,
+                who,
+                name,
+                named: name ? "yes" : "no",
+                client: request.asker.kind === "person" && !request.app?.grant ? (request.app?.client ?? "") : "",
+              },
+            }
+          : {
+              id: "notifications.request.ended",
+              params: { state: request.state, kind: request.kind, name, named: name ? "yes" : "no" },
+            },
     ...(asking && about
       ? { body: { id: "notifications.request.about", params: { text: about } } }
       : !asking && request.reason
@@ -170,7 +193,7 @@ export function requestNotification({ what, request, recipients }: RequestNews):
             canUndo,
           },
         }
-      : {}),
+      : { attention: { kind: "notifications.notice", decision: false } }),
   };
 }
 

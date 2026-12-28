@@ -17,6 +17,7 @@ import type {
   ApprovalRoutePreview,
   ApprovalTemplateView,
 } from "@open-workspace/core/approvals";
+import type { AttentionItemView } from "@open-workspace/core/attention";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { orgRoleCapabilities } from "@open-workspace/core/org-roles";
 import type { OrganizationRole, ResolvedRoleHolders } from "@open-workspace/core/org-roles";
@@ -34,6 +35,8 @@ import type {
 import { CAPABILITIES, inOwnConversation } from "@open-workspace/server-core/capabilities";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ServerModule } from "@open-workspace/server-core/module";
+import { REQUESTS } from "@open-workspace/server-core/requests";
+import type { Requests } from "@open-workspace/server-core/requests";
 import { nameFirstAdministrator } from "./first-administrator.ts";
 import { installed } from "./modules.ts";
 import { accountsServerOn, PAGE } from "./testing.ts";
@@ -66,6 +69,7 @@ async function setup(context: TestContext, engine: Engine) {
       optional: [
         CAPABILITIES,
         APPROVALS_REPOSITORY,
+        REQUESTS,
         { ...COLLABORATION, lookup: "on-use" },
         { ...APPROVAL_CARD_ACTIONS, lookup: "on-use" },
         { ...APPROVAL_FLOW_PORT, lookup: "on-use" },
@@ -248,6 +252,7 @@ async function setup(context: TestContext, engine: Engine) {
 
   return {
     server,
+    requests: servicesRef!.find<Requests>(REQUESTS)!,
     ok,
     capability,
     mcp,
@@ -3547,6 +3552,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.ok(expireSweep.expired >= 1);
     const expiredDetail = await ok<ApprovalRequestDetail>("approvals.request.get", { id: expReq.id }, grace.headers);
     assert.equal(expiredDetail.status, "expired");
+    const results = await ok<{ notifications: { link?: string; title: string; decision: boolean }[] }>(
+      "notifications.notification.list",
+      { app: "approvals" },
+      grace.headers,
+    );
+    assert.deepEqual(
+      results.notifications
+        .filter((entry) => entry.link === `/#/approvals/${expReq.id}`)
+        .map((entry) => [entry.title, entry.decision]),
+      [[`Request expired: ${expReq.title}`, false]],
+    );
 
     // -------------------------------------------------------------------------
     // Finding #14: Guests & Service Accounts hidden via `availability` in catalog/MCP AND refused on direct execution!
@@ -4110,6 +4126,67 @@ for (const engine of ["sqlite", "postgres"] as const) {
 }
 
 for (const engine of ["sqlite", "postgres"] as const) {
+  test(`${engine}: an early vote and repeated transfers leave one assignment for the remaining reviewer`, async (t) => {
+    const { ok, requests, ada, grace, bob, linus, eve } = await setup(t, engine);
+    const template = await ok<ApprovalTemplateView>(
+      "approvals.template.create",
+      {
+        name: "Joint signatures",
+        publish: true,
+        formSchema: { fields: [{ id: "reason", type: "paragraph", label: "Proposal" }] },
+        chainSpec: {
+          nodes: [
+            {
+              id: "review",
+              kind: "step",
+              label: "Review",
+              mode: "all",
+              target: { kind: "users", userIds: [bob.id, linus.id] },
+            },
+          ],
+        },
+      },
+      ada,
+    );
+    // The step is visible in the hub before all the individual phone links have been stored.
+    const ask = requests.ask.bind(requests);
+    let voted = false;
+    t.mock.method(requests, "ask", async (...args: Parameters<typeof ask>) => {
+      const result = await ask(...args);
+      const draft = args[1];
+      if (!voted && draft.capability === "approvals.request.decide") {
+        await ok("approvals.request.decide", { id: draft.resource!.id, decision: "approved" }, bob.headers);
+        voted = true;
+      }
+      return result;
+    });
+    const { id } = await ok<ApprovalRequestDetail>(
+      "approvals.request.create",
+      { templateId: template.id, formValues: { reason: "Office move" } },
+      grace.headers,
+    );
+    assert.ok(voted);
+    const assignments = async (headers: Headers) => {
+      const { items } = await ok<{ items: AttentionItemView[] }>(
+        "notifications.attention.list",
+        { status: "todo" },
+        headers,
+      );
+      return items.filter((item) => item.resource?.id === id && item.kind === "approvals.request.assigned");
+    };
+    assert.equal((await assignments(bob.headers)).length, 0);
+    assert.equal((await assignments(linus.headers)).length, 1);
+    for (const active of [true, false, true]) {
+      await ok(
+        "approvals.delegate.set",
+        active ? { delegateUserId: eve.id, transferPending: true } : { active },
+        linus.headers,
+      );
+      assert.equal((await assignments(linus.headers)).length, active ? 0 : 1);
+      assert.equal((await assignments(eve.headers)).length, active ? 1 : 0);
+    }
+  });
+
   test(`${engine}: future reviewers, scoped leave, transfer, recall and Drive attribution`, async (t) => {
     const { server, ok, capability, ada, adaId, grace, linus, carol, bob, eve, engDeptId } = await setup(t, engine);
     const preset = approvalStarterTemplates.find((item) => item.slug === "simple-leave")!;

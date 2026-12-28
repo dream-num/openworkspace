@@ -11,5 +11,7 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Folder",
   "drive.creation.kind.upload": "Upload file",
+  "drive.approvals.completed":
+    "{outcome, select, approved {File disetujui} declined {File ditolak} other {Peninjauan file selesai}}: {name} (versi {version})",
   "drive.approvals.categoryUnavailable": "Kategori bisnis tidak tersedia. Hapus kategori dan coba lagi.",
 };

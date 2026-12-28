@@ -1905,6 +1905,7 @@ export default {
   "workspace.attention.kindName.copilot.proposal": "Propostes de l’agent",
   "workspace.attention.kindName.copilot.worktree.stale": "Espais de treball d’agents obsolets",
   "workspace.attention.kindName.projects.policy.updated": "Polítiques actualitzades",
+  "workspace.attention.kindName.files.approval.decided": "Resultats de les aprovacions de fitxers",
   "workspace.attention.kindName.drive.approval.pending": "Fitxers pendents d’aprovació",
   "workspace.attention.kindName.exchange.comment.reply": "Respostes a comentaris",
   "workspace.attention.kindName.exchange.comment.created": "Comentaris dels fitxers seguits",

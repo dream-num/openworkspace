@@ -11,6 +11,8 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Ordner",
   "drive.creation.kind.upload": "Datei hochladen",
+  "drive.approvals.completed":
+    "{outcome, select, approved {Datei genehmigt} declined {Datei abgelehnt} other {Dateiprüfung beendet}}: {name} (Version {version})",
   "drive.approvals.categoryUnavailable":
     "Geschäftskategorien sind nicht verfügbar. Entfernen Sie die Kategorie und versuchen Sie es erneut.",
 };

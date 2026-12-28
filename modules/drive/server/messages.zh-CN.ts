@@ -12,4 +12,6 @@ export default {
   "drive.creation.kind.folder": "文件夹",
   "drive.creation.kind.upload": "上传文件",
   "drive.approvals.categoryUnavailable": "暂时无法使用业务分类，请清除所选分类后重试。",
+  "drive.approvals.completed":
+    "文件审批{outcome, select, approved {已通过} declined {已拒绝} other {已结束}}：{name}（版本 {version}）",
 };

@@ -6,6 +6,7 @@ export default {
   "notifications.notice.delivery.author": "작성자에게 더 이상 공지를 보낼 권한이 없습니다.",
   "notifications.notice.delivery.cancelled": "전송이 취소되었습니다.",
   "notifications.notice.delivery.stopped": "전송이 중지되었습니다. 다시 시도하기 전에 권한과 공지를 확인하세요.",
+  "notifications.request.fileReview": "{who}님이 {name}(버전 {version})의 승인을 요청했습니다",
   "notifications.request.review": "{who} 님이 ‘{name}’ 변경 사항의 검토를 요청했습니다",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "인계됨: {title}",

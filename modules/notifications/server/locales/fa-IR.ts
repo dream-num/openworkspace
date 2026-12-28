@@ -7,6 +7,7 @@ export default {
   "notifications.notice.delivery.author": "نویسنده دیگر مجاز به ارسال اطلاعیه نیست.",
   "notifications.notice.delivery.cancelled": "ارسال لغو شد.",
   "notifications.notice.delivery.stopped": "ارسال متوقف شد. پیش از تلاش دوباره مجوزها و اطلاعیه را بررسی کنید.",
+  "notifications.request.fileReview": "{who} از شما خواسته است فایل «{name}» (نسخهٔ {version}) را تأیید کنید",
   "notifications.request.review": "{who} درخواست بررسی تغییرات «{name}» را فرستاد",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "واگذار شد: {title}",

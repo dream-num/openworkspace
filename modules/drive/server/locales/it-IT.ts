@@ -11,5 +11,7 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Cartella",
   "drive.creation.kind.upload": "Caricamento di file",
+  "drive.approvals.completed":
+    "{outcome, select, approved {File approvato} declined {File rifiutato} other {Revisione del file conclusa}}: {name} (versione {version})",
   "drive.approvals.categoryUnavailable": "Le categorie aziendali non sono disponibili. Rimuovi la categoria e riprova.",
 };

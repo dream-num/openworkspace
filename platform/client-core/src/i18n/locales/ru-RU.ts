@@ -1894,6 +1894,7 @@ export default {
   "workspace.attention.kindName.copilot.proposal": "Предложения агента",
   "workspace.attention.kindName.copilot.worktree.stale": "Устаревшие рабочие области агентов",
   "workspace.attention.kindName.projects.policy.updated": "Обновлённые правила",
+  "workspace.attention.kindName.files.approval.decided": "Результаты согласования файлов",
   "workspace.attention.kindName.drive.approval.pending": "Файлы на согласовании",
   "workspace.attention.kindName.exchange.comment.reply": "Ответы на комментарии",
   "workspace.attention.kindName.exchange.comment.created": "Комментарии в отслеживаемых файлах",
