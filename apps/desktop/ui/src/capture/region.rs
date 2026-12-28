@@ -15,6 +15,8 @@ use std::{rc::Rc, sync::Arc, time::Duration};
 
 /// The system needs this long until a window it was told to put away is gone from the screen.
 const GOES: Duration = Duration::from_millis(400);
+/// And this long until the menu, in which the picture was asked for, is drawn over.
+const CLEARS: Duration = Duration::from_millis(120);
 /// A pointer that went no further than this only clicked.
 const CLICK: f32 = 5.;
 
@@ -38,9 +40,8 @@ pub fn choose(
     }
     window
         .spawn(cx, async move |cx| {
-            if goes {
-                cx.background_executor().timer(GOES).await;
-            }
+            let waits = if goes { GOES } else { CLEARS };
+            cx.background_executor().timer(waits).await;
             let stills = capture.stills(without_us).await;
             let _ = cx.update(|window, cx| {
                 let stills = stills.unwrap_or(Err(Trouble::Unsupported));
