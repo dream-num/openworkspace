@@ -135,6 +135,7 @@ impl Drive {
         let line = row()
             .id("over")
             .role(gpui::Role::Button)
+            .aria_label(name.clone())
             .relative()
             .flex_none()
             .h(px(34.))

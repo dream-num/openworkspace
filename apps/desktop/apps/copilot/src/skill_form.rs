@@ -135,6 +135,7 @@ impl SkillForm {
         let add = row()
             .id("add-flow")
             .role(Role::Button)
+            .aria_label(cx.text(words))
             .aria_expanded(self.adds)
             .tab_index(0)
             .relative()
@@ -172,6 +173,7 @@ impl SkillForm {
             let name = format!("add flow {}", flow.id);
             line.id(SharedString::from(name.clone()))
                 .role(Role::Button)
+                .aria_label(flow.name.clone())
                 .tab_index(0)
                 .relative()
                 .cursor_pointer()

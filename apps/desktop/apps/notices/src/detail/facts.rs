@@ -109,6 +109,7 @@ impl Detail {
                     Some(link) => div()
                         .id(("evidence", at))
                         .role(Role::Link)
+                        .aria_label(one.label.clone())
                         .tab_index(0)
                         .relative()
                         .cursor_pointer()

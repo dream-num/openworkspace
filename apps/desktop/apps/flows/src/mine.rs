@@ -383,8 +383,8 @@ impl Mine {
     /// A flow beside a conversation: its name, and whether it is on.
     fn small_line(&self, flow: &Flow, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let route = Route::of(["flows", "f", &flow.id]);
-        column_line(SharedString::from(format!("flow {}", flow.id)), 56., cx)
-            .aria_label(flow.name.clone())
+        let id = SharedString::from(format!("flow {}", flow.id));
+        column_line(id, flow.name.clone(), 56., cx)
             .px(px(12.))
             .py(px(8.))
             .on_click(move |_, window, cx| open(route.clone(), window, cx))
@@ -505,7 +505,8 @@ impl Mine {
                 .named(format!("report {}", flow_name))
         });
         let route = Route::of(["flows", "f", &flow.id]);
-        column_line(SharedString::from(format!("flow {}", flow.id)), 72., cx)
+        let line = SharedString::from(format!("flow {}", flow.id));
+        column_line(line, flow.name.clone(), 72., cx)
             .on_click(move |_, window, cx| open(route.clone(), window, cx))
             .child(
                 row()

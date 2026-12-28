@@ -95,6 +95,7 @@ impl Chat {
             .gap(px(2.))
             .px(px(6.))
             .rounded(px(6.))
+            .aria_label(room.name(cx))
             .pressed(cx.paint().focus_ring)
             .hover(|title| title.bg(cx.paint().state_hover))
             .child(heading(room.name(cx)).line_height(px(20.)))

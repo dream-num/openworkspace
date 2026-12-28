@@ -98,6 +98,7 @@ impl Presentation {
                 .rounded(px(8.))
                 .bg(paint.surface_container)
                 .overflow_hidden()
+                .aria_label(card.name.clone().unwrap_or_default())
                 .pressed(cx.paint().focus_ring)
                 .on_click(move |_, window, cx| opens(&opened, window, cx))
                 .child(cover)

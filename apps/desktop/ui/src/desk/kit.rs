@@ -410,7 +410,7 @@ pub fn check(
         .group(group)
         .role(Role::CheckBox)
         .aria_label(label)
-        .aria_selected(done)
+        .aria_toggled(done.into())
         .relative()
         .flex_none()
         .justify_center()

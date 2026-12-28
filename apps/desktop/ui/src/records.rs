@@ -650,19 +650,16 @@ impl<R: Send + Clone + 'static> Records<R> {
                     })
                     .size(px(14.))
                 });
+                let words = cx.text(column.title);
                 cell(column.width)
                     .id(("title", nth))
                     .role(Role::Button)
+                    .aria_label(words.clone())
                     .relative()
                     .gap(px(4.))
                     .cursor_pointer()
                     .hover(|title| title.text_color(paint.on_surface))
-                    .child(
-                        div()
-                            .min_w_0()
-                            .truncate()
-                            .child(crate::cut::cut(cx.text(column.title))),
-                    )
+                    .child(div().min_w_0().truncate().child(crate::cut::cut(words)))
                     .children(arrow)
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.order = match this.order {

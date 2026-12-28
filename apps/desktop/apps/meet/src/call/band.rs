@@ -107,6 +107,7 @@ impl Stage {
             let press = div()
                 .id(SharedString::from(format!("original {id}")))
                 .role(Role::Button)
+                .aria_label(text.clone())
                 .relative()
                 .cursor_pointer()
                 .text_size(px(12.))

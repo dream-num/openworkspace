@@ -770,6 +770,7 @@ impl Todos {
         row()
             .id("done")
             .role(Role::Button)
+            .aria_label(label.clone())
             .aria_expanded(shown)
             .relative()
             .flex_none()

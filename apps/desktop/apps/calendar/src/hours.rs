@@ -191,6 +191,7 @@ impl Calendar {
                     row()
                         .id(SharedString::from(format!("place {day}")))
                         .role(Role::Button)
+                        .aria_label(place_text(at, cx))
                         .relative()
                         .gap(px(4.))
                         .h(px(20.))

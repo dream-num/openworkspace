@@ -270,6 +270,7 @@ impl Activity {
         let words = div()
             .id(SharedString::from(format!("told {id}")))
             .role(Role::Link)
+            .aria_label(notice.title.clone())
             .flex_1()
             .min_w_0()
             .cursor_pointer()

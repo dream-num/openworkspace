@@ -181,7 +181,7 @@ impl Secretary {
                 None if deed.failed => say("copilot.desk.failed"),
                 None => note(deed.asked.clone().unwrap_or_default(), 1, tints),
             };
-            let link = leads(("deed", at), route, tints).child(led(words));
+            let link = leads(("deed", at), deed.text.clone(), route, tints).child(led(words));
             let said = column().child(link.named(format!("deed-{at}"))).child(more);
             place(line(time, said, tints)).children(self.undo(at, deed, tints, cx))
         });
@@ -189,7 +189,8 @@ impl Secretary {
         if let Some(running) = &view.running {
             let step = running.step.clone();
             let step = step.unwrap_or_else(|| cx.text("copilot.desk.starting"));
-            let link = leads("now", tasks(), tints).child(led(head(running.title.clone())));
+            let title = running.title.clone();
+            let link = leads("now", title.clone(), tasks(), tints).child(led(head(title)));
             let said = column().child(link).child(note(step, 1, tints));
             let line = place(line(cx.text("copilot.desk.now"), said, tints));
             let halt = self.halt(running, tints, cx);
@@ -292,7 +293,7 @@ impl Secretary {
             linear_color_stop(tints.tile.opacity(0.), 0.7),
             linear_color_stop(tints.tile, 1.),
         );
-        leads("page", item.route.clone(), tints)
+        leads("page", item.title.clone(), item.route.clone(), tints)
             .tab_index(-1)
             .flex_1()
             .min_h_0()

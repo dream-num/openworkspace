@@ -154,6 +154,7 @@ impl Render for Search {
                         .px(px(8.))
                         .h(px(36.))
                         .rounded(px(6.))
+                        .aria_label(hit.name.clone())
                         .pressed(cx.paint().focus_ring)
                         .hover(|line| line.bg(paint.surface_hover))
                         .child(kind::mark(kind::of(&hit.kind, &hit.name), 20., cx))

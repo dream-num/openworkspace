@@ -244,6 +244,7 @@ impl Form {
         let said = row()
             .id("times")
             .role(gpui::Role::Button)
+            .aria_label(format!("{days}, {under}"))
             .aria_expanded(self.times_open)
             .tab_index(0)
             .relative()
@@ -404,6 +405,7 @@ impl Form {
             };
             let line = calm::place("description", false, Look::Bare, cx)
                 .role(gpui::Role::Button)
+                .aria_label(cx.text(text))
                 .tab_index(0)
                 .cursor_text()
                 .px(px(calm::IN - 2.))
@@ -577,9 +579,11 @@ impl Form {
         if let Some(minutes) = self.reminder {
             said.push(lead_text(minutes, cx).to_string());
         }
+        let said = said.join(" \u{b7} ");
         let body = column()
             .id("options")
             .role(gpui::Role::Button)
+            .aria_label(format!("{name}, {said}"))
             .aria_expanded(self.settings_open)
             .tab_index(0)
             .relative()
@@ -600,7 +604,7 @@ impl Form {
                             .bg(self.ink()),
                     ),
             )
-            .child(quiet(said.join(" \u{b7} "), cx).line_height(px(20.)))
+            .child(quiet(said, cx).line_height(px(20.)))
             .on_click(cx.listener(|this, _, _, cx| {
                 this.settings_open = !this.settings_open;
                 cx.notify();

@@ -295,6 +295,8 @@ impl Editor {
                     .gap(px(4.))
                     .id(SharedString::from(id.clone()))
                     .role(gpui::Role::CheckBox)
+                    .aria_label(label.name.clone())
+                    .aria_toggled(on.into())
                     .relative()
                     .cursor_pointer()
                     .children(on.then(|| symbol("check").size(px(16.))))

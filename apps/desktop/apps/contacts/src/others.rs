@@ -558,6 +558,7 @@ impl Contacts {
                 .gap(px(12.))
                 .p(px(8.))
                 .rounded(px(6.))
+                .aria_label(one.name.full.clone())
                 .pressed(cx.paint().focus_ring)
                 .hover(|side| side.bg(hovered))
                 .child(avatar(one.name.full.clone(), one.photo.clone(), 36.))

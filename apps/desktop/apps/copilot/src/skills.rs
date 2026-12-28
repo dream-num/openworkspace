@@ -220,6 +220,7 @@ fn skill_line(board: &Board<Skills>, skill: &Skill, cx: &mut Context<Board<Skill
         .relative()
         .flex_1()
         .min_w_0()
+        .aria_label(skill.name.clone())
         .pressed(cx.paint().focus_ring)
         .child(line(
             Some(front("menu_book", cx)),
@@ -303,9 +304,11 @@ fn templates(
         } else {
             paint.state_hover
         };
+        let words = cx.text(&format!("copilot.skillPicker.category.{kind}"));
         row()
             .id(kind)
             .role(Role::Button)
+            .aria_label(words.clone())
             .aria_selected(chosen)
             .tab_index(0)
             .relative()
@@ -327,7 +330,7 @@ fn templates(
             .text_size(px(12.))
             .line_height(px(16.))
             .font_weight(MEDIUM)
-            .child(cx.text(&format!("copilot.skillPicker.category.{kind}")))
+            .child(words)
             .on_click(cx.listener(move |board, _, _, cx| {
                 board.sheet.kind = (kind != "all").then_some(kind);
                 board.sheet.more = false;
@@ -366,8 +369,9 @@ fn templates(
         false => ("copilot.skills.viewMore", "keyboard_arrow_down"),
     };
     let more = many.then(|| {
-        let more = link("more-templates", cx)
-            .child(cx.text(words))
+        let words = cx.text(words);
+        let more = link("more-templates", words.clone(), cx)
+            .child(words)
             .child(symbol(icon).size(px(18.)))
             .on_click(cx.listener(|board, _, _, cx| {
                 board.sheet.more = !board.sheet.more;
@@ -385,10 +389,12 @@ fn templates(
         .children(more)
         .into_any_element()
 }
-fn link(id: impl Into<gpui::ElementId>, cx: &App) -> gpui::Stateful<gpui::Div> {
+/// `said` is what a screen reader says of it.
+fn link(id: impl Into<gpui::ElementId>, said: SharedString, cx: &App) -> gpui::Stateful<gpui::Div> {
     row()
         .id(id)
         .role(Role::Button)
+        .aria_label(said)
         .tab_index(0)
         .relative()
         .gap(px(8.))
@@ -408,8 +414,7 @@ fn card(
     let named = [("name", (&begun.name).into())];
     let label = cx.text_with("copilot.skills.customizeNamed", &named);
     let (id, name) = (template.id.clone(), SharedString::from(&begun.name));
-    let customize = link(SharedString::from(format!("customize {id}")), cx)
-        .aria_label(label)
+    let customize = link(SharedString::from(format!("customize {id}")), label, cx)
         .child(cx.text("copilot.skills.customize"))
         .named(format!("customize {id}"))
         .on_click(cx.listener(move |board, _, window, cx| {

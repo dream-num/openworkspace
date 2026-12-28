@@ -485,6 +485,7 @@ impl Composer {
             row()
                 .id("offers-back")
                 .role(Role::Button)
+                .aria_label(cx.text("copilot.project.back"))
                 .relative()
                 .flex_none()
                 .gap(px(6.))

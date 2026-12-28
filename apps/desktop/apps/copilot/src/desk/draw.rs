@@ -23,13 +23,19 @@ const IDEAS: [&str; 3] = [
     "copilot.desk.idea.meeting",
 ];
 
-/// What leads to a place of the workspace. In the dialogs it leads nowhere.
-pub(super) fn leads(id: impl Into<ElementId>, route: Route, tints: &Tints) -> Stateful<Div> {
+/// What leads to a place of the workspace. In the dialogs it leads nowhere. `said` is what a screen reader says of it.
+pub(super) fn leads(
+    id: impl Into<ElementId>,
+    said: impl Into<SharedString>,
+    route: Route,
+    tints: &Tints,
+) -> Stateful<Div> {
     let (sample, fill) = (tints.sample, tints.fill);
     div()
         .id(id)
         .group("leads")
         .role(Role::Link)
+        .aria_label(said)
         .relative()
         .min_w_0()
         .max_w_full()
@@ -149,7 +155,8 @@ impl Secretary {
             let halt = self.halt(running, &tints, cx).filter(|_| !frame.sample);
             let head = kicker(cx.text("copilot.desk.running"), &tints);
             let head = head.children(halt.map(|halt| div().ml_auto().child(halt)));
-            let title = led(title(running.title.clone(), 2, &frame));
+            let said = running.title.clone();
+            let title = led(title(said.clone(), 2, &frame));
             let more = running.more;
             let step = match &running.step {
                 _ if more > 0 => {
@@ -160,7 +167,11 @@ impl Secretary {
             };
             return say
                 .child(head)
-                .child(leads("running", tasks(), &tints).mt(u(3.)).child(title))
+                .child(
+                    leads("running", said, tasks(), &tints)
+                        .mt(u(3.))
+                        .child(title),
+                )
                 .when(soft, |say| say.child(text(step, 1, &tints).mt(u(2.))));
         }
         // What it finished last, unless that is the very thing it brings beside it.
@@ -178,7 +189,7 @@ impl Secretary {
             return say
                 .children(failed)
                 .child(
-                    leads("last", route, &tints)
+                    leads("last", last.text.clone(), route, &tints)
                         .child(title)
                         .named("secretary-last"),
                 )
@@ -199,7 +210,7 @@ impl Secretary {
     pub(super) fn named(&self, each: &Waiting, lines: usize, cx: &App) -> impl IntoElement + use<> {
         let tints = self.frame.tints(cx);
         let whole = each.title.clone();
-        leads("item", each.route.clone(), &tints)
+        leads("item", whole.clone(), each.route.clone(), &tints)
             .child(led(title(each.title.clone(), lines, &self.frame)))
             .when(!self.frame.sample, |link| link.tip(whole))
             .named("secretary-item")

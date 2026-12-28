@@ -1506,7 +1506,8 @@ pub fn part(
 
 /// For what acts on a click and is no button, such as a line of a list: Tab reaches it, Enter and Space do what a click
 /// does, and whoever comes by the keyboard sees a ring where they are.
-/// It is a button to a screen reader, named by its words, unless it said before what else it is.
+/// It is a button to a screen reader, unless it said before what else it is. Its words are not read by themselves: it says
+/// them in `.aria_label(…)`.
 pub trait Pressed: StatefulInteractiveElement + Styled + Element {
     fn pressed(self, ring: Hsla) -> Self {
         let ring = BoxShadow::new(px(0.), px(0.), ring)
@@ -1514,6 +1515,7 @@ pub trait Pressed: StatefulInteractiveElement + Styled + Element {
             .inset();
         let line = match self.a11y_role() {
             Some(_) => self,
+            // Its name: who calls this gives it.
             None => self.role(Role::Button),
         };
         line.cursor_pointer()

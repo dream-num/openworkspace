@@ -310,6 +310,7 @@ impl Help {
             row()
                 .id("open")
                 .role(Role::Link)
+                .aria_label(say("action"))
                 .relative()
                 .gap(px(4.))
                 .rounded(px(4.))

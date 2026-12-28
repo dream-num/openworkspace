@@ -128,11 +128,12 @@ fn menu(
     window: &mut Window,
     cx: &mut Context<PopoverState>,
 ) -> impl IntoElement + use<> {
-    let line = |id: &'static str, content: gpui::Div, cx: &App| {
+    let line = |id: &'static str, icon: &str, label: &str, cx: &App| {
         let paint = cx.paint();
-        content
+        plain(icon, label, cx)
             .id(id)
             .role(Role::MenuItem)
+            .aria_label(cx.text(label))
             .relative()
             .min_h(px(40.))
             .px(px(14.))
@@ -145,11 +146,23 @@ fn menu(
     let (keys, standing) = (own.read(cx).menu.clone(), own.read(cx).standing.clone());
     let person = who(&standing, window, cx);
     let quiets = Workspace::of(cx).has("notifications").then(|| {
-        let shown = disturb(cx);
-        line("quiet", shown, cx).on_click(cx.listener(|menu, _, window, cx| {
-            menu.dismiss(window, cx);
-            quiet::ask(window, cx);
-        }))
+        let left = disturb(cx);
+        let (label, name) = match left {
+            Some(_) => ("ui.quiet.on", "account-quiet on"),
+            None => ("ui.quiet", "account-quiet"),
+        };
+        line("quiet", "bedtime", label, cx)
+            .when_some(left, |line, left| {
+                let said = format!("{}, {left}", cx.text(label));
+                line.aria_label(said).child(small(left, cx))
+            })
+            // It opens a choice of how long.
+            .child(onward(cx))
+            .named(name)
+            .on_click(cx.listener(|menu, _, window, cx| {
+                menu.dismiss(window, cx);
+                quiet::ask(window, cx);
+            }))
     });
     // What the person has not done yet of what everyone is asked at first.
     let first = (standing.steps > 0).then(|| {
@@ -167,10 +180,11 @@ fn menu(
             .text_size(px(11.))
             .font_weight(ows_ui::MEDIUM)
             .child(standing.steps.to_string());
-        let shown = plain("checklist", "shell.account.firstTime", cx)
+        let label = "shell.account.firstTime";
+        line("first-time", "checklist", label, cx)
+            .aria_label(format!("{}, {left}", cx.text(label)))
             .child(count)
-            .child(onward(cx));
-        line("first-time", shown, cx)
+            .child(onward(cx))
             .tip(left)
             .named("account-first-time")
             .on_click(cx.listener(|menu, _, window, cx| {
@@ -178,8 +192,8 @@ fn menu(
                 open(Route::of(["onboarding"]), window, cx);
             }))
     });
-    let settings = plain("settings", "shell.settings", cx).child(onward(cx));
-    let settings = line("settings", settings, cx)
+    let settings = line("settings", "settings", "shell.settings", cx)
+        .child(onward(cx))
         .named("account-settings")
         .on_click(cx.listener(|menu, _, window, cx| {
             menu.dismiss(window, cx);
@@ -188,8 +202,8 @@ fn menu(
     // Assistants and programs of the person's own, where the workspace lets them in.
     let connect = Workspace::of(cx).has("identity") && !standing.is_guest;
     let connect = connect.then(|| {
-        let shown = plain("terminal", "shell.settings.connect", cx).child(onward(cx));
-        line("connect", shown, cx)
+        line("connect", "terminal", "shell.settings.connect", cx)
+            .child(onward(cx))
             .named("account-connect")
             .on_click(cx.listener(|menu, _, window, cx| {
                 menu.dismiss(window, cx);
@@ -198,40 +212,36 @@ fn menu(
     });
     // What is about the whole organization is done on its own page.
     let admin = administers.then(|| {
-        let shown = plain("admin_panel_settings", "shell.admin", cx).child(away(cx));
-        line("admin", shown, cx)
+        line("admin", "admin_panel_settings", "shell.admin", cx)
+            .child(away(cx))
             .named("account-admin")
             .on_click(cx.listener(|menu, _, window, cx| {
                 menu.dismiss(window, cx);
                 open_in_browser(&Route::of(["admin"]), cx);
             }))
     });
-    let help = line(
-        "help",
-        plain("help", "shell.help", cx).child(onward(cx)),
-        cx,
-    )
-    .named("account-help")
-    .on_click(cx.listener(|menu, _, window, cx| {
-        menu.dismiss(window, cx);
-        open(Route::of(["help"]), window, cx);
-    }));
-    let guide = plain("explore", "shell.help.guide", cx).child(onward(cx));
-    let guide = line("guide", guide, cx)
+    let help = line("help", "help", "shell.help", cx)
+        .child(onward(cx))
+        .named("account-help")
+        .on_click(cx.listener(|menu, _, window, cx| {
+            menu.dismiss(window, cx);
+            open(Route::of(["help"]), window, cx);
+        }));
+    let guide = line("guide", "explore", "shell.help.guide", cx)
+        .child(onward(cx))
         .named("account-guide")
         .on_click(cx.listener(|menu, _, window, cx| {
             menu.dismiss(window, cx);
             open(Route::of(["help"]).with("tab", "guides"), window, cx);
         }));
-    let feedback = plain("add_comment", "shell.feedback", cx);
-    let feedback = line("feedback", feedback, cx)
+    let feedback = line("feedback", "add_comment", "shell.feedback", cx)
         .named("account-feedback")
         .on_click(cx.listener(|menu, _, window, cx| {
             menu.dismiss(window, cx);
             feedback::ask(window, cx);
         }));
     let leaving = own.clone();
-    let leave = line("leave", plain("logout", "shell.account.signOut", cx), cx)
+    let leave = line("leave", "logout", "shell.account.signOut", cx)
         .named("account-leave")
         .on_click(cx.listener(move |menu, _, window, cx| {
             menu.dismiss(window, cx);
@@ -302,9 +312,10 @@ fn organizations(
     };
     let others = others.into_iter().map(|one| {
         let own = own.clone();
-        line("corporate_fare", paint.on_surface_variant, one.name)
+        line("corporate_fare", paint.on_surface_variant, one.name.clone())
             .id(SharedString::from(format!("organization {}", one.id)))
             .role(Role::MenuItem)
+            .aria_label(one.name)
             .relative()
             .pressed(paint.focus_ring)
             .hover(|line| line.bg(paint.state_hover))
@@ -511,6 +522,7 @@ fn who(
     row()
         .id("person")
         .role(Role::MenuItem)
+        .aria_label(me.user.name.clone())
         .relative()
         .w_full()
         .gap(px(12.))
@@ -553,24 +565,9 @@ fn who(
         .named("account-person")
 }
 
-/// Whether anything disturbs the person now, and how long that still lasts.
-fn disturb(cx: &mut App) -> gpui::Div {
+/// How long nothing disturbs the person yet, where that is so now.
+fn disturb(cx: &mut App) -> Option<SharedString> {
     let quiet = Quiet::of(cx);
     let until = quiet.read(cx).until(cx.clock());
-    let label = if until.is_some() {
-        "ui.quiet.on"
-    } else {
-        "ui.quiet"
-    };
-    let left = until.map(|until| small(quiet::left(cx, until), cx));
-    plain("bedtime", label, cx)
-        .relative()
-        .children(left)
-        // It opens a choice of how long.
-        .child(onward(cx))
-        .named(if until.is_some() {
-            "account-quiet on"
-        } else {
-            "account-quiet"
-        })
+    until.map(|until| quiet::left(cx, until))
 }

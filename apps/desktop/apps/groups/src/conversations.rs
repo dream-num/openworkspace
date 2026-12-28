@@ -233,6 +233,7 @@ impl Conversations {
         row()
             .id(SharedString::from(format!("topic-{}", topic.id)))
             .role(Role::ListItem)
+            .aria_label(topic.subject.clone())
             .items_start()
             .gap(px(8.))
             .px(px(16.))

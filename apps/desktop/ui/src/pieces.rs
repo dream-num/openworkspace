@@ -37,10 +37,11 @@ pub fn tab(
     open: bool,
     cx: &App,
 ) -> Stateful<Div> {
-    let paint = cx.paint();
+    let (paint, label) = (cx.paint(), label.into());
     row()
         .id(id)
         .role(Role::Tab)
+        .aria_label(label.clone())
         .aria_selected(open)
         .relative()
         .flex_none()
@@ -64,15 +65,21 @@ pub fn tab(
                     })
             }
         })
-        .child(label.into())
+        .child(label)
 }
 
-/// One of the parts of a dialog that has several, in the list at its start.
-pub fn part(id: impl Into<ElementId>, open: bool, cx: &App) -> Stateful<Div> {
+/// One of the parts of a dialog that has several, in the list at its start. `label` is what a screen reader says of it.
+pub fn part(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    open: bool,
+    cx: &App,
+) -> Stateful<Div> {
     let paint = cx.paint();
     row()
         .id(id)
         .role(Role::Tab)
+        .aria_label(label)
         .aria_selected(open)
         .relative()
         .tab_index(0)
@@ -112,13 +119,17 @@ pub fn segment(
     shown: bool,
     cx: &App,
 ) -> Stateful<Div> {
-    segment_of(id, shown, cx).child(label.into())
+    let label = label.into();
+    segment_of(id, shown, cx)
+        .aria_label(label.clone())
+        .child(label)
 }
 /// The same for more than a word, such as a color and its name.
 pub fn segment_of(id: impl Into<ElementId>, shown: bool, cx: &App) -> Stateful<Div> {
     let paint = cx.paint();
     row()
         .id(id)
+        // Its name: who calls this gives it.
         .role(Role::Tab)
         .aria_selected(shown)
         .relative()
@@ -164,10 +175,11 @@ pub fn filter(
     chosen: bool,
     cx: &App,
 ) -> Stateful<Div> {
-    let paint = cx.paint();
+    let (paint, label) = (cx.paint(), label.into());
     row()
         .id(id)
         .role(Role::Button)
+        .aria_label(label.clone())
         .aria_selected(chosen)
         .relative()
         .flex_none()
@@ -193,7 +205,7 @@ pub fn filter(
             }
         })
         .focus_visible(|filter| filter.border_color(paint.focus_ring))
-        .child(label.into())
+        .child(label)
 }
 
 /// The same as a button: it can have an icon, open a menu, or say who was chosen.
@@ -308,6 +320,7 @@ pub fn list_row(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
     let paint = cx.paint();
     row()
         .id(id)
+        // Its name: who calls this gives it.
         .role(Role::Button)
         .relative()
         .flex_none()
@@ -325,6 +338,7 @@ pub fn open_card(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
     let paint = cx.paint();
     column()
         .id(id)
+        // Its name: who calls this gives it.
         .role(Role::Button)
         .relative()
         .bg(paint.card)

@@ -171,9 +171,10 @@ impl Render for Settings {
             (true, "chat", "chat.style.title"),
         ];
         let side = parts.map(|(style, icon, label)| {
-            pieces::part(icon, self.style == style, cx)
+            let label = cx.text(label);
+            pieces::part(icon, label.clone(), self.style == style, cx)
                 .child(symbol(icon).size(px(20.)))
-                .child(cx.text(label))
+                .child(label)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.style = style;
                     cx.notify();

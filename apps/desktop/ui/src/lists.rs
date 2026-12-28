@@ -333,6 +333,7 @@ pub fn item(id: impl Into<ElementId>, open: bool, cx: &App) -> Stateful<Div> {
     let paint = cx.paint();
     row()
         .id(id)
+        // Its name: who calls this gives it.
         .role(Role::Button)
         .tab_index(0)
         .aria_selected(open)

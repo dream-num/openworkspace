@@ -102,14 +102,16 @@ pub fn link(
     then: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     cx: &App,
 ) -> Stateful<Div> {
+    let label = label.into();
     div()
         .id(id)
         .role(Role::Link)
+        .aria_label(label.clone())
         .relative()
         .cursor_pointer()
         .text_color(cx.paint().primary)
         .hover(|link| link.underline())
-        .child(label.into())
+        .child(label)
         .on_click(then)
 }
 

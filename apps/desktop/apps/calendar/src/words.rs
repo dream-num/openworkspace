@@ -276,6 +276,7 @@ impl Words {
             row()
                 .id(at)
                 .role(Role::ListBoxOption)
+                .aria_label(name.clone())
                 .aria_selected(at == offers.chosen)
                 .relative()
                 .flex_none()

@@ -171,6 +171,7 @@ fn pill(id: SharedString, chosen: bool, cx: &App) -> Stateful<Div> {
         .border_color(paint.outline_variant)
         .text_color(ink)
         .cursor_pointer()
+        // Its name: who calls this gives it.
         .role(Role::Button)
         .hover(|pill| pill.bg(ground).border_color(paint.outline).text_color(over))
         .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -194,6 +195,7 @@ fn draw_file(at: usize, file: &One<'_>, key: &Key, chosen: bool, cx: &App) -> An
         One::Card(card) => {
             let link = card.link.clone();
             let kind = kind::of(card.kind.as_deref().unwrap_or_default(), &name);
+            // Its name: every pill has it.
             let pill = pill.role(Role::Link).on_click(move |_, window, cx| {
                 cx.stop_propagation();
                 open_link(&link, window, cx);

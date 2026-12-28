@@ -118,6 +118,7 @@ impl Hit {
             .when(place.first, |line| line.rounded_t(px(15.)))
             .when(place.last, |line| line.rounded_b(px(15.)))
             .when_some(route, |line, route| {
+                // Its name: every line has it.
                 line.pressed(paint.focus_ring)
                     .hover(|line| line.bg(paint.state_hover))
                     .on_click(move |_, window, cx| open(route.clone(), window, cx))

@@ -343,8 +343,13 @@ impl Panel {
             _ => ("copilot.nav.approvals", "approvals"),
         };
         let given = [("count", who.waiting.into())];
-        let waiting = (who.waiting > 0).then(|| {
-            let words = cx.text_with("copilot.nav.waiting", &given);
+        let words = cx.text(words);
+        let waiting = (who.waiting > 0).then(|| cx.text_with("copilot.nav.waiting", &given));
+        let named = match &waiting {
+            Some(waiting) => format!("{words}, {waiting}").into(),
+            None => words.clone(),
+        };
+        let waiting = waiting.map(|words| {
             row()
                 .flex_none()
                 .h(px(20.))
@@ -358,18 +363,14 @@ impl Panel {
         let hover = paint.state_hover;
         let line = line("beside-work")
             .role(Role::Button)
+            .aria_label(named)
             .mx(px(12.))
             .px(px(14.))
             .rounded(px(4.))
             .text_color(paint.primary)
             .hover(move |line| line.bg(hover))
             .child(symbol("checklist").size(px(18.)).flex_none())
-            .child(
-                div()
-                    .min_w_0()
-                    .truncate()
-                    .child(ows_ui::cut::cut(cx.text(words))),
-            )
+            .child(div().min_w_0().truncate().child(ows_ui::cut::cut(words)))
             .children(waiting)
             .child(symbol("chevron_right").size(px(18.)).flex_none().ml_auto())
             .on_click(move |_, window, cx| {
@@ -436,6 +437,7 @@ impl Panel {
         row()
             .id(("beside-session", at))
             .role(Role::Button)
+            .aria_label(title.clone())
             .relative()
             .min_h(px(56.))
             .pl(px(12.))

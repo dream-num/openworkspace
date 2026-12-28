@@ -9,7 +9,7 @@ use gpui::{
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, SharedString, Window, canvas, div,
     fill, prelude::*, px, rgba,
 };
-use ows_ui::{Named, Paints, open_link, parts::Pressed, tip::Tip};
+use ows_ui::{Named, Paints, Words as _, open_link, parts::Pressed, tip::Tip};
 use std::{ops::Range, sync::Arc};
 
 /// How far the pages move with each step of a pointer that has left them.
@@ -253,6 +253,19 @@ impl Pages {
     ) -> AnyElement {
         let (spot, to) = (link.spot, link.to.clone());
         let name = format!("link {} {}", page + 1, at + 1);
+        let page_of = |page: usize| {
+            let number = [("number", (page + 1).into())];
+            cx.text_with("ui.passage.page", &number)
+        };
+        // A picture that leads somewhere has no words of its own.
+        let said = match &link.to {
+            _ if !link.words.is_empty() => link.words.clone().into(),
+            To::Address(address) => address.clone().into(),
+            To::Page(page) => page_of(*page),
+            To::Named(name) => text::named(&self.pdf, name)
+                .map(page_of)
+                .unwrap_or_default(),
+        };
         let area = div()
             .id(SharedString::from(name.clone()))
             .absolute()
@@ -260,6 +273,7 @@ impl Pages {
             .top(px(spot.top * zoom))
             .w(px((spot.right - spot.left) * zoom))
             .h(px((spot.bottom - spot.top) * zoom))
+            .aria_label(said)
             .pressed(cx.paint().focus_ring)
             .on_click(cx.listener(move |this, _, window, cx| this.follow_link(&to, window, cx)));
         // It is seen where it leads before it is followed.

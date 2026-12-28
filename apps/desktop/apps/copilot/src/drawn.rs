@@ -93,9 +93,11 @@ impl Talk {
             .child(self.worked(at, &turn, window, cx));
         if let Some(flow) = run.flow_draft.clone() {
             let link = Route::of(["flows", "f", &flow]);
+            let words = cx.text("copilot.flow.previewDraft");
             let look = chip("flow-draft", cx)
                 .role(Role::Link)
-                .child(cx.text("copilot.flow.previewDraft"))
+                .aria_label(words.clone())
+                .child(words)
                 .on_click(move |_, window, cx| open(link.clone(), window, cx));
             body = body.child(look.named("flow-draft"));
         }

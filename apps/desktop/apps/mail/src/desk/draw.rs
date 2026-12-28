@@ -206,10 +206,12 @@ impl Inbox {
         let count = (self.unread > 0 && !compact).then(|| {
             let words = cx.text_with("mail.desk.unread", &[("count", self.unread.into())]);
             let route = (!self.frame.sample).then(|| Route::of(["mail"]));
+            let said = words.clone();
             note(words, 1, &tints)
                 .text_color(tints.on)
                 .id("mail-desk-all")
                 .role(Role::Link)
+                .aria_label(said)
                 .relative()
                 .flex_none()
                 .cursor_pointer()

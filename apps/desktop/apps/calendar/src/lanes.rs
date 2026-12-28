@@ -272,8 +272,11 @@ impl Lanes {
         let ink = if clash { paint.error } else { paint.success };
         let clashes = say("calendar.lanes.conflicts", conflicts.len(), ink);
         let clashes = clashes.when(clash, |clashes| {
+            let given = [("count", conflicts.len().into())];
+            let conflicting = cx.text_with("calendar.lanes.conflicts", &given);
             clashes
                 .role(Role::Button)
+                .aria_label(conflicting)
                 .tab_index(0)
                 .cursor_pointer()
                 .on_click(cx.listener(|this, _, _, cx| this.locate(cx)))

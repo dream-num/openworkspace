@@ -313,6 +313,7 @@ pub fn source_line(
     div()
         .id(SharedString::from(format!("source {}", passage.id)))
         .role(Role::Link)
+        .aria_label(title.clone())
         .w_full()
         .p(px(8.))
         .rounded(px(8.))

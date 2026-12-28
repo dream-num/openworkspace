@@ -417,6 +417,7 @@ pub fn chip(name: impl Into<SharedString>, cx: &App) -> gpui::Stateful<gpui::Div
     row()
         .id(name.into())
         .relative()
+        // Its name: who calls this gives it.
         .role(Role::Button)
         .tab_index(0)
         .self_start()
@@ -517,16 +518,17 @@ fn outside(citation: &SourceCitation, cx: &App) -> AnyElement {
     let detail = [citation.operation.clone(), record];
     let detail: Vec<_> = detail.into_iter().flatten().collect();
     let name = format!("cited {label}");
-    let words = StyledText::new(SharedString::from(label));
+    let words = SharedString::from(label);
     let label = div()
         .id(SharedString::from(name.clone()))
         .relative()
         .text_size(px(16.))
         .line_height(px(18.))
-        .child(words);
+        .child(StyledText::new(words.clone()));
     let label = match link {
         Some(link) => label
             .role(Role::Link)
+            .aria_label(words.clone())
             .tab_index(0)
             .text_color(paint.primary)
             .underline()

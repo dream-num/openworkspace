@@ -377,6 +377,7 @@ fn preview(
         .bg(paint.surface)
         .border_1()
         .border_color(paint.outline_variant)
+        .aria_label(page.title.clone())
         .pressed(cx.paint().focus_ring)
         .hover(|card| card.border_color(paint.outline))
         .on_click(move |_, window, cx| open_link(&url, window, cx))

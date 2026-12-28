@@ -70,9 +70,10 @@ fn fold(
     act: impl Fn(&mut Limits, &mut Context<Limits>) + 'static,
     cx: &Context<Limits>,
 ) -> Div {
-    let line = summary(words, open, cx)
+    let line = summary(words.clone(), open, cx)
         .id(id)
         .role(Part::Button)
+        .aria_label(words)
         .aria_expanded(open)
         .relative()
         .pressed(cx.paint().primary)

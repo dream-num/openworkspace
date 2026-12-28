@@ -295,6 +295,7 @@ impl Activity {
                                         div()
                                             .id(SharedString::from(format!("run of {id}")))
                                             .relative()
+                                            .aria_label(flow.clone())
                                             .pressed(cx.paint().focus_ring)
                                             .hover(|flow| flow.underline())
                                             .child(flow)
@@ -391,6 +392,7 @@ impl Activity {
         let actor = run.actor.as_ref().map(|actor| actor.name.clone());
         let when = words::when(run.at as i64, cx);
         let id = SharedString::from(format!("run {}", run.id));
+        let said = name.clone();
         let line = if self.small {
             let [state_wide, when_wide] = BESIDE;
             let name = div()
@@ -402,6 +404,7 @@ impl Activity {
             row()
                 .id(id)
                 .role(Role::Button)
+                .aria_label(said)
                 .group("run")
                 .relative()
                 .w_full()
@@ -439,7 +442,7 @@ impl Activity {
                     why.text_color(ink)
                 }));
             let name = div().min_w_0().truncate().child(cut(name.clone()));
-            column_line(id, 36., cx)
+            column_line(id, said, 36., cx)
                 .py(px(7.))
                 .child(
                     row()

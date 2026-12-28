@@ -212,7 +212,7 @@ impl Shown {
             };
             let opens = cx.listener(move |this, _, _, cx| this.go(next.clone(), cx));
             parts.push(
-                item(("child", hash(&child.id)), cx)
+                item(("child", hash(&child.id)), child.name.clone(), cx)
                     .on_click(opens)
                     .child(div().flex_1().min_w_0().child(child.name.clone()))
                     .child(sized("chevron_right", 18.))
@@ -240,11 +240,16 @@ impl Shown {
         } else {
             "chevron_right"
         };
+        let words = cx.text("ui.who.members.direct");
+        let said = match count {
+            Some(count) => format!("{words}, {count}").into(),
+            None => words.clone(),
+        };
         parts.push(
-            item("members", cx)
+            item("members", said, cx)
                 .aria_expanded(unfolded.is_some())
                 .on_click(folds)
-                .child(div().flex_1().child(cx.text("ui.who.members.direct")))
+                .child(div().flex_1().child(words))
                 .children(count.map(|count| div().text_color(quiet).child(count.to_string())))
                 .child(sized(turned, 18.))
                 .relative()
@@ -323,7 +328,7 @@ impl Shown {
             let route = Route::of(["chat", "c", &chat.id]);
             let face = cover(&chat.name, chat.avatar_url.as_deref(), &people, 32., cx);
             parts.push(
-                item(("chat", hash(&chat.id)), cx)
+                item(("chat", hash(&chat.id)), name.clone(), cx)
                     .on_click(move |_, window, cx| {
                         super::leave(window, cx);
                         open(route.clone(), window, cx);

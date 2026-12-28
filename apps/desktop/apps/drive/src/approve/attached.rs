@@ -67,6 +67,7 @@ impl Approving {
                     .px(px(8.))
                     .py(px(4.))
                     .rounded(px(6.))
+                    .aria_label(name.clone())
                     .pressed(cx.paint().focus_ring)
                     .hover(|row| row.bg(paint.state_hover))
                     .child(file.mark(18., cx))

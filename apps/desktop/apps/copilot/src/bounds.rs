@@ -223,9 +223,10 @@ impl Composer {
             let name = seen.title(cx);
             let words = [("name", (&*name).into())];
             let words = cx.text_with("copilot.screen.ask", &words);
-            limit("keep", words, cx)
+            limit("keep", words.clone(), cx)
                 .id("ask-about")
                 .role(Role::Button)
+                .aria_label(words)
                 .tab_index(0)
                 .pr(px(10.))
                 .border_1()

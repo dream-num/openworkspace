@@ -355,6 +355,7 @@ pub fn card(
         .border_1()
         .border_color(paint.outline_variant)
         .bg(paint.surface)
+        .aria_label(notice.title.clone())
         .pressed(cx.paint().focus_ring)
         .hover(|card| card.border_color(paint.outline))
         .child(head)

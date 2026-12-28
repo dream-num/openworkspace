@@ -466,6 +466,7 @@ impl Report {
             .text_color(paint.primary)
             .tab_index(0)
             .role(gpui::Role::Button)
+            .aria_label(cx.text("flows.report.versionLink"))
             .aria_expanded(self.shows_link)
             .focus_visible(|head| head.underline())
             .child(fold)

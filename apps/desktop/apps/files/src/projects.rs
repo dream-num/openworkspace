@@ -441,6 +441,7 @@ fn line(id: SharedString, off: bool, cx: &App) -> gpui::Stateful<gpui::Div> {
     let paint = cx.paint();
     row()
         .id(id)
+        // Its name: who calls this gives it.
         .role(gpui::Role::Button)
         .relative()
         .w_full()
@@ -450,6 +451,7 @@ fn line(id: SharedString, off: bool, cx: &App) -> gpui::Stateful<gpui::Div> {
         .rounded(px(8.))
         .when(off, |line| line.opacity(0.5))
         .when(!off, |line| {
+            // Its name: who calls this gives it.
             line.cursor_pointer()
                 .pressed(paint.focus_ring)
                 .hover(|line| line.bg(paint.state_hover))

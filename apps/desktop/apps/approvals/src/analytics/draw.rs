@@ -272,6 +272,7 @@ impl Analytics {
                         div()
                             .id(("line", at))
                             .role(Role::Button)
+                            .aria_label(name.clone())
                             .relative()
                             .min_w_0()
                             .font_weight(ows_ui::MEDIUM)

@@ -136,6 +136,7 @@ impl Todos {
                 .pl(px(18.))
                 .gap(px(12.))
                 .rounded(px(6.))
+                .aria_label(cx.text("todos.add"))
                 .pressed(cx.paint().focus_ring)
                 .text_color(cx.paint().primary)
                 .hover(|line| line.bg(cx.paint().state_hover))

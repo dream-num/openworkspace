@@ -74,9 +74,11 @@ pub fn unfolds(
     } else {
         "arrow_right"
     };
+    let words = words.into();
     row()
         .id(id)
         .role(Role::Button)
+        .aria_label(words.clone())
         .aria_expanded(open)
         .relative()
         .min_h(px(28.))
@@ -88,7 +90,7 @@ pub fn unfolds(
         .hover(|line| line.underline())
         .child(sized(sign, 22.).ml(px(-6.)))
         .children(icon.map(|icon| symbol(icon).size(px(16.)).mr(px(4.))))
-        .child(words.into())
+        .child(words)
 }
 
 /// A page of cards that scrolls on its ground, with its content in the middle.

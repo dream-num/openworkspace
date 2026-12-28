@@ -392,6 +392,7 @@ impl Readers {
             .px(px(8.))
             .gap(px(12.))
             .rounded(px(8.))
+            .aria_label(one.name.clone())
             .pressed(cx.paint().focus_ring)
             .hover(|line| line.bg(cx.paint().state_hover))
             .child(person(&one.id, one.name.clone(), picture.clone(), 32., cx).plain())

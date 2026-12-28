@@ -530,7 +530,8 @@ impl Render for Recipients {
                         .when(at == self.at, |line| line.bg(paint.surface_hover))
                         .when(closed, |line| line.opacity(0.5))
                         .when(!closed, |line| {
-                            line.pressed(paint.focus_ring)
+                            line.aria_label(hit.name.clone())
+                                .pressed(paint.focus_ring)
                                 .hover(|line| line.bg(paint.surface_hover))
                         })
                         .child(face)

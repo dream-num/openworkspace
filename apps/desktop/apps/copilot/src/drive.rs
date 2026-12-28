@@ -147,6 +147,7 @@ impl Choice {
                 .gap(px(10.))
                 .px(px(10.))
                 .rounded(px(6.))
+                .aria_label(file.name.clone())
                 .pressed(cx.paint().focus_ring)
                 .hover(|line| line.bg(cx.paint().surface_hover))
                 .child(Checkbox::new(("tick", at)).checked(chosen))

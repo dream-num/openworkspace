@@ -589,6 +589,7 @@ impl Publish {
         let head = row()
             .id("beforehand")
             .role(gpui::Role::Button)
+            .aria_label(cx.text("forms.publish.prefillHeading"))
             .tab_index(0)
             .cursor_pointer()
             .gap(px(4.))

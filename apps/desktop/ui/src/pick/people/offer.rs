@@ -278,6 +278,7 @@ impl People {
         row()
             .id(("found", at))
             .role(Role::ListBoxOption)
+            .aria_label(one.name.clone())
             .aria_selected(at == self.at)
             .relative()
             .flex_none()

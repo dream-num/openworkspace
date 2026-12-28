@@ -201,6 +201,7 @@ impl Messages {
             row()
                 .id("chat-desk-who")
                 .role(Role::Link)
+                .aria_label(talk.name.clone())
                 .relative()
                 .min_w_0()
                 .gap(u(if compact { 7. } else { 10. }))

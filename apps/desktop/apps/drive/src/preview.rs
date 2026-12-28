@@ -394,6 +394,7 @@ impl Preview {
         let line = row()
             .id(("entry", at))
             .role(Role::ListItem)
+            .aria_label(entry.path.clone())
             .relative()
             .gap(px(10.))
             .h(px(34.))

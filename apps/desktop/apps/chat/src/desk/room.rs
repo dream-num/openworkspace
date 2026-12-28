@@ -375,6 +375,7 @@ impl Messages {
                     .when_some(leads, |words, leads| {
                         words
                             .role(Role::Link)
+                            .aria_label(line.text.clone())
                             .cursor_pointer()
                             .hover(|words| words.bg(inks.hover))
                             .on_click(move |_, window, cx| {

@@ -198,17 +198,18 @@ struct Start {
 }
 type Press = dyn Fn(&mut Window, &mut App);
 
-/// Something that can be said without writing it: a suggestion, a reply.
-pub fn begin(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
+/// Something that can be said without writing it: a suggestion, a reply. `said` is what a screen reader says of it.
+pub fn begin(id: impl Into<ElementId>, said: SharedString, cx: &App) -> Stateful<Div> {
     let hover = cx.paint().card_hover;
-    resting(id, cx).hover(move |start| start.bg(hover))
+    resting(id, said, cx).hover(move |start| start.bg(hover))
 }
 /// The same without what it does under the pointer.
-fn resting(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
+fn resting(id: impl Into<ElementId>, said: SharedString, cx: &App) -> Stateful<Div> {
     let paint = cx.paint();
     row()
         .id(id)
         .role(Role::Button)
+        .aria_label(said)
         .tab_index(0)
         .relative()
         .min_h(px(32.))
@@ -527,7 +528,7 @@ impl Render for Hello {
 /// One of the things to begin with, as a button.
 fn draw(start: Start, off: bool, id: SharedString, cx: &App) -> Stateful<Div> {
     let press = start.press;
-    resting(id, cx)
+    resting(id, start.words.clone(), cx)
         .when(off, |start| start.opacity(0.48).cursor_default())
         .children(start.icon.map(|icon| {
             symbol(icon)
@@ -549,6 +550,7 @@ fn skilled(skills: Vec<Start>, cx: &App) -> Div {
         row()
             .id(name.clone())
             .role(Role::Button)
+            .aria_label(start.words.clone())
             .tab_index(0)
             .relative()
             .min_h(px(28.))

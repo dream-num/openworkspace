@@ -95,6 +95,7 @@ impl Notify {
             )
             .children(values.iter().map(|value| {
                 let name = format!("{group} {value}");
+                let words = cx.text(&format!("drive.notify.{group}.{value}"));
                 // The words under a choice belong to it: a click on them takes it too.
                 let take = cx.listener(move |this, _: &gpui::ClickEvent, _, cx| {
                     if this.waiting || this.saving {
@@ -112,11 +113,12 @@ impl Notify {
                     .id(SharedString::from(format!("choice {name}")))
                     .relative()
                     .gap(px(2.))
+                    .aria_label(words.clone())
                     .pressed(cx.paint().focus_ring)
                     .on_click(take)
                     .child(
                         Radio::new(SharedString::from(name.clone()))
-                            .label(cx.text(&format!("drive.notify.{group}.{value}")))
+                            .label(words)
                             .checked(chosen == *value)
                             .disabled(self.waiting || self.saving),
                     )

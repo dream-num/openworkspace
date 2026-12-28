@@ -210,11 +210,13 @@ impl Drive {
             ("used", when::size(storage.used_bytes as i64).into()),
             ("quota", when::size(most as i64).into()),
         ];
+        let used = cx.text_with("drive.storageUsed", &used);
         let ink = cx.paint().on_chrome;
         Some(
             column()
                 .id("storage-used")
                 .role(gpui::Role::Button)
+                .aria_label(used.clone())
                 .relative()
                 .flex_none()
                 .gap(px(6.))
@@ -238,12 +240,7 @@ impl Drive {
                                 .bg(if part > 90. { cx.paint().warning } else { ink }),
                         ),
                 )
-                .child(
-                    row()
-                        .text_size(px(12.))
-                        .opacity(0.8)
-                        .child(cx.text_with("drive.storageUsed", &used)),
-                )
+                .child(row().text_size(px(12.)).opacity(0.8).child(used))
                 .on_click(cx.listener(|_, _, window, cx| go(&Place::Storage, window, cx)))
                 .named("storage-used")
                 .into_any_element(),

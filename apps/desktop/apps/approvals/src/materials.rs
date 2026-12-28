@@ -246,8 +246,8 @@ impl Materials {
         } else {
             "open_in_new"
         };
-        let info = draw_info(label, about.into_iter().collect(), cx);
-        line(("file", at).into(), mark, info, opens, cx)
+        let info = draw_info(label.clone(), about.into_iter().collect(), cx);
+        line(("file", at).into(), label, mark, info, opens, cx)
             .children(self.draw_remove(&name, at, true, cx))
             .on_click(move |_, window, cx| open(route.clone(), window, cx))
             .named(format!("material {name}"))
@@ -281,7 +281,8 @@ impl Materials {
         };
         let shown = request.clone();
         let info = draw_info(request.title.clone(), vec![whose, what], cx);
-        line(("request", at).into(), None, info, "visibility", cx)
+        let (id, title) = (("request", at).into(), request.title.clone());
+        line(id, title, None, info, "visibility", cx)
             .children(self.draw_remove(&request.title, at, false, cx))
             .on_click(move |_, window, cx| linked::show(shown.clone(), window, cx))
             .named(format!("linked {}", request.title))
@@ -333,6 +334,7 @@ impl Materials {
 /// A file or a request: a mark, what it is, and what a click does.
 fn line(
     id: ElementId,
+    title: String,
     mark: Option<AnyElement>,
     info: Div,
     opens: &str,
@@ -351,6 +353,7 @@ fn line(
         .bg(paint.surface_tonal)
         .text_color(paint.primary)
         .cursor_pointer()
+        .aria_label(title)
         .pressed(paint.focus_ring)
         .hover(|line| line.bg(over(paint.on_surface, 0.06, paint.surface_tonal)))
         .children(mark)

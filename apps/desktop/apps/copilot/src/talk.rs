@@ -948,7 +948,7 @@ impl Talk {
             return None;
         }
         let ink = cx.paint().primary;
-        let line = crate::welcome::begin("beside-tool", cx)
+        let line = crate::welcome::begin("beside-tool", tool.label.clone(), cx)
             .w_full()
             .min_h(px(40.))
             .gap(px(10.))

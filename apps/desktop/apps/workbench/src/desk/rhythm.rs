@@ -2,8 +2,8 @@
 //! `modules/workbench/client/desk/{RhythmWidget.tsx,rhythm.ts,rhythm.css}`.
 
 use gpui::{
-    ClickEvent, Context, Div, Hsla, IntoElement, Render, Rgba, Role, Stateful, Window, div,
-    prelude::*,
+    ClickEvent, Context, Div, Hsla, IntoElement, Render, Rgba, Role, SharedString, Stateful,
+    Window, div, prelude::*,
 };
 use jiff::{ToSpan, civil::Date, civil::Weekday, tz::TimeZone};
 use ows_api::workbench::{ActivityList, ActivityListInput, activity_list::Fact};
@@ -270,6 +270,7 @@ impl RhythmTile {
             cx.text_with("workbench.rhythm.total", &given)
         };
         let may_ask = rhythm.total > 0 && self.may_ask(cx);
+        let said = words.clone();
         body(&self.frame, tints, false)
             .gap(u(12.))
             .when(self.frame.compact, |body| body.justify_between())
@@ -283,7 +284,7 @@ impl RhythmTile {
                     .font_weight(ows_ui::MEDIUM)
                     .id("total")
                     .when(may_ask, |total| {
-                        asks(total)
+                        asks(total, said)
                             .hover(|total| total.underline())
                             .focus_visible(|total| total.underline())
                     }),
@@ -327,6 +328,13 @@ impl RhythmTile {
             let (label, high) = if compact { (13., 15.) } else { (14., 20.) };
             let asked = if narrow { (13., 15.) } else { (14., 20.) };
             let rows = ["tasks", "files", "decisions"].into_iter().zip(rhythm.week);
+            let counted = rows.clone().map(|(id, count)| {
+                let what = cx.text(&format!("workbench.rhythm.{id}"));
+                format!("{what}: {}", grouped(count as i64))
+            });
+            let counted: Vec<_> = counted.collect();
+            let week = cx.text("workbench.rhythm.week");
+            let said = format!("{week}, {}", counted.join(", "));
             let rows: Vec<_> = rows
                 .enumerate()
                 .map(|(at, (id, count))| {
@@ -369,14 +377,11 @@ impl RhythmTile {
                 .justify_between()
                 .gap(u(if compact { 2. } else { 8. }))
                 .when(self.may_ask(cx), |week| {
-                    asks(week)
+                    asks(week, said)
                         .hover(move |week| week.bg(fill))
                         .focus_visible(move |week| week.border_color(ring))
                 })
-                .child(
-                    says(cx.text("workbench.rhythm.week"), 1, asked.0, asked.1)
-                        .text_color(tints.soft),
-                )
+                .child(says(week, 1, asked.0, asked.1).text_color(tints.soft))
                 .child(column().children(rows))
                 .named("week")
                 .into_any_element()
@@ -392,8 +397,10 @@ impl RhythmTile {
     }
 }
 /// Asks the secretary what the week held. The question waits in the composer for the person to send it.
-fn asks(what: Stateful<Div>) -> Stateful<Div> {
+/// `said` is what it shows, for a screen reader.
+fn asks(what: Stateful<Div>, said: impl Into<SharedString>) -> Stateful<Div> {
     what.role(Role::Button)
+        .aria_label(said)
         .tab_index(0)
         .cursor_pointer()
         .tip_with(|cx| cx.text("workbench.rhythm.ask"))

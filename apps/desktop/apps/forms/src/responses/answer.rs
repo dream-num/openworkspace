@@ -207,6 +207,7 @@ pub fn files(all: &[File], accent: Hsla, cx: &App) -> Div {
             Some(id) => {
                 let hint = cx.text("forms.responses.openFile");
                 let to = Route::of(["file", &id]);
+                // Its name: every chip has it.
                 chip.role(Role::Link)
                     .pressed(paint.focus_ring)
                     .hover(|chip| chip.border_color(accent).bg(paint.surface_container))

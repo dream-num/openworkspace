@@ -790,6 +790,7 @@ fn replies(timeline: &Timeline, post: &Post, cx: &App) -> Option<Div> {
             .when(at > 0, |face| face.ml(px(-6.)))
             .child(face.square())
     });
+    let words = cx.text_with("chat.replies", &[("count", count.into())]);
     let line = row()
         .id(SharedString::from(format!("replies {}", post.id)))
         .relative()
@@ -801,6 +802,7 @@ fn replies(timeline: &Timeline, post: &Post, cx: &App) -> Option<Div> {
         .rounded(px(6.))
         .border_1()
         .border_color(gpui::transparent_black())
+        .aria_label(words.clone())
         .pressed(cx.paint().focus_ring)
         .hover(|line| line.bg(paint.surface).border_color(paint.outline_variant))
         .child(row().children(faces.collect::<Vec<_>>()))
@@ -808,7 +810,7 @@ fn replies(timeline: &Timeline, post: &Post, cx: &App) -> Option<Div> {
             div()
                 .text_color(paint.primary)
                 .font_weight(ows_ui::MEDIUM)
-                .child(cx.text_with("chat.replies", &[("count", count.into())])),
+                .child(words),
         )
         .children(ows_ui::parts::count(unread, cx).map(|new| new.relative().named("replies-new")))
         .children(last)

@@ -160,6 +160,7 @@ impl Render for Picker {
                         .px(px(8.))
                         .h(px(36.))
                         .rounded(px(6.))
+                        .aria_label(hit.name.clone())
                         .pressed(cx.paint().focus_ring)
                         .hover(|line| line.bg(hover))
                         .child(

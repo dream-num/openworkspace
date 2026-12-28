@@ -272,9 +272,11 @@ impl Designer {
     ) -> (bool, Stateful<Div>) {
         let open = self.folds.get(name).copied().unwrap_or(open);
         let id = name.to_owned();
-        let line = summary(title, open, cx)
+        let title = title.into();
+        let line = summary(title.clone(), open, cx)
             .id(SharedString::from(format!("fold {name}")))
             .role(Role::Button)
+            .aria_label(title)
             .aria_expanded(open)
             .relative()
             .pressed(cx.paint().primary)

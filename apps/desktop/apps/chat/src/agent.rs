@@ -143,6 +143,7 @@ pub fn agent_entry(room: &Room, cx: &App) -> Option<AnyElement> {
         .gap(px(4.))
         .text_size(px(12.))
         .line_height(px(18.))
+        .aria_label(agent.name.clone())
         .pressed(cx.paint().focus_ring)
         .child(portrait(agent, 20.))
         .child(
@@ -466,6 +467,7 @@ impl SpaceAgent {
             .h(px(40.))
             .px(px(8.))
             .rounded(px(6.))
+            .aria_label(cx.text(title))
             .pressed(cx.paint().focus_ring)
             .hover(|head| head.bg(paint.surface_hover))
             .child(symbol(icon).size(px(18.)))

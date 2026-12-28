@@ -229,6 +229,7 @@ impl Drive {
                 div()
                     .id(SharedString::from(name.clone()))
                     .role(gpui::Role::Link)
+                    .aria_label(text.clone())
                     .relative()
                     .px(px(6.))
                     .py(px(4.))

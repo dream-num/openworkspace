@@ -151,6 +151,7 @@ impl Panel {
                 .gap(px(10.))
                 .px(px(16.))
                 .py(px(8.))
+                .aria_label(format!("{}, {words}", pin.sender.name))
                 .pressed(cx.paint().focus_ring)
                 .hover(|line| line.bg(paint.state_hover))
                 .child(sender_face(&pin.sender, 28., cx))
@@ -307,6 +308,7 @@ impl Panel {
             .gap(px(10.))
             .px(px(16.))
             .py(px(6.))
+            .aria_label(link.to_owned())
             .pressed(cx.paint().focus_ring)
             .hover(|line| line.bg(cx.paint().state_hover))
             .child(

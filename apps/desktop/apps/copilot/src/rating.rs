@@ -47,6 +47,7 @@ pub fn round(id: impl Into<ElementId>, look: Look, off: bool, cx: &App) -> State
     row()
         .id(id.into())
         .relative()
+        // Its name: who calls this gives it.
         .role(Role::Button)
         .tab_index(0)
         .flex_none()

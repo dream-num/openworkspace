@@ -165,6 +165,7 @@ impl Home {
     fn draw_short(&self, file: &File, cx: &mut Context<Self>) -> AnyElement {
         let open = self.open.as_deref() == Some(&file.id);
         let said = file.happened(self.sort, cx);
+        // Its name: `active` gives it.
         let item = lists::item(SharedString::from(file.id.clone()), open, cx)
             .child(mark(&file.kind, 24., cx))
             .child(lists::words(file.name.clone(), said, cx));

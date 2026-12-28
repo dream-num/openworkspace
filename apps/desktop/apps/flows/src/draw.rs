@@ -409,13 +409,19 @@ pub fn column_names(cx: &App) -> Div {
         .font_weight(ows_ui::MEDIUM)
         .text_color(paint.on_surface_variant)
 }
-/// A line of such a list, which opens something.
-pub fn column_line(id: impl Into<ElementId>, high: f32, cx: &App) -> Stateful<Div> {
+/// A line of such a list, which opens something. `said` is what a screen reader says of it.
+pub fn column_line(
+    id: impl Into<ElementId>,
+    said: impl Into<SharedString>,
+    high: f32,
+    cx: &App,
+) -> Stateful<Div> {
     let paint = cx.paint();
     let hover = over(paint.state_hover, 1., paint.surface_tonal);
     row()
         .id(id)
         .role(Role::Button)
+        .aria_label(said)
         .relative()
         .flex_none()
         .min_h(px(high))

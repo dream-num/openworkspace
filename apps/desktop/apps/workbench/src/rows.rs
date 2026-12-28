@@ -78,12 +78,20 @@ pub fn sign(icon: &'static str, (ground, ink): (Hsla, Hsla)) -> Div {
 }
 
 /// A row that leads to a thing. A hairline that begins under its name is between two of them.
-pub fn line(id: impl Into<ElementId>, link: &str, first: bool, cx: &App) -> Stateful<Div> {
+/// `title` is what a screen reader says of it.
+pub fn line(
+    id: impl Into<ElementId>,
+    title: SharedString,
+    link: &str,
+    first: bool,
+    cx: &App,
+) -> Stateful<Div> {
     let paint = cx.paint();
     let link = link.to_owned();
     row()
         .id(id)
         .role(Role::Link)
+        .aria_label(title)
         .relative()
         .flex_none()
         .tab_index(0)
@@ -158,10 +166,10 @@ pub fn words(name: &'static str, cx: &App) -> Stateful<Div> {
         .focus_visible(|words| words.border_color(paint.focus_ring))
         .named(name)
 }
-/// The same for a place.
-pub fn way(name: &'static str, to: &str, cx: &App) -> Stateful<Div> {
+/// The same for a place. `said` is what a screen reader says of it.
+pub fn way(name: &'static str, said: SharedString, to: &str, cx: &App) -> Stateful<Div> {
     let to = to.to_owned();
-    let way = words(name, cx).role(Role::Link);
+    let way = words(name, cx).role(Role::Link).aria_label(said);
     way.on_click(move |_, window, cx| open_link(&to, window, cx))
 }
 /// Why a list is empty, or what else is to be said about it.

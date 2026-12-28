@@ -338,6 +338,7 @@ impl Calendar {
                         row()
                             .id(title)
                             .role(Role::Button)
+                            .aria_label(cx.text(title))
                             .relative()
                             .flex_1()
                             .gap(px(4.))

@@ -19,6 +19,7 @@ impl Drive {
         let at = self.choice.at.as_deref() == Some(&file.id);
         div()
             .id(SharedString::from(file.id.clone()))
+            // Its name: `active` gives it.
             .role(Role::ListItem)
             .group("file")
             .w_full()

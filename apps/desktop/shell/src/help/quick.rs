@@ -39,6 +39,7 @@ fn lines(cx: &App) -> impl IntoElement + use<> {
     let editors = row()
         .id("editors")
         .role(Role::Link)
+        .aria_label(EDITORS.trim_start_matches("https://"))
         .relative()
         .gap(px(4.))
         .rounded(px(4.))

@@ -66,6 +66,7 @@ impl Render for FileCards {
                 };
                 let route = Route::of(["file", id]);
                 card.role(Role::Link)
+                    .aria_label(file.name.clone())
                     .cursor_pointer()
                     .hover(|card| card.bg(paint.surface_container))
                     .child(kind::mark(kind::of(&file.kind, &file.name), 18., cx))

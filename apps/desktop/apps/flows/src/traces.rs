@@ -199,6 +199,7 @@ impl Traces {
             match place {
                 Some(place) => line
                     .role(Role::Link)
+                    .aria_label(record.label.clone())
                     .cursor_pointer()
                     .text_color(paint.primary)
                     .on_click(move |_, window, cx| open(place.clone(), window, cx)),
@@ -320,6 +321,7 @@ impl Traces {
                 row()
                     .id(SharedString::from(format!("record {}", record.id)))
                     .role(Role::Link)
+                    .aria_label(record.display_label.clone())
                     .relative()
                     .flex_wrap()
                     .gap(px(8.))

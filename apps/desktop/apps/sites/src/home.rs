@@ -186,6 +186,7 @@ impl Sites {
             _ => String::new(),
         };
         let id = SharedString::from(site.id.clone());
+        // Its name: `active` gives it.
         let item = lists::item(id, self.is_open(site), cx)
             .child(self.draw_sheet(site, (44., 32.), window, cx))
             .child(lists::words(

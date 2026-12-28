@@ -628,6 +628,7 @@ pub fn choice(id: String, label: SharedString, on: bool, cx: &App) -> Stateful<D
     row()
         .id(SharedString::from(id.clone()))
         .role(Role::Button)
+        .aria_label(label.clone())
         .aria_selected(on)
         .relative()
         .flex_none()

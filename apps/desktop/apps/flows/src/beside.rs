@@ -115,10 +115,12 @@ impl Panel {
             let here = tab == self.tab;
             let line = div().absolute().bottom_0().left_0().right_0().h(px(3.));
             let line = line.rounded_t(px(8.)).bg(paint.primary);
+            let said = words.clone();
             let words = row().relative().h_full().child(words);
             row()
                 .id(SharedString::from(name.clone()))
                 .role(Role::Tab)
+                .aria_label(said)
                 .aria_selected(here)
                 .relative()
                 .flex_1()

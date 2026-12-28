@@ -155,6 +155,7 @@ fn menu_line(name: &'static str, icon: &str, words: SharedString, cx: &App) -> S
         .gap(px(12.))
         .text_size(px(14.))
         .role(gpui::Role::MenuItem)
+        .aria_label(words.clone())
         .tab_index(0)
         .cursor_pointer()
         .hover(|line| line.bg(paint.state_hover))
@@ -849,6 +850,7 @@ impl Builder {
         // Its words stand before it, and are pressed with it.
         let words = div()
             .id(SharedString::from(format!("required words {id}")))
+            .aria_label(label.clone())
             .pressed(cx.paint().focus_ring)
             .text_size(px(13.))
             .child(label)

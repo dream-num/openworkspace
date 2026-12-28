@@ -369,6 +369,7 @@ impl Details {
                         let link = format!("#{}", point.route);
                         div()
                             .id(("point", at))
+                            .aria_label(point.text.clone())
                             .pressed(cx.paint().focus_ring)
                             .text_color(cx.paint().primary)
                             .child(point.text.clone())

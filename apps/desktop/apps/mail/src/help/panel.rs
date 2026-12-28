@@ -171,6 +171,7 @@ impl Panel {
         };
         let sources = answer.citations.iter().enumerate().map(|(at, source)| {
             let route = Route::of(["mail", &source.mailbox, "all", &source.message]);
+            let subject = crate::list::subject(&source.subject, cx);
             column()
                 .id(("source", at))
                 .relative()
@@ -180,11 +181,12 @@ impl Panel {
                 .cursor_pointer()
                 .hover(|source| source.bg(paint.surface_hover))
                 .role(gpui::Role::Link)
+                .aria_label(subject.clone())
                 .child(
                     div()
                         .truncate()
                         .font_weight(gpui::FontWeight::SEMIBOLD)
-                        .child(ows_ui::cut::cut(crate::list::subject(&source.subject, cx))),
+                        .child(ows_ui::cut::cut(subject)),
                 )
                 .child(quiet(source.from.clone(), cx).truncate())
                 .child(

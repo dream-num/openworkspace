@@ -272,6 +272,7 @@ impl SyncFolder {
                 .child(
                     name.id(id)
                         .role(Role::Button)
+                        .aria_label(step.name.clone())
                         .relative()
                         .px(px(4.))
                         .rounded(px(4.))

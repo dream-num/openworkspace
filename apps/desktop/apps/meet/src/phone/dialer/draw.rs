@@ -75,6 +75,7 @@ impl Dialer {
         row()
             .id(SharedString::from(format!("match {number}")))
             .role(Role::Button)
+            .aria_label(format!("{}, {number}", one.name))
             .relative()
             .justify_center()
             .w_full()

@@ -692,6 +692,7 @@ impl Drive {
         let at = self.choice.at.as_deref() == Some(&file.id);
         let line = row()
             .id(SharedString::from(file.id.clone()))
+            // Its name: `active` gives it.
             .role(Role::ListItem)
             .group("file")
             .h(px(LINE))
@@ -910,6 +911,7 @@ impl Drive {
         let chosen = self.choice.has(&file.id);
         let line = row()
             .id(SharedString::from(file.id.clone()))
+            // Its name: `active` gives it.
             .role(Role::ListItem)
             .h(px(SHORT - 2.))
             .w_full()

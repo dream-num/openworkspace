@@ -102,6 +102,7 @@ pub fn banner(cx: &App) -> Option<impl IntoElement + use<>> {
         row()
             .id("stopped-manage")
             .role(Role::Link)
+            .aria_label(cx.text("ui.stopped.manage"))
             .relative()
             .flex_none()
             .h(px(28.))

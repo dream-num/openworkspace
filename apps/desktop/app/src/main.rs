@@ -562,6 +562,99 @@ mod tests {
         assert!(lost.is_empty(), "these addresses lead nowhere: {lost:#?}");
     }
 
+    /// What has one of these is pressed or chosen, and a screen reader says what it is called.
+    const ROLES: [&str; 14] = [
+        "Button",
+        "CheckBox",
+        "ComboBox",
+        "Link",
+        "ListBoxOption",
+        "ListItem",
+        "MenuItem",
+        "MenuItemCheckBox",
+        "MenuItemRadio",
+        "RadioButton",
+        "Slider",
+        "Switch",
+        "Tab",
+        "TreeItem",
+    ];
+    /// The parts of `ui` that have one, and leave it to who calls them to say the name.
+    const PARTS: [&str; 6] = [
+        ".pressed(",
+        "list_row(",
+        " open_card(",
+        "pieces::open_card(",
+        "lists::item(",
+        "segment_of(",
+    ];
+
+    /// Whether a line gives a control its role.
+    fn has_role(line: &str) -> bool {
+        let role = line.split(".role(").nth(1).and_then(|role| {
+            let (role, _) = role.split_once(')')?;
+            role.rsplit("::").next()
+        });
+        let is_part = PARTS.iter().any(|part| line.contains(part)) && !line.contains("fn ");
+        // A press that a view hears has the same word.
+        role.is_some_and(|role| ROLES.contains(&role)) || is_part && !line.contains("(event")
+    }
+    /// The lines of the same chain of calls as one of them, by how far in they stand, as `cargo fmt` leaves them.
+    fn chain(lines: &[&str], at: usize) -> Vec<usize> {
+        let depth = |line: &str| line.len() - line.trim_start().len();
+        let goes_on = |line: &str| line.trim_start().starts_with(['.', ')', '}', ']', '/']);
+        let line = lines[at];
+        let deep = match goes_on(line) || line.ends_with(['(', '{']) {
+            true => depth(line),
+            false => depth(line) + 4,
+        };
+        let mut all = vec![at];
+        if goes_on(line) {
+            for (at, line) in lines[..at].iter().enumerate().rev() {
+                all.extend((depth(line) <= deep).then_some(at));
+                if depth(line) < deep || depth(line) == deep && !goes_on(line) {
+                    break;
+                }
+            }
+        }
+        for (at, line) in lines.iter().enumerate().skip(at + 1) {
+            if depth(line) < deep || depth(line) == deep && !goes_on(line) {
+                break;
+            }
+            all.extend((depth(line) == deep).then_some(at));
+        }
+        all
+    }
+
+    /// What is pressed or chosen has a name in its own chain of calls: the words in it are not read by themselves. Where
+    /// the name comes from somewhere else, the line above the role says so with `// Its name: `.
+    #[test]
+    fn every_control_has_a_name() {
+        let mut nameless = vec![];
+        for (path, code) in code() {
+            // Projects gets its names in a change of its own, which takes this away.
+            if path.components().any(|part| part.as_os_str() == "projects") {
+                continue;
+            }
+            let lines: Vec<_> = code.lines().collect();
+            for (at, line) in lines.iter().enumerate() {
+                let is_code = !line.trim_start().starts_with(['/', '"']);
+                let is_named = |at: usize| {
+                    let before = at.checked_sub(1).map_or("", |before| lines[before]);
+                    let is_told = before.trim_start().starts_with("// Its name: ");
+                    lines[at].contains(".aria_label(") || is_told
+                };
+                if is_code && has_role(line) && !chain(&lines, at).into_iter().any(is_named) {
+                    nameless.push(format!("{}:{}", path.display(), at + 1));
+                }
+            }
+        }
+        assert!(
+            nameless.is_empty(),
+            "a screen reader cannot say what these are until `.aria_label(…)` does: {nameless:#?}"
+        );
+    }
+
     /// Every text the code of any crate asks for by its id is there. A crate's own test knows the ids of that crate
     /// alone, and a button named by an id that nobody has shows the id.
     #[test]

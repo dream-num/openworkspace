@@ -389,9 +389,11 @@ impl Presented {
         let now = self.at();
         let lines = (0..self.deck.len()).map(|at| {
             let on = now == Some(at);
+            let title = self.title_of(at, cx);
             row()
                 .id(("slide", at))
                 .role(Role::Button)
+                .aria_label(title.clone())
                 .relative()
                 .gap(px(8.))
                 .px(px(8.))
@@ -413,12 +415,7 @@ impl Presented {
                         .text_right()
                         .child((at + 1).to_string()),
                 )
-                .child(
-                    div()
-                        .min_w_0()
-                        .truncate()
-                        .child(ows_ui::cut::cut(self.title_of(at, cx))),
-                )
+                .child(div().min_w_0().truncate().child(ows_ui::cut::cut(title)))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     if let Some(slide) = this.deck.get(at) {
                         this.turn(slide.id.clone(), this.played.is_some(), false, cx);

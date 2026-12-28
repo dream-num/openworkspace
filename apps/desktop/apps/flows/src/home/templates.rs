@@ -186,6 +186,7 @@ impl Discover {
             row()
                 .id(SharedString::from(name.clone()))
                 .role(Role::Button)
+                .aria_label(cx.text("flows.chart.steps"))
                 .aria_expanded(open)
                 .tab_index(0)
                 .relative()

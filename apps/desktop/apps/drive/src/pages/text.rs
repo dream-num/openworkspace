@@ -83,6 +83,8 @@ pub enum To {
 pub struct Link {
     pub spot: Spot,
     pub to: To,
+    /// What is written under it.
+    pub words: String,
 }
 
 #[derive(Debug, Default)]
@@ -117,7 +119,11 @@ impl<'a> Reader<'a> {
             let mut context = Context::new(turned, room, &self.cache, page.xref(), settings);
             let mut writer = Writer::default();
             interpret_page(page, &mut context, &mut writer);
-            writer.words.links = links(self.pdf, page, turned);
+            let mut links = links(self.pdf, page, turned);
+            for link in &mut links {
+                link.words = writer.words.within(link.spot).to_owned();
+            }
+            writer.words.links = links;
             writer.words
         };
         // A damaged file must not take the client with it.
@@ -265,6 +271,19 @@ impl Words {
         &self.text[first.said.start as usize..last.said.end as usize]
     }
 
+    /// What is written in a place.
+    fn within(&self, place: Spot) -> &str {
+        let is_in = |letter: &Letter| {
+            let of = letter.spot;
+            let (x, y) = ((of.left + of.right) / 2., (of.top + of.bottom) / 2.);
+            (place.left..=place.right).contains(&x) && (place.top..=place.bottom).contains(&y)
+        };
+        let first = self.letters.iter().position(is_in);
+        let last = self.letters.iter().rposition(is_in);
+        let all = first.zip(last).map(|(first, last)| first..last + 1);
+        all.map_or("", |all| self.said(all))
+    }
+
     /// The place between two letters that is nearest to a point.
     pub fn caret(&self, x: f32, y: f32) -> usize {
         let Some((at, letter)) = self.nearest(x, y) else {
@@ -391,6 +410,7 @@ fn links(pdf: &Pdf, page: &Page<'_>, turned: Affine) -> Vec<Link> {
         Some(Link {
             spot: Spot::of(turned.transform_rect_bbox(place)),
             to,
+            words: String::new(),
         })
     };
     notes.filter_iter::<Dict<'_>>().filter_map(read).collect()

@@ -174,6 +174,10 @@ impl Question {
         } else {
             route_of(&source.resource.id, &source.resource.kind)
         };
+        let named = match &source.text {
+            Some(text) => format!("{label}, {text}").into(),
+            None => label.clone(),
+        };
         row()
             .id(SharedString::from(source.id.clone()))
             .relative()
@@ -181,6 +185,7 @@ impl Question {
             .gap(px(8.))
             .p(px(8.))
             .rounded(px(8.))
+            .aria_label(named)
             .pressed(cx.paint().focus_ring)
             .hover(|line| line.bg(cx.paint().surface_hover))
             .child(symbol(if said { "comment" } else { "draft" }).size(px(18.)))

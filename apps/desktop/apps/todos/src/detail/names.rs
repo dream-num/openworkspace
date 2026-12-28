@@ -161,6 +161,7 @@ impl Detail {
             row()
                 .id(at)
                 .role(Role::ListBoxOption)
+                .aria_label(one.name.clone())
                 .aria_selected(chosen)
                 .relative()
                 .flex_none()

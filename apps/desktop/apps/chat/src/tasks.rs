@@ -252,6 +252,7 @@ impl Tasks {
                     .flex_1()
                     .min_w_0()
                     .relative()
+                    .aria_label(item.title.clone())
                     .pressed(cx.paint().focus_ring)
                     .child(
                         div()

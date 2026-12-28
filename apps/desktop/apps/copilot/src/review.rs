@@ -229,6 +229,7 @@ impl Review {
         let link = format!("#/requests/{request}");
         let look = chip("review-request", cx)
             .role(Role::Link)
+            .aria_label(cx.text("copilot.ask.open"))
             .child(cx.text("copilot.ask.open"))
             .on_click(move |_, window, cx| open_link(&link, window, cx));
         let look = look.named("review-request").into_any_element();

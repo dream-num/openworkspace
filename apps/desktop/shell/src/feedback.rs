@@ -200,6 +200,7 @@ impl Feedback {
         let head = row()
             .id("goes-along")
             .role(Role::Button)
+            .aria_label(cx.text("shell.feedback.whatWillBeSent"))
             .aria_expanded(self.open)
             .relative()
             .gap(px(8.))

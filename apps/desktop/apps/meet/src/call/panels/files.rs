@@ -177,6 +177,7 @@ pub fn draw(
                 div()
                     .id(SharedString::from(format!("picture {id}")))
                     .relative()
+                    .aria_label(name.clone())
                     .pressed(cx.paint().focus_ring)
                     .child(shown)
                     .on_click(move |_, window, cx| grow(&id, &grown, window, cx))

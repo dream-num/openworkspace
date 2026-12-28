@@ -476,6 +476,7 @@ impl Field {
         row()
             .id(("found", at))
             .role(Role::ListBoxOption)
+            .aria_label(line.pick.name.clone())
             .aria_selected(here)
             .relative()
             .flex_none()

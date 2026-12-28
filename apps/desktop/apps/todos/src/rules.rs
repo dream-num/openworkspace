@@ -161,6 +161,7 @@ impl Render for Rules {
                     row()
                         .id("rules")
                         .role(Role::Button)
+                        .aria_label(cx.text("todos.rules"))
                         .aria_expanded(self.shown)
                         .relative()
                         .gap(px(4.))

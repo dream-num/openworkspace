@@ -142,7 +142,8 @@ impl Duties {
         } else {
             duty.title.clone().into()
         };
-        line(SharedString::from(duty.link.clone()), &duty.link, first, cx)
+        let link = SharedString::from(duty.link.clone());
+        line(link, title.clone(), &duty.link, first, cx)
             .child(sign(source.sign(), colors(id, cx)))
             .child(copy(title.clone(), under, cx))
             .child(role(what, tone))
@@ -262,6 +263,7 @@ impl Duties {
                 row().child(
                     words("duties-more", cx)
                         .role(Role::Button)
+                        .aria_label(cx.text("workbench.loadMore"))
                         .child(cx.text("workbench.loadMore"))
                         .on_click(cx.listener(|this, _, _, cx| {
                             this.limit += PAGE;
@@ -283,7 +285,7 @@ impl Duties {
             }))
             .children(more.then(|| {
                 let label = cx.text("workbench.manage.moreProjects");
-                row().child(way("all-projects", "#/projects", cx).child(label))
+                row().child(way("all-projects", label.clone(), "#/projects", cx).child(label))
             }))
     }
 
@@ -311,6 +313,7 @@ impl Duties {
             return none.child(
                 words("clear-filters", cx)
                     .role(Role::Button)
+                    .aria_label(cx.text("workbench.manage.reset"))
                     .child(cx.text("workbench.manage.reset"))
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.chosen = None;
@@ -321,9 +324,10 @@ impl Duties {
             );
         }
         let to = |name: &'static str, text: &str, icon: &'static str, link: &str| {
-            way(name, link, cx)
+            let words = cx.text(&format!("workbench.manage.{text}"));
+            way(name, words.clone(), link, cx)
                 .child(symbol(icon).size(px(16.)))
-                .child(cx.text(&format!("workbench.manage.{text}")))
+                .child(words)
         };
         none.child(
             row()
@@ -389,8 +393,9 @@ impl Duties {
                         .mb(px(10.))
                         .child(div().flex_1())
                         .children(has(Source::Requests).then(|| {
-                            way("all-requests", "#/requests", cx)
-                                .child(cx.text("workbench.manage.requests"))
+                            let words = cx.text("workbench.manage.requests");
+                            way("all-requests", words.clone(), "#/requests", cx)
+                                .child(words)
                                 .child(arrow())
                         })),
                 )
@@ -408,7 +413,7 @@ impl Duties {
                 }))
                 .children(more.then(|| {
                     let label = cx.text("workbench.manage.moreRequests");
-                    row().child(way("more-requests", "#/requests", cx).child(label))
+                    row().child(way("more-requests", label.clone(), "#/requests", cx).child(label))
                 }))
                 .named("waiting-for-me")
         });
@@ -436,6 +441,7 @@ impl Duties {
             row()
                 .id("admin")
                 .role(Role::Link)
+                .aria_label(cx.text("workbench.manage.admin"))
                 .relative()
                 .w_full()
                 .tab_index(0)
@@ -503,6 +509,7 @@ impl Duties {
             .child(
                 words("refresh", cx)
                     .role(Role::Button)
+                    .aria_label(cx.text("workbench.refresh"))
                     .px(px(12.))
                     .when(reads, |words| words.opacity(0.6).cursor_default())
                     .when(!reads, |words| {

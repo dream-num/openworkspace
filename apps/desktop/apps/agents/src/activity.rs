@@ -447,6 +447,7 @@ fn row_of(task: &Told, first: bool, last: bool, cx: &mut Context<Board<Activity>
         .gap(px(12.))
         .px(px(12.))
         .rounded(px(6.))
+        .aria_label(what(task, cx))
         .pressed(cx.paint().focus_ring)
         .hover(|row| row.bg(paint.state_hover))
         .child(quiet(time, cx).flex_none().w(px(56.)).pt(px(12.)))

@@ -138,6 +138,7 @@ impl People {
         div()
             .id(SharedString::from(format!("{at} {}", entry.relation)))
             .role(Role::Link)
+            .aria_label(text.clone())
             .flex_1()
             .min_w_0()
             .when_some(route, |line, route| {

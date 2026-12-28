@@ -237,9 +237,11 @@ impl Designer {
         let paint = cx.paint();
         let places = self.parts().into_iter().map(|name| {
             let here = self.part == name;
+            let words = cx.text(&format!("approvals.designer.nav.{name}"));
             row()
                 .id(name)
                 .role(gpui::Role::Button)
+                .aria_label(words.clone())
                 .aria_selected(here)
                 .relative()
                 .flex_none()
@@ -255,7 +257,7 @@ impl Designer {
                         .text_color(paint.primary)
                         .hover(|line| line.bg(paint.state_hover)),
                 })
-                .child(cx.text(&format!("approvals.designer.nav.{name}")))
+                .child(words)
                 .on_click(cx.listener(move |this, _, _, cx| this.go(name, cx)))
                 .named(format!("part {name}"))
         });

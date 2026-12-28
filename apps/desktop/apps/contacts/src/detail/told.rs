@@ -66,6 +66,7 @@ impl Facts {
                     Some(link) => div()
                         .id(("fact", at))
                         .role(gpui::Role::Link)
+                        .aria_label(value.clone())
                         .relative()
                         .cursor_pointer()
                         .text_color(paint.primary)

@@ -155,6 +155,7 @@ impl RequestView {
             row()
                 .id("next")
                 .role(gpui::Role::Link)
+                .aria_label(words.clone())
                 .relative()
                 .self_start()
                 .max_w_full()

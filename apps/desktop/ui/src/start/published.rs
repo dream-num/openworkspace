@@ -115,9 +115,15 @@ impl Published {
                     .text_size(px(11.))
                     .child(this.templates.len().to_string())
             });
+            let words = cx.text(&format!("ui.start.{name}"));
+            let said = match own {
+                true => format!("{words}, {}", this.templates.len()).into(),
+                false => words.clone(),
+            };
             row()
                 .id(name)
                 .role(gpui::Role::Tab)
+                .aria_label(said)
                 .aria_selected(shown)
                 .tab_index(0)
                 .gap(px(6.))
@@ -134,7 +140,7 @@ impl Published {
                         .hover(|tab| tab.bg(paint.state_hover))
                         .focus_visible(|tab| tab.bg(paint.state_hover)),
                 })
-                .child(cx.text(&format!("ui.start.{name}")))
+                .child(words)
                 .children(count)
                 .on_click(cx.listener(move |view, _, window, cx| {
                     let start = view.start_mut();

@@ -822,6 +822,7 @@ pub(super) fn link(
         .gap(px(4.))
         .rounded(px(4.))
         .role(Role::Button)
+        .aria_label(words.clone())
         .tab_index(0)
         .cursor_pointer()
         .text_color(paint.primary)
@@ -830,8 +831,12 @@ pub(super) fn link(
         .child(div().min_w_0().child(words))
         .children(leads.then(|| sized("chevron_right", 16.)))
 }
-/// A row of what is open beside the card.
-pub(super) fn item(id: impl Into<ElementId>, cx: &gpui::App) -> Stateful<Div> {
+/// A row of what is open beside the card. `words` are what a screen reader says of it.
+pub(super) fn item(
+    id: impl Into<ElementId>,
+    words: impl Into<SharedString>,
+    cx: &gpui::App,
+) -> Stateful<Div> {
     let paint = cx.paint();
     div()
         .id(id)
@@ -844,6 +849,7 @@ pub(super) fn item(id: impl Into<ElementId>, cx: &gpui::App) -> Stateful<Div> {
         .gap(px(8.))
         .rounded(px(8.))
         .role(Role::Button)
+        .aria_label(words)
         .tab_index(0)
         .cursor_pointer()
         .hover(|row| row.bg(paint.state_hover))

@@ -273,11 +273,13 @@ impl Messages {
             .tip(said)
             .named(id);
         if !answers {
+            // Its name: `words` has it.
             return bubble.role(Role::Link).on_click(self.opens(talk));
         }
         let room = talk.room.id.clone();
         let returns = self.left.1.as_ref() == Some(&room);
         bubble
+            // Its name: `words` has it.
             .role(Role::Button)
             .when(returns, |bubble| bubble.track_focus(&self.left.0))
             .on_click(cx.listener(move |view, _, _, cx| {

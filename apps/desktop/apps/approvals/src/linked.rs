@@ -270,6 +270,7 @@ impl Linked {
             .id(SharedString::from(format!("link {}", item.id)))
             .role(Role::CheckBox)
             .aria_label(item.title.clone())
+            .aria_toggled(on.into())
             .relative()
             .flex_none()
             .gap(px(12.))

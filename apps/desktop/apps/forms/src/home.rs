@@ -153,6 +153,7 @@ impl Forms {
         let status = cx.text(&format!("forms.status.{}", form.status));
         let lead = format!("{status} \u{b7} {}", self.about(form, cx));
         let id = SharedString::from(form.id.clone());
+        // Its name: `active` gives it.
         let item = lists::item(id, self.is_open(form), cx)
             .child(soft_tile("app-forms", accent_of(form, cx), 32., cx))
             .child(lists::words(form.title.clone(), lead, cx));

@@ -605,6 +605,7 @@ impl Chart {
         let card = match self.editable {
             true => card
                 .role(Role::Button)
+                .aria_label(cx.text("flows.chart.chooseStep"))
                 .text_color(paint.primary)
                 .cursor_pointer()
                 .child(

@@ -311,6 +311,7 @@ fn table(rows: &[Vec<String>], cx: &App) -> AnyElement {
                     div()
                         .id(("source", at))
                         .text_color(paint.primary)
+                        .aria_label(first.clone())
                         .pressed(cx.paint().focus_ring)
                         .hover(|source| source.underline())
                         .child(first.clone())

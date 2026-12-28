@@ -256,6 +256,7 @@ impl Annotator {
                 .font_weight(crate::MEDIUM)
                 .cursor_pointer()
                 .role(gpui::accesskit::Role::Button)
+                .aria_label(label.clone())
                 .child(label)
         };
         let leave = words("annotator-cancel", cx.text("ui.cancel"))
