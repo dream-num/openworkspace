@@ -1,5 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { defineExtension } from "@open-workspace/extension-sdk";
+import { defineExtension } from "@openworkspace.io/extension-sdk";
 
 const source = JSON.parse(await readFile(new URL("./northstar.json", import.meta.url), "utf8"));
 const manifest = defineExtension(source);
